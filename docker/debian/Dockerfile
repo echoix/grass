@@ -1,4 +1,4 @@
-FROM debian:13.7-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
+FROM debian:13.7-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS build_deps
 
 # apt-get update && apt-get install lsb-release -y && lsb_release -a
 
@@ -128,7 +128,11 @@ RUN wget -q \
       -DWITH_LAZPERF=ON \
       -DWITH_TESTS=ON && \
     make -j $NUMTHREADS && \
-    make install
+    make install && \
+    cd /src && \
+    rm -rf "PDAL-${PDAL_VERSION}-src" "PDAL-${PDAL_VERSION}-src.tar.gz"
+
+FROM build_deps AS grass
 
 # copy grass gis source
 WORKDIR /src
