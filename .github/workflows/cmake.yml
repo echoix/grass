@@ -114,7 +114,7 @@ jobs:
               pytest-github-actions-annotate-failures pytest-xdist
       - name: Run pytest with multiple workers in parallel
         run: |
-          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
           LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
           export PYTHONPATH
           export LD_LIBRARY_PATH
@@ -127,7 +127,7 @@ jobs:
           OMP_NUM_THREADS: 1
       - name: Run pytest with a single worker (for tests marked with needs_solo_run)
         run: |
-          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
           LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
           export PYTHONPATH
           export LD_LIBRARY_PATH
@@ -138,7 +138,7 @@ jobs:
             -k 'not testsuite'
       - name: Run pytest with a single worker (for gunittest-based tests)
         run: |
-          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
           LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
           export PYTHONPATH
           export LD_LIBRARY_PATH

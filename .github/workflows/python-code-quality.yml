@@ -159,7 +159,7 @@ jobs:
       #   # Until slower checks (like similarity) are enabled, running in one step is faster
       #   if: false
       #   run: |
-      #     PYTHONPATH="$(grass --config python_path):$PYTHONPATH"
+      #     PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
       #     LD_LIBRARY_PATH="$(grass --config path)/lib:$LD_LIBRARY_PATH"
       #     export PYTHONPATH
       #     export LD_LIBRARY_PATH
@@ -171,7 +171,7 @@ jobs:
       #   run: |
       #     pipx inject --include-apps pylint pytest
       #     pipx inject pylint pytest-pylint pytest-github-actions-annotate-failures pytest-timeout
-      #     PYTHONPATH="$(grass --config python_path):$PYTHONPATH"
+      #     PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
       #     LD_LIBRARY_PATH="$(grass --config path)/lib:$LD_LIBRARY_PATH"
       #     export PYTHONPATH
       #     export LD_LIBRARY_PATH
@@ -184,7 +184,7 @@ jobs:
       #   # Until slower checks (like similarity) are re-enabled, running in one step is faster
       #   if: false
       #   run: |
-      #     PYTHONPATH="$(grass --config python_path):$PYTHONPATH"
+      #     PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
       #     LD_LIBRARY_PATH="$(grass --config path)/lib:$LD_LIBRARY_PATH"
       #     export PYTHONPATH
       #     export LD_LIBRARY_PATH
@@ -192,7 +192,7 @@ jobs:
 
       - name: Run Pylint all in one pass
         run: |
-          PYTHONPATH="$(grass --config python_path):$PYTHONPATH"
+          PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
           LD_LIBRARY_PATH="$(grass --config path)/lib:$LD_LIBRARY_PATH"
           export PYTHONPATH
           export LD_LIBRARY_PATH

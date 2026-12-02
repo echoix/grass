@@ -95,7 +95,7 @@ jobs:
       - name: Run pytest with multiple workers in parallel
         shell: micromamba-shell {0}
         run: |
-          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
           LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
           export PYTHONPATH
           export LD_LIBRARY_PATH
@@ -110,7 +110,7 @@ jobs:
       - name: Run pytest with a single worker (for tests marked with needs_solo_run)
         shell: micromamba-shell {0}
         run: |
-          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
           LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
           export PYTHONPATH
           export LD_LIBRARY_PATH
@@ -122,7 +122,7 @@ jobs:
       - name: Run pytest with a single worker (for gunittest-based tests)
         shell: micromamba-shell {0}
         run: |
-          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
           LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
           export PYTHONPATH
           export LD_LIBRARY_PATH
