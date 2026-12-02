@@ -96,7 +96,7 @@ jobs:
         shell: micromamba-shell {0}
         run: |
           PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
-          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           export PYTHONPATH
           export LD_LIBRARY_PATH
           pytest \
@@ -111,7 +111,7 @@ jobs:
         shell: micromamba-shell {0}
         run: |
           PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
-          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           export PYTHONPATH
           export LD_LIBRARY_PATH
           pytest \
@@ -123,7 +123,7 @@ jobs:
         shell: micromamba-shell {0}
         run: |
           PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
-          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           export PYTHONPATH
           export LD_LIBRARY_PATH
           pytest \

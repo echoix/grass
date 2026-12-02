@@ -160,7 +160,7 @@ jobs:
       #   if: false
       #   run: |
       #     PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
-      #     LD_LIBRARY_PATH="$(grass --config path)/lib:$LD_LIBRARY_PATH"
+      #     LD_LIBRARY_PATH="$(grass --config path)/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
       #     export PYTHONPATH
       #     export LD_LIBRARY_PATH
       #     pylint --persistent=no --py-version=${{ env.MIN_PYTHON_VERSION }} --jobs="$(nproc)" grass
@@ -172,7 +172,7 @@ jobs:
       #     pipx inject --include-apps pylint pytest
       #     pipx inject pylint pytest-pylint pytest-github-actions-annotate-failures pytest-timeout
       #     PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
-      #     LD_LIBRARY_PATH="$(grass --config path)/lib:$LD_LIBRARY_PATH"
+      #     LD_LIBRARY_PATH="$(grass --config path)/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
       #     export PYTHONPATH
       #     export LD_LIBRARY_PATH
       #     pytest --pylint -m pylint --pylint-jobs="$(nproc)" \
@@ -185,7 +185,7 @@ jobs:
       #   if: false
       #   run: |
       #     PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
-      #     LD_LIBRARY_PATH="$(grass --config path)/lib:$LD_LIBRARY_PATH"
+      #     LD_LIBRARY_PATH="$(grass --config path)/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
       #     export PYTHONPATH
       #     export LD_LIBRARY_PATH
       #     pylint --persistent=no --py-version="${MIN_PYTHON_VERSION}" --jobs="$(nproc)" gui
@@ -193,7 +193,7 @@ jobs:
       - name: Run Pylint all in one pass
         run: |
           PYTHONPATH="$(grass --config python_path)${PYTHONPATH:+:$PYTHONPATH}"
-          LD_LIBRARY_PATH="$(grass --config path)/lib:$LD_LIBRARY_PATH"
+          LD_LIBRARY_PATH="$(grass --config path)/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           export PYTHONPATH
           export LD_LIBRARY_PATH
           pylint --persistent=no --py-version="${MIN_PYTHON_VERSION}" --jobs="$(nproc)" .
