@@ -147,7 +147,8 @@ int Rast__null_bitstream_size(int cols)
         G_fatal_error(_("Rast__null_bitstream_size: cols (%d) is negative"),
                       cols);
 
-    return (cols + 7) / 8;
+    /* Not (cols + 7) / 8, which overflows int for cols near INT_MAX. */
+    return cols / 8 + (cols % 8 != 0);
 }
 
 void *Rast_allocate_input_buf(RASTER_MAP_TYPE data_type)
