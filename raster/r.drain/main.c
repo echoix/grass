@@ -235,11 +235,11 @@ int main(int argc, char **argv)
         for (i = 0; coordopt->answers[i] != NULL; i += 2) {
             G_scan_easting(coordopt->answers[i], &east, G_projection());
             G_scan_northing(coordopt->answers[i + 1], &north, G_projection());
-            start_col = (int)Rast_easting_to_col(east, &window);
-            start_row = (int)Rast_northing_to_row(north, &window);
+            start_col = (int)floor(Rast_easting_to_col(east, &window));
+            start_row = (int)floor(Rast_northing_to_row(north, &window));
 
-            if (start_row < 0 || start_row > nrows || start_col < 0 ||
-                start_col > ncols) {
+            if (start_row < 0 || start_row >= nrows || start_col < 0 ||
+                start_col >= ncols) {
                 G_warning(_("Starting point %d is outside the current region"),
                           i + 1);
                 continue;
@@ -297,13 +297,15 @@ int main(int argc, char **argv)
                 if (!Vect_point_in_box(Points->x[0], Points->y[0], 0, &box))
                     continue;
 
-                start_col = (int)Rast_easting_to_col(Points->x[0], &window);
-                start_row = (int)Rast_northing_to_row(Points->y[0], &window);
+                start_col =
+                    (int)floor(Rast_easting_to_col(Points->x[0], &window));
+                start_row =
+                    (int)floor(Rast_northing_to_row(Points->y[0], &window));
 
                 /* effectively just a duplicate check to G_site_in_region() ???
                  */
-                if (start_row < 0 || start_row > nrows || start_col < 0 ||
-                    start_col > ncols)
+                if (start_row < 0 || start_row >= nrows || start_col < 0 ||
+                    start_col >= ncols)
                     continue;
 
                 points_row[npoints] = start_row;
