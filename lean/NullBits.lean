@@ -21,7 +21,8 @@ Modelling choices:
   functions (`convert01`, `initBits`, `setFlags`) take `Nat` sizes and assume `> 0`.
 - `size` is `(n + 7) / 8` on `Nat`; `sizeC_eq` shows the overflow-safe form now in C is equal.
   `col`, `n` are `Int` as in C (`int`). Other values are `Nat`: no `int` overflow is
-  modelled. `counters_fit` states the range where the C loop counters do not overflow
+  modelled in the core functions; see the `Int32` section for `init_null_bits`.
+  `counters_fit` states the range where the C loop counters do not overflow
   (`n + 7 <= INT_MAX`); proofs hold as stated for all `Nat`, so for `n` above that range
   they describe the mathematical intent, not the C behavior.
 
@@ -35,6 +36,10 @@ Proved (no `sorry`):
   flags), `setFlags_padding_dirty` (`col + n > ncols` sets padding bits, which breaks the
   documented `ncols`-bit contract; nothing reads them). Neither is reachable from in-tree
   callers.
+
+- `initByte32_eq`, `init32_overflow`: with `Int32` arithmetic, byte `i` of `init_null_bits`
+  equals the `Nat` model when `cols <= INT_MAX - 7`; at `cols = INT_MAX` the last byte
+  is `0xFF` instead of `0xFE` (undefined behavior in C, wraparound modelled).
 
 The `bv_decide` proofs rely on its native-evaluation axioms, not only on the kernel.
 
@@ -289,6 +294,72 @@ theorem setFlags_padding_clean (z : Nat → UInt8) (flags : List UInt8) (col n :
   simp only [decide_eq_false_iff_not]
   omega
 
+/-! ### `Rast__init_null_bits` with 32-bit `int` arithmetic
+
+C `int` overflow is undefined behavior. This models what a wrapping implementation (for
+example gcc without optimisation, or `-fwrapv`) does: two's complement wraparound, as
+`Int32` does. Optimising compilers may do something else. Only the last byte differs
+from the `Nat` model, and only for `cols` in `(INT_MAX - 7, INT_MAX]` with
+`cols % 8 != 0`. -/
+
+def sizeC32 (cols : Int32) : Int32 := cols / 8 + (if cols % 8 != 0 then 1 else 0)
+
+/-- Byte `i` of `Rast__init_null_bits`: `(i + 1) * 8` wraps. -/
+def initByte32 (cols i : Int32) : UInt8 :=
+  if (i + 1) * 8 ≤ cols then 255
+  else ((255 : UInt32) <<< (UInt32.ofBitVec (((i + 1) * 8 - cols).toBitVec))).toUInt8
+
+theorem toInt_one : (1 : Int32).toInt = 1 := by decide
+theorem toInt_eight : (8 : Int32).toInt = 8 := by decide
+
+theorem bmod_small (x : Int) (h1 : -2147483648 ≤ x) (h2 : x < 2147483648) :
+    x.bmod (2 ^ 32) = x := by
+  simp only [Int.bmod]; split <;> omega
+
+theorem succ8_toInt (cols i : Int32) (hc : cols.toInt ≤ 2147483640) (hi0 : 0 ≤ i.toInt)
+    (hi : 8 * i.toInt < cols.toInt) : ((i + 1) * 8).toInt = (i.toInt + 1) * 8 := by
+  rw [Int32.toInt_mul, Int32.toInt_add, toInt_one, toInt_eight]
+  have := Int32.toInt_le i
+  have := Int32.le_toInt i
+  rw [bmod_small (i.toInt + 1) (by omega) (by simp [Int32.maxValue] at *; omega)]
+  apply bmod_small <;> omega
+
+
+theorem initByte32_eq (cols i : Int32) (hc : 0 < cols.toInt) (hc2 : cols.toInt ≤ 2147483640)
+    (hi0 : 0 ≤ i.toInt) (hi : 8 * i.toInt < cols.toInt) :
+    initByte32 cols i =
+      if (i.toInt.toNat + 1) * 8 ≤ cols.toInt.toNat then 255
+      else (255 : UInt8) <<< (((i.toInt.toNat + 1) * 8 - cols.toInt.toNat).toUInt8) := by
+  have hm := succ8_toInt cols i hc2 hi0 hi
+  unfold initByte32
+  by_cases h : (i + 1) * 8 ≤ cols
+  · have : (i.toInt.toNat + 1) * 8 ≤ cols.toInt.toNat := by
+      have := Int32.le_iff_toInt_le.mp h
+      omega
+    simp only [h, this, ↓reduceIte]
+  · have h' : ¬ (i.toInt.toNat + 1) * 8 ≤ cols.toInt.toNat := by
+      intro hh; apply h; rw [Int32.le_iff_toInt_le, hm]; omega
+    simp only [h, h', ite_false]
+    have hd : ((i + 1) * 8 - cols).toInt = (i.toInt + 1) * 8 - cols.toInt := by
+      rw [Int32.toInt_sub, hm]
+      apply bmod_small <;> omega
+    have hr : 1 ≤ (i.toInt + 1) * 8 - cols.toInt ∧ (i.toInt + 1) * 8 - cols.toInt ≤ 7 := by
+      have := Int32.le_iff_toInt_le (x := (i + 1) * 8) (y := cols)
+      constructor <;> omega
+    generalize hdd : (i + 1) * 8 - cols = d at *
+    have hk : d.toInt = 1 ∨ d.toInt = 2 ∨ d.toInt = 3 ∨ d.toInt = 4 ∨ d.toInt = 5 ∨
+        d.toInt = 6 ∨ d.toInt = 7 := by omega
+    have hn : ((i.toInt.toNat + 1) * 8 - cols.toInt.toNat) = d.toInt.toNat := by omega
+    have e2 : d = Int32.ofInt d.toInt := (Int32.ofInt_toInt d).symm
+    rw [hn]
+    rcases hk with h | h | h | h | h | h | h <;> (rw [h] at e2; rw [h, e2]; decide)
+
+/-- At `cols = INT_MAX` the last byte is `0xFF` under wraparound; the intended value is `0xFE`
+(`(i + 1) * 8 = 2^31` wraps to `-2^31`, so the test `(i + 1) * 8 <= cols` wrongly holds). -/
+theorem init32_overflow :
+    initByte32 2147483647 (sizeC32 2147483647 - 1) = 0xFF ∧
+    (255 : UInt8) <<< ((268435456 * 8 - 2147483647 : Nat).toUInt8) = 0xFE := by decide
+
 /-! ### Bugs -/
 
 /-- Bug 1: `convert01` does not normalise. `[0, 2, 1]` packs to `0xA0`, which unpacks as
@@ -333,6 +404,10 @@ def runCase (ws : List String) : String :=
     match initBitsC c.toInt! with
     | none => "FATAL"
     | some l => hexs l
+  | "J" :: c :: _ =>
+    let cols : Int32 := Int32.ofInt c.toInt!
+    let sz := sizeC32 cols
+    toString sz ++ " " ++ hexs [initByte32 cols (sz - 2), initByte32 cols (sz - 1)]
   | "S" :: ncols :: col :: n :: rest =>
     let ncols := ncols.toInt!
     let col := col.toInt!

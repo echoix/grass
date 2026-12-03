@@ -3,3 +3,7 @@ c_out.txt
 lean_out.txt
 harness
 repro
+harness_wrap
+harness_o2
+j_*.txt
+neg.txt

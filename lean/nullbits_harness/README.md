@@ -13,6 +13,19 @@ model. `lean --run lean/NullBits.lean < cases.txt` runs the Lean model on the sa
 
 Result: 4 seeds x 40000 cases (about 2000 fatal-error cases each), C == Python == Lean, no sanitizer reports.
 
+## Large `cols` (Int32 model)
+
+`J cols` runs the real `Rast__init_null_bits` and prints the size and the last two bytes.
+It overflows `int` for `cols > INT_MAX - 7`, so build it without the UB sanitizer:
+
+    gcc -O0 -fwrapv -o harness_wrap harness.c
+    (cd .. && lean --run NullBits.lean < nullbits_harness/j_cases.txt) | cmp - <(./harness_wrap < j_cases.txt)
+
+C under `-fwrapv` and the Lean `Int32` model agree on 341 cases near `INT_MAX`; gcc -O2 gave
+the same output. Result: for `cols` in `INT_MAX - 6 .. INT_MAX` with `cols % 8 != 0` the
+last byte is `0xFF`, so padding bits are set (for `cols = INT_MAX`, `0xFF` instead of `0xFE`).
+This is undefined behavior in C, so other compilers may differ.
+
 ## Findings
 
 Independent review conclusion: no bug is reachable from in-tree callers; no C change made.
@@ -27,7 +40,7 @@ Independent review conclusion: no bug is reachable from in-tree callers; no C ch
    read `zero_ones` past `n` (all indices are `< n`); the suspected over-read was not
    confirmed, but the caller's array must hold `n` values, not `ncols - col`.
    It has no callers and no header declaration; `Rast__convert_flags_01` has no callers either.
-3. `Rast__null_bitstream_size` overflows `int` for `cols >= INT_MAX - 6` (undefined
+3. `Rast__null_bitstream_size` overflowed (fixed in `lib/raster/alloc_cell.c`; the harness uses the fixed form) `int` for `cols >= INT_MAX - 6` (undefined
    behaviour). Not realistic: other row-buffer arithmetic overflows far earlier. An
    overflow-safe form would be `cols / 8 + (cols % 8 != 0)`. Its message also says
    "negative" for `cols == 0`. Not modelled in Lean.

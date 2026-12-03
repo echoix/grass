@@ -48,6 +48,18 @@ int main(void)
             printf("\n");
             free(z); free(z2); free(f);
         }
+        else if (t[0] == 'J') {
+            /* Large cols: print the size and the last two bytes only. Signed
+             * overflow is undefined behavior, so build this without the
+             * undefined-behavior sanitizer and with -fwrapv (see README.md). */
+            int cols;
+            scanf("%d", &cols);
+            int sz = Rast__null_bitstream_size(cols);
+            unsigned char *f = malloc(sz);
+            Rast__init_null_bits(f, cols);
+            printf("%d %02x%02x\n", sz, f[sz - 2], f[sz - 1]);
+            free(f);
+        }
         else if (t[0] == 'I') {
             int cols;
             scanf("%d", &cols);
