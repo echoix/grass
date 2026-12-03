@@ -28,7 +28,7 @@ This is undefined behavior in C, so other compilers may differ.
 
 ## Findings
 
-Independent review conclusion: no bug is reachable from in-tree callers; no C change made.
+Independent review conclusion: no bug is reachable from in-tree callers. The only C change is the overflow-safe `Rast__null_bitstream_size` (finding 3).
 
 1. Packers do not normalise. `Rast__convert_01_flags` and `G__set_flags_from_01_random`
    OR `(unsigned char)zero_ones[i] << k`; `{0,2,1}` packs to `0xA0` and reads back as
