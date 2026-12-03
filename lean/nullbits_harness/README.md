@@ -1,0 +1,26 @@
+# NullBits differential-test harness
+
+`extracted.inc` holds verbatim copies of the functions from `lib/raster/null_val.c`.
+`harness.c` stubs `G_fatal_error` and the size helper and reads cases from stdin.
+`fuzz.py` generates random cases (including non-0/1 bytes, negative or out-of-range
+`col`, `n` past `ncols`, `cols <= 0`) and compares the C output with a Python
+model. `lean --run lean/NullBits.lean < cases.txt` runs the Lean model on the same cases.
+
+    gcc -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -o harness harness.c
+    python3 fuzz.py 1        # writes cases.txt and c_out.txt
+    (cd .. && lean --run NullBits.lean < nullbits_harness/cases.txt) | cmp - c_out.txt
+
+Result: 3 seeds x 40000 cases, C == Python == Lean, no sanitizer reports.
+
+## Findings
+
+1. Packers do not normalise. `Rast__convert_01_flags` and `G__set_flags_from_01_random`
+   OR `(unsigned char)zero_ones[i] << k`; `{0,2,1}` packs to `0xA0` and reads back as
+   `{1,0,1}`. `Rast__convert_flags_01` does normalise. Reproducer: `repro.c`.
+   Caller check: the only caller of `Rast__convert_01_flags` is `put_null_value_row`
+   (`lib/raster/put_row.c`), whose buffer is zeroed and set only to the literal `1`.
+   So the bug is latent, not reachable in the tree.
+2. `G__set_flags_from_01_random` with `col + n > ncols` sets padding bits. It does not
+   read `zero_ones` past `n` (all indices are `< n`); the suspected over-read was not
+   confirmed, but the caller's array must hold `n` values, not `ncols - col`.
+   It has no callers and no header declaration; `Rast__convert_flags_01` has no callers either.
