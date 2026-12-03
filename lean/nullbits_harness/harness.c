@@ -22,7 +22,7 @@ static int Rast__null_bitstream_size(int cols)
 {
     if (cols <= 0)
         G_fatal_error(_("Rast__null_bitstream_size: cols (%d) is negative"), cols);
-    return (cols + 7) / 8;
+    return cols / 8 + (cols % 8 != 0);
 }
 
 void Rast__convert_01_flags(const char *, unsigned char *, int);

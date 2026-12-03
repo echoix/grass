@@ -3,7 +3,7 @@
 
 #define G_fatal_error(...) (void)0
 #define _(x) x
-static int Rast__null_bitstream_size(int cols) { return (cols + 7) / 8; }
+static int Rast__null_bitstream_size(int cols) { return cols / 8 + (cols % 8 != 0); }
 void Rast__convert_01_flags(const char *, unsigned char *, int);
 #include "extracted.inc"
 
