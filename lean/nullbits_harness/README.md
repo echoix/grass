@@ -3,14 +3,15 @@
 `extracted.inc` holds verbatim copies of the functions from `lib/raster/null_val.c`.
 `harness.c` stubs `G_fatal_error` and the size helper and reads cases from stdin.
 `fuzz.py` generates random cases (including non-0/1 bytes, negative or out-of-range
-`col`, `n` past `ncols`; `cols <= 0` only for `I` cases; `n` is never negative) and compares the C output with a Python
+`col`, `n` past `ncols`, negative `n`, and `n`/`ncols`/`cols` <= 0, which the C reports as a
+fatal error) and compares the C output with a Python
 model. `lean --run lean/NullBits.lean < cases.txt` runs the Lean model on the same cases.
 
     gcc -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -o harness harness.c
     python3 fuzz.py 1        # writes cases.txt and c_out.txt
     (cd .. && lean --run NullBits.lean < nullbits_harness/cases.txt) | cmp - c_out.txt
 
-Result: 3 seeds x 40000 cases, C == Python == Lean, no sanitizer reports.
+Result: 4 seeds x 40000 cases (about 2000 fatal-error cases each), C == Python == Lean, no sanitizer reports.
 
 ## Findings
 

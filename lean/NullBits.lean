@@ -16,11 +16,14 @@ Modelling choices:
 - Every packer is `assemble g`: byte `i` is the OR of `g (8i+j) <<< (7-j)`. Packers differ
   only in the contribution `g c` of bit `c`. Faithfully, no `!= 0` normalisation happens,
   which is why a value other than 0 or 1 spreads over the neighbouring bits.
-- `G_fatal_error` in `Rast__null_bitstream_size` (`cols <= 0`) is not modelled by `size`,
-  `convert01` or `setFlags`; callers are assumed to pass `n > 0`, `ncols > 0`.
-  `initBitsC` models it for `init`.
-- `col`, `n` are `Int` as in C (`int`), but no `int` overflow is modelled anywhere
-  (`size`, bit counters, `(i + 1) * 8`); everything else is `Nat`.
+- `G_fatal_error` in `Rast__null_bitstream_size` (`cols <= 0`) is modelled by the `...C`
+  wrappers (`convert01C`, `initBitsC`, `setFlagsC`), which return `none`. The core
+  functions (`convert01`, `initBits`, `setFlags`) take `Nat` sizes and assume `> 0`.
+- `size` is `(n + 7) / 8` on `Nat`; `sizeC_eq` shows the overflow-safe form now in C is equal.
+  `col`, `n` are `Int` as in C (`int`). Other values are `Nat`: no `int` overflow is
+  modelled. `counters_fit` states the range where the C loop counters do not overflow
+  (`n + 7 <= INT_MAX`); proofs hold as stated for all `Nat`, so for `n` above that range
+  they describe the mathematical intent, not the C behavior.
 
 Proved (no `sorry`):
 - `roundtrip`: `flagsTo01 (convert01 z n) = z` for `z` in {0,1}^n.
@@ -41,7 +44,22 @@ Model check: the `main` below was run against the C functions extracted verbatim
 
 namespace NullBits
 
+/-- `Rast__null_bitstream_size` for `cols > 0`, as written in the C code (overflow-safe). -/
+def sizeC (n : Nat) : Nat := n / 8 + (if n % 8 ≠ 0 then 1 else 0)
+
+/-- The size used by the model: `(n + 7) / 8`. -/
 def size (n : Nat) : Nat := (n + 7) / 8
+
+theorem sizeC_eq (n : Nat) : sizeC n = size n := by unfold sizeC size; split <;> omega
+
+/-- `INT_MAX`. -/
+def intMax : Nat := 2 ^ 31 - 1
+
+/-- Every counter of the loops (`count`, `(i + 1) * 8`) stays at most `8 * size n <= n + 7`,
+so no `int` overflows when `n + 7 <= INT_MAX`. For `n` in `(INT_MAX - 7, INT_MAX]` the C
+loops overflow `int` (undefined behavior); the proofs below do not cover that range. -/
+theorem counters_fit (n : Nat) (h : n + 7 ≤ intMax) : 8 * size n ≤ intMax := by
+  unfold size intMax at *; omega
 
 /-- Byte `i` of a stream where bit `c` contributes `g c`, shifted to bit position `7 - c % 8`. -/
 def assemble (g : Nat → UInt8) (i : Nat) : UInt8 :=
@@ -73,6 +91,10 @@ def initBits (cols : Nat) : List UInt8 :=
 def initBitsC (cols : Int) : Option (List UInt8) :=
   if cols ≤ 0 then none else some (initBits cols.toNat)
 
+/-- `Rast__convert_01_flags`, including the fatal error for `n <= 0`. -/
+def convert01C (z : Nat → UInt8) (n : Int) : Option (List UInt8) :=
+  if n ≤ 0 then none else some (convert01 z n.toNat)
+
 /-- Contribution of bit `c` in `G__set_flags_from_01_random`. -/
 def contrib (z : Nat → UInt8) (flags : List UInt8) (col n : Int) (ncols : Nat) (c : Nat) :
     UInt8 :=
@@ -85,6 +107,13 @@ def setFlags (z : Nat → UInt8) (flags : List UInt8) (col n : Int) (ncols : Nat
     Nat × List UInt8 :=
   if col = 0 ∧ n = ncols then (0, convert01 z ncols)
   else (1, (List.range (size ncols)).map (assemble (contrib z flags col n ncols)))
+
+/-- `G__set_flags_from_01_random`, including the fatal error for `ncols <= 0`: the early
+branch calls `Rast__convert_01_flags` with `n = ncols`, the other calls
+`Rast__null_bitstream_size ncols`, so both are fatal. -/
+def setFlagsC (z : Nat → UInt8) (flags : List UInt8) (col n ncols : Int) :
+    Option (Nat × List UInt8) :=
+  if ncols ≤ 0 then none else some (setFlags z flags col n ncols.toNat)
 
 /-! ### Bit-level lemmas -/
 
@@ -293,25 +322,28 @@ def toByte (i : Int) : UInt8 := UInt8.ofNat (i % 256).toNat
 def runCase (ws : List String) : String :=
   match ws with
   | "P" :: n :: rest =>
-    let n := n.toNat!
+    let n := n.toInt!
     let zs := (rest.map fun s => toByte s.toInt!).toArray
     let z := fun c => zs.getD c 0
-    let f := convert01 z n
-    hexs f ++ " " ++ String.join ((List.range n).map fun c => toString (flagsTo01 f c))
+    match convert01C z n with
+    | none => "FATAL"
+    | some f =>
+      hexs f ++ " " ++ String.join ((List.range n.toNat).map fun c => toString (flagsTo01 f c))
   | "I" :: c :: _ =>
     match initBitsC c.toInt! with
     | none => "FATAL"
     | some l => hexs l
   | "S" :: ncols :: col :: n :: rest =>
-    let ncols := ncols.toNat!
+    let ncols := ncols.toInt!
     let col := col.toInt!
     let n := n.toInt!
-    let sz := size ncols
+    let sz := size ncols.toNat
     let fs := (rest.take sz).map fun s => (s.toList.foldl (fun (a : Nat) (ch : Char) =>
       a * 16 + (if ch.isDigit then ch.toNat - 48 else ch.toNat - 87)) 0).toUInt8
     let zs := ((rest.drop sz).map fun s => toByte s.toInt!).toArray
-    let (r, o) := setFlags (fun c => zs.getD c 0) fs col n ncols
-    toString r ++ " " ++ hexs o
+    match setFlagsC (fun c => zs.getD c 0) fs col n ncols with
+    | none => "FATAL"
+    | some (r, o) => toString r ++ " " ++ hexs o
   | _ => "BAD"
 
 partial def loop (h : IO.FS.Stream) : IO Unit := do

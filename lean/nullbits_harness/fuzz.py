@@ -44,15 +44,24 @@ cases, exp = [], []
 for _ in range(40000):
     t = random.choice('PIS')
     if t == 'P':
-        n = random.randint(1, 40)
-        z = [byte() for _ in range(n)]
+        n = random.randint(1, 40) if random.random() < .95 else random.randint(-2, 0)
+        z = [byte() for _ in range(max(n, 0))]
         cases.append('P %d %s' % (n, ' '.join(map(str, z))))
-        f = pack(z, n); exp.append('%s %s' % (hexs(f), ''.join(map(str, unpack(f, n)))))
+        if n <= 0: exp.append('FATAL')
+        else:
+            f = pack(z, n); exp.append('%s %s' % (hexs(f), ''.join(map(str, unpack(f, n)))))
     elif t == 'I':
         c = random.randint(-1, 40)
         cases.append('I %d' % c); exp.append('FATAL' if c <= 0 else hexs(init(c)))
     else:
-        ncols = random.randint(1, 40)
+        ncols = random.randint(1, 40) if random.random() < .95 else random.randint(-2, 0)
+        if ncols <= 0:
+            col, n = random.randint(-2, 2), random.randint(-2, 2) if random.random() < .5 else ncols
+            if random.random() < .3: col, n = 0, ncols
+            z = [byte() for _ in range(max(n, 0))]
+            cases.append('S %d %d %d %s' % (ncols, col, n, ' '.join(map(str, z))))
+            exp.append('FATAL')
+            continue
         col = random.randint(-2, ncols + 2) if random.random() < .3 else random.randint(0, ncols - 1)
         n = random.randint(0, max(0, ncols - col) + (3 if random.random() < .3 else 0)) if random.random() < .9 else ncols
         if random.random() < .15: col, n = 0, ncols

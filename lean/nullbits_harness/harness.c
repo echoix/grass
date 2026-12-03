@@ -62,7 +62,7 @@ int main(void)
         else {
             int ncols, col, n;
             scanf("%d %d %d", &ncols, &col, &n);
-            int sz = Rast__null_bitstream_size(ncols);
+            int sz = ncols > 0 ? Rast__null_bitstream_size(ncols) : 0;
             unsigned char *f = malloc(sz);
             char *z = malloc(n > 0 ? n : 1);
             for (int i = 0; i < sz; i++) { int b; scanf("%x", &b); f[i] = (unsigned char)b; }
