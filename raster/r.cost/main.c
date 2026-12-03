@@ -617,10 +617,13 @@ int main(int argc, char *argv[])
             }
             if (!Vect_point_in_box(Points->x[0], Points->y[0], 0, &box))
                 continue;
-            npoints++;
 
             col = (int)Rast_easting_to_col(Points->x[0], &window);
             row = (int)Rast_northing_to_row(Points->y[0], &window);
+            /* The box includes its south and east edges, which are not cells */
+            if (row >= window.rows || col >= window.cols)
+                continue;
+            npoints++;
 
             next_start_pt =
                 (struct start_pt *)(G_malloc(sizeof(struct start_pt)));
@@ -684,6 +687,9 @@ int main(int argc, char *argv[])
 
             col = (int)Rast_easting_to_col(Points->x[0], &window);
             row = (int)Rast_northing_to_row(Points->y[0], &window);
+            /* The box includes its south and east edges, which are not cells */
+            if (row >= window.rows || col >= window.cols)
+                continue;
 
             add_stop_pnt(row, col);
         }
@@ -1456,6 +1462,12 @@ struct start_pt *process_start_coords(char **answers,
 
         row = (window.north - north) / window.ns_res;
         col = (east - window.west) / window.ew_res;
+        /* The window includes its south and east edges, which are not cells */
+        if (row >= window.rows || col >= window.cols) {
+            G_warning(_("Warning, ignoring point outside window: %g, %g"), east,
+                      north);
+            continue;
+        }
 
         new_start_pt = (struct start_pt *)(G_malloc(sizeof(struct start_pt)));
 
@@ -1492,6 +1504,12 @@ int process_stop_coords(char **answers)
 
         row = (window.north - north) / window.ns_res;
         col = (east - window.west) / window.ew_res;
+        /* The window includes its south and east edges, which are not cells */
+        if (row >= window.rows || col >= window.cols) {
+            G_warning(_("Warning, ignoring point outside window: %g, %g"), east,
+                      north);
+            continue;
+        }
 
         add_stop_pnt(row, col);
     }
