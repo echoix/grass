@@ -35,7 +35,7 @@ int main(void)
         if (t[0] == 'P') {
             int n;
             scanf("%d", &n);
-            int sz = n > 0 ? (n + 7) / 8 : 1;
+            int sz = n > 0 ? Rast__null_bitstream_size(n) : 1;
             char *z = malloc(n > 0 ? n : 1), *z2 = malloc(n > 0 ? n : 1);
             unsigned char *f = malloc(sz);
             for (int i = 0; i < n; i++) { int b; scanf("%d", &b); z[i] = (char)b; }
@@ -51,7 +51,7 @@ int main(void)
         else if (t[0] == 'I') {
             int cols;
             scanf("%d", &cols);
-            int sz = cols > 0 ? (cols + 7) / 8 : 1;
+            int sz = cols > 0 ? Rast__null_bitstream_size(cols) : 1;
             unsigned char *f = malloc(sz);
             if (setjmp(jb)) { puts("FATAL"); free(f); continue; }
             Rast__init_null_bits(f, cols);
@@ -62,7 +62,7 @@ int main(void)
         else {
             int ncols, col, n;
             scanf("%d %d %d", &ncols, &col, &n);
-            int sz = (ncols + 7) / 8;
+            int sz = Rast__null_bitstream_size(ncols);
             unsigned char *f = malloc(sz);
             char *z = malloc(n > 0 ? n : 1);
             for (int i = 0; i < sz; i++) { int b; scanf("%x", &b); f[i] = (unsigned char)b; }
