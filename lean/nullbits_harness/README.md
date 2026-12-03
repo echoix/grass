@@ -3,7 +3,7 @@
 `extracted.inc` holds verbatim copies of the functions from `lib/raster/null_val.c`.
 `harness.c` stubs `G_fatal_error` and the size helper and reads cases from stdin.
 `fuzz.py` generates random cases (including non-0/1 bytes, negative or out-of-range
-`col`, `n` past `ncols`, `cols <= 0`) and compares the C output with a Python
+`col`, `n` past `ncols`; `cols <= 0` only for `I` cases; `n` is never negative) and compares the C output with a Python
 model. `lean --run lean/NullBits.lean < cases.txt` runs the Lean model on the same cases.
 
     gcc -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -o harness harness.c
@@ -13,6 +13,8 @@ model. `lean --run lean/NullBits.lean < cases.txt` runs the Lean model on the sa
 Result: 3 seeds x 40000 cases, C == Python == Lean, no sanitizer reports.
 
 ## Findings
+
+Independent review conclusion: no bug is reachable from in-tree callers; no C change made.
 
 1. Packers do not normalise. `Rast__convert_01_flags` and `G__set_flags_from_01_random`
    OR `(unsigned char)zero_ones[i] << k`; `{0,2,1}` packs to `0xA0` and reads back as
@@ -24,3 +26,9 @@ Result: 3 seeds x 40000 cases, C == Python == Lean, no sanitizer reports.
    read `zero_ones` past `n` (all indices are `< n`); the suspected over-read was not
    confirmed, but the caller's array must hold `n` values, not `ncols - col`.
    It has no callers and no header declaration; `Rast__convert_flags_01` has no callers either.
+3. `Rast__null_bitstream_size` overflows `int` for `cols >= INT_MAX - 6` (undefined
+   behaviour). Not realistic: other row-buffer arithmetic overflows far earlier. An
+   overflow-safe form would be `cols / 8 + (cols % 8 != 0)`. Its message also says
+   "negative" for `cols == 0`. Not modelled in Lean.
+4. The comment "otherwise keep this bit the same as it was" in
+   `G__set_flags_from_01_random` is wrong for padding bits: they are cleared.

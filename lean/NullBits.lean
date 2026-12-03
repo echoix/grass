@@ -16,18 +16,24 @@ Modelling choices:
 - Every packer is `assemble g`: byte `i` is the OR of `g (8i+j) <<< (7-j)`. Packers differ
   only in the contribution `g c` of bit `c`. Faithfully, no `!= 0` normalisation happens,
   which is why a value other than 0 or 1 spreads over the neighbouring bits.
-- `G_fatal_error` in `Rast__null_bitstream_size` (`cols <= 0`) is not modelled by
-  `size`; callers are assumed to pass `n > 0`. `initBitsC` models it for `init`.
-- `col`, `n` are `Int` as in C (`int`); no overflow is modelled.
+- `G_fatal_error` in `Rast__null_bitstream_size` (`cols <= 0`) is not modelled by `size`,
+  `convert01` or `setFlags`; callers are assumed to pass `n > 0`, `ncols > 0`.
+  `initBitsC` models it for `init`.
+- `col`, `n` are `Int` as in C (`int`), but no `int` overflow is modelled anywhere
+  (`size`, bit counters, `(i + 1) * 8`); everything else is `Nat`.
 
 Proved (no `sorry`):
 - `roundtrip`: `flagsTo01 (convert01 z n) = z` for `z` in {0,1}^n.
 - `init_eq`: `initBits cols = convert01 (all ones) cols`.
-- `setFlags_inside`/`setFlags_outside`/`setFlags_padding`: the bits changed by
-  `G__set_flags_from_01_random` are exactly `col .. col+n-1` (for 0/1 input), and padding
-  bits are `0` iff the range stays inside `ncols`.
-- Bugs, as concrete theorems: `pack_non01` (a value other than 0/1 corrupts other flags),
-  `setFlags_padding_dirty` (`col + n > ncols` sets padding bits).
+- `setFlags_bit`: for 0/1 input the bits of `G__set_flags_from_01_random` inside `ncols`
+  that change are exactly `col .. col+n-1`. `setFlags_padding` gives each padding bit
+  exactly; `setFlags_padding_clean`: padding stays 0 if `col + n <= ncols`.
+- Findings, as concrete theorems: `pack_non01` (a value other than 0/1 corrupts other
+  flags), `setFlags_padding_dirty` (`col + n > ncols` sets padding bits, which breaks the
+  documented `ncols`-bit contract; nothing reads them). Neither is reachable from in-tree
+  callers.
+
+The `bv_decide` proofs rely on its native-evaluation axioms, not only on the kernel.
 
 Model check: the `main` below was run against the C functions extracted verbatim into
 `lean/nullbits_harness` (ASan/UBSan) on random cases, see `lean/nullbits_harness/README.md`.
@@ -299,7 +305,7 @@ def runCase (ws : List String) : String :=
   | "S" :: ncols :: col :: n :: rest =>
     let ncols := ncols.toNat!
     let col := col.toInt!
-    let n := n.toNat!
+    let n := n.toInt!
     let sz := size ncols
     let fs := (rest.take sz).map fun s => (s.toList.foldl (fun (a : Nat) (ch : Char) =>
       a * 16 + (if ch.isDigit then ch.toNat - 48 else ch.toNat - 87)) 0).toUInt8
