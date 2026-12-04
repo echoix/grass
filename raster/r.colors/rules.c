@@ -175,9 +175,9 @@ static int read_rule(void *closure, DCELL min, DCELL max, DCELL *val, int *r,
             fprintf(stderr, " n%% color\n");
             fprintf(stderr, " nv color\n");
             fprintf(stderr, " default color\n");
-            fprintf(stderr, "%s\n",
-                    _("color can be an R:G:B triplet, e.g.: 0:127:255, or one "
-                      "of:"));
+            fprintf(stderr,
+                    _("color can be an R:G:B triplet, e.g.: %s, or one of:\n"),
+                    "0:127:255");
             show_colors(stderr);
 
             continue;

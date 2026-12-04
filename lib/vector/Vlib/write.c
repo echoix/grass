@@ -28,8 +28,8 @@ static off_t write_dummy(struct Map_info *Map G_UNUSED, int type G_UNUSED,
                          const struct line_pnts *points G_UNUSED,
                          const struct line_cats *cats G_UNUSED)
 {
-    G_warning(_("%s(): Not supported for this format/level"),
-              "Vect_write_line");
+    G_warning(_("%s: Not supported for this format/level"),
+              "Vect_write_line()");
     return -1;
 }
 
@@ -38,23 +38,23 @@ static off_t rewrite_dummy(struct Map_info *Map G_UNUSED, off_t line G_UNUSED,
                            const struct line_pnts *points G_UNUSED,
                            const struct line_cats *cats G_UNUSED)
 {
-    G_warning(_("%s(): Not supported for this format/level"),
-              "Vect_rewrite_line");
+    G_warning(_("%s: Not supported for this format/level"),
+              "Vect_rewrite_line()");
     return -1;
 }
 
 static int delete_dummy(struct Map_info *Map G_UNUSED, off_t line G_UNUSED)
 {
-    G_warning(_("%s(): Not supported for this format/level"),
-              "Vect_delete_line");
+    G_warning(_("%s: Not supported for this format/level"),
+              "Vect_delete_line()");
     return -1;
 }
 
 static int restore_dummy(struct Map_info *Map G_UNUSED, off_t offset G_UNUSED,
                          off_t line G_UNUSED)
 {
-    G_warning(_("%s(): Not supported for this format/level"),
-              "Vect_restore_line");
+    G_warning(_("%s: Not supported for this format/level"),
+              "Vect_restore_line()");
     return -1;
 }
 

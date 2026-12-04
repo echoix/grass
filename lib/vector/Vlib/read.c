@@ -21,8 +21,8 @@ static int read_dummy(struct Map_info *Map G_UNUSED,
                       struct line_pnts *line_p G_UNUSED,
                       struct line_cats *line_c G_UNUSED)
 {
-    G_warning(_("%s(): Not supported for this format/level"),
-              "Vect_read_line");
+    G_warning(_("%s: Not supported for this format/level"),
+              "Vect_read_line()");
     return -1;
 }
 
