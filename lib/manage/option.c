@@ -19,11 +19,13 @@
    \brief Define option for parser
 
    \param n element id
+   \param desc_fmt translated description with %s for the element name
+   \param multiple allow multiple answers
 
    \return pointer to Option structure
    \return NULL on error
  */
-struct Option *M_define_option(int n, const char *desc, int multiple)
+struct Option *M_define_option(int n, const char *desc_fmt, int multiple)
 {
     char *str;
     struct Option *p;
@@ -42,7 +44,7 @@ struct Option *M_define_option(int n, const char *desc, int multiple)
     p->multiple = multiple;
     G_asprintf(&str, "old,%s,%s", list[n].mainelem, list[n].maindesc);
     p->gisprompt = str;
-    G_asprintf(&str, _("%s to be %s"), list[n].text, desc);
+    G_asprintf(&str, desc_fmt, list[n].text);
     p->description = str;
     if (strcmp(p->key, "raster") == 0 || strcmp(p->key, "raster_3d") == 0)
         p->guisection = _("Raster");

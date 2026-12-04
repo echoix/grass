@@ -14,11 +14,10 @@ int get_target(char *group)
     int stat;
 
     if (group && *group) {
-        if (!I_get_target(group, location, mapset)) {
-            snprintf(buf, sizeof(buf),
-                     _("Target information for group <%s> missing"), group);
-            goto error;
-        }
+        if (!I_get_target(group, location, mapset))
+            G_fatal_error(_("Target information for group <%s> missing\n"
+                            "Please run i.target for group %s"),
+                          group, group);
     }
     else {
         snprintf(location, sizeof(location), "%s", G_location());
@@ -26,11 +25,10 @@ int get_target(char *group)
     }
 
     snprintf(buf, sizeof(buf), "%s/%s", G_gisdbase(), location);
-    if (access(buf, 0) != 0) {
-        snprintf(buf, sizeof(buf), _("Target project <%s> not found"),
-                 location);
-        goto error;
-    }
+    if (access(buf, 0) != 0)
+        G_fatal_error(_("Target project <%s> not found\n"
+                        "Please run i.target for group %s"),
+                      location, group);
     select_target_env();
     G_setenv_nogisrc("LOCATION_NAME", location);
     stat = G_mapset_permissions(mapset);
@@ -39,12 +37,12 @@ int get_target(char *group)
         select_current_env();
         return 1;
     }
-    snprintf(buf, sizeof(buf), _("Mapset <%s> in target project <%s> - "),
-             mapset, location);
-    strcat(buf, stat == 0 ? _("permission denied") : _("not found"));
-error:
-    strcat(buf, _("Please run i.target for group."));
-    strcat(buf, group);
-    G_fatal_error("%s", buf);
+    if (stat == 0)
+        G_fatal_error(_("Mapset <%s> in target project <%s> - permission "
+                        "denied\nPlease run i.target for group %s"),
+                      mapset, location, group);
+    G_fatal_error(_("Mapset <%s> in target project <%s> - not found\n"
+                    "Please run i.target for group %s"),
+                  mapset, location, group);
     return 1; /* never reached */
 }

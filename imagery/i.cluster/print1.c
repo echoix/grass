@@ -8,8 +8,10 @@ int print_band_means(FILE *fd, struct Cluster *C)
     int band;
 
     fprintf(fd, "%s", HOST_NEWLINE);
-    fprintf(fd, _("means and standard deviations for %d band%s%s%s"), C->nbands,
-            C->nbands == 1 ? "" : "s", HOST_NEWLINE, HOST_NEWLINE);
+    fprintf(fd,
+            n_("means and standard deviations for %d band%s%s",
+               "means and standard deviations for %d bands%s%s", C->nbands),
+            C->nbands, HOST_NEWLINE, HOST_NEWLINE);
     fprintf(fd, _(" means  "));
     for (band = 0; band < C->nbands; band++)
         fprintf(fd, " %g", C->band_sum[band] / C->npoints);

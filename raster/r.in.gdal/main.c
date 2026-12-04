@@ -1092,7 +1092,6 @@ static void SetupReprojector(const char *pszSrcWKT, const char *pszDstLoc,
 {
     struct Cell_head cellhd;
     struct Key_Value *proj_info = NULL, *proj_units = NULL;
-    char errbuf[1024];
     int permissions;
     char target_mapset[GMAPSET_MAX];
     struct Key_Value *out_proj_info, /* projection information of    */
@@ -1133,12 +1132,12 @@ static void SetupReprojector(const char *pszSrcWKT, const char *pszDstLoc,
     }
     else { /* can't access target mapset */
         /* access to mapset PERMANENT in target location is not required */
-        snprintf(errbuf, sizeof(errbuf),
-                 _("Mapset <%s> in target project <%s> - "), target_mapset,
-                 pszDstLoc);
-        strcat(errbuf,
-               permissions == 0 ? _("permission denied") : _("not found"));
-        G_fatal_error("%s", errbuf);
+        if (permissions == 0)
+            G_fatal_error(_("Mapset <%s> in target project <%s> - permission "
+                            "denied"),
+                          target_mapset, pszDstLoc);
+        G_fatal_error(_("Mapset <%s> in target project <%s> - not found"),
+                      target_mapset, pszDstLoc);
     } /* permission check */
 
     /* And switch back to original location */

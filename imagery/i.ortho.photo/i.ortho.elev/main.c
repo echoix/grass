@@ -227,10 +227,15 @@ int main(int argc, char *argv[])
               "elevation map [%s]"),
             group, G_location(), G_mapset(), elev_opt->answer);
     }
+    else if (stat == 0) {
+        G_fatal_error(_("Mapset [%s] in target project (location) [%s] - "
+                        "permission denied"),
+                      mapset, location);
+    }
     else {
-        G_fatal_error(_("Mapset [%s] in target project (location) [%s] - %s "),
-                      mapset, location,
-                      stat == 0 ? _("permission denied\n") : _("not found\n"));
+        G_fatal_error(_("Mapset [%s] in target project (location) [%s] - "
+                        "not found"),
+                      mapset, location);
     }
 
     return (EXIT_SUCCESS);

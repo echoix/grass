@@ -272,10 +272,9 @@ int main(int argc, char *argv[])
                 G_fatal_error(_("Extension <%s> is illegal"), extension);
 
             if (G_find_raster2(result, G_mapset())) {
-                G_warning(_("The following raster map already exists in"));
-                G_warning(_("target LOCATION %s, MAPSET %s:"), G_location(),
-                          G_mapset());
-                G_warning("<%s>", result);
+                G_warning(_("Raster map <%s> already exists in target "
+                            "LOCATION %s, MAPSET %s"),
+                          result, G_location(), G_mapset());
                 G_fatal_error(_("Orthorectification cancelled."));
             }
         }

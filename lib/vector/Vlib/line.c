@@ -177,8 +177,8 @@ int Vect_line_insert_point(struct line_pnts *Points, int index, double x,
     int n;
 
     if (index < 0 || index > Points->n_points - 1)
-        G_fatal_error("Vect_line_insert_point(): %s",
-                      _("Index out of range in"));
+        G_fatal_error(_("Index out of range in %s()"),
+                      "Vect_line_insert_point");
 
     if (0 > dig_alloc_points(Points, Points->n_points + 1))
         return -1;
@@ -210,8 +210,8 @@ int Vect_line_delete_point(struct line_pnts *Points, int index)
     int n;
 
     if (index < 0 || index > Points->n_points - 1)
-        G_fatal_error("Vect_line_insert_point(): %s",
-                      _("Index out of range in"));
+        G_fatal_error(_("Index out of range in %s()"),
+                      "Vect_line_delete_point");
 
     if (Points->n_points == 0)
         return 0;
@@ -243,7 +243,7 @@ int Vect_line_get_point(const struct line_pnts *Points, int index, double *x,
                         double *y, double *z)
 {
     if (index < 0 || index > Points->n_points - 1)
-        G_fatal_error("Vect_line_get_point(): %s", _("Index out of range in"));
+        G_fatal_error(_("Index out of range in %s()"), "Vect_line_get_point");
 
     if (x)
         *x = Points->x[index];
