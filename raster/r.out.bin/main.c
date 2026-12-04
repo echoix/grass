@@ -300,16 +300,9 @@ int main(int argc, char *argv[])
 
     /* Define the different options */
 
-    parm.input = G_define_option();
-    parm.input->key = "input";
-    parm.input->type = TYPE_STRING;
-    parm.input->required = YES;
-    parm.input->gisprompt = "old,cell,raster";
-    parm.input->description = _("Name of input raster map");
+    parm.input = G_define_standard_option(G_OPT_R_INPUT);
 
-    parm.output = G_define_option();
-    parm.output->key = "output";
-    parm.output->type = TYPE_STRING;
+    parm.output = G_define_standard_option(G_OPT_F_OUTPUT);
     parm.output->required = NO;
     parm.output->description =
         _("Name for output binary map (use output=- for stdout)");
@@ -326,7 +319,7 @@ int main(int argc, char *argv[])
     parm.bytes->type = TYPE_INTEGER;
     parm.bytes->required = NO;
     parm.bytes->options = "1,2,4,8";
-    parm.bytes->description = _("Number of bytes per cell");
+    parm.bytes->description = _("Number of bytes per cell in binary file");
 
     parm.order = G_define_option();
     parm.order->key = "order";
