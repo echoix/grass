@@ -327,7 +327,7 @@ int main(int argc, char *argv[])
     parm.bytes->type = TYPE_INTEGER;
     parm.bytes->required = NO;
     parm.bytes->options = "1,2,4,8";
-    parm.bytes->description = _("Number of bytes per cell");
+    parm.bytes->description = _("Number of bytes per cell in binary file");
     parm.bytes->guisection = _("Settings");
 
     parm.hbytes = G_define_option();
@@ -352,7 +352,7 @@ int main(int argc, char *argv[])
     parm.order->type = TYPE_STRING;
     parm.order->required = NO;
     parm.order->options = "big,little,native,swap";
-    parm.order->description = _("Output byte order");
+    parm.order->description = _("Byte order in binary file");
     parm.order->answer = "native";
 
     parm.north = G_define_option();
