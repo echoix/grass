@@ -293,18 +293,16 @@ int main(int argc, char *argv[])
 
             if (G_find_raster2(result, G_mapset())) {
                 G_warning(_("The following raster map already exists in "
-                            "target project (location) %s, mapset %s:"),
-                          G_location(), G_mapset());
-                G_warning("<%s>", result);
+                            "target project (location) %s, mapset %s: <%s>"),
+                          G_location(), G_mapset(), result);
                 G_fatal_error(_("Orthorectification cancelled."));
             }
         }
         if (angle->answer) {
             if (G_find_raster2(angle->answer, G_mapset())) {
                 G_warning(_("The following raster map already exists in "
-                            "target project (location) %s, mapset %s:"),
-                          G_location(), G_mapset());
-                G_warning("<%s>", angle->answer);
+                            "target project (location) %s, mapset %s: <%s>"),
+                          G_location(), G_mapset(), angle->answer);
                 G_fatal_error(_("Orthorectification cancelled."));
             }
         }
