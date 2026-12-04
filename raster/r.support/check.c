@@ -20,7 +20,7 @@ int check_stats(const char *name)
 
     data_type = Rast_map_type(name, "");
 
-    G_message(_("\n  Updating statistics for [%s]"), name);
+    G_message(_("Updating statistics for [%s]"), name);
     if (do_histogram(name) < 0)
         return 0;
 
@@ -44,9 +44,7 @@ int check_stats(const char *name)
 
     /* Update categories if needed */
     if (!cats_ok) {
-        G_message(_("   Updating the number of categories for "
-                    "[%s]\n\n"),
-                  name);
+        G_message(_("Updating the number of categories for [%s]"), name);
         Rast_write_cats(name, &cats);
         Rast_free_cats(&cats);
     }

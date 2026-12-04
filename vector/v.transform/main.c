@@ -46,7 +46,7 @@ int main(int argc, char *argv[])
     struct Flag *tozero_flag, *no_topo;
     struct Flag *swap_flag, *swap_xz_flag, *swap_yz_flag, *swap_after_flag;
 
-    char mon[4], date[40], buf[1000];
+    char mon[4], date[40], buf[1000], line[200];
     struct Map_info Old, New;
     int day, yr;
     struct bound_box box;
@@ -316,9 +316,15 @@ int main(int argc, char *argv[])
     Vect_get_map_box(&New, &box);
     G_verbose_message(_("New vector map <%s> boundary coordinates:"),
                       vnew->answer);
-    G_verbose_message(_(" N: %-10.3f    S: %-10.3f"), box.N, box.S);
-    G_verbose_message(_(" E: %-10.3f    W: %-10.3f"), box.E, box.W);
-    G_verbose_message(_(" B: %6.3f    T: %6.3f"), box.B, box.T);
+    G_snaprintf(line, sizeof(line), " %-3s%-10.3f    %-3s%-10.3f", _("N:"),
+                box.N, _("S:"), box.S);
+    G_verbose_message("%s", line);
+    G_snaprintf(line, sizeof(line), " %-3s%-10.3f    %-3s%-10.3f", _("E:"),
+                box.E, _("W:"), box.W);
+    G_verbose_message("%s", line);
+    G_snaprintf(line, sizeof(line), " %-3s%6.3f    %-3s%6.3f", _("B:"), box.B,
+                _("T:"), box.T);
+    G_verbose_message("%s", line);
 
     Vect_close(&New);
 

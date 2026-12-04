@@ -243,10 +243,11 @@ int main(int argc, char *argv[])
     fprintf(report,
             _("#################### CLUSTER (%s) ####################%s%s"),
             G_date(), HOST_NEWLINE, HOST_NEWLINE);
-    fprintf(report, _("Location: %s%s"), G_location(), HOST_NEWLINE);
-    fprintf(report, _("Mapset:   %s%s"), G_mapset(), HOST_NEWLINE);
-    fprintf(report, _("Group:    %s%s"), group, HOST_NEWLINE);
-    fprintf(report, _("Subgroup: %s%s"), subgroup, HOST_NEWLINE);
+    G_faprintf(report, "%-9s %s%s", _("Location:"), G_location(),
+               HOST_NEWLINE);
+    G_faprintf(report, "%-9s %s%s", _("Mapset:"), G_mapset(), HOST_NEWLINE);
+    G_faprintf(report, "%-9s %s%s", _("Group:"), group, HOST_NEWLINE);
+    G_faprintf(report, "%-9s %s%s", _("Subgroup:"), subgroup, HOST_NEWLINE);
     for (n = 0; n < ref.nfiles; n++) {
         fprintf(report, _(" %s%s"),
                 G_fully_qualified_name(ref.file[n].name, ref.file[n].mapset),
@@ -255,34 +256,34 @@ int main(int argc, char *argv[])
     fprintf(report, _("Result signature file: %s%s"), outsigfile, HOST_NEWLINE);
     fprintf(report, "%s", HOST_NEWLINE);
     fprintf(report, _("Region%s"), HOST_NEWLINE);
-    fprintf(report, _("  North: %12.2f  East: %12.2f%s"), window.north,
-            window.east, HOST_NEWLINE);
-    fprintf(report, _("  South: %12.2f  West: %12.2f%s"), window.south,
-            window.west, HOST_NEWLINE);
-    fprintf(report, _("  Res:   %12.2f  Res:  %12.2f%s"), window.ns_res,
-            window.ew_res, HOST_NEWLINE);
-    fprintf(report, _("  Rows:  %12d  Cols: %12d  Cells: %d%s"), nrows, ncols,
-            nrows * ncols, HOST_NEWLINE);
+    G_faprintf(report, "  %-7s%12.2f  %-6s%12.2f%s", _("North:"), window.north,
+               _("East:"), window.east, HOST_NEWLINE);
+    G_faprintf(report, "  %-7s%12.2f  %-6s%12.2f%s", _("South:"), window.south,
+               _("West:"), window.west, HOST_NEWLINE);
+    G_faprintf(report, "  %-7s%12.2f  %-6s%12.2f%s", _("Res:"), window.ns_res,
+               _("Res:"), window.ew_res, HOST_NEWLINE);
+    G_faprintf(report, "  %-7s%12d  %-6s%12d  %s %d%s", _("Rows:"), nrows,
+               _("Cols:"), ncols, _("Cells:"), nrows * ncols, HOST_NEWLINE);
     fprintf(report, _("Mask: %s%s"), Rast_mask_info(), HOST_NEWLINE);
     fprintf(report, "%s", HOST_NEWLINE);
     fprintf(report, _("Cluster parameters%s"), HOST_NEWLINE);
-    fprintf(report, _(" Number of initial classes:    %d"), maxclass);
+    G_faprintf(report, " %-30s%d", _("Number of initial classes:"), maxclass);
     if (insigfile)
         fprintf(report, _(" [from signature file %s]"), insigfile);
     fprintf(report, "%s", HOST_NEWLINE);
-    fprintf(report, _(" Minimum class size:           %d%s"), mcs,
-            HOST_NEWLINE);
-    fprintf(report, _(" Minimum class separation:     %f%s"), sep,
-            HOST_NEWLINE);
-    fprintf(report, _(" Percent convergence:          %f%s"), conv,
-            HOST_NEWLINE);
-    fprintf(report, _(" Maximum number of iterations: %d%s"), iters,
-            HOST_NEWLINE);
+    G_faprintf(report, " %-30s%d%s", _("Minimum class size:"), mcs,
+               HOST_NEWLINE);
+    G_faprintf(report, " %-30s%f%s", _("Minimum class separation:"), sep,
+               HOST_NEWLINE);
+    G_faprintf(report, " %-30s%f%s", _("Percent convergence:"), conv,
+               HOST_NEWLINE);
+    G_faprintf(report, " %-30s%d%s", _("Maximum number of iterations:"), iters,
+               HOST_NEWLINE);
     fprintf(report, "%s", HOST_NEWLINE);
-    fprintf(report, _(" Row sampling interval:        %d%s"), sample_rows,
-            HOST_NEWLINE);
-    fprintf(report, _(" Col sampling interval:        %d%s"), sample_cols,
-            HOST_NEWLINE);
+    G_faprintf(report, " %-30s%d%s", _("Row sampling interval:"), sample_rows,
+               HOST_NEWLINE);
+    G_faprintf(report, " %-30s%d%s", _("Col sampling interval:"), sample_cols,
+               HOST_NEWLINE);
     fprintf(report, "%s", HOST_NEWLINE);
     fflush(report);
 

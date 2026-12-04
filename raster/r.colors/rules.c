@@ -171,13 +171,14 @@ static int read_rule(void *closure, DCELL min, DCELL max, DCELL *val, int *r,
 
         if (strncmp(buf, "help", 4) == 0) {
             fprintf(stderr, _("Enter a rule in one of these formats:\n"));
-            fprintf(stderr, _(" val color\n"));
-            fprintf(stderr, _(" n%% color\n"));
-            fprintf(stderr, _(" nv color\n"));
-            fprintf(stderr, _(" default color\n"));
-            fprintf(stderr, _("color can be one of:\n"));
+            fprintf(stderr, " val color\n");
+            fprintf(stderr, " n%% color\n");
+            fprintf(stderr, " nv color\n");
+            fprintf(stderr, " default color\n");
+            fprintf(stderr, "%s\n",
+                    _("color can be an R:G:B triplet, e.g.: 0:127:255, or one "
+                      "of:"));
             show_colors(stderr);
-            fprintf(stderr, _("or an R:G:B triplet, e.g.: 0:127:255\n"));
 
             continue;
         }
