@@ -159,9 +159,13 @@ static void bin_to_raster3d(char *null, int map_type, int is_integer,
 
     Rast3d_autolock_on(map);
     Rast3d_unlock_all(map);
-    G_message(_("Loading %s data with %i  bytes ...  (%dx%dx%d)"),
-              (is_integer ? "integer" : "floating point "), bytes, region.cols,
-              region.rows, region.depths);
+    if (is_integer)
+        G_message(_("Loading integer data with %i  bytes ...  (%dx%dx%d)"),
+                  bytes, region.cols, region.rows, region.depths);
+    else
+        G_message(
+            _("Loading floating point data with %i  bytes ...  (%dx%dx%d)"),
+            bytes, region.cols, region.rows, region.depths);
 
     for (z = 0; z < region.depths; z++) {
         G_percent(z, region.depths, 1);

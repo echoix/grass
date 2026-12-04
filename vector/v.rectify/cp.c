@@ -279,10 +279,11 @@ static int read_control_points_3d(FILE *fd, struct Control_Points_3D *cp)
 int get_control_points(char *group, char *pfile, int order, int use3d,
                        int orthorot, int rms, char *sep, FILE *fpr)
 {
+    char msg[200];
     struct Control_Points cp;
     struct Control_Points_3D cp3;
     int ret = 0;
-    int from_group = 0;
+    int npoints;
     int order_pnts[2][3] = {{3, 6, 10}, {4, 10, 20}};
 
     cp.count = cp3.count = 0;
@@ -290,6 +291,8 @@ int get_control_points(char *group, char *pfile, int order, int use3d,
     cp.n1 = cp.n2 = cp3.n1 = cp3.n2 = NULL;
     cp3.z1 = cp3.z2 = NULL;
     cp.status = cp3.status = NULL;
+
+    msg[0] = '\0';
 
     if (use3d) {
         /* read 3D GCPs from points file */
@@ -338,34 +341,39 @@ int get_control_points(char *group, char *pfile, int order, int use3d,
         if (!I_get_control_points(group, &cp))
             exit(0);
 
-        from_group = 1;
+        sprintf(msg, _("Control Point file for group <%s@%s> - "), group,
+                G_mapset());
 
         ret = I_compute_georef_equations(&cp, E12, N12, E21, N21, order);
     }
 
-    if (ret != 1 && from_group)
-        G_warning(_("Control Point file for group <%s@%s>"), group,
-                  G_mapset());
     switch (ret) {
     case 0:
-        G_fatal_error(_("Not enough active control points for current order, "
-                        "%d are required."),
-                      (orthorot ? 3 : order_pnts[use3d != 0][order - 1]));
+        npoints = orthorot ? 3 : order_pnts[use3d != 0][order - 1];
+        sprintf(&msg[strlen(msg)],
+                n_("Not enough active control points for current order, %d is "
+                   "required.",
+                   "Not enough active control points for current order, %d are "
+                   "required.",
+                   npoints),
+                npoints);
         break;
     case -1:
-        G_fatal_error(_("Poorly placed control points. Can not generate the "
-                        "transformation equation."));
+        strcat(msg, _("Poorly placed control points."));
+        strcat(msg, _(" Can not generate the transformation equation."));
         break;
     case -2:
-        G_fatal_error(
-            _("Not enough memory to solve for transformation equation"));
+        strcat(msg,
+               _("Not enough memory to solve for transformation equation"));
         break;
     case -3:
-        G_fatal_error(_("Invalid order"));
+        strcat(msg, _("Invalid order"));
         break;
     default:
         break;
     }
+    if (ret != 1)
+        G_fatal_error("%s", msg);
 
     if (rms) {
         compute_rms(&cp, &cp3, order, use3d, orthorot, sep, fpr);

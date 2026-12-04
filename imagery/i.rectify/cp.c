@@ -4,8 +4,13 @@
 
 int get_control_points(struct Image_Group *group, int order)
 {
+    char msg[GNAME_MAX + GMAPSET_MAX + 64];
+
     if (!I_get_control_points(group->name, &group->control_points))
         exit(0);
+
+    snprintf(msg, sizeof(msg), _("Control Point file for group <%s@%s> - "),
+             group->name, G_mapset());
 
     G_verbose_message(_("Computing equations..."));
 
@@ -14,27 +19,20 @@ int get_control_points(struct Image_Group *group, int order)
                                                &group->E12_t, &group->N12_t,
                                                &group->E21_t, &group->N21_t)) {
         case 0:
-            G_fatal_error(_("Control Point file for group <%s@%s> - Not "
-                            "enough active control points for thin plate "
-                            "spline."),
-                          group->name, G_mapset());
+            strcat(
+                msg,
+                _("Not enough active control points for thin plate spline."));
             break;
         case -1:
-            G_fatal_error(_("Control Point file for group <%s@%s> - Poorly "
-                            "placed control points. Can not generate the "
-                            "transformation equation."),
-                          group->name, G_mapset());
+            strcat(msg, _("Poorly placed control points."));
+            strcat(msg, _(" Can not generate the transformation equation."));
             break;
         case -2:
-            G_fatal_error(_("Control Point file for group <%s@%s> - Not "
-                            "enough memory to solve transformation "
-                            "equations."),
-                          group->name, G_mapset());
+            strcat(msg,
+                   _("Not enough memory to solve transformation equations."));
             break;
         case -3:
-            G_fatal_error(_("Control Point file for group <%s@%s> - Invalid "
-                            "order."),
-                          group->name, G_mapset());
+            strcat(msg, _("Invalid order."));
             break;
         default:
             return 1;
@@ -45,33 +43,30 @@ int get_control_points(struct Image_Group *group, int order)
                                            group->N12, group->E21, group->N21,
                                            order)) {
         case 0:
-            G_fatal_error(_("Control Point file for group <%s@%s> - Not "
-                            "enough active control points for current order, "
-                            "%d are required."),
-                          group->name, G_mapset(),
-                          (order + 1) * (order + 2) / 2);
+            sprintf(&msg[strlen(msg)],
+                    n_("Not enough active control points for current order, "
+                       "%d is required.",
+                       "Not enough active control points for current order, "
+                       "%d are required.",
+                       (order + 1) * (order + 2) / 2),
+                    (order + 1) * (order + 2) / 2);
             break;
         case -1:
-            G_fatal_error(_("Control Point file for group <%s@%s> - Poorly "
-                            "placed control points. Can not generate the "
-                            "transformation equation."),
-                          group->name, G_mapset());
+            strcat(msg, _("Poorly placed control points."));
+            strcat(msg, _(" Can not generate the transformation equation."));
             break;
         case -2:
-            G_fatal_error(_("Control Point file for group <%s@%s> - Not "
-                            "enough memory to solve transformation "
-                            "equations."),
-                          group->name, G_mapset());
+            strcat(msg,
+                   _("Not enough memory to solve transformation equations."));
             break;
         case -3:
-            G_fatal_error(_("Control Point file for group <%s@%s> - Invalid "
-                            "order"),
-                          group->name, G_mapset());
+            strcat(msg, _("Invalid order"));
             break;
         default:
             return 1;
         }
     }
+    G_fatal_error("%s", msg);
 
     return 0;
 }

@@ -62,8 +62,11 @@ int main(int argc, char *argv[])
         mapset = G_find_raster(name, "");
 
     if (mapset == NULL) {
-        G_fatal_error(_("Raster map <%s> not found %s"), name,
-                      modify ? "in current mapset" : "");
+        if (modify)
+            G_fatal_error(_("Raster map <%s> not found in current mapset"),
+                          name);
+        else
+            G_fatal_error(_("Raster map <%s> not found"), name);
         exit(EXIT_FAILURE);
     }
 

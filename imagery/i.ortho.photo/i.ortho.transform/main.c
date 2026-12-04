@@ -86,18 +86,21 @@ static int get_target(void)
     char location[GMAPSET_MAX];
     char mapset[GMAPSET_MAX];
     char buf[1024];
+    char hint[1024];
     int stat;
 
-    if (!I_get_target(group.name, location, mapset))
-        G_fatal_error(_("Target information for group <%s> missing\n"
-                        "Please run i.target for group %s"),
-                      group.name, group.name);
+    if (!I_get_target(group.name, location, mapset)) {
+        snprintf(buf, sizeof(buf),
+                 _("Target information for group <%s> missing"), group.name);
+        goto error;
+    }
 
     snprintf(buf, sizeof(buf), "%s/%s", G_gisdbase(), location);
-    if (access(buf, 0) != 0)
-        G_fatal_error(_("Target project (location) <%s> not found\n"
-                        "Please run i.target for group %s"),
-                      location, group.name);
+    if (access(buf, 0) != 0) {
+        snprintf(buf, sizeof(buf),
+                 _("Target project (location) <%s> not found"), location);
+        goto error;
+    }
     select_target_env();
     G_setenv_nogisrc("LOCATION_NAME", location);
     stat = G_mapset_permissions(mapset);
@@ -107,12 +110,19 @@ static int get_target(void)
         return 1;
     }
     if (stat == 0)
-        G_fatal_error(_("Mapset <%s> in target project (location) <%s> - "
-                        "permission denied\nPlease run i.target for group %s"),
-                      mapset, location, group.name);
-    G_fatal_error(_("Mapset <%s> in target project (location) <%s> - not "
-                    "found\nPlease run i.target for group %s"),
-                  mapset, location, group.name);
+        snprintf(buf, sizeof(buf),
+                 _("Mapset <%s> in target project (location) <%s> - "
+                   "permission denied"),
+                 mapset, location);
+    else
+        snprintf(buf, sizeof(buf),
+                 _("Mapset <%s> in target project (location) <%s> - not "
+                   "found"),
+                 mapset, location);
+error:
+    snprintf(hint, sizeof(hint), _("Please run i.target for group %s"),
+             group.name);
+    G_fatal_error("%s\n%s", buf, hint);
     return 1; /* never reached */
 }
 
