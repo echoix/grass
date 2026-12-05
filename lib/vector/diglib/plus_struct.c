@@ -29,6 +29,16 @@
  * as few external files as possible
  */
 
+/*
+ * Check that "cnt" elements of "elem_size" bytes, as announced by the file,
+ * fit in the rest of the file. This avoids allocating or reading with a
+ * negative or huge count from a corrupted file.
+ */
+static int count_fits(struct gvfile *fp, int cnt, int elem_size)
+{
+    return cnt >= 0 && cnt <= (dig_file_size(fp) - dig_ftell(fp)) / elem_size;
+}
+
 /*  These routines assume ptr->alloc_lines  is valid
  *   Make sure it is initialized before calling
  */
@@ -60,6 +70,10 @@ int dig_Rd_P_node(struct Plus_head *Plus, int n, struct gvfile *fp)
         Plus->Node[n] = NULL;
         return 0;
     }
+
+    /* Each line takes an id and an angle. */
+    if (!count_fits(fp, cnt, 2 * PORT_INT))
+        return -1;
 
     ptr = dig_alloc_node();
     ptr->n_lines = cnt;
@@ -359,6 +373,9 @@ int dig_Rd_P_area(struct Plus_head *Plus, int n, struct gvfile *fp)
         return 0;
     }
 
+    if (!count_fits(fp, cnt, PORT_INT))
+        return -1;
+
     ptr = dig_alloc_area();
 
     /* boundaries */
@@ -382,7 +399,9 @@ int dig_Rd_P_area(struct Plus_head *Plus, int n, struct gvfile *fp)
         return -1;
     }
 
-    if (dig_area_alloc_isle(ptr, ptr->n_isles) == -1) {
+    /* An empty allocation would not be freed by dig_free_area(). */
+    if (!count_fits(fp, ptr->n_isles, PORT_INT) ||
+        (ptr->n_isles > 0 && dig_area_alloc_isle(ptr, ptr->n_isles) == -1)) {
         dig_free_area(ptr);
         return -1;
     }
@@ -456,6 +475,9 @@ int dig_Rd_P_isle(struct Plus_head *Plus, int n, struct gvfile *fp)
         Plus->Isle[n] = NULL;
         return 0;
     }
+
+    if (!count_fits(fp, cnt, PORT_INT))
+        return -1;
 
     ptr = dig_alloc_isle();
 

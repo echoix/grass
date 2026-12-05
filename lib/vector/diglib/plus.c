@@ -195,6 +195,7 @@ void dig_free_plus(struct Plus_head *Plus)
 int dig_load_plus(struct Plus_head *Plus, struct gvfile *plus, int head_only)
 {
     int i;
+    off_t size;
 
     G_debug(1, "dig_load_plus()");
     /* TODO
@@ -215,6 +216,16 @@ int dig_load_plus(struct Plus_head *Plus, struct gvfile *plus, int head_only)
         return 1;
 
     dig_set_cur_port(&(Plus->port));
+
+    /* Every node, line, area and isle takes at least one byte in the file, so
+     * a larger count is invalid and would only trigger a huge allocation. */
+    size = dig_file_size(plus);
+    if (size < 0 || Plus->n_nodes < 0 || Plus->n_nodes > size ||
+        Plus->n_lines < 0 || Plus->n_lines > size || Plus->n_areas < 0 ||
+        Plus->n_areas > size || Plus->n_isles < 0 || Plus->n_isles > size) {
+        G_warning(_("Invalid number of elements in topology file"));
+        return 0;
+    }
 
     /* Nodes */
     if (dig_fseek(plus, Plus->Node_offset, 0) == -1)

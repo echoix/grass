@@ -60,6 +60,7 @@ int dig_read_cidx(struct gvfile *, struct Plus_head *, int);
 /* file.c */
 /* file loaded to memory; mostly unused */
 off_t dig_ftell(struct gvfile *file);
+off_t dig_file_size(struct gvfile *file);
 int dig_fseek(struct gvfile *file, off_t offset, int whence);
 void dig_rewind(struct gvfile *file);
 int dig_fflush(struct gvfile *file);
