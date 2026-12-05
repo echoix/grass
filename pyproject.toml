@@ -937,14 +937,13 @@ project-excludes = [
 ]
 
 [tool.mypy]
-# python_version is not set: mypy reads installed stubs and packages, for
-# example NumPy, which use syntax newer than the minimum supported Python, and
-# fails on them.
+# python_version is not set, so mypy checks against the Python it runs on.
+# Pinning the minimum supported version fails on installed packages, such as
+# NumPy, which use newer syntax.
 files = ["python"]
-# mypy and Zuban, which reads this section too, only look for grass.lib in
-# PYTHONPATH or in the site-packages directory of the interpreter. The latter
-# is set with --python-executable, see "Type checking" in
-# doc/development/testing.md.
+# The generated grass.lib is found in PYTHONPATH (in a GRASS session) or in the
+# site-packages directory of the interpreter given with --python-executable,
+# see "Type checking" in doc/development/testing.md.
 exclude = [
     "/__pycache__/",
     "^python/grass/temporal/ply/",
@@ -953,6 +952,7 @@ exclude = [
 
 [[tool.mypy.overrides]]
 # The generated package has neither type hints nor a py.typed marker.
+# This option needs mypy 1.14 or newer.
 module = "grass.lib.*"
 follow_untyped_imports = true
 

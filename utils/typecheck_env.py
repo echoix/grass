@@ -42,20 +42,23 @@ def main() -> int:
     parser.add_argument(
         "--venv",
         type=Path,
-        default=Path(".venv"),
-        help="virtual environment to create or update (default: .venv)",
+        default=Path(__file__).resolve().parents[1] / ".venv",
+        help="virtual environment to create or update (default: repository .venv)",
     )
     args = parser.parse_args()
 
     grass = shutil.which(args.grass)
     if not grass:
         sys.exit(f"GRASS executable '{args.grass}' not found")
-    python_path = subprocess.run(
-        [grass, "--config", "python_path"],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
+    try:
+        python_path = subprocess.run(
+            [grass, "--config", "python_path"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except subprocess.CalledProcessError as error:
+        sys.exit(f"'{grass} --config python_path' failed:\n{error.stderr}")
     if not (Path(python_path) / "grass" / "lib").is_dir():
         sys.exit(f"No grass.lib in {python_path}, is GRASS built with Python support?")
 
@@ -65,6 +68,8 @@ def main() -> int:
     venv_python = (
         args.venv / bin_dir / ("python.exe" if bin_dir == "Scripts" else "python")
     )
+    if not venv_python.exists():
+        sys.exit(f"{venv_python} not found, is {args.venv} a virtual environment?")
     site_packages = Path(
         subprocess.run(
             [
