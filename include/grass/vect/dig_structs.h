@@ -108,6 +108,9 @@ struct gvfile {
     char *end;
     /*!
        \brief Size of the file loaded to memory
+
+       For a file which is not loaded to memory, it is set only by
+       dig_load_plus() for the topology file.
      */
     off_t size;
     /*!

@@ -40,6 +40,27 @@ off_t dig_ftell(struct gvfile *file)
 }
 
 /*!
+   \brief Get struct gvfile size.
+
+   \param file pointer to struct gvfile structure
+
+   \return size of the file in bytes
+   \return -1 on error
+ */
+off_t dig_file_size(struct gvfile *file)
+{
+    struct stat sbuf;
+
+    if (file->loaded) /* using memory */
+        return file->size;
+
+    if (fstat(fileno(file->file), &sbuf) != 0)
+        return -1;
+
+    return sbuf.st_size;
+}
+
+/*!
    \brief Set struct gvfile position.
 
    Start positions:
