@@ -119,7 +119,8 @@ int dig_write_cidx_head(struct gvfile *fp, struct Plus_head *plus)
 int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
 {
     unsigned char buf[5];
-    int i, byte_order;
+    int i, byte_order, n_cidx;
+    off_t size;
 
     dig_rewind(fp);
 
@@ -186,8 +187,16 @@ int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
 
     /* Body of header - info about all fields */
     /* Number of fields */
-    if (0 >= dig__fread_port_I(&(plus->n_cidx), 1, fp))
+    /* A failed read can still modify its target, so read into a local
+     * variable and only set n_cidx once the entries can be allocated. */
+    if (0 >= dig__fread_port_I(&n_cidx, 1, fp))
         return (-1);
+
+    /* Each field takes more than one byte in the file. */
+    size = dig_file_size(fp);
+    if (size < 0 || n_cidx < 0 || n_cidx > size)
+        return (-1);
+    plus->n_cidx = n_cidx;
 
     /* alloc space */
     if (plus->a_cidx < plus->n_cidx) {
@@ -195,6 +204,9 @@ int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
         plus->cidx = (struct Cat_index *)G_realloc(
             plus->cidx, plus->a_cidx * sizeof(struct Cat_index));
     }
+
+    /* Entries not read because of an error are freed by dig_cidx_free(). */
+    memset(plus->cidx, 0, plus->n_cidx * sizeof(struct Cat_index));
 
     for (i = 0; i < plus->n_cidx; i++) {
         int t;
@@ -219,6 +231,9 @@ int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
         /* Number of types */
         if (0 >= dig__fread_port_I(&(ci->n_types), 1, fp))
             return (-1);
+        if (ci->n_types < 0 ||
+            ci->n_types > (int)(sizeof(ci->type) / sizeof(ci->type[0])))
+            return (-1);
 
         /* Types */
         for (t = 0; t < ci->n_types; t++) {
@@ -236,7 +251,7 @@ int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
 
         /* Offset */
         if (0 >= dig__fread_port_O(&(ci->offset), 1, fp, plus->off_t_size))
-            return (0);
+            return (-1);
     }
 
     if (dig_fseek(fp, plus->cidx_head_size, SEEK_SET) == -1)
@@ -318,6 +333,9 @@ int dig_read_cidx(struct gvfile *fp, struct Plus_head *plus, int head_only)
         struct Cat_index *ci;
 
         ci = &(plus->cidx[i]);
+        /* Each category takes 3 integers in the file. */
+        if (ci->n_cats < 0 || ci->n_cats > dig_file_size(fp) / 12)
+            return 1;
         ci->a_cats = ci->n_cats;
         ci->cat = G_malloc(ci->a_cats * 3 * sizeof(int));
 
