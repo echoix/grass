@@ -123,6 +123,11 @@ int main(int argc, char *argv[])
             G_strip(cmd);
             G_strip(arg);
         }
+        else if (ctx.state != S_TOPLEVEL && G_strcasecmp(cmd, "end") != 0) {
+            fprintf(stderr, _("Missing value for \"%s\" at line %d\n"), cmd,
+                    ctx.line);
+            exit(EXIT_FAILURE);
+        }
 
         switch (ctx.state) {
         case S_TOPLEVEL:

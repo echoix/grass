@@ -1173,23 +1173,29 @@ void set_option(const char *string)
     struct Option *opt = NULL;
     size_t key_len;
     char the_key[KEYLENGTH];
-    char *ptr, *err;
+    char *err;
     struct Option *matches[MAX_MATCHES];
     int found = 0;
 
     err = NULL;
 
-    for (ptr = the_key; *string != '='; ptr++, string++)
-        *ptr = *string;
-    *ptr = '\0';
-    string++;
+    key_len = strcspn(string, "=");
+    if (key_len >= KEYLENGTH) {
+        /* No option key can be this long, and the_key could not hold it */
+        G_asprintf(&err, _("%s: Sorry, <%.*s> is not a valid parameter"),
+                   G_program_name(), (int)key_len, string);
+        append_error(err);
+        return;
+    }
+    memcpy(the_key, string, key_len);
+    the_key[key_len] = '\0';
+    string += key_len + 1;
 
     /* an empty string is not a valid answer, skip */
     if (!*string)
         return;
 
     /* Find option with best keyword match */
-    key_len = strlen(the_key);
     for (at_opt = &st->first_option; at_opt; at_opt = at_opt->next_opt) {
         if (!at_opt->key)
             continue;
@@ -1776,32 +1782,26 @@ int check_overwrite(void)
     return (error);
 }
 
+/* Copy the next comma-separated part into dest, truncated to KEYLENGTH - 1,
+ * and return the position after its terminator (or the end of the string). */
+static const char *split_part(const char *src, char *dest)
+{
+    size_t len = strcspn(src, ",");
+
+    memcpy(dest, src, len < KEYLENGTH ? len : KEYLENGTH - 1);
+    dest[len < KEYLENGTH ? len : KEYLENGTH - 1] = '\0';
+
+    src += len;
+    return *src ? src + 1 : src;
+}
+
+/* age, element and desc must each hold KEYLENGTH bytes */
 void G__split_gisprompt(const char *gisprompt, char *age, char *element,
                         char *desc)
 {
-    const char *ptr1;
-    char *ptr2;
-
-    for (ptr1 = gisprompt, ptr2 = age; *ptr1 != '\0'; ptr1++, ptr2++) {
-        if (*ptr1 == ',')
-            break;
-        *ptr2 = *ptr1;
-    }
-    *ptr2 = '\0';
-
-    for (ptr1++, ptr2 = element; *ptr1 != '\0'; ptr1++, ptr2++) {
-        if (*ptr1 == ',')
-            break;
-        *ptr2 = *ptr1;
-    }
-    *ptr2 = '\0';
-
-    for (ptr1++, ptr2 = desc; *ptr1 != '\0'; ptr1++, ptr2++) {
-        if (*ptr1 == ',')
-            break;
-        *ptr2 = *ptr1;
-    }
-    *ptr2 = '\0';
+    gisprompt = split_part(gisprompt, age);
+    gisprompt = split_part(gisprompt, element);
+    split_part(gisprompt, desc);
 }
 
 void append_error(const char *msg)

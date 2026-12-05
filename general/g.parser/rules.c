@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <string.h>
 #include "proto.h"
 
@@ -11,7 +12,6 @@ static void *find_flag(const struct context *ctx, int key)
         if (flag->key == key)
             return flag;
 
-    fprintf(stderr, _("Unknown flag \"-%c\" in rule\n"), key);
     return NULL;
 }
 
@@ -23,7 +23,6 @@ static void *find_option(const struct context *ctx, const char *key)
         if (G_strcasecmp(option->key, key) == 0)
             return option;
 
-    fprintf(stderr, _("Unknown option \"%s\" in rule\n"), key);
     return NULL;
 }
 
@@ -33,19 +32,33 @@ static void add_rule(struct context *ctx, int type, const char *data)
     int ntokens;
     void **opts;
     int i;
+    /* requires, requires_all and excludes need a trigger and a target */
+    int min_tokens = (type == RULE_REQUIRES || type == RULE_REQUIRES_ALL ||
+                      type == RULE_EXCLUDES)
+                         ? 2
+                         : 1;
 
     tokens = G_tokenize(data, ",");
     ntokens = G_number_of_tokens(tokens);
+
+    if (ntokens < min_tokens) {
+        fprintf(stderr, _("Too few options in rule at line %d\n"), ctx->line);
+        exit(EXIT_FAILURE);
+    }
+
     opts = G_malloc(ntokens * sizeof(void *));
 
     for (i = 0; i < ntokens; i++) {
-        char buf[256];
-        char *name;
+        char *name = G_chop(tokens[i]);
 
-        strcpy(buf, tokens[i]);
-        name = G_chop(buf);
         opts[i] =
             (name[0] == '-') ? find_flag(ctx, name[1]) : find_option(ctx, name);
+        if (!opts[i]) {
+            fprintf(stderr,
+                    _("Unknown option or flag \"%s\" in rule at line %d\n"),
+                    name, ctx->line);
+            exit(EXIT_FAILURE);
+        }
     }
 
     G_free_tokens(tokens);
