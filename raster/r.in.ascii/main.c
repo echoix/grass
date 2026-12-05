@@ -193,7 +193,7 @@ int main(int argc, char *argv[])
     for (row = 0; row < nrows; row++) {
         G_percent(row, nrows, 2);
         for (col = 0; col < ncols; col++) {
-            if (fscanf(fd, "%s", y) != 1) {
+            if (fscanf(fd, "%127s", y) != 1) {
                 Rast_unopen(cf);
                 G_fatal_error(_("Data conversion failed at row %d, col %d"),
                               row + 1, col + 1);

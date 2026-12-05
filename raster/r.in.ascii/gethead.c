@@ -111,7 +111,7 @@ int gethead(FILE *fd, struct Cell_head *cellhd, RASTER_MAP_TYPE *d_type,
         *label = *value = '\0';
         if (NULL == strstr(buf, ":"))
             break;
-        if (sscanf(buf, "%[^:]:%s", label, value) != 2)
+        if (sscanf(buf, "%99[^:]:%99s", label, value) != 2)
             break;
         if (*label == '\0')
             continue; /* ignore blank lines */
