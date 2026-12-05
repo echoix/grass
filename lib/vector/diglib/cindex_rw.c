@@ -120,6 +120,7 @@ int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
 {
     unsigned char buf[5];
     int i, byte_order;
+    off_t size;
 
     dig_rewind(fp);
 
@@ -188,6 +189,13 @@ int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
     /* Number of fields */
     if (0 >= dig__fread_port_I(&(plus->n_cidx), 1, fp))
         return (-1);
+
+    /* Each field takes more than one byte in the file. */
+    size = dig_file_size(fp);
+    if (size < 0 || plus->n_cidx < 0 || plus->n_cidx > size) {
+        plus->n_cidx = 0;
+        return (-1);
+    }
 
     /* alloc space */
     if (plus->a_cidx < plus->n_cidx) {
@@ -318,6 +326,9 @@ int dig_read_cidx(struct gvfile *fp, struct Plus_head *plus, int head_only)
         struct Cat_index *ci;
 
         ci = &(plus->cidx[i]);
+        /* Each category takes 3 integers in the file. */
+        if (ci->n_cats < 0 || ci->n_cats > dig_file_size(fp) / 12)
+            return 1;
         ci->a_cats = ci->n_cats;
         ci->cat = G_malloc(ci->a_cats * 3 * sizeof(int));
 
