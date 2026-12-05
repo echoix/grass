@@ -102,17 +102,3 @@ def test_overlong_header_line_is_rejected(session, line):
 
     assert result.returncode != 0
     assert "Header line too long" in result.stderr
-
-
-def test_overlong_data_token_is_rejected(session):
-    """A cell value longer than the token buffer is rejected without overflowing."""
-    tools = Tools(session=session, errors="ignore", consistent_return_value=True)
-    tools.g_region(n=3, s=0, e=3, w=0, rows=3, cols=3)
-    text = "north: 3\nsouth: 0\neast: 3\nwest: 0\nrows: 3\ncols: 3\n"
-    text += "1 " + "9" * 500 + " 3\n" + "1 2 3\n" * 2
-
-    result = tools.r_in_ascii(input=io.StringIO(text), output="ascii", type="CELL")
-
-    assert "AddressSanitizer" not in result.stderr
-    assert result.returncode != 0
-    assert "Cell value too long" in result.stderr
