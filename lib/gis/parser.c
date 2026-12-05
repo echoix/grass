@@ -1787,9 +1787,10 @@ int check_overwrite(void)
 static const char *split_part(const char *src, char *dest)
 {
     size_t len = strcspn(src, ",");
+    size_t copy = len < KEYLENGTH ? len : KEYLENGTH - 1;
 
-    memcpy(dest, src, len < KEYLENGTH ? len : KEYLENGTH - 1);
-    dest[len < KEYLENGTH ? len : KEYLENGTH - 1] = '\0';
+    memcpy(dest, src, copy);
+    dest[copy] = '\0';
 
     src += len;
     return *src ? src + 1 : src;

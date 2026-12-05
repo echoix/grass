@@ -32,19 +32,9 @@ static void add_rule(struct context *ctx, int type, const char *data)
     int ntokens;
     void **opts;
     int i;
-    /* requires, requires_all and excludes need a trigger and a target */
-    int min_tokens = (type == RULE_REQUIRES || type == RULE_REQUIRES_ALL ||
-                      type == RULE_EXCLUDES)
-                         ? 2
-                         : 1;
 
     tokens = G_tokenize(data, ",");
     ntokens = G_number_of_tokens(tokens);
-
-    if (ntokens < min_tokens) {
-        fprintf(stderr, _("Too few options in rule at line %d\n"), ctx->line);
-        exit(EXIT_FAILURE);
-    }
 
     opts = G_malloc(ntokens * sizeof(void *));
 
