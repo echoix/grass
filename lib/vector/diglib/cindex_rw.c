@@ -119,7 +119,7 @@ int dig_write_cidx_head(struct gvfile *fp, struct Plus_head *plus)
 int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
 {
     unsigned char buf[5];
-    int i, byte_order;
+    int i, byte_order, n_cidx;
 
     dig_rewind(fp);
 
@@ -186,8 +186,11 @@ int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
 
     /* Body of header - info about all fields */
     /* Number of fields */
-    if (0 >= dig__fread_port_I(&(plus->n_cidx), 1, fp))
+    /* A failed read can still modify its target, so read into a local
+     * variable and only set n_cidx once the entries can be allocated. */
+    if (0 >= dig__fread_port_I(&n_cidx, 1, fp) || n_cidx < 0)
         return (-1);
+    plus->n_cidx = n_cidx;
 
     /* alloc space */
     if (plus->a_cidx < plus->n_cidx) {
@@ -195,6 +198,9 @@ int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
         plus->cidx = (struct Cat_index *)G_realloc(
             plus->cidx, plus->a_cidx * sizeof(struct Cat_index));
     }
+
+    /* Entries not read because of an error are freed by dig_cidx_free(). */
+    memset(plus->cidx, 0, plus->n_cidx * sizeof(struct Cat_index));
 
     for (i = 0; i < plus->n_cidx; i++) {
         int t;
