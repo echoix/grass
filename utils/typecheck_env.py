@@ -3,7 +3,7 @@
 # MODULE:    typecheck_env
 #
 # PURPOSE:   Create a virtual environment for type checkers (ty, pyrefly,
-#            pyright) which provides the generated GRASS Python code
+#            mypy, pyright) which provides the generated GRASS Python code
 #
 # SPDX-FileCopyrightText: 2026 GRASS Development Team
 # SPDX-License-Identifier: GPL-2.0-or-later
