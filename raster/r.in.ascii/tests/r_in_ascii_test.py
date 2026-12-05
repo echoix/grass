@@ -91,8 +91,8 @@ def test_read_ascii_with_null_character(session):
     ],
     ids=["long_label", "long_value"],
 )
-def test_overlong_header_line_does_not_crash(session, line):
-    """Header lines longer than the label and value buffers are not overflowed."""
+def test_overlong_header_line_is_rejected(session, line):
+    """A header label or value longer than the buffers is rejected."""
     tools = Tools(session=session, errors="ignore", consistent_return_value=True)
     tools.g_region(n=3, s=0, e=3, w=0, rows=3, cols=3)
     text = f"{line}\nnorth: 3\nsouth: 0\neast: 3\nwest: 0\nrows: 3\ncols: 3\n"
@@ -100,8 +100,8 @@ def test_overlong_header_line_does_not_crash(session, line):
 
     result = tools.r_in_ascii(input=io.StringIO(text), output="ascii", type="CELL")
 
-    assert "AddressSanitizer" not in result.stderr
-    assert result.returncode in (0, 1)
+    assert result.returncode != 0
+    assert "Header line too long" in result.stderr
 
 
 def test_overlong_data_token_is_rejected(session):
