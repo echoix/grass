@@ -322,6 +322,12 @@ int dig_Rd_spidx_head(struct gvfile *fp, struct Plus_head *ptr)
         return (-1);
     }
 
+    /* Only the sizes written by dig_Wr_spidx_head() are valid. */
+    if (ptr->spidx_port.off_t_size != 4 && ptr->spidx_port.off_t_size != 8) {
+        G_warning(_("Invalid offset size in spatial index file"));
+        return -1;
+    }
+
     /* can this library read the sidx file ? */
     if (ptr->spidx_port.off_t_size > (int)sizeof(off_t)) {
         G_fatal_error("Spatial index was written with LFS but this "
