@@ -198,6 +198,12 @@ int main(int argc, char *argv[])
                 G_fatal_error(_("Data conversion failed at row %d, col %d"),
                               row + 1, col + 1);
             }
+            /* A token filling the buffer was cut and would shift all cells. */
+            if (strlen(y) == sizeof(y) - 1) {
+                Rast_unopen(cf);
+                G_fatal_error(_("Cell value too long at row %d, col %d"),
+                              row + 1, col + 1);
+            }
             if (strcmp(y, null_val_str)) {
                 x = atof(y);
                 if ((float)x == GS_BLANK) {
