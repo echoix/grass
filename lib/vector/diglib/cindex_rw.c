@@ -219,6 +219,9 @@ int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
         /* Number of types */
         if (0 >= dig__fread_port_I(&(ci->n_types), 1, fp))
             return (-1);
+        if (ci->n_types < 0 ||
+            ci->n_types > (int)(sizeof(ci->type) / sizeof(ci->type[0])))
+            return (-1);
 
         /* Types */
         for (t = 0; t < ci->n_types; t++) {
@@ -236,7 +239,7 @@ int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
 
         /* Offset */
         if (0 >= dig__fread_port_O(&(ci->offset), 1, fp, plus->off_t_size))
-            return (0);
+            return (-1);
     }
 
     if (dig_fseek(fp, plus->cidx_head_size, SEEK_SET) == -1)
