@@ -221,6 +221,9 @@ int main(int argc, char *argv[])
     parm.input = G_define_standard_option(G_OPT_R3_INPUT);
 
     parm.output = G_define_standard_option(G_OPT_F_OUTPUT);
+    parm.output->required = NO;
+    parm.output->description =
+        _("Name for output binary map (use output=- for stdout)");
 
     parm.null = G_define_option();
     parm.null->key = "null";
@@ -243,7 +246,6 @@ int main(int argc, char *argv[])
     parm.order->options = "big,little,native,swap";
     parm.order->description = _("Output byte order");
     parm.order->answer = "native";
-    ;
 
     flag.row = G_define_flag();
     flag.row->key = 'r';
