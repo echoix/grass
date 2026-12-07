@@ -37,13 +37,12 @@ the integrity of the interpolation method.
 By specifying the number of parallel processes with **nprocs** option,
 *r.resamp.interp* can run significantly faster, see benchmarks below.
 
-<img src="r_resamp_interp_benchmark_size.png" data-border="0"
-alt="benchmark for number of cells" />  
+![benchmark for number of cells](r_resamp_interp_benchmark_size.png)  
 *Figure: Benchmark shows execution time for different number of cells.
 See benchmark scripts in source code.*
 
 To reduce the memory requirements to minimum, set option **memory** to
-zero. To take advantage of the parallelization, GRASS GIS needs to
+zero. To take advantage of the parallelization, GRASS needs to
 compiled with OpenMP enabled.
 
 ## EXAMPLE
@@ -73,7 +72,7 @@ Resampled (bilinear) 250m resolution elevation map
 [r.resamp.stats](r.resamp.stats.md)*
 
 Overview: [Interpolation and
-Resampling](https://grasswiki.osgeo.org/wiki/Interpolation) in GRASS GIS
+Resampling](https://grasswiki.osgeo.org/wiki/Interpolation) in GRASS
 
 ## AUTHOR
 

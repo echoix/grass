@@ -17,10 +17,8 @@ m.measure coordinates="$Bonn_DE,$Philadelphia_US" units=kilometers
 Length:  6217.916452 kilometers
 ```
 
-[<img src="m_measure_distance.png" data-border="0" width="600"
-height="290"
-alt="Visualization (with d.geodesic) of m.measure distance example" />  
-](m_measure_distance.png) *Visualization (with d.geodesic) of m.measure
+![Visualization (with d.geodesic) of m.measure distance example](m_measure_distance.png)  
+*Visualization (with d.geodesic) of m.measure
 distance example*
 
 As an example for the North Carolina sample dataset, here four points
@@ -38,6 +36,34 @@ m.measure -g units=hectares \
 units=meters,square meters
 length=3000.000000
 area=1000000.000000
+```
+
+Measuring length and area using Python (JSON output):
+
+```python
+import grass.script as gs
+
+data = gs.parse_command(
+    "m.measure",
+    coordinates=[
+        "922000",
+        "2106000",
+        "923000",
+        "2106000",
+        "923000",
+        "2107000",
+        "922000",
+        "2107000",
+    ],
+    format="json",
+)
+print(data)
+```
+
+Possible output:
+
+```text
+{'units': {'length': 'meters', 'area': 'square meters'}, 'length': 3000, 'area': 1000000}
 ```
 
 ## SEE ALSO

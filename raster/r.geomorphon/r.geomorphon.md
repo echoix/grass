@@ -5,7 +5,7 @@ called geomorphons.
 
 ### What is geomorphon
 
-<img src="geomorphon.png" data-border="1" alt="What is geomorphon" />  
+![What is geomorphon](geomorphon.png)
 
 Geomorphon is a new concept of presentation and analysis of terrain
 forms. This concept utilises 8-tuple pattern of the visibility
@@ -113,7 +113,7 @@ visualisation are presented at the image.
 
 ### Forms represented by geomorphons
 
-<img src="legend.png" data-border="1" alt="forms legend" />  
+![forms legend](legend.png)
 
 **ternary**  
 returns code of one of 498 unique ternary patterns for every cell. The
@@ -195,6 +195,27 @@ elevation difference of at least 136 m is required to be noticed as
 non-flat. Flatness distance threshold may be helpful to avoid this
 problem.
 
+### Performance
+
+To enable parallel processing, the user can specify the number of threads
+with the **nprocs** parameter (default 1). The **memory** parameter
+(default 300, in MB) sets how much memory the computation may use for its
+buffers. The region is processed in horizontal bands whose height is
+derived from this value, so a larger setting gives taller bands and fewer
+passes over the input. Very small values still produce the same result but
+re-read the search window halo more often. To take advantage of the
+parallelization, GRASS needs to be compiled with OpenMP enabled.
+
+On an 8 core Apple M3, the forms output scales by roughly 1.9x on 2
+threads, 3.5x on 4 threads and 5.3x on 8 threads on maps from 10 to 100
+million cells. These numbers are medians from cooldown-controlled runs on
+that machine; the benchmark script in the module source directory reports
+averages instead.
+
+Actual memory use can slightly exceed the **memory** value because each
+thread keeps a small per thread scratch row and the shared input strip
+holds one extra row beyond the band and its halo.
+
 ## EXAMPLES
 
 ### Geomorphon calculation: extraction of terrestrial landforms
@@ -219,8 +240,7 @@ r.category eu_dem_25m_geomorph
  10 pit
 ```
 
-<img src="r_geomorphon.png" data-border="0"
-alt="Geomorphon calculation example using the EU DEM 25m (with search=11)" />  
+![Geomorphon calculation example using the EU DEM 25m (with search=11)](r_geomorphon.png)
 
 ### Extraction of peaks
 
@@ -234,8 +254,7 @@ r.to.vect input=eu_dem_25m_peaks_thinned output=eu_dem_25m_peaks type=point
 v.info input=eu_dem_25m_peaks
 ```
 
-<img src="r_geomorphon_peaks.png" data-border="0"
-alt="Extraction of peaks from EU DEM 25m (with search=11)" />  
+![Extraction of peaks from EU DEM 25m (with search=11)](r_geomorphon_peaks.png)
 
 ## REFERENCES
 

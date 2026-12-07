@@ -1,6 +1,6 @@
 ## DESCRIPTION
 
-In GRASS GIS, a centroid is a point within a closed ring of boundaries.
+In GRASS, a centroid is a point within a closed ring of boundaries.
 A vector area is defined as composite entity consisting of a set of
 closed boundaries and a centroid. The attribute information associated
 with this area is linked to the centroid. The *v.centroids* module adds
@@ -28,8 +28,7 @@ v.type input=busroute11 output=busroute11_boundary from_type=line to_type=bounda
 v.centroids input=busroute11_boundary output=busroute11_area
 ```
 
-[<img src="v_centroids.png" data-border="0" width="600" height="300"
-alt="v.centroids example" />](v_centroids.png)  
+![v.centroids example](v_centroids.png)  
 *Figure: Creating area from closed line*
 
 ## SEE ALSO

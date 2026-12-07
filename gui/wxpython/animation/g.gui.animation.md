@@ -1,3 +1,9 @@
+---
+title: g.gui.animation
+description: wxGUI Animation tool
+index: topic_GUI|GUI
+---
+
 ## DESCRIPTION
 
 The **Animation Tool** is a *[wxGUI](wxGUI.md)* component for animating
@@ -36,8 +42,7 @@ follow these steps:
 - choose parameter (parameter of *[m.nviz.image](m.nviz.image.md)*) to
   animate (e.g. color_map)
 
-<img src="wxGUI_animation_tool.jpg" data-border="1"
-alt="Animation Tool screenshot" />  
+![Animation Tool screenshot](wxGUI_animation_tool.jpg)
   
 ## NOTE
 

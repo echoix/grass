@@ -21,6 +21,16 @@ aggregates. However, the *-w* flag still has significance in that, when
 multiple destination cells overlap a source cell, the source cell is
 included in the calculation of all of the destination cells.
 
+### PERFORMANCE
+
+By specifying the number of parallel processes with **nprocs** option,
+*r.resamp.stats* can run faster. See the benchmark script in the source
+code.
+
+To reduce the memory requirements to minimum, set option **memory** to
+zero. To take advantage of the parallelization, GRASS needs to be
+compiled with OpenMP enabled.
+
 ## EXAMPLE
 
 Resample elevation raster map to a lower resolution (from 6m to 20m;
@@ -33,8 +43,7 @@ g.region res=20 -ap
 r.resamp.stats -w input=el_D782_6m output=el_D782_20m
 ```
 
-<img src="r_resamp_stats_6m_20m.png" data-border="0"
-alt="GRASS r.resamp.stats result (subset)" />  
+![GRASS r.resamp.stats result (subset)](r_resamp_stats_6m_20m.png)  
 *Resampling of 6m DEM (left) to 20m DEM (right) with weighted resampling
 (subset)*
 
@@ -45,7 +54,7 @@ alt="GRASS r.resamp.stats result (subset)" />
 [r.resamp.interp](r.resamp.interp.md), [r.neighbors](r.neighbors.md)*
 
 Overview: [Interpolation and
-Resampling](https://grasswiki.osgeo.org/wiki/Interpolation) in GRASS GIS
+Resampling](https://grasswiki.osgeo.org/wiki/Interpolation) in GRASS
 
 Examples how statistical functions are applied can be found in the
 [r.neighbors](r.neighbors.md) module documentation.

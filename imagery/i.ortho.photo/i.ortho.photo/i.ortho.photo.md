@@ -26,12 +26,12 @@ performed separately by running the appropriate modules.
 - *Ortho-rectification*
   1. Ortho-rectify imagery group: [i.ortho.rectify](i.ortho.rectify.md)
 
-The ortho-rectification procedure in GRASS GIS places the image pixels
+The ortho-rectification procedure in GRASS places the image pixels
 on the surface of the earth by matching the coordinate system of the
 aerial image in pixels (*image coordinate system*) and the coordinate
 system of the camera sensor in millimetres (*photo coordinate system*)
 for the interior orientation of the image, and further to the
-georeferenced coordinate system defined by projection parametres
+georeferenced coordinate system defined by projection parameters
 (*target coordinate system*) for exterior orientation.
 
 ## EXAMPLE
@@ -49,8 +49,7 @@ Five groups of input parameters are required for ortho-rectification:
   points and/or,
 - Coordinates of ground control points in the target coordinate system.
 
-[<img src="i_ortho_photo_step1.png" data-border="0" width="600"
-height="512" alt="i.ortho.photo example" />](i_ortho_photo_step1.png)  
+![i.ortho.photo example](i_ortho_photo_step1.png)  
 *Example of an input oblique image in a source project*
 
 To ortho-rectify aerial images the user has to follow the menu options
@@ -76,7 +75,7 @@ The steps to follow are described below:
     existing imagery group for the ortho-rectification. After choosing
     this option you will be prompted for the name of a new or existing
     imagery group. As a result, a new file
-    *mapset/group/name_of_group/**REF*** is created that contatins the
+    *mapset/group/name_of_group/**REF*** is created that contains the
     names of all images in a group.
 
     ```sh
@@ -95,7 +94,7 @@ The steps to follow are described below:
     and mapset where the ortho-rectified raster maps will reside. The
     target project is also the project from which the elevation model
     (raster map) will be selected (see Step 3). In Step 2, a new file
-    *mapset/group/name_of_group/**TARGET*** is created contatining the
+    *mapset/group/name_of_group/**TARGET*** is created containing the
     names of target project and mapset.
 
     ```sh
@@ -118,7 +117,7 @@ The steps to follow are described below:
     program. In Step 3 you will be prompted for the name of the raster
     map in the target project that you want to use as the elevation
     model. As a result of this step, a new file
-    *mapset/group/name_of_group/**ELEVATION*** is created contatining
+    *mapset/group/name_of_group/**ELEVATION*** is created containing
     the name and mapset of the chosen DEM.
 
     ```sh
@@ -143,9 +142,9 @@ The steps to follow are described below:
     Fiducial or reseau marks locations are required to compute the
     scanned image to photo coordinate transformation parameter (Step 5).
     Two new files are created in this step: a file
-    *mapset/group/name_of_group/**CAMERA***, contatining the name of the
+    *mapset/group/name_of_group/**CAMERA***, containing the name of the
     reference camera and a file *mapset/camera/**name_of_reference***,
-    contatining the camera parameters.
+    containing the camera parameters.
 
     ```sh
     CAMERA NAME   sony
@@ -170,7 +169,7 @@ The steps to follow are described below:
     interactive step you associate the scanned reference points
     (fiducials, reseau marks, etc.) with their known photo coordinates
     from the camera reference file. A new file
-    *mapset/group/name_of_group/**REF_POINTS*** is created, contatining
+    *mapset/group/name_of_group/**REF_POINTS*** is created, containing
     a list of pairs of coordinates in image and photo coordinate
     systems.
 
@@ -188,8 +187,7 @@ The steps to follow are described below:
     2728 0.0     0.0 -7.7     1
     ```
 
-    [<img src="i_ortho_photo_step5.png" data-border="0" width="600"
-    height="636" alt="i.ortho.photo example" />](i_ortho_photo_step5.png)  
+    ![i.ortho.photo example](i_ortho_photo_step5.png)  
     *Step 5: Image-to-photo transformation of an oblique image*
 
 6. *Initialize parameters of camera: [i.ortho.init](i.ortho.init.md)*
@@ -210,12 +208,11 @@ The steps to follow are described below:
       north: needs to be denoted as +90° for clockwise turn and -90° for
       a counter-clockwise turn.
 
-    [<img src="i_ortho_photo_step6.png" data-border="0" width="394"
-    height="182" alt="i.ortho.photo example" />](i_ortho_photo_step6.png)  
+    ![i.ortho.photo example](i_ortho_photo_step6.png)  
     *Principle of pitch and yaw*
 
     In Step 6, a new file *mapset/group/name_of_group/**INIT_EXP*** is
-    created, contatining camera parameters.
+    created, containing camera parameters.
 
     ```sh
     INITIAL XC    215258.345387
@@ -265,8 +262,7 @@ The steps to follow are described below:
     1570.09788497 2790.06537829 0.0     3.0 11.0 100.0             1
     ```
 
-    [<img src="i_ortho_photo_step7.png" data-border="0" width="600"
-    height="689" alt="i.ortho.photo example" />](i_ortho_photo_step7.png)  
+    ![i.ortho.photo example](i_ortho_photo_step7.png)  
     *Step 7: Detail of ground control points matching in an oblique
     image and terrain model*
 
@@ -281,8 +277,7 @@ The steps to follow are described below:
     current window in the target project or the minimal bounding window
     for the ortho-rectified image.
 
-    [<img src="i_ortho_photo_step8.png" data-border="0" width="600"
-    height="459" alt="i.ortho.photo example" />](i_ortho_photo_step8.png)  
+    ![i.ortho.photo example](i_ortho_photo_step8.png)  
     *Step 8: Ortho-rectified oblique image*
 
     As a result, the ortho-rectified raster map is available for

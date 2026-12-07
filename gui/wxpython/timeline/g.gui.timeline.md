@@ -1,3 +1,9 @@
+---
+title: g.gui.timeline
+description: wxGUI Timeline Tool
+index: topic_GUI|GUI
+---
+
 ## DESCRIPTION
 
 The **Timeline Tool** is a *[wxGUI](wxGUI.md)* component which allows
@@ -11,8 +17,7 @@ Supported features:
 - 3D plots - spatio-temporal extent (matplotlib \>= 1.0.0)
 - pop-up annotations with basic metadata
 
-<img src="timeline_2D.jpg" data-border="1"
-alt="Timeline Tool screenshot" />
+![Timeline Tool screenshot](timeline_2D.jpg)
 
 ## NOTES
 

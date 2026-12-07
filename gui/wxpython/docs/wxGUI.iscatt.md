@@ -1,8 +1,10 @@
-## KEYWORDS
+---
+description: wxGUI Interactive Scatter Plot Tool
+index: wxGUI
+keywords: [display, GUI, imagery, scatterplot, plot]
+---
 
-[display](display.md), [GUI](topic_GUI.md),
-[imagery](keywords.md#imagery), [scatterplot](keywords.md#scatterplot),
-[plot](keywords.md#plot)
+# wxGUI Interactive Scatter Plot Tool
 
 ## DESCRIPTION
 
@@ -26,8 +28,7 @@ interactivity, which allows user to:
 
 ## TOOL CONTROLS LAYOUT
 
-<img src="wxGUI_iscatt.jpg" data-border="1"
-alt="Interactive Scatter Plot Tool" />  
+![Interactive Scatter Plot Tool](wxGUI_iscatt.jpg)  
   
 If editing mode is activated (the green polygon tool in toolbar), the
 areas which were selected in the scatter plots are highlighted. In the

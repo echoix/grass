@@ -29,6 +29,9 @@ optimal radius. The value of *radius* is taken as maximum value. The
 radius is calculated based on the gaussian function, using ALL points,
 not just those in the current region.
 
+The **-q** flag implies **-o**: it calculates the optimal radius in the same
+way and exits without writing any map. No output map name is needed.
+
 ## EXAMPLES
 
 Compute density of points (using vector map of schools from North
@@ -40,8 +43,8 @@ v.kernel input=schools_wake output=schools_density radius=5000 multiplier=100000
 r.colors map=schools_density color=bcyr
 ```
 
-<img src="v_kernel.png" data-border="0" alt="Density of schools" />  
-School density
+![Density of schools](v_kernel.png)  
+*School density*
 
 ## KNOWN ISSUES
 
@@ -62,7 +65,7 @@ attribute values.
 *[v.surf.rst](v.surf.rst.md)*
 
 Overview: [Interpolation and
-Resampling](https://grasswiki.osgeo.org/wiki/Interpolation) in GRASS GIS
+Resampling](https://grasswiki.osgeo.org/wiki/Interpolation) in GRASS
 
 ## AUTHORS
 

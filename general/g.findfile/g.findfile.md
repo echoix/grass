@@ -81,10 +81,25 @@ more info.
 Note: The Python tab in the *wxGUI* can be used for entering the
 following code:
 
-```sh
-import grass.script as gcore
+```python
+import grass.script as gs
 
-gcore.find_file('elevation', element = 'cell')
+gs.find_file("elevation", element="cell")
+```
+
+Parsing JSON output:
+
+```python
+import grass.script as gs
+
+data = gs.parse_command("g.findfile", file="elevation", element="raster", format="json")
+print(data)
+```
+
+Possible output:
+
+```text
+{'name': 'elevation', 'mapset': 'PERMANENT', 'fullname': 'elevation@PERMANENT', 'file': '/grassdata/PERMANENT/cell/elevation'}
 ```
 
 ## SEE ALSO
