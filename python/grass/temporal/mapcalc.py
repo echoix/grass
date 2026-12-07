@@ -1,26 +1,28 @@
 """
 Raster and 3d raster mapcalculation functions
 
-(C) 2012-2013 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2012-2013 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Soeren Gebbert
 """
+
 import copy
 from datetime import datetime
-from multiprocessing import Process
-import grass.script as gscript
-from grass.exceptions import CalledModuleError
+
+import grass.script as gs
+
 from .core import (
     SQLDatabaseInterfaceConnection,
     get_current_mapset,
     get_tgis_message_interface,
 )
-from .open_stds import open_new_stds, open_old_stds, check_new_stds
 from .datetime_math import time_delta_to_relative_time
+from .open_stds import check_new_stds, open_new_stds, open_old_stds
 
+_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME = (
+    "The temporal operators <%s> support only absolute time."
+)
 ############################################################################
 
 
@@ -31,9 +33,10 @@ def dataset_mapcalculator(
     expression,
     base,
     method,
-    nprocs=1,
-    register_null=False,
-    spatial=False,
+    nprocs: int = 1,
+    register_null: bool = False,
+    spatial: bool = False,
+    where=None,
 ):
     """Perform map-calculations of maps from different space time
     raster/raster3d datasets, using a specific sampling method
@@ -83,12 +86,13 @@ def dataset_mapcalculator(
     :param type: The type of the dataset: "raster" or "raster3d"
     :param expression: The r(3).mapcalc expression
     :param base: The base name of the new created maps in case a
-           mapclac expression is provided
+           mapcalc expression is provided
     :param method: The method to be used for temporal sampling
     :param nprocs: The number of parallel processes to be used for
            mapcalc processing
     :param register_null: Set this number True to register empty maps
     :param spatial: Check spatial overlap
+    :param where: Temporal WHERE condition to filter input STRDS
     """
 
     # We need a database interface for fast computation
@@ -123,7 +127,7 @@ def dataset_mapcalculator(
         sp = open_old_stds(input, type, dbif)
         input_list.append(copy.copy(sp))
 
-    new_sp = check_new_stds(output, type, dbif, gscript.overwrite())
+    new_sp = check_new_stds(output, type, dbif, gs.overwrite())
 
     # Sample all inputs by the first input and create a sample matrix
     if spatial:
@@ -141,7 +145,7 @@ def dataset_mapcalculator(
         has_samples = False
         for dataset in input_list:
             list = dataset.sample_by_dataset(
-                stds=first_input, method=method, spatial=spatial, dbif=dbif
+                stds=first_input, method=method, spatial=spatial, dbif=dbif, where=where
             )
 
             # In case samples are not found
@@ -195,7 +199,7 @@ def dataset_mapcalculator(
     else:
         input_list.insert(0, first_input)
         for dataset in input_list:
-            list = dataset.get_registered_maps_as_objects(dbif=dbif)
+            list = dataset.get_registered_maps_as_objects(where=where, dbif=dbif)
 
             if list is None or len(list) < 1:
                 dbif.close()
@@ -230,97 +234,117 @@ def dataset_mapcalculator(
         proc_list = []
         proc_count = 0
 
-        # For all samples
-        for i in range(num):
-            count += 1
-            msgr.percent(count, num, 10)
+        try:
+            # For all samples
+            for i in range(num):
+                count += 1
+                msgr.percent(count, num, 10)
 
-            # Create the r.mapcalc statement for the current time step
-            map_name = "{base}_{suffix}".format(
-                base=base, suffix=gscript.get_num_suffix(count, num)
-            )
-            # Remove spaces and new lines
-            expr = expression.replace(" ", "")
+                # Create the r.mapcalc statement for the current time step
+                map_name = "{base}_{suffix}".format(
+                    base=base, suffix=gs.get_num_suffix(count, num)
+                )
+                # Remove spaces and new lines
+                expr = expression.replace(" ", "")
 
-            # Check that all maps are in the sample
-            valid_maps = True
-            # Replace all dataset names with their map names of the
-            # current time step
-            for j in range(len(map_matrix)):
-                if map_matrix[j][i] is None:
-                    valid_maps = False
-                    break
-                # Substitute the dataset name with the map name
-                expr = expr.replace(id_list[j], map_matrix[j][i])
+                # Check that all maps are in the sample
+                valid_maps = True
+                # Replace all dataset names with their map names of the
+                # current time step
+                for j in range(len(map_matrix)):
+                    if map_matrix[j][i] is None:
+                        valid_maps = False
+                        break
+                    # Substitute the dataset name with the map name
+                    expr = expr.replace(id_list[j], map_matrix[j][i])
 
-            # Proceed with the next sample
-            if not valid_maps:
-                continue
-
-            # Create the new map id and check if the map is already
-            # in the database
-            map_id = map_name + "@" + mapset
-
-            new_map = first_input.get_new_map_instance(map_id)
-
-            # Check if new map is in the temporal database
-            if new_map.is_in_db(dbif):
-                if gscript.overwrite():
-                    # Remove the existing temporal database entry
-                    new_map.delete(dbif)
-                    new_map = first_input.get_new_map_instance(map_id)
-                else:
-                    msgr.error(
-                        _(
-                            "Map <%s> is already in temporal database, "
-                            "use overwrite flag to overwrite"
-                        )
-                    )
+                # Proceed with the next sample
+                if not valid_maps:
                     continue
 
-            # Set the time stamp
-            if sample_map_list[i].is_time_absolute():
-                start, end = sample_map_list[i].get_absolute_time()
-                new_map.set_absolute_time(start, end)
-            else:
-                start, end, unit = sample_map_list[i].get_relative_time()
-                new_map.set_relative_time(start, end, unit)
+                # Create the new map id and check if the map is already
+                # in the database
+                map_id = map_name + "@" + mapset
 
-            # Set the semantic label
-            semantic_label = sample_map_list[i].metadata.get_semantic_label()
-            if semantic_label is not None:
-                new_map.set_semantic_label(semantic_label)
+                new_map = first_input.get_new_map_instance(map_id)
 
-            # Parse the temporal expressions
-            expr = _operator_parser(expr, sample_map_list[0], sample_map_list[i])
-            # Add the output map name
-            expr = "%s=%s" % (map_name, expr)
+                # Check if new map is in the temporal database
+                if new_map.is_in_db(dbif):
+                    if gs.overwrite():
+                        # Remove the existing temporal database entry
+                        new_map.delete(dbif)
+                        new_map = first_input.get_new_map_instance(map_id)
+                    else:
+                        msgr.error(
+                            _(
+                                "Map <%s> is already in temporal database, "
+                                "use overwrite flag to overwrite"
+                            )
+                        )
+                        continue
 
-            map_list.append(new_map)
+                # Set the time stamp
+                if sample_map_list[i].is_time_absolute():
+                    start, end = sample_map_list[i].get_absolute_time()
+                    new_map.set_absolute_time(start, end)
+                else:
+                    start, end, unit = sample_map_list[i].get_relative_time()
+                    new_map.set_relative_time(start, end, unit)
 
-            msgr.verbose(_('Apply mapcalc expression: "%s"') % expr)
+                # Set the semantic label
+                semantic_label = sample_map_list[i].metadata.get_semantic_label()
+                if semantic_label is not None:
+                    new_map.set_semantic_label(semantic_label)
 
-            # Start the parallel r.mapcalc computation
-            if type == "raster":
-                proc_list.append(Process(target=_run_mapcalc2d, args=(expr,)))
-            else:
-                proc_list.append(Process(target=_run_mapcalc3d, args=(expr,)))
-            proc_list[proc_count].start()
-            proc_count += 1
+                # Parse the temporal expressions
+                expr = _operator_parser(expr, sample_map_list[0], sample_map_list[i])
+                # Add the output map name
+                expr = "%s=%s" % (map_name, expr)
 
-            if proc_count == nprocs or proc_count == num or count == num:
+                map_list.append(new_map)
+
+                msgr.verbose(_('Apply mapcalc expression: "%s"') % expr)
+
+                # Start the parallel r.mapcalc computation
+                if type == "raster":
+                    proc_list.append(
+                        gs.start_command(
+                            "r.mapcalc",
+                            expression=expr,
+                            nprocs=1,
+                            overwrite=gs.overwrite(),
+                            quiet=True,
+                        )
+                    )
+                else:
+                    proc_list.append(
+                        gs.start_command(
+                            "r3.mapcalc",
+                            expression=expr,
+                            overwrite=gs.overwrite(),
+                            quiet=True,
+                        )
+                    )
+                proc_count += 1
+
+                if proc_count != nprocs:
+                    continue
                 proc_count = 0
-                exitcodes = 0
-                for proc in proc_list:
-                    proc.join()
-                    exitcodes += proc.exitcode
+                exitcodes = [proc.wait() for proc in proc_list]
 
-                if exitcodes != 0:
+                if any(exitcodes):
                     dbif.close()
                     msgr.fatal(_("Error while mapcalc computation"))
 
                 # Empty process list
                 proc_list = []
+        finally:
+            # Wait for the last batch, which may be incomplete or follow skipped
+            # samples, and for the started tools if an exception is raised
+            exitcodes = [proc.wait() for proc in proc_list]
+        if any(exitcodes):
+            dbif.close()
+            msgr.fatal(_("Error while mapcalc computation"))
 
         # Register the new maps in the output space time dataset
         msgr.message(_("Starting map registration in temporal database..."))
@@ -340,7 +364,7 @@ def dataset_mapcalculator(
             description,
             semantic_type,
             dbif,
-            gscript.overwrite(),
+            gs.overwrite(),
         )
         count = 0
 
@@ -390,41 +414,15 @@ def dataset_mapcalculator(
                     names += ",%s" % (map.get_name())
                 count += 1
             if type == "raster":
-                gscript.run_command(
+                gs.run_command(
                     "g.remove", flags="f", type="raster", name=names, quiet=True
                 )
             elif type == "raster3d":
-                gscript.run_command(
+                gs.run_command(
                     "g.remove", flags="f", type="raster_3d", name=names, quiet=True
                 )
 
     dbif.close()
-
-
-###############################################################################
-
-
-def _run_mapcalc2d(expr):
-    """Helper function to run r.mapcalc in parallel"""
-    try:
-        gscript.run_command(
-            "r.mapcalc", expression=expr, overwrite=gscript.overwrite(), quiet=True
-        )
-    except CalledModuleError:
-        exit(1)
-
-
-###############################################################################
-
-
-def _run_mapcalc3d(expr):
-    """Helper function to run r3.mapcalc in parallel"""
-    try:
-        gscript.run_command(
-            "r3.mapcalc", expression=expr, overwrite=gscript.overwrite(), quiet=True
-        )
-    except CalledModuleError:
-        exit(1)
 
 
 ###############################################################################
@@ -477,15 +475,13 @@ def _operator_parser(expr, first, current):
     expr = _parse_start_time_operator(expr, is_time_absolute, first, current)
     expr = _parse_end_time_operator(expr, is_time_absolute, first, current)
     expr = _parse_start_operators(expr, is_time_absolute, current)
-    expr = _parse_end_operators(expr, is_time_absolute, current)
-
-    return expr
+    return _parse_end_operators(expr, is_time_absolute, current)
 
 
 ###############################################################################
 
 
-def _parse_start_operators(expr, is_time_absolute, current):
+def _parse_start_operators(expr, is_time_absolute: bool, current):
     """
     Supported operators for absolute time:
     - start_doy() - Day of year (doy) from the start time [1 - 366]
@@ -505,92 +501,47 @@ def _parse_start_operators(expr, is_time_absolute, current):
 
     if expr.find("start_year()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("start_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("start_*"))
         expr = expr.replace("start_year()", str(start.year))
 
     if expr.find("start_month()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("start_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("start_*"))
         expr = expr.replace("start_month()", str(start.month))
 
     if expr.find("start_week()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("start_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("start_*"))
         expr = expr.replace("start_week()", str(start.isocalendar()[1]))
 
     if expr.find("start_day()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("start_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("start_*"))
         expr = expr.replace("start_day()", str(start.day))
 
     if expr.find("start_hour()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("start_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("start_*"))
         expr = expr.replace("start_hour()", str(start.hour))
 
     if expr.find("start_minute()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("start_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("start_*"))
         expr = expr.replace("start_minute()", str(start.minute))
 
     if expr.find("start_second()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("start_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("start_*"))
         expr = expr.replace("start_second()", str(start.second))
 
     if expr.find("start_dow()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("start_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("start_*"))
         expr = expr.replace("start_dow()", str(start.isoweekday()))
 
     if expr.find("start_doy()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("start_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("start_*"))
         year = datetime(start.year, 1, 1)
         delta = start - year
 
@@ -602,7 +553,7 @@ def _parse_start_operators(expr, is_time_absolute, current):
 ###############################################################################
 
 
-def _parse_end_operators(expr, is_time_absolute, current):
+def _parse_end_operators(expr, is_time_absolute: bool, current):
     """
     Supported operators for absolute time:
     - end_doy() - Day of year (doy) from the end time [1 - 366]
@@ -625,12 +576,7 @@ def _parse_end_operators(expr, is_time_absolute, current):
 
     if expr.find("end_year()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("end_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("end_*"))
         if not end:
             expr = expr.replace("end_year()", "null()")
         else:
@@ -638,12 +584,7 @@ def _parse_end_operators(expr, is_time_absolute, current):
 
     if expr.find("end_month()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("end_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("end_*"))
         if not end:
             expr = expr.replace("end_month()", "null()")
         else:
@@ -651,12 +592,7 @@ def _parse_end_operators(expr, is_time_absolute, current):
 
     if expr.find("end_week()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("end_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("end_*"))
         if not end:
             expr = expr.replace("end_week()", "null()")
         else:
@@ -664,12 +600,7 @@ def _parse_end_operators(expr, is_time_absolute, current):
 
     if expr.find("end_day()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("end_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("end_*"))
         if not end:
             expr = expr.replace("end_day()", "null()")
         else:
@@ -677,12 +608,7 @@ def _parse_end_operators(expr, is_time_absolute, current):
 
     if expr.find("end_hour()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("end_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("end_*"))
         if not end:
             expr = expr.replace("end_hour()", "null()")
         else:
@@ -690,12 +616,7 @@ def _parse_end_operators(expr, is_time_absolute, current):
 
     if expr.find("end_minute()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("end_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("end_*"))
         if not end:
             expr = expr.replace("end_minute()", "null()")
         else:
@@ -703,12 +624,7 @@ def _parse_end_operators(expr, is_time_absolute, current):
 
     if expr.find("end_second()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("end_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("end_*"))
         if not end:
             expr = expr.replace("end_second()", "null()")
         else:
@@ -716,12 +632,7 @@ def _parse_end_operators(expr, is_time_absolute, current):
 
     if expr.find("end_dow()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("end_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("end_*"))
         if not end:
             expr = expr.replace("end_dow()", "null()")
         else:
@@ -729,12 +640,7 @@ def _parse_end_operators(expr, is_time_absolute, current):
 
     if expr.find("end_doy()") >= 0:
         if not is_time_absolute:
-            msgr.fatal(
-                _(
-                    "The temporal operators <%s> support only absolute "
-                    "time." % ("end_*")
-                )
-            )
+            msgr.fatal(_(_TEMPORAL_OPERATOR_SUPPORTS_ONLY_ABSOLUTE_TIME) % ("end_*"))
         if not end:
             expr = expr.replace("end_doy()", "null()")
         else:
@@ -749,7 +655,7 @@ def _parse_end_operators(expr, is_time_absolute, current):
 ###############################################################################
 
 
-def _parse_td_operator(expr, is_time_absolute, first, current):
+def _parse_td_operator(expr, is_time_absolute: bool, first, current):
     """Parse the time delta operator td(). This operator
     represents the size of the current sample time interval
     in days and fraction of days for absolute time,
@@ -775,7 +681,7 @@ def _parse_td_operator(expr, is_time_absolute, first, current):
 ###############################################################################
 
 
-def _parse_start_time_operator(expr, is_time_absolute, first, current):
+def _parse_start_time_operator(expr, is_time_absolute: bool, first, current):
     """Parse the start_time() operator. This operator represent
     the time difference between the start time of the sample space time
     raster dataset and the start time of the current sample interval or
@@ -798,7 +704,7 @@ def _parse_start_time_operator(expr, is_time_absolute, first, current):
 ###############################################################################
 
 
-def _parse_end_time_operator(expr, is_time_absolute, first, current):
+def _parse_end_time_operator(expr, is_time_absolute: bool, first, current):
     """Parse the end_time() operator. This operator represent
     the time difference between the start time of the sample space time
     raster dataset and the end time of the current sample interval. The time
