@@ -32,7 +32,7 @@ DOXYFILE_ENCODING      = UTF-8
 # title of most generated pages and in a few other places.
 # The default value is: My Project.
 
-PROJECT_NAME           = "GRASS GIS @GRASS_VERSION_MAJOR@ Programmer's Manual"
+PROJECT_NAME           = "GRASS @GRASS_VERSION_MAJOR@ Programmer's Manual"
 
 # The PROJECT_NUMBER tag can be used to enter a project or revision number. This
 # could be handy for archiving the generated documentation or if some version
@@ -886,7 +886,8 @@ INPUT_ENCODING         = UTF-8
 FILE_PATTERNS          = *.h \
                          *.c \
                          *.cpp \
-                         *.dox
+                         *.dox \
+                         *.dox.md
 
 # The RECURSIVE tag can be used to specify whether or not subdirectories should
 # be searched for input files as well.
@@ -2254,11 +2255,10 @@ INCLUDE_FILE_PATTERNS  =
 PREDEFINED             = HAVE_GEOS \
                          HAVE_LIBBLAS \
                          HAVE_LIBLAPACK \
-                         HAVE_OGR \
                          HAVE_TIFFIO_H \
                          NOPG_UNUSED= \
                          NO_NLS_UNUSED= \
-                         UNUSED=
+                         G_UNUSED=
 
 # If the MACRO_EXPANSION and EXPAND_ONLY_PREDEF tags are set to YES then this
 # tag can be used to specify a list of macro names that should be expanded. The
