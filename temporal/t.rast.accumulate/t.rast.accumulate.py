@@ -6,17 +6,8 @@
 # AUTHOR(S):    Soeren Gebbert
 #
 # PURPOSE:      Compute cyclic accumulations of a space time raster dataset
-# COPYRIGHT:    (C) 2013-2017 by the GRASS Development Team
-#
-#  This program is free software; you can redistribute it and/or modify
-#  it under the terms of the GNU General Public License as published by
-#  the Free Software Foundation; either version 2 of the License, or
-#  (at your option) any later version.
-#
-#  This program is distributed in the hope that it will be useful,
-#  but WITHOUT ANY WARRANTY; without even the implied warranty of
-#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#  GNU General Public License for more details.
+# SPDX-FileCopyrightText: 2013-2017 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
 #
 #############################################################################
 
@@ -95,16 +86,9 @@
 # % description: A numerical suffix separated by an underscore will be attached to create a unique identifier
 # % required: yes
 # % multiple: no
-# % gisprompt:
 # %end
 
-# %option
-# % key: suffix
-# % type: string
-# % description: Suffix to add to the basename. Set 'gran' for granularity, 'time' for the full time format, 'num' for numerical suffix with a specific number of digits (default %05)
-# % answer: gran
-# % required: no
-# % multiple: no
+# %option G_OPT_T_SUFFIX
 # %end
 
 # %option
@@ -192,11 +176,7 @@ def main():
 
     mapset = tgis.get_current_mapset()
 
-    if input.find("@") >= 0:
-        id = input
-    else:
-        id = input + "@" + mapset
-
+    id = input if input.find("@") >= 0 else input + "@" + mapset
     input_strds = tgis.SpaceTimeRasterDataset(id)
 
     if not input_strds.is_in_db():
@@ -205,10 +185,7 @@ def main():
 
     input_strds.select(dbif)
 
-    if output.find("@") >= 0:
-        out_id = output
-    else:
-        out_id = output + "@" + mapset
+    out_id = output if output.find("@") >= 0 else output + "@" + mapset
 
     # The output space time raster dataset
     output_strds = tgis.SpaceTimeRasterDataset(out_id)
@@ -226,11 +203,15 @@ def main():
     if (
         tgis.check_granularity_string(granularity, input_strds.get_temporal_type())
         is False
+        or int(granularity.split()[0]) <= 0
     ):
         dbif.close()
         gs.fatal(_("Invalid granularity"))
 
-    if tgis.check_granularity_string(cycle, input_strds.get_temporal_type()) is False:
+    if (
+        tgis.check_granularity_string(cycle, input_strds.get_temporal_type()) is False
+        or int(cycle.split()[0]) <= 0
+    ):
         dbif.close()
         gs.fatal(_("Invalid cycle"))
 
@@ -238,17 +219,14 @@ def main():
         if (
             tgis.check_granularity_string(offset, input_strds.get_temporal_type())
             is False
+            or int(offset.split()[0]) < 0
         ):
             dbif.close()
             gs.fatal(_("Invalid offset"))
 
     # The lower threshold space time raster dataset
     if lower:
-
-        if lower.find("@") >= 0:
-            lower_id = lower
-        else:
-            lower_id = lower + "@" + mapset
+        lower_id = lower if lower.find("@") >= 0 else lower + "@" + mapset
 
         lower_strds = tgis.SpaceTimeRasterDataset(lower_id)
         if not lower_strds.is_in_db():
@@ -257,11 +235,11 @@ def main():
                 _("Space time raster dataset <%s> not found") % (lower_strds.get_id())
             )
 
+        lower_strds.select(dbif)
+
         if lower_strds.get_temporal_type() != input_strds.get_temporal_type():
             dbif.close()
             gs.fatal(_("Temporal type of input strds and lower strds must be equal"))
-
-        lower_strds.select(dbif)
 
     # The upper threshold space time raster dataset
     if upper:
@@ -271,11 +249,7 @@ def main():
                 _("The upper option works only in conjunction with the lower option")
             )
 
-        if upper.find("@") >= 0:
-            upper_id = upper
-        else:
-            upper_id = upper + "@" + mapset
-
+        upper_id = upper if upper.find("@") >= 0 else upper + "@" + mapset
         upper_strds = tgis.SpaceTimeRasterDataset(upper_id)
         if not upper_strds.is_in_db():
             dbif.close()
@@ -283,37 +257,47 @@ def main():
                 _("Space time raster dataset <%s> not found") % (upper_strds.get_id())
             )
 
+        upper_strds.select(dbif)
+
         if upper_strds.get_temporal_type() != input_strds.get_temporal_type():
             dbif.close()
             gs.fatal(_("Temporal type of input strds and upper strds must be equal"))
-
-        upper_strds.select(dbif)
 
     input_strds_start, input_strds_end = input_strds.get_temporal_extent_as_tuple()
 
     if input_strds.is_time_absolute():
         start = tgis.string_to_datetime(start)
-        if stop:
-            stop = tgis.string_to_datetime(stop)
-        else:
-            stop = input_strds_end
+        stop = tgis.string_to_datetime(stop) if stop else input_strds_end
         start = tgis.adjust_datetime_to_granularity(start, granularity)
     else:
         start = int(start)
-        if stop:
-            stop = int(stop)
-        else:
-            stop = input_strds_end
+        stop = int(stop) if stop else input_strds_end
+        cycle = int(cycle)
+        offset = int(offset) if offset else 0
+        granularity = int(granularity)
 
     if input_strds.is_time_absolute():
         end = tgis.increment_datetime_by_string(start, cycle)
     else:
         end = start + cycle
 
-    limit_relations = ["EQUALS", "DURING", "OVERLAPS", "OVERLAPPING", "CONTAINS"]
+    limit_relations = ["EQUAL", "DURING", "OVERLAPS", "OVERLAPPED", "CONTAINS"]
 
     count = 1
     output_maps = []
+
+    def next_cycle(end):
+        start = end
+        if input_strds.is_time_absolute():
+            if offset:
+                start = tgis.increment_datetime_by_string(end, offset)
+
+            end = tgis.increment_datetime_by_string(start, cycle)
+        else:
+            if offset:
+                start = end + offset
+            end = start + cycle
+        return start, end
 
     while input_strds_end > start and stop > start:
         # Make sure that the cyclic computation will stop at the correct time
@@ -323,9 +307,10 @@ def main():
         where = "start_time >= '%s' AND start_time < '%s'" % (str(start), str(end))
         input_maps = input_strds.get_registered_maps_as_objects(where=where, dbif=dbif)
 
-        gs.message(_("Processing cycle %s - %s" % (str(start), str(end))))
+        gs.message(_("Processing cycle %s - %s") % (str(start), str(end)))
 
         if len(input_maps) == 0:
+            start, end = next_cycle(end)
             continue
 
         # Lets create a dummy list of maps with granularity conform intervals
@@ -370,11 +355,8 @@ def main():
         # Aggregate
         num_maps = len(gran_list)
 
-        for i in range(num_maps):
-            if reverse:
-                map = gran_list[num_maps - i - 1]
-            else:
-                map = gran_list[i]
+        for i in reversed(range(num_maps)) if reverse else range(num_maps):
+            map = gran_list[i]
             # Select input maps based on temporal topology relations
             input_maps = []
             if map.get_equal():
@@ -483,7 +465,6 @@ def main():
             if method:
                 accmod.inputs["method"].value = method
 
-            print(accmod)
             accmod.run()
 
             if accmod.returncode != 0:
@@ -494,18 +475,7 @@ def main():
             old_map_name = output_map_name
             count += 1
 
-        # Increment the cycle
-        start = end
-        if input_strds.is_time_absolute():
-            start = end
-            if offset:
-                start = tgis.increment_datetime_by_string(end, offset)
-
-            end = tgis.increment_datetime_by_string(start, cycle)
-        else:
-            if offset:
-                start = end + offset
-            end = start + cycle
+        start, end = next_cycle(end)
 
     # Insert the maps into the output space time dataset
     if output_strds.is_in_db(dbif):

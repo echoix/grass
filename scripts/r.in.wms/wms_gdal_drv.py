@@ -5,10 +5,8 @@ List of classes:
  - wms_drv::NullDevice
  - wms_drv::WMSGdalDrv
 
-(C) 2012-2021 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2012-2021 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Stepan Turek <stepan.turek seznam.cz> (Mentor: Martin Landa)
 """
@@ -17,7 +15,9 @@ import grass.script as gs
 
 try:
     from osgeo import gdal
-except:
+
+    gdal.DontUseExceptions()
+except ImportError:
     gs.fatal(
         _(
             "Unable to load GDAL Python bindings (requires package 'python-gdal' being "
@@ -60,7 +60,6 @@ class WMSGdalDrv(WMSBase):
 
         gdal_wms = ET.Element("GDAL_WMS")
         service = ET.SubElement(gdal_wms, "Service")
-        name = ET.Element("name")
         service.set("name", "WMS")
 
         version = ET.SubElement(service, "Version")
@@ -156,7 +155,7 @@ class WMSGdalDrv(WMSBase):
         xml_file = self._createXML()
 
         # print xml file content for debug level 1
-        file = open(xml_file, "r")
+        file = open(xml_file)
         gs.debug("WMS request XML:\n%s" % file.read(), 1)
         file.close()
 
@@ -173,7 +172,7 @@ class WMSGdalDrv(WMSBase):
 
         driver = gdal.GetDriverByName(self.gdal_drv_format)
         if driver is None:
-            gs.fatal(_("Unable to find %s driver" % format))
+            gs.fatal(_("Unable to find %s driver") % self.gdal_drv_format)
 
         metadata = driver.GetMetadata()
         if (

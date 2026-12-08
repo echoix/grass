@@ -8,17 +8,8 @@
 # PURPOSE:      Sample a space time raster dataset at specific vector point
 #               coordinates and write the output to stdout using different
 #               layouts
-# COPYRIGHT:    (C) 2015-2017 by the GRASS Development Team
-#
-#  This program is free software; you can redistribute it and/or modify
-#  it under the terms of the GNU General Public License as published by
-#  the Free Software Foundation; either version 2 of the License, or
-#  (at your option) any later version.
-#
-#  This program is distributed in the hope that it will be useful,
-#  but WITHOUT ANY WARRANTY; without even the implied warranty of
-#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#  GNU General Public License for more details.
+# SPDX-FileCopyrightText: 2015-2017 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
 #
 #############################################################################
 
@@ -98,22 +89,6 @@
 # % description: Use stdin as input and ignore coordinates and point option
 # %end
 
-## Temporary disabled the r.what flags due to test issues
-##%flag
-##% key: f
-##% description: Show the category labels of the grid cell(s)
-##%end
-
-##%flag
-##% key: r
-##% description: Output color values as RRR:GGG:BBB
-##%end
-
-##%flag
-##% key: i
-##% description: Output integer category values, not cell values
-##%end
-
 # %flag
 # % key: v
 # % description: Show the category for vector points map
@@ -121,6 +96,7 @@
 
 import copy
 import sys
+from contextlib import nullcontext
 
 import grass.script as gs
 
@@ -172,7 +148,7 @@ def main(options, flags):
     if use_stdin:
         coordinates_stdin = str(sys.__stdin__.read())
         # Check if coordinates are given with site names or IDs
-        stdin_length = len(coordinates_stdin.split("\n")[0].split())
+        stdin_length = len(coordinates_stdin.split("\n", maxsplit=1)[0].split())
         if stdin_length <= 2:
             site_input = False
         elif stdin_length >= 3:
@@ -373,7 +349,7 @@ def one_point_per_row_output(
     output is of type: x,y,start,end,value
     """
     # open the output file for writing
-    with open(output, "w") if output != "-" else sys.stdout as out_file:
+    with open(output, "w") if output != "-" else nullcontext(sys.stdout) as out_file:
         if write_header is True:
             out_str = ""
             if vcat:
@@ -386,7 +362,7 @@ def one_point_per_row_output(
 
         for count in range(len(output_files)):
             file_name = output_files[count]
-            gs.verbose(_("Transforming r.what output file %s" % (file_name)))
+            gs.verbose(_("Transforming r.what output file %s") % (file_name))
             map_list = output_time_list[count]
             with open(file_name) as in_file:
                 for line in in_file:
@@ -409,10 +385,9 @@ def one_point_per_row_output(
 
                     for i in range(len(values)):
                         start, end = map_list[i].get_temporal_extent_as_tuple()
-                        if vcat:
-                            cat_str = "{ca}{sep}".format(ca=cat, sep=separator)
-                        else:
-                            cat_str = ""
+                        cat_str = (
+                            "{ca}{sep}".format(ca=cat, sep=separator) if vcat else ""
+                        )
                         if site_input:
                             coor_string = (
                                 "%(x)10.10f%(sep)s%(y)10.10f%(sep)s%(site_name)s%(sep)s"
@@ -454,14 +429,12 @@ def one_point_per_col_output(
     Each row represents a single raster map, hence a single time stamp
     """
     # open the output file for writing
-    # out_file = open(output, "w") if output != "-" else sys.stdout
 
     first = True
-    with open(output, "w") if output != "-" else sys.stdout as out_file:
+    with open(output, "w") if output != "-" else nullcontext(sys.stdout) as out_file:
         for count in range(len(output_files)):
             file_name = output_files[count]
-            gs.verbose(_("Transforming r.what output file %s" % (file_name)))
-            map_list = output_time_list[count]
+            gs.verbose(_("Transforming r.what output file %s") % (file_name))
             with open(file_name) as in_file:
                 lines = in_file.readlines()
 
@@ -476,10 +449,7 @@ def one_point_per_col_output(
                     out_str = "start%(sep)send" % ({"sep": separator})
 
                     # Define different separator for coordinates and sites
-                    if separator == ",":
-                        coor_sep = ";"
-                    else:
-                        coor_sep = ","
+                    coor_sep = ";" if separator == "," else ","
 
                     for row in matrix:
                         if vcat:
@@ -487,8 +457,7 @@ def one_point_per_col_output(
                             x = row[1]
                             y = row[2]
                             out_str += (
-                                "{sep}{cat}{csep}{x:10.10f}{csep}"
-                                "{y:10.10f}".format(
+                                "{sep}{cat}{csep}{x:10.10f}{csep}{y:10.10f}".format(
                                     cat=cat,
                                     x=float(x),
                                     y=float(y),
@@ -513,10 +482,7 @@ def one_point_per_col_output(
 
             first = False
 
-            if vcat:
-                ncol = 4
-            else:
-                ncol = 3
+            ncol = 4 if vcat else 3
             for col in range(num_cols - ncol):
                 start, end = output_time_list[count][col].get_temporal_extent_as_tuple()
                 time_string = "%(start)s%(sep)s%(end)s" % (
@@ -530,8 +496,6 @@ def one_point_per_col_output(
                         % ({"sep": separator, "value": value.strip()})
                     )
                 out_file.write("\n")
-
-            in_file.close()
 
 
 ############################################################################
@@ -560,10 +524,7 @@ def one_point_per_timerow_output(
 
         if write_header:
             if first is True:
-                if vcat:
-                    header = "cat{sep}".format(sep=separator)
-                else:
-                    header = ""
+                header = "cat{sep}".format(sep=separator) if vcat else ""
                 if site_input:
                     header += "x%(sep)sy%(sep)ssite" % ({"sep": separator})
                 else:
@@ -596,11 +557,11 @@ def one_point_per_timerow_output(
 
         first = False
 
-    with open(output, "w") if output != "-" else sys.stdout as out_file:
+    with open(output, "w") if output != "-" else nullcontext(sys.stdout) as out_file:
         if write_header:
             out_file.write(header + "\n")
 
-        gs.verbose(_("Writing the output file <%s>" % (output)))
+        gs.verbose(_("Writing the output file <%s>") % (output))
         for row in matrix:
             first = True
             for col in row:
@@ -654,15 +615,13 @@ def process_loop(
         output_time_list.append(map_list)
 
         gs.verbose(
-            _(
-                "Process maps %(samp_start)i to %(samp_end)i (of %(total)i)"
-                % (
-                    {
-                        "samp_start": count - len(map_names) + 1,
-                        "samp_end": count,
-                        "total": len(maps),
-                    }
-                )
+            _("Process maps %(samp_start)i to %(samp_end)i (of %(total)i)")
+            % (
+                {
+                    "samp_start": count - len(map_names) + 1,
+                    "samp_end": count,
+                    "total": len(maps),
+                }
             )
         )
         mod = copy.deepcopy(r_what)

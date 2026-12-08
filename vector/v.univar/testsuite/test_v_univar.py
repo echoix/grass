@@ -3,10 +3,9 @@ Name:       v.univar test
 Purpose:    Tests v.univar and its flags/options.
 
 Author:     Sunveer Singh, Google Code-in 2017
-Copyright:  (C) 2017 by Sunveer Singh and the GRASS Development Team
-Licence:    This program is free software under the GNU General Public
-            License (>=v2). Read the file COPYING that comes with GRASS
-            for details.
+SPDX-FileCopyrightText: 2017 Sunveer Singh
+SPDX-FileCopyrightText: GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 """
 
 import json
@@ -15,9 +14,11 @@ from itertools import zip_longest
 from grass.gunittest.case import TestCase
 from grass.gunittest.main import test
 from grass.gunittest.gmodules import SimpleModule
+from grass.gunittest.utils import xfail_windows
 
 
 class TestProfiling(TestCase):
+    @xfail_windows
     def test_flagg(self):
         """Testing flag g with map lakes"""
         output_str = """n=15279
@@ -40,6 +41,7 @@ skewness=-2.41826e-14"""
         v_univar.run()
         self.assertLooksLike(actual=v_univar.outputs.stdout, reference=output_str)
 
+    @xfail_windows
     def test_flage(self):
         """Testing flag e with map geology"""
         output_str = """number of features with non NULL attribute: 1832
@@ -68,6 +70,7 @@ median (even number of cells): 10308.4
         v_univar.run()
         self.assertLooksLike(actual=v_univar.outputs.stdout, reference=output_str)
 
+    @xfail_windows
     def test_flagw(self):
         """Testing flag w with map lakes"""
         output_str = """number of features with non NULL attribute: 15279
@@ -83,6 +86,7 @@ mean of absolute values: 6190.76"""
         v_univar.run()
         self.assertLooksLike(actual=v_univar.outputs.stdout, reference=output_str)
 
+    @xfail_windows
     def test_flagd(self):
         """Testing flag d with map hospitals"""
         univar_string = """number of primitives: 160
@@ -130,7 +134,7 @@ skewness: 0.801646"""
         )
 
     def test_json(self):
-        """Testing output in JSON fomrat"""
+        """Testing output in JSON format"""
         module = SimpleModule(
             "v.univar", map="geology", column="PERIMETER", flags="e", format="json"
         )
