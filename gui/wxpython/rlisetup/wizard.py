@@ -12,9 +12,8 @@ Classes:
  - SamplingAreas (define sampling area)
  - SummaryPage (show chosen options)
 
-(C) 2011 by the GRASS Development Team
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2011 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Luca Delucchi <lucadeluge gmail com>
 """
@@ -1405,7 +1404,7 @@ class SampleUnitsKeyPage(TitledPage):
     def OnEnterPage(self, event: WizardEvent | None = None) -> None:
         """Function during entering"""
         # This is an hack to force the user to choose Rectangle or Circle
-        self.typeBox.SetSelection(2),
+        self.typeBox.SetSelection(2)
         self.typeBox.ShowItem(2, False)
         self.panelSizer.Layout()
 
@@ -1608,7 +1607,7 @@ class UnitsMousePage(TitledPage):
             choices=[_("Rectangle"), _("Circle"), ("")],
         )
         # This is an hack to force the user to choose Rectangle or Circle
-        self.typeBox.SetSelection(2),
+        self.typeBox.SetSelection(2)
         self.typeBox.ShowItem(2, False)
         self.sizer.Add(self.typeBox, flag=wx.ALIGN_LEFT, pos=(0, 0), span=(1, 2))
 
@@ -1855,11 +1854,11 @@ class VectorAreasPage(TitledPage):
             GError(
                 parent=self,
                 message=_(
-                    "The raster map <%s> already exists."
+                    "The raster map <{map_name}> already exists."
                     " Please remove or rename the maps "
-                    "with the prefix '%s' or select the "
+                    "with the prefix '{prefix}' or select the "
                     "option to overwrite existing maps"
-                ).format(self.outname, self.outpref),
+                ).format(map_name=self.outname, prefix=self.outpref),
             )
             self.parent.wizard.ShowPage(self.parent.samplingareapage)
             return
@@ -1913,7 +1912,11 @@ class VectorAreasPage(TitledPage):
             GError(parent=self, message=_("The polygon seems to have 0 areas"))
             self.parent.wizard.ShowPage(self.parent.samplingareapage)
             return
-        self.title.SetLabel(_("Select sample area 1 of " + str(self.areanum)))
+        self.title.SetLabel(
+            _("Select sample area {areas_count} of {area_num}").format(
+                areas_count=1, area_num=self.areanum
+            )
+        )
         grass.use_temp_region()
         if self._raster != self.rast:
             self.map_ = self.mapPanel.GetMap()

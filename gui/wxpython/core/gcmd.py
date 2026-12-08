@@ -16,10 +16,8 @@ Functions:
  - RunCommand
  - GetDefaultEncoding
 
-(C) 2007-2008, 2010-2011 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2007-2008, 2010-2011 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Jachym Cepicky
 @author Martin Landa <landa.martin gmail.com>
@@ -36,7 +34,7 @@ import sys
 import time
 import traceback
 from threading import Thread
-from typing import TYPE_CHECKING, TextIO
+from typing import TYPE_CHECKING, AnyStr, TextIO, overload
 
 import wx
 from core.debug import Debug
@@ -59,7 +57,17 @@ if TYPE_CHECKING:
     from io import TextIOWrapper
 
 
-def DecodeString(string):
+@overload
+def DecodeString(string: AnyStr) -> AnyStr | str:
+    pass
+
+
+@overload
+def DecodeString(string: None) -> None:
+    pass
+
+
+def DecodeString(string: AnyStr | None) -> AnyStr | str | None:
     """Decode string using system encoding
 
     :param string: string to be decoded
@@ -75,7 +83,17 @@ def DecodeString(string):
     return string
 
 
-def EncodeString(string):
+@overload
+def EncodeString(string: str) -> bytes | str:
+    pass
+
+
+@overload
+def EncodeString(string: None) -> None:
+    pass
+
+
+def EncodeString(string: str | None) -> bytes | str | None:
     """Return encoded string using system locales
 
     :param string: string to be encoded
@@ -561,7 +579,7 @@ class CommandThread(Thread):
     def run(self):
         """Run command"""
         if len(self.cmd) == 0:
-            return
+            return None
 
         Debug.msg(1, "gcmd.CommandThread(): %s" % " ".join(self.cmd))
 
@@ -604,6 +622,10 @@ class CommandThread(Thread):
 
         # redirect standard outputs...
         self._redirect_stream()
+        if self.stdout:
+            self.stdout.flush()
+        if self.stderr:
+            self.stderr.flush()
 
     def _redirect_stream(self):
         """Redirect stream"""
@@ -786,11 +808,7 @@ def GetDefaultEncoding(forceUTF8: bool = False) -> str:
 
     :return: system encoding (can be None)
     """
-    try:
-        # Python >= 3.11
-        enc = locale.getencoding()
-    except AttributeError:
-        enc = locale.getdefaultlocale()[1]
+    enc = locale.getencoding()
     if forceUTF8 and (enc is None or enc == "UTF8"):
         return "UTF-8"
 

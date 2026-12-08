@@ -9,9 +9,9 @@ Classes:
  - utils::Rect2DPS
  - utils::UnitConversion
 
-(C) 2012 by Anna Kratochvilova, and the GRASS Development Team
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2012 Anna Kratochvilova
+SPDX-FileCopyrightText: GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Anna Kratochvilova <kratochanna gmail.com>
 """
@@ -25,9 +25,10 @@ import wx
 from core.gcmd import GError, RunCommand
 
 import grass.script as gs
+from grass.exceptions import ScriptError
 
 try:
-    from PIL import Image as PILImage  # noqa
+    from PIL import Image as PILImage  # noqa: F401
 
     havePILImage = True
 except ImportError:
@@ -226,7 +227,7 @@ def AutoAdjust(self, scaleType, rect, env, map=None, mapType=None, region=None):
             if mapType == "raster":
                 try:
                     res = gs.read_command("g.region", flags="gu", raster=map, env=env)
-                except gs.ScriptError:
+                except ScriptError:
                     pass
             elif mapType == "vector":
                 res = gs.read_command("g.region", flags="gu", vector=map, env=env)
@@ -240,7 +241,7 @@ def AutoAdjust(self, scaleType, rect, env, map=None, mapType=None, region=None):
         else:
             return None, None, None
     # fails after switching location
-    except (gs.ScriptError, gs.CalledModuleError):
+    except (ScriptError, gs.CalledModuleError):
         pass
 
     if not currRegionDict:
@@ -309,20 +310,20 @@ def ComputeSetRegion(self, mapDict, env):
         if not hasattr(self, "unitConv"):
             self.unitConv = UnitConversion(self)
 
-        fromM = 1
+        from_meters = 1
         if projInfo()["proj"] != "xy":
-            fromM = float(projInfo()["meters"])
+            from_meters = float(projInfo()["meters"])
         rectHalfInch = (mapDict["rect"].width / 2, mapDict["rect"].height / 2)
         rectHalfMeter = (
             self.unitConv.convert(
                 value=rectHalfInch[0], fromUnit="inch", toUnit="meter"
             )
-            / fromM
+            / from_meters
             / scale,
             self.unitConv.convert(
                 value=rectHalfInch[1], fromUnit="inch", toUnit="meter"
             )
-            / fromM
+            / from_meters
             / scale,
         )
 
@@ -390,7 +391,7 @@ def GetMapBounds(filename, env, portrait=True):
                 .split(","),
             )
         )
-    except (gs.ScriptError, IndexError):
+    except (ScriptError, IndexError):
         GError(message=_("Unable to run `ps.map -b`"))
         return None
     return Rect2D(bb[0], bb[3], bb[2] - bb[0], bb[1] - bb[3])

@@ -7,10 +7,8 @@ updates: - description (i.e. help) - keywords
 
 Prints warning for missing modules.
 
-(C) 2008-2010 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2008-2010 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 Usage: python support/update_menudata.py [-d]
 
@@ -22,8 +20,8 @@ Usage: python support/update_menudata.py [-d]
 import os
 import sys
 import tempfile
-
 import xml.etree.ElementTree as ET
+from subprocess import DEVNULL
 
 from grass.script import core as grass
 from grass.script import task as gtask
@@ -121,11 +119,8 @@ def writeData(data, file=None):
         return
 
     try:
-        f = open(file, "a")
-        try:
+        with open(file, "a") as f:
             f.write("\n")
-        finally:
-            f.close()
     except OSError:
         print("ERROR: Unable to write to menudata file.", file=sys.stderr)
 
@@ -141,33 +136,32 @@ def main(argv=None):
         return 1
 
     grass.info("Step 1: running make...")
-    with open(os.devnull, "w+") as nuldev:
-        grass.call(["make"], stderr=nuldev)
-        grass.info("Step 2: parsing modules...")
-        modules = {}
-        modules = parseModules()
-        grass.info("Step 3: reading menu data...")
-        data = LayerManagerMenuData()
-        grass.info("Step 4: updating menu data...")
-        updateData(data, modules)
+    grass.call(["make"], stderr=DEVNULL)
+    grass.info("Step 2: parsing modules...")
+    modules = {}
+    modules = parseModules()
+    grass.info("Step 3: reading menu data...")
+    data = LayerManagerMenuData()
+    grass.info("Step 4: updating menu data...")
+    updateData(data, modules)
 
-        if printDiff:
-            with tempfile.NamedTemporaryFile() as tempFile:
-                grass.info("Step 5: diff menu data...")
-                writeData(data, tempFile.name)
-                grass.call(
-                    ["diff", "-u", os.path.join("xml", "menudata.xml"), tempFile.name],
-                    stderr=nuldev,
-                )
-        else:
-            grass.info("Step 5: writing menu data (menudata.xml)...")
-            writeData(data)
+    if printDiff:
+        with tempfile.NamedTemporaryFile() as tempFile:
+            grass.info("Step 5: diff menu data...")
+            writeData(data, tempFile.name)
+            grass.call(
+                ["diff", "-u", os.path.join("xml", "menudata.xml"), tempFile.name],
+                stderr=DEVNULL,
+            )
+    else:
+        grass.info("Step 5: writing menu data (menudata.xml)...")
+        writeData(data)
 
-        return 0
+    return 0
 
 
 if __name__ == "__main__":
     if os.getenv("GISBASE") is None:
-        sys.exit("You must be in GRASS GIS to run this program.")
+        sys.exit("You must be in GRASS to run this program.")
 
     sys.exit(main())

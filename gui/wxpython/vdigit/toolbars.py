@@ -6,10 +6,8 @@
 List of classes:
  - toolbars::VDigitToolbar
 
-(C) 2007-2015 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2007-2015 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Martin Landa <landa.martin gmail.com>
 @author Stepan Turek <stepan.turek seznam.cz> (handlers support)
@@ -1060,7 +1058,7 @@ class VDigitToolbar(BaseToolbar):
                 style=wx.YES_NO | wx.YES_DEFAULT | wx.ICON_QUESTION | wx.CENTRE,
             )
             if dlg.ShowModal() != wx.ID_YES:
-                return
+                return None
             RunCommand("v.build", map=mapLayer.GetName())
 
         # deactivate layer
@@ -1215,11 +1213,7 @@ class VDigitToolbar(BaseToolbar):
                     dlg.Destroy()
 
             self.parent.SetStatusText(
-                _(
-                    "Please wait, "
-                    "closing and rebuilding topology of "
-                    "vector map <%s>..."
-                )
+                _("Please wait, closing and rebuilding topology of vector map <%s>...")
                 % self.mapLayer.GetName(),
                 0,
             )

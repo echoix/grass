@@ -6,10 +6,8 @@
 List of classes:
  - vinfo::VectorDBInfo
 
-(C) 2007-2013 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2007-2013 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Martin Landa <landa.martin gmail.com>
 """
@@ -23,6 +21,7 @@ from gui_core.wrap import StaticText
 from core.gcmd import RunCommand, GError
 from core.settings import UserSettings
 import grass.script as gs
+from grass.exceptions import ScriptError
 
 
 def GetUnicodeValue(value):
@@ -106,7 +105,7 @@ class VectorDBInfo(VectorDBInfoBase):
                 coord=(float(queryCoords[0]), float(queryCoords[1])),
                 distance=float(qdist),
             )
-        except gs.ScriptError:
+        except ScriptError:
             GError(
                 parent=None,
                 message=_(

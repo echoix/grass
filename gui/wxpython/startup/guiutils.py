@@ -1,12 +1,11 @@
 """
 @package startup.guiutils
 
-@brief General GUI-dependent utilities for GUI startup of GRASS GIS
+@brief General GUI-dependent utilities for GUI startup of GRASS
 
-(C) 2018 by Vaclav Petras the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2018 Vaclav Petras
+SPDX-FileCopyrightText: GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Vaclav Petras <wenzeslaus gmail com>
 @author Linda Kladivova <l.kladivova@seznam.cz>
@@ -705,8 +704,7 @@ def switch_mapset_interactively(
                 GMessage(
                     parent=guiparent,
                     message=_(
-                        "Current project is <%(loc)s>.\n"
-                        "Current mapset is <%(mapset)s>."
+                        "Current project is <%(loc)s>.\nCurrent mapset is <%(mapset)s>."
                     )
                     % {"loc": location, "mapset": mapset},
                 )
