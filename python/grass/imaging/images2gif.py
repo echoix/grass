@@ -24,7 +24,7 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-""" Module images2gif
+"""Module images2gif
 
 Provides functionality for reading and writing animated GIF images.
 Use writeGif to write a series of numpy arrays or PIL images as an
@@ -62,9 +62,9 @@ Useful links:
   * http://www.w3.org/Graphics/GIF/spec-gif89a.txt
 
 """
-# todo: This module should be part of imageio (or at least based on)
+# TODO: This module should be part of imageio (or at least based on)
 
-import os
+from pathlib import Path
 
 try:
     import PIL
@@ -101,8 +101,7 @@ def get_cKDTree():
 
 
 def checkImages(images):
-    """checkImages(images)
-    Check numpy images and correct intensity range etc.
+    """Check numpy images and correct intensity range etc.
     The same for all movie formats.
 
     :param images:
@@ -119,7 +118,7 @@ def checkImages(images):
             # Check and convert dtype
             if im.dtype == np.uint8:
                 images2.append(im)  # Ok
-            elif im.dtype in (np.float32, np.float64):
+            elif im.dtype in {np.float32, np.float64}:
                 im = im.copy()
                 im[im < 0] = 0
                 im[im > 1] = 1
@@ -132,7 +131,7 @@ def checkImages(images):
             if im.ndim == 2:
                 pass  # ok
             elif im.ndim == 3:
-                if im.shape[2] not in [3, 4]:
+                if im.shape[2] not in {3, 4}:
                     msg = "This array can not represent an image."
                     raise ValueError(msg)
             else:
@@ -186,7 +185,7 @@ class GifWriter:
             xy = (0, 0)
 
         # Image separator,
-        bb = "\x2C"
+        bb = "\x2c"
 
         # Image position and size
         bb += intToBin(xy[0])  # Left position
@@ -215,7 +214,7 @@ class GifWriter:
             # (the extension interprets zero loops
             # to mean an infinite number of loops)
             # Mmm, does not seem to work
-        bb = "\x21\xFF\x0B"  # application extension
+        bb = "\x21\xff\x0b"  # application extension
         bb += "NETSCAPE2.0"
         bb += "\x03\x01"
         bb += intToBin(loops)
@@ -241,7 +240,7 @@ class GifWriter:
         :param dispose:
         """
 
-        bb = "\x21\xF9\x04"
+        bb = "\x21\xf9\x04"
         bb += chr((dispose & 3) << 2)  # low bit 1 == transparency,
         # 2nd bit 1 == user input , next 3 bits, the low two of which are used,
         # are dispose.
@@ -300,9 +299,7 @@ class GifWriter:
         return (images, xy)
 
     def getSubRectangles(self, ims):
-        """getSubRectangles(ims)
-
-        Calculate the minimal rectangles that need updating each frame.
+        """Calculate the minimal rectangles that need updating each frame.
         Returns a two-element tuple containing the cropped images and a
         list of x-y positions.
 
@@ -355,11 +352,10 @@ class GifWriter:
         return (ims2, xy)
 
     def convertImagesToPIL(self, images, dither, nq=0):
-        """convertImagesToPIL(images, nq=0)
-
-        Convert images to Paletted PIL images, which can then be
+        """Convert images to Paletted PIL images, which can then be
         written to a single animaged GIF.
 
+        convertImagesToPIL(images, nq=0)
         """
 
         # Convert to PIL images
@@ -400,9 +396,7 @@ class GifWriter:
         return images2
 
     def writeGifToFile(self, fp, images, durations, loops, xys, disposes):
-        """writeGifToFile(fp, images, durations, loops, xys, disposes)
-
-        Given a set of images writes the bytes to the specified stream.
+        """Given a set of images writes the bytes to the specified stream.
         Requires different handling of palette for PIL and Pillow:
         based on https://github.com/rec/echomesh/blob/master/
         code/python/external/images2gif.py
@@ -427,7 +421,7 @@ class GifWriter:
         frames = 0
         firstFrame = True
 
-        for im, palette in zip(images, palettes):
+        for im, palette in zip(images, palettes, strict=True):
             if firstFrame:
                 # Write header
 
@@ -640,7 +634,7 @@ def readGif(filename, asNumpy=True):
         raise RuntimeError(msg)
 
     # Check whether it exists
-    if not os.path.isfile(filename):
+    if not Path(filename).is_file():
         raise OSError("File not found: " + str(filename))
 
     # Load file using PIL
@@ -1076,7 +1070,7 @@ class NeuQuant:
         return Image.fromarray(px).convert("RGB").quantize(palette=self.paletteImage())
 
     def quantize_without_scipy(self, image):
-        """ " This function can be used if no scipy is available.
+        """This function can be used if no scipy is available.
         It's 7 times slower though.
 
         :param image:
