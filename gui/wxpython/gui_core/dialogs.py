@@ -1051,14 +1051,11 @@ class GroupDialog(wx.Dialog):
 
     def SubgChbox(self, edit_subg):
         self._checkChange()
+        self.edit_subg = edit_subg
         if edit_subg:
-            self.edit_subg = edit_subg
-
             self.SubGroupSelected()
             self._subgroupLayout()
         else:
-            self.edit_subg = edit_subg
-
             self.GroupSelected()
             self._groupLayout()
 
@@ -1174,10 +1171,7 @@ class GroupDialog(wx.Dialog):
             if subgroup:
                 maps = self.GetGroupLayers(group, subgroup)
                 for m in maps:
-                    if m in gmaps:
-                        self.subgmaps[m] = True
-                    else:
-                        self.subgmaps[m] = False
+                    self.subgmaps[m] = m in gmaps
 
         gmaps = self._filter(gmaps)
         self.subgListBox.Set(gmaps)
@@ -2564,8 +2558,7 @@ class DefaultFontDialog(wx.Dialog):
             fontdict[longname] = shortname
             fontdict_reverse[shortname] = longname
         fontlist = naturally_sorted(list(set(fontlist)))
-
-        return fontdict, fontdict_reverse, fontlist
+        return (fontdict, fontdict_reverse, fontlist)
 
     def RenderText(self, font, text, size):
         """Renders an example text with the selected font and resets the bitmap

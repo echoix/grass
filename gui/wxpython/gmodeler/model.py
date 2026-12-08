@@ -1041,8 +1041,7 @@ class ProcessModelFile:
                 size = (sizeVal[0], sizeVal[1])
             except IndexError:
                 size = None
-
-        return pos, size
+        return (pos, size)
 
     def _processData(self):
         """Process model file"""

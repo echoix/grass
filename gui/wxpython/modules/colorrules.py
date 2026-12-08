@@ -332,12 +332,10 @@ class RulesPanel:
 
     def SQLConvert(self, vals):
         """Prepare value for SQL query"""
+        sqlrule = "%s=%s" % (self.properties["sourceColumn"], vals[0])
         if vals[0].isdigit():
-            sqlrule = "%s=%s" % (self.properties["sourceColumn"], vals[0])
             if vals[1]:
                 sqlrule += " AND %s<%s" % (self.properties["sourceColumn"], vals[1])
-        else:
-            sqlrule = "%s=%s" % (self.properties["sourceColumn"], vals[0])
 
         return sqlrule
 
@@ -804,7 +802,7 @@ class ColorTable(wx.Frame):
         if (
             self.mapType == "vector"
             and self.properties["sourceColumn"]
-            and self.properties["sourceColumn"] != "cat"
+            and (self.properties["sourceColumn"] != "cat")
         ):
             cmd.append("column=%s" % self.properties["sourceColumn"])
 
