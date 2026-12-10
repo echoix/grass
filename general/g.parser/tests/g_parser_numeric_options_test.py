@@ -1,0 +1,63 @@
+"""Tests of the validation of integer and double options by g.parser"""
+
+import os
+import subprocess
+
+import pytest
+
+import grass.script as gs
+
+SCRIPT = """\
+# %module
+# % description: Test of numeric options
+# %end
+# %option
+# % key: pair
+# % type: double
+# % key_desc: x,y
+# % description: Pair of doubles
+# %end
+"""
+
+
+@pytest.fixture(scope="module")
+def session(tmp_path_factory):
+    """Set up a GRASS session for the tests."""
+    tmp_path = tmp_path_factory.mktemp("grass_session")
+    project = "test_project"
+    gs.create_project(tmp_path, project)
+    with gs.setup.init(tmp_path / project, env=os.environ.copy()) as session:
+        yield session
+
+
+@pytest.fixture(scope="module")
+def script(tmp_path_factory):
+    """Return the path to a script which defines the options."""
+    path = tmp_path_factory.mktemp("script") / "numeric_options.py"
+    path.write_text(SCRIPT)
+    return path
+
+
+def parse(session, script, option):
+    """Run g.parser on the script with one option and return the process"""
+    return subprocess.run(
+        ["g.parser", "-s", str(script), option],
+        env=session.env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_each_value_of_a_tuple_is_checked(session, script):
+    """Each item of a key_desc tuple is validated on its own"""
+    result = parse(session, script, "pair=1.5,x")
+    assert result.returncode != 0
+    assert "Invalid value <x> for parameter <pair>" in result.stderr
+
+
+def test_valid_tuple_is_accepted(session, script):
+    """A tuple of well-formed numbers is accepted and passed on as written"""
+    result = parse(session, script, "pair=1.5,-2e1")
+    assert result.returncode == 0, result.stderr
+    assert "opt_pair=1.5,-2e1\n" in result.stdout
