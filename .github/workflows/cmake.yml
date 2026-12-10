@@ -48,6 +48,9 @@ jobs:
     env:
       CMAKE_VERSION: "3.22.0"
       PYTHONWARNINGS: always
+      # Categories whose gunittest tests are run with pytest instead of the
+      # gunittest runner, using the sample project downloaded for the runner.
+      GUNITTEST_PYTEST_DIRS: db general imagery lib misc raster raster3d
     steps:
       - name: Checkout GRASS
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -155,6 +158,69 @@ jobs:
           pytest \
             @.github/workflows/pytest_args_gunittest.txt \
             --junitxml=pytest.gunittest.junit.xml
+      - name: Exclude the gunittest tests run with pytest from the gunittest config
+        run: |
+          # Same selection as the python_files patterns of the pytest configuration
+          # shellcheck disable=SC2086
+          sed "s:exclude =:exclude = $(printf './%s/*/testsuite/*test*.py ' ${GUNITTEST_PYTEST_DIRS}):g" \
+              .gunittest.cfg > .gunittest.extra.cfg
+          cat .gunittest.extra.cfg
+      - name: Run tests
+        id: gunittest
+        run: .github/workflows/test_thorough.sh --config .gunittest.extra.cfg --min-success 100
+      - name: Run gunittest tests of the excluded categories with pytest
+        # The runner step downloads the sample project, so skip this step if it was skipped.
+        if: ${{ !cancelled() && steps.gunittest.outcome != 'skipped' }}
+        run: |
+          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          export PYTHONPATH
+          export LD_LIBRARY_PATH
+          GRASS_TEST_PROJECT="${HOME}/nc_spm_full_v2beta1"
+          export GRASS_TEST_PROJECT
+          # Files disabled in the gunittest config are not run here either.
+          ignore_args=$(python3 -c '
+          import configparser
+          import glob
+          config = configparser.ConfigParser()
+          config.read(".gunittest.cfg")
+          for pattern in config["gunittest"]["exclude"].split():
+              for path in glob.glob(pattern):
+                  print("--ignore=" + path)
+          ')
+          # shellcheck disable=SC2046,SC2086
+          pytest \
+            @.github/workflows/pytest_args_ci.txt \
+            --junitxml=pytest.gunittest_sample_data.junit.xml \
+            ${ignore_args} \
+            $(find ${GUNITTEST_PYTEST_DIRS} -type d -name testsuite | sort)
+      - name: Compare the time of pytest and of the gunittest runner on the same tests
+        if: ${{ !cancelled() && steps.gunittest.outcome != 'skipped' }}
+        run: |
+          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          export PYTHONPATH
+          export LD_LIBRARY_PATH
+          GRASS_TEST_PROJECT="${HOME}/nc_spm_full_v2beta1"
+          export GRASS_TEST_PROJECT
+          {
+            echo "| Category | pytest (s) | gunittest runner (s) |"
+            echo "| --- | --- | --- |"
+          } >> "${GITHUB_STEP_SUMMARY}"
+          for category in ${GUNITTEST_PYTEST_DIRS}; do
+            start=${SECONDS}
+            # shellcheck disable=SC2046
+            pytest -q $(find "${category}" -type d -name testsuite | sort) || true
+            pytest_time=$((SECONDS - start))
+            start=${SECONDS}
+            # The runner also runs the .sh tests and the files pytest does not collect.
+            (cd "${category}" && grass --tmp-project XY --exec python3 -m grass.gunittest.main \
+                --grassdata "${HOME}" --location nc_spm_full_v2beta1 --location-type nc \
+                --config "${GITHUB_WORKSPACE}/.gunittest.cfg" --min-success 0 \
+                --output "${RUNNER_TEMP}/compare-${category}") || true
+            runner_time=$((SECONDS - start))
+            echo "| ${category} | ${pytest_time} | ${runner_time} |" >> "${GITHUB_STEP_SUMMARY}"
+          done
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
@@ -163,8 +229,6 @@ jobs:
           flags: cmake-pytest-python
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
-      - name: Run tests
-        run: .github/workflows/test_thorough.sh --config .gunittest.cfg --min-success 100
       - name: Make HTML test report available
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
