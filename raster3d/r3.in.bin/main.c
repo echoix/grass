@@ -276,6 +276,7 @@ int main(int argc, char *argv[])
     parm.bytes->required = YES;
     parm.bytes->options = "1,2,4,8";
     parm.bytes->description = _("Number of bytes per cell in binary file");
+    parm.bytes->guisection = _("Settings");
 
     parm.order = G_define_option();
     parm.order->key = "order";
@@ -284,6 +285,7 @@ int main(int argc, char *argv[])
     parm.order->options = "big,little,native,swap";
     parm.order->description = _("Byte order in binary file");
     parm.order->answer = "native";
+    parm.order->guisection = _("Settings");
 
     parm.north = G_define_option();
     parm.north->key = "north";
@@ -358,6 +360,7 @@ int main(int argc, char *argv[])
     parm.null->type = TYPE_DOUBLE;
     parm.null->required = NO;
     parm.null->description = _("Set Value to NULL");
+    parm.null->guisection = _("Settings");
 
     flag.row = G_define_flag();
     flag.row->key = 'r';
@@ -376,6 +379,7 @@ int main(int argc, char *argv[])
     flag.sign = G_define_flag();
     flag.sign->key = 's';
     flag.sign->description = _("Signed data (two's complement)");
+    flag.sign->guisection = _("Settings");
 
     if (G_parser(argc, argv))
         exit(EXIT_FAILURE);
