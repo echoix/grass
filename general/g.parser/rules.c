@@ -39,11 +39,8 @@ static void add_rule(struct context *ctx, int type, const char *data)
     opts = G_malloc(ntokens * sizeof(void *));
 
     for (i = 0; i < ntokens; i++) {
-        char buf[256];
-        char *name;
+        char *name = G_chop(tokens[i]);
 
-        strcpy(buf, tokens[i]);
-        name = G_chop(buf);
         opts[i] =
             (name[0] == '-') ? find_flag(ctx, name[1]) : find_option(ctx, name);
     }
