@@ -194,6 +194,33 @@ jobs:
             --junitxml=pytest.gunittest_sample_data.junit.xml \
             ${ignore_args} \
             $(find ${GUNITTEST_PYTEST_DIRS} -type d -name testsuite | sort)
+      - name: Compare the time of pytest and of the gunittest runner on the same tests
+        if: ${{ !cancelled() && steps.gunittest.outcome != 'skipped' }}
+        run: |
+          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          export PYTHONPATH
+          export LD_LIBRARY_PATH
+          GRASS_TEST_PROJECT="${HOME}/nc_spm_full_v2beta1"
+          export GRASS_TEST_PROJECT
+          {
+            echo "| Category | pytest (s) | gunittest runner (s) |"
+            echo "| --- | --- | --- |"
+          } >> "${GITHUB_STEP_SUMMARY}"
+          for category in ${GUNITTEST_PYTEST_DIRS}; do
+            start=${SECONDS}
+            # shellcheck disable=SC2046
+            pytest -q $(find "${category}" -type d -name testsuite | sort) || true
+            pytest_time=$((SECONDS - start))
+            start=${SECONDS}
+            # The runner also runs the .sh tests and the files pytest does not collect.
+            (cd "${category}" && grass --tmp-project XY --exec python3 -m grass.gunittest.main \
+                --grassdata "${HOME}" --location nc_spm_full_v2beta1 --location-type nc \
+                --config "${GITHUB_WORKSPACE}/.gunittest.cfg" --min-success 0 \
+                --output "${RUNNER_TEMP}/compare-${category}") || true
+            runner_time=$((SECONDS - start))
+            echo "| ${category} | ${pytest_time} | ${runner_time} |" >> "${GITHUB_STEP_SUMMARY}"
+          done
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
