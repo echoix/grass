@@ -111,7 +111,13 @@ int gethead(FILE *fd, struct Cell_head *cellhd, RASTER_MAP_TYPE *d_type,
         *label = *value = '\0';
         if (NULL == strstr(buf, ":"))
             break;
-        if (sscanf(buf, "%[^:]:%s", label, value) != 2)
+        ret = sscanf(buf, "%99[^:]:%99s", label, value);
+        /* A field filling its buffer was cut, so reject it instead of
+           importing a changed value or reporting a bogus label. */
+        if (strlen(label) == sizeof(label) - 1 ||
+            strlen(value) == sizeof(value) - 1)
+            G_fatal_error(_("Header line too long: %.20s..."), buf);
+        if (ret != 2)
             break;
         if (*label == '\0')
             continue; /* ignore blank lines */
