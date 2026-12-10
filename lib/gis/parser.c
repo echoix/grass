@@ -67,10 +67,8 @@
  * Overview table: <a href="parser_standard_options.html">Parser standard
  options</a>
  *
- * (C) 2001-2015 by the GRASS Development Team
- *
- * This program is free software under the GNU General Public License
- * (>=v2). Read the file COPYING that comes with GRASS for details.
+ * SPDX-FileCopyrightText: 2001-2015 GRASS Development Team
+ * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * \author Original author CERL
  * \author Soeren Gebbert added Dec. 2009 WPS process_description document
@@ -136,7 +134,6 @@ static const char *get_renamed_option(const char *);
  * prompting.
  *
  */
-
 void G_disable_interactive(void)
 {
     st->no_interactive = 1;
@@ -336,10 +333,11 @@ int G_parser(int argc, char **argv)
     st->n_errors = 0;
     st->error = NULL;
     st->module_info.verbose = G_verbose_std();
-    i = strlen(tmp_name);
-    while (--i >= 0) {
-        if (G_is_dirsep(tmp_name[i])) {
-            tmp_name += i + 1;
+    size_t name_index = strlen(tmp_name);
+    while (name_index > 0) {
+        name_index--;
+        if (G_is_dirsep(tmp_name[name_index])) {
+            tmp_name += name_index + 1;
             break;
         }
     }
@@ -358,7 +356,7 @@ int G_parser(int argc, char **argv)
 
         if (!opt->key)
             G_warning(_("Bug in UI description. Missing option key"));
-        if (!valid_option_name(opt->key))
+        if (opt->key && !valid_option_name(opt->key))
             G_warning(_("Bug in UI description. Option key <%s> is not valid"),
                       opt->key);
         if (!opt->label && !opt->description)
@@ -476,7 +474,7 @@ int G_parser(int argc, char **argv)
         }
 
         /* If first arg is "--interface-description" then print out
-         * a xml description of the task */
+         * an xml description of the task */
         if (strcmp(argv[1], "--interface-description") == 0) {
             G__usage_xml();
             exit(EXIT_SUCCESS);
@@ -493,6 +491,13 @@ int G_parser(int argc, char **argv)
          * a reStructuredText description of the task */
         if (strcmp(argv[1], "--rst-description") == 0) {
             G__usage_rest();
+            exit(EXIT_SUCCESS);
+        }
+
+        /* If first arg is "--md-description" then print out
+         * a Markdown description of the task */
+        if (strcmp(argv[1], "--md-description") == 0) {
+            G__usage_markdown();
             exit(EXIT_SUCCESS);
         }
 
@@ -538,7 +543,8 @@ int G_parser(int argc, char **argv)
 
                 /* print everything: max verbosity level */
                 st->module_info.verbose = G_verbose_max();
-                sprintf(buff, "GRASS_VERBOSE=%d", G_verbose_max());
+                snprintf(buff, sizeof(buff), "GRASS_VERBOSE=%d",
+                         G_verbose_max());
                 putenv(G_store(buff));
                 if (st->quiet == 1) {
                     G_warning(_("Use either --quiet or --verbose flag, not "
@@ -553,7 +559,8 @@ int G_parser(int argc, char **argv)
 
                 /* print nothing, but errors and warnings */
                 st->module_info.verbose = G_verbose_min();
-                sprintf(buff, "GRASS_VERBOSE=%d", G_verbose_min());
+                snprintf(buff, sizeof(buff), "GRASS_VERBOSE=%d",
+                         G_verbose_min());
                 putenv(G_store(buff));
                 if (st->quiet == -1) {
                     G_warning(_("Use either --quiet or --verbose flag, not "
@@ -568,7 +575,8 @@ int G_parser(int argc, char **argv)
 
                 /* print nothing, but errors  */
                 st->module_info.verbose = G_verbose_min();
-                sprintf(buff, "GRASS_VERBOSE=%d", G_verbose_min());
+                snprintf(buff, sizeof(buff), "GRASS_VERBOSE=%d",
+                         G_verbose_min());
                 putenv(G_store(buff));
                 G_suppress_warnings(TRUE);
                 if (st->quiet == -1) {
@@ -676,8 +684,9 @@ char *recreate_command(int original_path)
     const char *tmp;
     struct Flag *flag;
     struct Option *opt;
-    int n, len, slen;
-    int nalloced = 0;
+    int n;
+    size_t len, slen;
+    size_t nalloced = 0;
 
     G_debug(3, "G_recreate_command()");
 
@@ -915,8 +924,10 @@ int G__uses_new_gisprompt(void)
 
    \param[out] fd file where to print
    \param format pointer to print function
+   \param newline TRUE to include newline
  */
-void G__print_keywords(FILE *fd, void (*format)(FILE *, const char *))
+void G__print_keywords(FILE *fd, void (*format)(FILE *, const char *),
+                       int newline)
 {
     int i;
 
@@ -927,8 +938,13 @@ void G__print_keywords(FILE *fd, void (*format)(FILE *, const char *))
         else {
             format(fd, st->module_info.keywords[i]);
         }
-        if (i < st->n_keys - 1)
-            fprintf(fd, ", ");
+        if (i < st->n_keys - 1) {
+            fprintf(fd, ",");
+            if (!newline)
+                fprintf(fd, " ");
+        }
+        if (newline)
+            fprintf(fd, "\n");
     }
 
     fflush(fd);
@@ -971,7 +987,12 @@ int module_gui_wx(void)
     if (!st->pgm_path)
         G_fatal_error(_("Unable to determine program name"));
 
-    sprintf(script, "%s/gui/wxpython/gui_core/forms.py", getenv("GISBASE"));
+    const char *wxdir = getenv("GRASS_GUIWXDIR");
+    if (!wxdir)
+        G_fatal_error(_("Incomplete GRASS session: Variable '%s' not set"),
+                      "GRASS_GUIWXDIR");
+
+    snprintf(script, GPATH_MAX, "%s/gui_core/forms.py", wxdir);
     if (access(script, F_OK) != -1)
         G_spawn(getenv("GRASS_PYTHON"), getenv("GRASS_PYTHON"), script,
                 G_recreate_command_original_path(), NULL);
@@ -984,7 +1005,8 @@ int module_gui_wx(void)
 void set_flag(int f)
 {
     struct Flag *flag;
-    char *err;
+    char *key, *err;
+    const char *renamed_key;
 
     err = NULL;
 
@@ -1010,6 +1032,67 @@ void set_flag(int f)
         flag = flag->next_flag;
     }
 
+    /* First, check if key has been renamed */
+    G_asprintf(&key, "-%c", f);
+    renamed_key = get_renamed_option(key);
+    G_free(key);
+
+    if (renamed_key) {
+        /* if renamed to a new flag */
+        if (*renamed_key == '-') {
+            /* if renamed to a long flag */
+            if (renamed_key[1] == '-') {
+                if (strcmp(renamed_key, "--overwrite") == 0) {
+                    /* this is a special case for -? to --overwrite */
+                    G_warning(_("Please update the usage of <%s>: "
+                                "flag <%c> has been renamed to <%s>"),
+                              G_program_name(), f, renamed_key);
+                    st->overwrite = 1;
+                }
+                else {
+                    /* long flags other than --overwrite are usually specific to
+                     * GRASS internals, just print an error and let's not
+                     * support them */
+                    G_asprintf(&err,
+                               _("Please update the usage of <%s>: "
+                                 "flag <%c> has been renamed to <%s>"),
+                               G_program_name(), f, renamed_key);
+                    append_error(err);
+                }
+                return;
+            }
+            /* if renamed to a short flag */
+            for (flag = &st->first_flag; flag; flag = flag->next_flag) {
+                if (renamed_key[1] == flag->key) {
+                    G_warning(_("Please update the usage of <%s>: "
+                                "flag <%c> has been renamed to <%s>"),
+                              G_program_name(), f, renamed_key);
+                    flag->answer = 1;
+                    if (flag->suppress_required)
+                        st->suppress_required = 1;
+                    if (flag->suppress_overwrite)
+                        st->suppress_overwrite = 1;
+                    return;
+                }
+            }
+        }
+        else {
+            /* if renamed to a new option (no option value given but will be
+             * required), fatal error */
+            struct Option *opt = NULL;
+            for (opt = &st->first_option; opt; opt = opt->next_opt) {
+                if (strcmp(renamed_key, opt->key) == 0) {
+                    G_asprintf(&err,
+                               _("Please update the usage of <%s>: "
+                                 "flag <%c> has been renamed to option <%s>"),
+                               G_program_name(), f, renamed_key);
+                    append_error(err);
+                    return;
+                }
+            }
+        }
+    }
+
     G_asprintf(&err, _("%s: Sorry, <%c> is not a valid flag"), G_program_name(),
                f);
     append_error(err);
@@ -1030,8 +1113,8 @@ int contains(const char *s, int c)
 
 int valid_option_name(const char *string)
 {
-    int m = strlen(string);
-    int n = strspn(string, "abcdefghijklmnopqrstuvwxyz0123456789_");
+    size_t m = strlen(string);
+    size_t n = strspn(string, "abcdefghijklmnopqrstuvwxyz0123456789_");
 
     if (!m)
         return 0;
@@ -1047,7 +1130,7 @@ int valid_option_name(const char *string)
 
 int is_option(const char *string)
 {
-    int n = strspn(string, "abcdefghijklmnopqrstuvwxyz0123456789_");
+    size_t n = strspn(string, "abcdefghijklmnopqrstuvwxyz0123456789_");
 
     return n > 0 && string[n] == '=' && string[0] != '_' &&
            string[n - 1] != '_';
@@ -1127,12 +1210,12 @@ void set_option(const char *string)
 
     if (found > 1) {
         int shortest = 0;
-        int length = strlen(matches[0]->key);
+        size_t length = strlen(matches[0]->key);
         int prefix = 1;
         int i;
 
         for (i = 1; i < found; i++) {
-            int len = strlen(matches[i]->key);
+            size_t len = strlen(matches[i]->key);
 
             if (len < length) {
                 length = len;
@@ -1161,12 +1244,29 @@ void set_option(const char *string)
     if (found)
         opt = matches[0];
 
-    /* First, check if key has been renamed in GRASS 7 */
+    /* First, check if key has been renamed */
     if (found == 0) {
-        const char *renamed_key = NULL;
+        const char *renamed_key = get_renamed_option(the_key);
 
-        renamed_key = get_renamed_option(the_key);
         if (renamed_key) {
+            /* if renamed to a new flag (option value given but will be lost),
+             * fatal error */
+            if (*renamed_key == '-') {
+                if (renamed_key[1] == '-')
+                    G_asprintf(&err,
+                               _("Please update the usage of <%s>: "
+                                 "option <%s> has been renamed to flag <%s>"),
+                               G_program_name(), the_key, renamed_key);
+                else
+                    G_asprintf(&err,
+                               _("Please update the usage of <%s>: "
+                                 "option <%s> has been renamed to flag <%c>"),
+                               G_program_name(), the_key, renamed_key[1]);
+                append_error(err);
+                return;
+            }
+
+            /* if renamed to a new option */
             for (at_opt = &st->first_option; at_opt;
                  at_opt = at_opt->next_opt) {
                 if (strcmp(renamed_key, at_opt->key) == 0) {
@@ -1406,7 +1506,7 @@ int check_double(const char *ans, const char **opts)
 
 int check_string(const char *ans, const char **opts, int *result)
 {
-    int len = strlen(ans);
+    size_t len = strlen(ans);
     int found = 0;
     int matches[MAX_MATCHES];
     int i;
@@ -1426,11 +1526,11 @@ int check_string(const char *ans, const char **opts, int *result)
 
     if (found > 1) {
         int shortest = 0;
-        int length = strlen(opts[matches[0]]);
+        size_t length = strlen(opts[matches[0]]);
         int prefix = 1;
 
         for (i = 1; i < found; i++) {
-            int lengthi = strlen(opts[matches[i]]);
+            size_t lengthi = strlen(opts[matches[i]]);
 
             if (lengthi < length) {
                 length = lengthi;
@@ -1719,7 +1819,7 @@ const char *get_renamed_option(const char *key)
         /* read renamed options from file (renamed_options) */
         char path[GPATH_MAX];
 
-        G_snprintf(path, GPATH_MAX, "%s/etc/renamed_options", G_gisbase());
+        snprintf(path, GPATH_MAX, "%s/renamed_options", G_etc_dir());
         st->renamed_options = G_read_key_value_file(path);
     }
 
@@ -1860,7 +1960,7 @@ FILE *G_open_option_file(const struct Option *option)
    \brief Close an input/output file returned by G_open_option_file(). If the
    file pointer is stdin, stdout, or stderr, nothing happens.
 
-   \param file pointer
+   \param fp file pointer
  */
 void G_close_option_file(FILE *fp)
 {
