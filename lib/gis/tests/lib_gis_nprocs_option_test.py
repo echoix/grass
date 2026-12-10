@@ -47,7 +47,7 @@ def nprocs_from_option(session, answer, omp_num_threads=None):
     return result.returncode, numbers, result.stderr
 
 
-# Answers which the parser lets through for an integer option
+# Answers which are not integers at all, so that the parser refuses them
 PASS_THE_PARSER = ["2x", "50%", "2.5"]
 
 
@@ -61,10 +61,10 @@ def test_not_an_int(xy_session_for_module, answer):
 
 @pytest.mark.parametrize("answer", PASS_THE_PARSER)
 def test_tool_refuses_not_an_int(tools, answer):
-    """A tool refuses the answers of test_not_an_int which pass the parser"""
+    """A tool refuses the answers of test_not_an_int which are not integers"""
     with pytest.raises(ToolError) as error:
         tools.r_univar(map="doesnotexist", flags="g", nprocs=answer)
-    assert f"Invalid value <{answer}> for option <nprocs>" in error.value.stderr
+    assert f"Invalid value <{answer}> for parameter <nprocs>" in error.value.stderr
 
 
 @pytest.mark.parametrize(("answer", "expected"), [(" 3 \n", 3), ("100", 100)])
