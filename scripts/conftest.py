@@ -1,4 +1,3 @@
-# SPDX-License-Identifier: GPL-2.0-or-later AND MIT
 """General pytest test fixtures
 
 Author: Edouard Choinière (2025-03-09)
@@ -6,19 +5,13 @@ SPDX-License-Identifier: GPL-2.0-or-later
 """
 
 import os
-import shutil
-import sys
-from pathlib import Path
 from collections.abc import Generator
 
 import pytest
 
-
-@pytest.fixture(scope="session")
-def monkeypatch_session() -> Generator[pytest.MonkeyPatch]:
-    """Yield a monkeypatch context, through a session-scoped fixture"""
-    with pytest.MonkeyPatch.context() as mp:
-        yield mp
+import grass.script as gs
+from grass.tools import Tools
+from grass.experimental import TemporaryMapsetSession
 
 
 @pytest.fixture(scope="module")
@@ -28,59 +21,37 @@ def monkeypatch_module() -> Generator[pytest.MonkeyPatch]:
         yield mp
 
 
-@pytest.fixture(scope="class")
-def monkeypatch_class() -> Generator[pytest.MonkeyPatch]:
-    """Yield a monkeypatch context, through a class-scoped fixture"""
-    with pytest.MonkeyPatch.context() as mp:
-        yield mp
+@pytest.fixture(scope="module")
+def xy_raster_dataset_session_for_module(tmp_path_factory):
+    """Active session in an XY location with small data (scope: function)"""
+    project = tmp_path_factory.mktemp("scripts_raster_dataset") / "xy_test"
+    gs.create_project(project)
+    with (
+        gs.setup.init(project, env=os.environ.copy()) as session,
+        Tools(session=session) as tools,
+    ):
+        tools.g_region(s=0, n=5, w=0, e=6, res=1, flags="s")
+        tools.r_mapcalc(expression="rows_raster = row()")
+        yield session
 
 
-def _win32_longpath(path):
-    """
-    Helper function to add the long path prefix for Windows, so that shutil.copytree
-    won't fail while working with paths with 255+ chars.
-
-    From: https://github.com/gabrielcnr/pytest-datadir/blob/4c6557e4b4e33dc1fc0645dfc43bbe0527733c17/src/pytest_datadir/plugin.py#L8-L30
-    Pytest plugin: "pytest-datadir"
-    Author of pytest plugin: "Gabriel Reis"
-    License of plugin: MIT
-    SPDX-License-Identifier: MIT
-    """
-    if sys.platform == "win32":
-        # The use of os.path.normpath here is necessary since "the "\\?\" prefix
-        # to a path string tells the Windows APIs to disable all string parsing
-        # and to send the string that follows it straight to the file system".
-        # (See https://docs.microsoft.com/pt-br/windows/desktop/FileIO/naming-a-file)
-        normalized = os.path.normpath(path)
-        if not normalized.startswith("\\\\?\\"):
-            is_unc = normalized.startswith("\\\\")
-            # see https://en.wikipedia.org/wiki/Path_(computing)#Universal_Naming_Convention # noqa: E501
-            if (
-                is_unc
-            ):  # then we need to insert an additional "UNC\" to the longpath prefix
-                normalized = normalized.replace("\\\\", "\\\\?\\UNC\\")
-            else:
-                normalized = "\\\\?\\" + normalized
-        return normalized
-    return path
+@pytest.fixture
+def xy_raster_dataset_session_mapset(xy_raster_dataset_session_for_module):
+    """A session in a temporary mapset"""
+    with TemporaryMapsetSession(
+        env=xy_raster_dataset_session_for_module.env
+    ) as session:
+        yield session
 
 
-@pytest.fixture(autouse=True)
-def gunittest_datadir(
-    monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest, tmp_path: Path
-) -> None:
-    """Fixture to change directory to a temporary directory containing a copy of the data directory"""
-    parent_path = request.path.parent
-    if parent_path.name == "testsuite":
-        original_data_path = os.path.join(parent_path, "data")
-        if (
-            os.path.isdir(original_data_path)
-            and os.path.basename(os.path.dirname(original_data_path)) == "testsuite"
-        ):
-            temp_path = tmp_path / "data"
-            shutil.copytree(
-                src=_win32_longpath(original_data_path),
-                dst=_win32_longpath(str(temp_path)),
-            )
-
-        monkeypatch.chdir(tmp_path)
+@pytest.fixture
+def xy_empty_dataset_session(tmp_path):
+    """Active session in an XY location (scope: function)"""
+    project = tmp_path / "xy_test"
+    gs.create_project(project)
+    with (
+        gs.setup.init(project, env=os.environ.copy()) as session,
+        Tools(session=session) as tools,
+    ):
+        tools.g_region(s=0, n=5, w=0, e=6, res=1)
+        yield session

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later AND MIT
-"""General pytest test fixtures for the complete repo
+"""Fixtures for the tests of the vector tools
 
 Author: Edouard Choinière (2025-02-16)
 SPDX-License-Identifier: GPL-2.0-or-later
@@ -9,30 +9,18 @@ import os
 import shutil
 import sys
 from pathlib import Path
-from collections.abc import Generator
 
 import pytest
 
-
-@pytest.fixture(scope="session")
-def monkeypatch_session() -> Generator[pytest.MonkeyPatch]:
-    """Yield a monkeypatch context, through a session-scoped fixture"""
-    with pytest.MonkeyPatch.context() as mp:
-        yield mp
+import grass.script as gs
 
 
-@pytest.fixture(scope="module")
-def monkeypatch_module() -> Generator[pytest.MonkeyPatch]:
-    """Yield a monkeypatch context, through a module-scoped fixture"""
-    with pytest.MonkeyPatch.context() as mp:
-        yield mp
-
-
-@pytest.fixture(scope="class")
-def monkeypatch_class() -> Generator[pytest.MonkeyPatch]:
-    """Yield a monkeypatch context, through a class-scoped fixture"""
-    with pytest.MonkeyPatch.context() as mp:
-        yield mp
+@pytest.fixture
+def xy_dataset_session(tmp_path):
+    """Creates a session with XY project"""
+    gs.create_project(tmp_path / "test")
+    with gs.setup.init(tmp_path / "test", env=os.environ.copy()) as session:
+        yield session
 
 
 def _win32_longpath(path):

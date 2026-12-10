@@ -15,7 +15,7 @@ def updates_as_transaction(table, cat_column, column, column_quote, cats, values
     """Create SQL statement for categories and values for a given column"""
     sql = ["BEGIN TRANSACTION"]
     quote = "'" if column_quote else ""
-    for cat, value in zip(cats, values):
+    for cat, value in zip(cats, values, strict=True):
         sql.append(
             f"UPDATE {table} SET {column} = {quote}{value}{quote} "
             f"WHERE {cat_column} = {cat};"
@@ -52,7 +52,7 @@ def dataset(
 ) -> Generator[SimpleNamespace]:
     """Creates a session with a mapset which has vector with a float column"""
     tmp_path = tmp_path_factory.mktemp("dataset")
-    location = "test"
+    project = tmp_path / "test"
     point_map_name = "points"
     map_name = "areas"
     int_column_name = "int_value"
@@ -65,8 +65,8 @@ def dataset(
     str_values = ["apples", "oranges", "oranges", "plumbs", "oranges", "plumbs"]
     num_points = len(cats)
 
-    gs.core._create_location_xy(tmp_path, location)  # pylint: disable=protected-access
-    with grass_setup.init(tmp_path / location, env=os.environ.copy()) as session:
+    gs.create_project(project)
+    with grass_setup.init(project, env=os.environ.copy()) as session:
         for key, value in session.env.items():
             monkeypatch_module.setenv(key, value)
         gs.run_command(
@@ -143,7 +143,7 @@ def discontinuous_dataset(
 ) -> Generator[SimpleNamespace]:
     """Creates a session with a mapset which has vector with a float column"""
     tmp_path = tmp_path_factory.mktemp("discontinuous_dataset")
-    location = "test"
+    project = tmp_path / "test"
     point_map_name = "points"
     map_name = "areas"
     int_column_name = "int_value"
@@ -156,8 +156,8 @@ def discontinuous_dataset(
     str_values = ["apples", "plumbs", "apples", "plumbs", "oranges", "oranges"]
     num_points = len(cats)
 
-    gs.core._create_location_xy(tmp_path, location)  # pylint: disable=protected-access
-    with grass_setup.init(tmp_path / location, env=os.environ.copy()) as session:
+    gs.create_project(project)
+    with grass_setup.init(project, env=os.environ.copy()) as session:
         for key, value in session.env.items():
             monkeypatch_module.setenv(key, value)
         gs.run_command(
@@ -234,7 +234,7 @@ def dataset_layer_2(
 ) -> Generator[SimpleNamespace]:
     """Creates a session with a mapset which has vector with a float column"""
     tmp_path = tmp_path_factory.mktemp("dataset_layer_2")
-    location = "test"
+    project = tmp_path / "test"
     point_map_name = "points"
     point_map_name_layer_2 = "points2"
     map_name = "areas"
@@ -250,8 +250,8 @@ def dataset_layer_2(
 
     layer = 2
 
-    gs.core._create_location_xy(tmp_path, location)  # pylint: disable=protected-access
-    with grass_setup.init(tmp_path / location, env=os.environ.copy()) as session:
+    gs.create_project(project)
+    with grass_setup.init(project, env=os.environ.copy()) as session:
         for key, value in session.env.items():
             monkeypatch_module.setenv(key, value)
         gs.run_command(

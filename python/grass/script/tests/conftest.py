@@ -13,7 +13,7 @@ from grass.script.setup import SessionHandle
 def mock_no_session(monkeypatch):
     """Set the environment variables as if there would be no background session.
 
-    Use with usefixtures (not as a paramter) to avoid warnings about an unused
+    Use with usefixtures (not as a parameter) to avoid warnings about an unused
     parameter::
 
         @pytest.mark.usefixtures("mock_no_session")
@@ -22,8 +22,12 @@ def mock_no_session(monkeypatch):
 
     There may or may not be a session in the background (we don't check either way).
     """
+    # Session
     monkeypatch.delenv("GISRC", raising=False)
+    monkeypatch.delenv("GIS_LOCK", raising=False)
+    # Runtime
     monkeypatch.delenv("GISBASE", raising=False)
+    monkeypatch.delenv("GRASS_PREFIX", raising=False)
 
 
 @pytest.fixture
@@ -49,3 +53,24 @@ def session_2x2(empty_session: SessionHandle) -> SessionHandle:
         env=empty_session.env,
     )
     return empty_session
+
+
+@pytest.fixture(scope="module")
+def pack_raster_file4x5_rows(tmp_path_factory):
+    """Native raster in pack format in EPSG:3358"""
+    tmp_path = tmp_path_factory.mktemp("pack_raster")
+    project = tmp_path / "xy_test4x5"
+    gs.create_project(project, epsg="3358")
+    with gs.setup.init(project, env=os.environ.copy()) as session:
+        gs.run_command("g.region", rows=4, cols=5, env=session.env)
+        gs.mapcalc("rows = row()", env=session.env)
+        output_file = tmp_path / "rows4x5.grass_raster"
+        gs.run_command(
+            "r.pack",
+            input="rows",
+            output=output_file,
+            flags="c",
+            superquiet=True,
+            env=session.env,
+        )
+    return output_file

@@ -1,10 +1,8 @@
 """
 GRASS Python testing framework checkers
 
-Copyright (C) 2014 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS GIS
-for details.
+SPDX-FileCopyrightText: 2014 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Vaclav Petras, Soeren Gebbert
 """
@@ -272,7 +270,8 @@ def values_equal(value_a, value_b, precision: float = 0.000001) -> bool:
     True
     >>> values_equal("Hello", "hello")
     False
-    """  # noqa: D402; Add a summary
+    """  # noqa: D402
+    # Add a summary
     # each if body needs to handle only not equal state
 
     if isinstance(value_a, float) and isinstance(value_b, float):
@@ -365,7 +364,7 @@ def keyvalue_equals(
     :param key_equal: dictionary of functions used for comparison
         of specific keys, `def_equal` is used for the rest,
         keys in dictionary are keys in `dict_a` and `dict_b` dictionaries,
-        values are the functions used to comapare the given key
+        values are the functions used to compare the given key
     :param a_is_subset: `True` if `dict_a` is a subset of `dict_b`,
         `False` otherwise
 
@@ -545,7 +544,8 @@ def check_text_ellipsis(reference, actual) -> bool:
 
     >>> check_text_ellipsis("Result: [569] (...)", "Result: 9 (too high)")
     False
-    """  # noqa: D402; Add a summary
+    """  # noqa: D402
+    # Add a summary
     ref_escaped = re.escape(reference)
     exp = re.compile(r"\\\.\\\.\\\.")  # matching escaped ...
     ref_regexp = exp.sub(".+", ref_escaped) + "$"
@@ -605,7 +605,8 @@ def check_text_ellipsis_doctest(reference, actual):
     ...     optionflags=doctest.ELLIPSIS,
     ... )
     False
-    """  # noqa: D402; Add a summary
+    """  # noqa: D402
+    # Add a summary
     # this can be also global
     checker = doctest.OutputChecker()
     return checker.check_output(reference, actual, optionflags=doctest.ELLIPSIS)

@@ -3,15 +3,15 @@ Name:      decimation_test
 Purpose:   v.in.lidar decimation test
 
 Author:    Vaclav Petras
-Copyright: (C) 2015 by Vaclav Petras and the GRASS Development Team
-Licence:   This program is free software under the GNU General Public
-           License (>=v2). Read the file COPYING that comes with GRASS
-           for details.
+SPDX-FileCopyrightText: 2015 Vaclav Petras
+SPDX-FileCopyrightText: GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 """
 
 import os
 import shutil
 import unittest
+from pathlib import Path
 from grass.gunittest.case import TestCase
 from grass.gunittest.main import test
 
@@ -51,9 +51,7 @@ class BasicTest(TestCase):
             name=self.vector_points,
         )
         self.runModule("v.out.lidar", input=self.vector_points, output=self.las_file)
-        self.addCleanup(
-            lambda x: os.remove(x) if os.path.isfile(x) else None, self.las_file
-        )
+        self.addCleanup(Path(self.las_file).unlink, missing_ok=True)
 
     def setUp(self):
         if os.environ.get("PYTEST_VERSION") is not None:
@@ -80,9 +78,7 @@ class BasicTest(TestCase):
             cls.runModule, "g.remove", flags="f", type="vector", name=cls.vector_points
         )
         cls.runModule("v.out.lidar", input=cls.vector_points, output=cls.las_file)
-        cls.addClassCleanup(
-            lambda x: os.remove(x) if os.path.isfile(x) else None, cls.las_file
-        )
+        cls.addClassCleanup(Path(cls.las_file).unlink, missing_ok=True)
 
     def tearDown(self):
         """Remove the outputs created by the import
