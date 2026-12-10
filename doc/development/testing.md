@@ -63,7 +63,8 @@ GRASS_TEST_PROJECT=~/grassdata/nc_spm_08_grass7 pytest raster/r.slope.aspect/tes
 ```
 
 Inside an existing GRASS session, such as the one started by `grass --exec`,
-`GRASS_TEST_PROJECT` is ignored and the current session is used.
+`GRASS_TEST_PROJECT` is ignored and the current session is used, so the files
+share one mapset and cannot be run in parallel.
 
 ## Writing pytest tests
 
