@@ -104,14 +104,12 @@ def test_valid_numbers_are_accepted(session, script, option):
         "num=1.5e1",
         "num=2.5",
         "num=0x5",
-        "num=5 ",
         "free_num=9223372036854775808",
         "free_num=-9223372036854775809",
         "free_num=99999999999999999999",
         "dbl=0.5.5",
         "dbl=0.5x",
         "free_dbl=1,5",
-        "free_dbl=5 ",
     ],
 )
 def test_malformed_numbers_are_rejected(session, script, option):
@@ -135,3 +133,13 @@ def test_each_value_of_a_tuple_is_checked(session, script):
     result = parse(session, script, "pair=1.5,x")
     assert result.returncode != 0
     assert "Invalid value <x> for parameter <pair>" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "option",
+    ["num=5 ", "num= 5", "num=5\n", "num=5\r", "free_dbl=1.5 ", "free_dbl=2\n"],
+)
+def test_white_space_around_numbers_is_accepted(session, script, option):
+    """White space around a number, such as a newline from a command, is allowed"""
+    result = parse(session, script, option)
+    assert result.returncode == 0, result.stderr
