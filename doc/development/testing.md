@@ -55,8 +55,9 @@ from their own directory. The North Carolina sample dataset used above is
 available from <https://grass.osgeo.org/sampledata/north_carolina/>.
 
 To run these tests with `pytest` instead, point `GRASS_TEST_PROJECT` to the
-sample project. A temporary mapset is created for each test file, and the
-tests run in their own directory:
+sample project. A temporary mapset is created for each worker process and
+emptied after each test file, and each file runs in a temporary directory with
+a copy of its `data` directory:
 
 ```bash
 GRASS_TEST_PROJECT=~/grassdata/nc_spm_08_grass7 pytest raster/r.slope.aspect/testsuite
@@ -65,6 +66,11 @@ GRASS_TEST_PROJECT=~/grassdata/nc_spm_08_grass7 pytest raster/r.slope.aspect/tes
 Inside an existing GRASS session, such as the one started by `grass --exec`,
 `GRASS_TEST_PROJECT` is ignored and the current session is used, so the files
 share one mapset and cannot be run in parallel.
+
+Unlike the _grass.gunittest_ runner, `pytest` runs the test files of a process
+one after another in that process. Tests of code which keeps state in the
+process, such as _grass.temporal_, can be affected by the files run before
+them, so use the runner for those.
 
 ## Writing pytest tests
 
