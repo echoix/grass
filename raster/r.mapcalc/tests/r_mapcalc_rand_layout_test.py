@@ -159,8 +159,16 @@ def test_automatic_seed_is_the_reported_seed(session_in_mapset, flags):
     )
 
 
-@pytest.mark.parametrize("seed", [str(2**32), "12abc", "1.5", str(2**64)])
-def test_invalid_seed(session_in_mapset, seed):
+@pytest.mark.parametrize(
+    ("seed", "message"),
+    [
+        (str(2**32), "Invalid random seed <{}>"),
+        ("12abc", "Invalid value <{}> for parameter <seed>"),
+        ("1.5", "Invalid value <{}> for parameter <seed>"),
+        (str(2**64), "Invalid value <{}> for parameter <seed>"),
+    ],
+)
+def test_invalid_seed(session_in_mapset, seed, message):
     """A seed out of range or with trailing characters is an error"""
     tools = Tools(
         session=session_in_mapset, consistent_return_value=True, errors="ignore"
@@ -168,5 +176,5 @@ def test_invalid_seed(session_in_mapset, seed):
     tools.g_region(**REGION)
     result = tools.r_mapcalc(expression="result = rand(0.0, 1.0)", seed=seed)
     assert result.returncode == 1
-    assert f"Invalid random seed <{seed}>" in result.stderr
+    assert message.format(seed) in result.stderr
     assert not tools.g_list(type="raster", pattern="result").text

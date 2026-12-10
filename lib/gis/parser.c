@@ -1321,7 +1321,9 @@ void check_opts(void)
         /* Check answer against options if any */
 
         if (opt->answer) {
-            if (opt->multiple == 0)
+            /* A key_desc with commas describes a tuple of values. */
+            if (opt->multiple == 0 &&
+                !(opt->key_desc && strchr(opt->key_desc, ',')))
                 check_an_opt(opt->key, opt->type, opt->options, opt->opts,
                              &opt->answer);
             else {
@@ -1405,7 +1407,9 @@ void check_an_opt(const char *key, int type, const char *options,
 
 int check_int(const char *ans, const char **opts)
 {
-    int d, i;
+    long long d;
+    int i;
+    char *end;
 
     /* "-" is reserved for standard input */
     if (strcmp(ans, "-") == 0)
@@ -1414,7 +1418,9 @@ int check_int(const char *ans, const char **opts)
     if (!ans || !*ans)
         return MISSING_VALUE;
 
-    if (sscanf(ans, "%d", &d) != 1)
+    errno = 0;
+    d = strtoll(ans, &end, 10);
+    if (end == ans || *end != '\0' || errno == ERANGE)
         return INVALID_VALUE;
 
     if (!opts)
@@ -1422,18 +1428,18 @@ int check_int(const char *ans, const char **opts)
 
     for (i = 0; opts[i]; i++) {
         const char *opt = opts[i];
-        int lo, hi;
+        long long lo, hi;
 
         if (contains(opt, '-')) {
-            if (sscanf(opt, "%d-%d", &lo, &hi) == 2) {
+            if (sscanf(opt, "%lld-%lld", &lo, &hi) == 2) {
                 if (d >= lo && d <= hi)
                     return 0;
             }
-            else if (sscanf(opt, "-%d", &hi) == 1) {
+            else if (sscanf(opt, "-%lld", &hi) == 1) {
                 if (d <= hi)
                     return 0;
             }
-            else if (sscanf(opt, "%d-", &lo) == 1) {
+            else if (sscanf(opt, "%lld-", &lo) == 1) {
                 if (d >= lo)
                     return 0;
             }
@@ -1441,7 +1447,7 @@ int check_int(const char *ans, const char **opts)
                 return BAD_SYNTAX;
         }
         else {
-            if (sscanf(opt, "%d", &lo) == 1) {
+            if (sscanf(opt, "%lld", &lo) == 1) {
                 if (d == lo)
                     return 0;
             }
@@ -1457,6 +1463,7 @@ int check_double(const char *ans, const char **opts)
 {
     double d;
     int i;
+    char *end;
 
     /* "-" is reserved for standard input */
     if (strcmp(ans, "-") == 0)
@@ -1465,7 +1472,8 @@ int check_double(const char *ans, const char **opts)
     if (!ans || !*ans)
         return MISSING_VALUE;
 
-    if (sscanf(ans, "%lf", &d) != 1)
+    d = strtod(ans, &end);
+    if (end == ans || *end != '\0')
         return INVALID_VALUE;
 
     if (!opts)
