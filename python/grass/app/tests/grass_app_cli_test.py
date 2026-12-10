@@ -154,6 +154,21 @@ def test_create_mapset_lock_unlock(tmp_path):
     assert main(["mapset", "unlock", str(project / "data_1")]) == 0
 
 
+@pytest.mark.skipif(
+    sys.platform.startswith("win"), reason="Locking is disabled on Windows"
+)
+def test_lock_mapset_force_remove_lock(tmp_path, capsys):
+    """Check that a lock can be forced and the mapset is locked afterwards"""
+    project = tmp_path / "test_1"
+    mapset = project / "PERMANENT"
+    assert main(["project", "create", str(project)]) == 0
+    assert main(["mapset", "lock", str(mapset)]) == 0
+    capsys.readouterr()
+    assert main(["mapset", "lock", str(mapset), "--force-remove-lock"]) == 0
+    assert "Removing lock in the selected mapset" in capsys.readouterr().out
+    assert (mapset / ".gislock").exists()
+
+
 def test_create_mapset(tmp_path):
     """Check that we can create mapset and we can set its computational region"""
     project = tmp_path / "test_1"
