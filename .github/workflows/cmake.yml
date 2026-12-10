@@ -163,8 +163,40 @@ jobs:
           flags: cmake-pytest-python
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
+      - name: Exclude the gunittest tests run with pytest from the gunittest config
+        run: |
+          # Same selection as the python_files patterns of the pytest configuration
+          sed "s:exclude =:exclude = ${PYTEST_TESTSUITES}:g" .gunittest.cfg > .gunittest.extra.cfg
+          cat .gunittest.extra.cfg
+        env:
+          PYTEST_TESTSUITES: >-
+            ./db/*/testsuite/*test*.py
+            ./general/*/testsuite/*test*.py
+            ./imagery/*/testsuite/*test*.py
+            ./lib/*/testsuite/*test*.py
+            ./misc/*/testsuite/*test*.py
+            ./raster/*/testsuite/*test*.py
+            ./raster3d/*/testsuite/*test*.py
       - name: Run tests
-        run: .github/workflows/test_thorough.sh --config .gunittest.cfg --min-success 100
+        run: .github/workflows/test_thorough.sh --config .gunittest.extra.cfg --min-success 100
+      - name: Run gunittest tests of the categories excluded above with pytest
+        if: ${{ !cancelled() }}
+        run: |
+          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          export PYTHONPATH
+          export LD_LIBRARY_PATH
+          # The data was downloaded by the gunittest step.
+          GRASS_TEST_PROJECT="${HOME}/nc_spm_full_v2beta1"
+          export GRASS_TEST_PROJECT
+          # The files which the step for gunittest-based tests above already
+          # runs with pytest are skipped, they are not run twice.
+          # shellcheck disable=SC2046
+          pytest \
+            @.github/workflows/pytest_args_ci.txt \
+            --junitxml=pytest.gunittest_sample_data.junit.xml \
+            $(grep '^[^-].*testsuite' .github/workflows/pytest_args_gunittest.txt | sed 's/^/--ignore=/') \
+            $(find db general imagery lib misc raster raster3d -type d -name testsuite | sort)
       - name: Make HTML test report available
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
