@@ -22,11 +22,16 @@ import pytest
 _state = {}
 
 
+def _is_gunittest(path):
+    """Tell if a test file is in a testsuite directory, as the collection patterns"""
+    return path.parent.name == "testsuite"
+
+
 def pytest_collection_finish(session):
     project = os.environ.get("GRASS_TEST_PROJECT")
     if not project or os.environ.get("GISRC"):
         return
-    if not any("testsuite" in item.path.parts for item in session.items):
+    if not any(_is_gunittest(item.path) for item in session.items):
         return
     import grass.script as gs
     from grass.experimental.create import create_temporary_mapset
@@ -39,6 +44,9 @@ def pytest_collection_finish(session):
     _state["mapset"] = mapset.path
 
 
+# Run after the module fixtures are torn down, which still need the session
+# when the run is interrupted.
+@pytest.hookimpl(trylast=True)
 def pytest_sessionfinish(session):
     if "session" in _state:
         _state.pop("session").finish()
@@ -46,20 +54,28 @@ def pytest_sessionfinish(session):
 
 
 @pytest.fixture(autouse=True, scope="module")
-def _chdir_to_testsuite(request):
-    """Run gunittest tests in their directory, as they load data by relative path"""
-    if "testsuite" not in request.path.parts:
+def _run_in_results_directory(request, tmp_path_factory):
+    """Run gunittest tests in a directory with a copy of data, as the runner does
+
+    Tests load data by relative path and may write files to the current
+    directory, which must not be the source tree.
+    """
+    if not _is_gunittest(request.path):
         yield
         return
+    directory = tmp_path_factory.mktemp(request.path.stem)
+    data = request.path.parent / "data"
+    if data.is_dir():
+        shutil.copytree(data, directory / "data")
     with pytest.MonkeyPatch.context() as mp:
-        mp.chdir(request.path.parent)
+        mp.chdir(directory)
         yield
 
 
 @pytest.fixture(autouse=True, scope="module")
 def _mapset_per_testsuite_file(request):
     """Give each gunittest file its own mapset, as the grass.gunittest runner does"""
-    if "session" not in _state or "testsuite" not in request.path.parts:
+    if "session" not in _state or not _is_gunittest(request.path):
         yield
         return
     import grass.script as gs
