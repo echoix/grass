@@ -1321,7 +1321,9 @@ void check_opts(void)
         /* Check answer against options if any */
 
         if (opt->answer) {
-            if (opt->multiple == 0)
+            /* A key_desc with commas describes a tuple of values. */
+            if (opt->multiple == 0 &&
+                !(opt->key_desc && strchr(opt->key_desc, ',')))
                 check_an_opt(opt->key, opt->type, opt->options, opt->opts,
                              &opt->answer);
             else {
