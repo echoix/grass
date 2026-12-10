@@ -77,6 +77,11 @@ void G_option_rule(int type, int nopts, void **opts)
 {
     struct rule rule;
 
+    /* These rules read opts[1], so they need a trigger and a target */
+    if (nopts < 2 && (type == RULE_REQUIRES || type == RULE_REQUIRES_ALL ||
+                      type == RULE_EXCLUDES))
+        G_fatal_error(_("Too few options in rule"));
+
     rule.type = type;
     rule.count = nopts;
     rule.opts = opts;
