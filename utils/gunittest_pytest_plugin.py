@@ -36,10 +36,15 @@ def pytest_collection_finish(session):
         return
     if not any(_is_gunittest(item.path) for item in session.items):
         return
+    project = Path(project)
+    if not project.is_dir():
+        pytest.exit(
+            f"GRASS_TEST_PROJECT is not a directory: {project}",
+            returncode=pytest.ExitCode.USAGE_ERROR,
+        )
     import grass.script as gs
     from grass.experimental.create import create_temporary_mapset
 
-    project = Path(project)
     mapset = create_temporary_mapset(project.parent, location=project.name)
     # The tests and grass.gunittest read os.environ, so the session must be
     # global (no env=), and set up before the first setUpClass runs.

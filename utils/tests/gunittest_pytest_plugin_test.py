@@ -52,3 +52,16 @@ def test_files_get_own_mapset_and_environment(pytester, project, monkeypatch):
     result = pytester.runpytest_subprocess("-p", "gunittest_pytest_plugin")
     result.assert_outcomes(passed=2)
     assert sorted(path.name for path in project.iterdir()) == before
+
+
+def test_missing_project_is_a_usage_error(pytester, tmp_path, monkeypatch):
+    monkeypatch.setenv("GRASS_TEST_PROJECT", str(tmp_path / "missing"))
+    monkeypatch.delenv("GISRC", raising=False)
+    monkeypatch.setenv(
+        "PYTHONPATH", f"{UTILS}{os.pathsep}{os.environ.get('PYTHONPATH', '')}"
+    )
+    suite = pytester.mkdir("testsuite")
+    (suite / "test_a.py").write_text("def test_a():\n    pass\n")
+    result = pytester.runpytest_subprocess("-p", "gunittest_pytest_plugin")
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stdout.fnmatch_lines(["*GRASS_TEST_PROJECT is not a directory*"])
