@@ -197,8 +197,8 @@ def test_seed_outside_range_is_an_error(session, seed):
 
 @pytest.mark.parametrize("seed", ["12abc", "1.5", "1e9", "-", "99999999999999999999"])
 def test_seed_which_is_not_an_integer_is_an_error(session, seed):
-    """A seed which the parser lets through but which is not an integer is refused."""
-    with pytest.raises(CalledModuleError, match="Invalid random seed"):
+    """A seed which is not an integer is refused, by the parser or by the tool."""
+    with pytest.raises(CalledModuleError, match=r"Invalid (value|random seed)"):
         simulate_depth(session, seed=seed)
 
 
