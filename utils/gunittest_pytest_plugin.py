@@ -21,6 +21,9 @@ import pytest
 
 _state = {}
 
+# Settings of the mapset itself, not data created by tests.
+_KEPT_IN_MAPSET = {"WIND", "VAR", "SEARCH_PATH"}
+
 
 def _is_gunittest(path):
     """Tell if a test file is in a testsuite directory, as the collection patterns"""
@@ -41,7 +44,17 @@ def pytest_collection_finish(session):
     # The tests and grass.gunittest read os.environ, so the session must be
     # global (no env=), and set up before the first setUpClass runs.
     _state["session"] = gs.setup.init(mapset.path)
-    _state["mapset"] = mapset.path
+    _state["mapset"] = Path(mapset.path)
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_make_collect_report(collector):
+    """Import test files from their directory, as some build paths at import"""
+    if not (isinstance(collector, pytest.Module) and _is_gunittest(collector.path)):
+        return (yield)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.chdir(collector.path.parent)
+        return (yield)
 
 
 # Run after the module fixtures are torn down, which still need the session
@@ -73,24 +86,26 @@ def _run_in_results_directory(request, tmp_path_factory):
 
 
 @pytest.fixture(autouse=True, scope="module")
-def _mapset_per_testsuite_file(request):
-    """Give each gunittest file its own mapset, as the grass.gunittest runner does"""
+def _clean_state_after_testsuite_file(request):
+    """Empty the mapset and restore region and environment after each test file
+
+    This stands in for the new process and mapset per file of the runner. The
+    mapset is emptied rather than replaced because libraries loaded in this
+    process (e.g., through grass.lib) keep the name of the mapset they started with.
+    """
     if "session" not in _state or not _is_gunittest(request.path):
         yield
         return
-    import grass.script as gs
-
-    base = gs.gisenv()
-    name = gs.legalize_vector_name(f"{request.path.stem}_{os.getpid()}")
-    # The runner starts a new process per file, so nothing a file leaves in
-    # the environment (e.g., WIND_OVERRIDE after a missing del_temp_region)
-    # may reach the next one.
     saved_environ = os.environ.copy()
-    gs.run_command("g.mapset", mapset=name, flags="c", quiet=True)
     yield
     os.environ.clear()
     os.environ.update(saved_environ)
-    gs.run_command("g.mapset", mapset=base["MAPSET"], quiet=True)
-    shutil.rmtree(
-        Path(base["GISDBASE"]) / base["LOCATION_NAME"] / name, ignore_errors=True
-    )
+    mapset = _state["mapset"]
+    for entry in mapset.iterdir():
+        if entry.name in _KEPT_IN_MAPSET:
+            continue
+        if entry.is_dir():
+            shutil.rmtree(entry, ignore_errors=True)
+        else:
+            entry.unlink()
+    shutil.copy(mapset.parent / "PERMANENT" / "DEFAULT_WIND", mapset / "WIND")
