@@ -74,6 +74,7 @@
  * \author Soeren Gebbert added Dec. 2009 WPS process_description document
  */
 
+#include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1420,6 +1421,10 @@ int check_int(const char *ans, const char **opts)
 
     errno = 0;
     d = strtoll(ans, &end, 10);
+    /* Trailing white space is allowed, such as the newline of a command
+     * output, like the leading white space which strtoll() skips. */
+    while (isspace((unsigned char)*end))
+        end++;
     if (end == ans || *end != '\0' || errno == ERANGE)
         return INVALID_VALUE;
 
@@ -1473,6 +1478,8 @@ int check_double(const char *ans, const char **opts)
         return MISSING_VALUE;
 
     d = strtod(ans, &end);
+    while (isspace((unsigned char)*end))
+        end++;
     if (end == ans || *end != '\0')
         return INVALID_VALUE;
 

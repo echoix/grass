@@ -48,10 +48,10 @@ def nprocs_from_option(session, answer, omp_num_threads=None):
 
 
 # Answers which are not integers at all, so that the parser refuses them
-PASS_THE_PARSER = ["2x", "50%", "2.5"]
+NOT_INTEGER_AT_ALL = ["2x", "50%", "2.5", "2.0"]
 
 
-@pytest.mark.parametrize("answer", ["99999999999", "", " ", *PASS_THE_PARSER])
+@pytest.mark.parametrize("answer", ["99999999999", "", " ", *NOT_INTEGER_AT_ALL])
 def test_not_an_int(xy_session_for_module, answer):
     """An answer which is not an int is an error naming the option"""
     returncode, _, stderr = nprocs_from_option(xy_session_for_module, answer)
@@ -59,7 +59,7 @@ def test_not_an_int(xy_session_for_module, answer):
     assert f"Invalid value <{answer}> for option <nprocs>" in stderr
 
 
-@pytest.mark.parametrize("answer", PASS_THE_PARSER)
+@pytest.mark.parametrize("answer", NOT_INTEGER_AT_ALL)
 def test_tool_refuses_not_an_int(tools, answer):
     """A tool refuses the answers of test_not_an_int which are not integers"""
     with pytest.raises(ToolError) as error:
