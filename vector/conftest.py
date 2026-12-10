@@ -60,15 +60,11 @@ def gunittest_datadir(
     """Fixture to change directory to a temporary directory containing a copy of the data directory"""
     parent_path = request.path.parent
     if parent_path.name == "testsuite":
-        original_data_path = os.path.join(parent_path, "data")
-        if (
-            os.path.isdir(original_data_path)
-            and os.path.basename(os.path.dirname(original_data_path)) == "testsuite"
-        ):
-            temp_path = tmp_path / "data"
+        original_data_path = parent_path / "data"
+        if original_data_path.is_dir():
             shutil.copytree(
                 src=_win32_longpath(original_data_path),
-                dst=_win32_longpath(str(temp_path)),
+                dst=_win32_longpath(tmp_path / "data"),
             )
 
         monkeypatch.chdir(tmp_path)

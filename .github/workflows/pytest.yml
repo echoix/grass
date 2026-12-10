@@ -184,9 +184,8 @@ jobs:
             @.github/workflows/pytest_args_ci.txt \
             @.github/workflows/pytest_args_cov.txt \
             --maxfail=4 \
-            --junitxml=pytest.gunittest_dataset.junit.xml \
-            vector \
-            -k 'testsuite'
+            @.github/workflows/pytest_args_gunittest_dataset.txt \
+            --junitxml=pytest.gunittest_dataset.junit.xml
       - name: Run pytest for the grass.lib loading tests standalone
         run: |
           # No library search path variable is exported here: the tests

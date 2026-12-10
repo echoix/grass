@@ -209,9 +209,8 @@ jobs:
           grass "${HOME}/nc_spm_full_v2beta1/PERMANENT" --exec \
             pytest \
             @.github/workflows/pytest_args_ci.txt \
-            --junitxml=pytest.gunittest_dataset.junit.xml \
-            vector \
-            -k 'testsuite'
+            @.github/workflows/pytest_args_gunittest_dataset.txt \
+            --junitxml=pytest.gunittest_dataset.junit.xml
           rm -r "${HOME}/nc_spm_full_v2beta1/"
         env:
           SAMPLE_DATA_URL: "file://${{ github.workspace }}/sample-data/\
