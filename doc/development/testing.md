@@ -54,6 +54,17 @@ the file name, and some of them load data files by relative path, so run them
 from their own directory. The North Carolina sample dataset used above is
 available from <https://grass.osgeo.org/sampledata/north_carolina/>.
 
+To run these tests with `pytest` instead, point `GRASS_TEST_PROJECT` to the
+sample project. A temporary mapset is created for each test file, and the
+tests run in their own directory:
+
+```bash
+GRASS_TEST_PROJECT=~/grassdata/nc_spm_08_grass7 pytest raster/r.slope.aspect/testsuite
+```
+
+Inside an existing GRASS session, such as the one started by `grass --exec`,
+`GRASS_TEST_PROJECT` is ignored and the current session is used.
+
 ## Writing pytest tests
 
 ### File placement and naming
