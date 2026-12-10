@@ -8,6 +8,8 @@ SPDX-FileCopyrightText: GRASS Development Team
 SPDX-License-Identifier: GPL-2.0-or-later
 """
 
+import shutil
+import unittest
 from pathlib import Path
 from grass.gunittest.case import TestCase
 from grass.gunittest.main import test
@@ -54,12 +56,15 @@ class BasicTest(TestCase):
         Path(self.las_file).unlink(missing_ok=True)
         self.runModule("g.remove", flags="f", type="vector", name=self.imported_points)
 
+    @unittest.skipUnless(shutil.which("v.out.lidar"), "Needs v.out.lidar")
     def test_module_runs_output_created(self):
         """Test to see if the standard outputs are created"""
         self.assertModule("v.out.lidar", input=self.vector_points, output=self.las_file)
         self.assertFileExists(self.las_file)
 
     @xfail_windows
+    @unittest.skipUnless(shutil.which("v.in.lidar"), "Needs v.in.lidar")
+    @unittest.skipUnless(shutil.which("v.out.lidar"), "Needs v.out.lidar")
     def test_output_identical(self):
         """Test to see if the standard outputs are created
 

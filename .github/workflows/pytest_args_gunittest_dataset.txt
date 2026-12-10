@@ -1,0 +1,4 @@
+vector
+-k testsuite
+--deselect=vector/v.build/testsuite/test_v_build.py
+--deselect=vector/v.db.select/testsuite/test_v_db_select_json_csv.py
