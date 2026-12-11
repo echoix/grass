@@ -400,8 +400,14 @@ int retreat_band3(int fh, struct band3 *bnd)
     if (fh == 0)
         rc = 0;
     else {
+        off_t pos;
+
         rc = read(fh, bnd->b[0], bnd->sz);
-        if (lseek(fh, (off_t)-2 * bnd->sz, SEEK_CUR) == -1) {
+        pos = lseek(fh, 0, SEEK_CUR);
+        /* After reading row 0, there is no previous row to move back to. */
+        if (pos != -1 && pos >= (off_t)2 * bnd->sz)
+            pos = lseek(fh, (off_t)-2 * bnd->sz, SEEK_CUR);
+        if (pos == -1) {
             int err = errno;
             G_fatal_error(_("File read/write operation failed: %s (%d)"),
                           strerror(err), err);
