@@ -7,12 +7,8 @@ approach from several input maps for a given day. Accumulation of e.g.
 degree-days to growing degree days (GDDs) can be done by providing a
 <em>basemap</em> with GDDs of the previous day.
 <p>
-The flag <b>-a</b> determines the average computation of the input raster maps.
-In case the flag is not set, the average calculation is:
-<div class="code"><pre>
-    average = (min + max) / 2
-</pre></div>
-In case the flag was set, the calculation changes to arithmetic mean
+The average of the input raster maps is the arithmetic mean of the
+non-NULL input values:
 <div class="code"><pre>
     average = sum(input maps) / (number of input maps)
 </pre></div>
@@ -22,10 +18,9 @@ In case the flag was set, the calculation changes to arithmetic mean
     gdd = average - lower
 </pre></div>
 <p>
-In case the <b>-a</b> is set, the Winkler indices are calculated instead
-of GDD, usually accumulated for the period April 1<sup>st</sup> to October
-31<sup>st</sup> (northern hemisphere) or the period October
-1<sup>st</sup> to April 30<sup>th</sup>
+The same calculation gives the Winkler indices, usually accumulated for
+the period April 1<sup>st</sup> to October 31<sup>st</sup> (northern
+hemisphere) or the period October 1<sup>st</sup> to April 30<sup>th</sup>
 (southern hemisphere).
 <p>
 <b>BEDDs</b> Biologically Effective Degree Days are calculated as
