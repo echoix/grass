@@ -124,9 +124,7 @@ def test_weighted_methods(series, method, source, nprocs):
     }[method]
     stats = series.tools.r_univar(map="result", format="json")
     assert stats["min"] == stats["max"]
-    # The count is stored as an integer, so it is rounded.
-    tolerance = 0.5 if method == "count" else 1e-3
-    assert stats["min"] == pytest.approx(expected, abs=tolerance)
+    assert stats["min"] == pytest.approx(expected, abs=1e-3)
 
 
 @pytest.mark.parametrize("nprocs", [1, 8])
