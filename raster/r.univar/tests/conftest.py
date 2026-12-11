@@ -24,3 +24,20 @@ def session_with_maps(tmp_path_factory):
         tools.r_mapcalc(expression="dbl_min = 2.2250738585072014e-308")
         tools.r_mapcalc(expression="large_int = if(col() <= 5, 50000, -50000)")
         yield session
+
+
+@pytest.fixture(scope="module")
+def large_session(tmp_path_factory):
+    """A GRASS session with a raster large enough to be split among threads.
+
+    The mask source covers the first 2000 of 4000 columns, so a quarter of the
+    cells are unmasked.
+    """
+    project = tmp_path_factory.mktemp("r_univar_large") / "project"
+    gs.create_project(project)
+    with gs.setup.init(project, env=os.environ.copy()) as session:
+        tools = Tools(session=session)
+        tools.g_region(n=2000, s=0, e=4000, w=0, res=1)
+        tools.r_mapcalc(expression="values = row()")
+        tools.r_mapcalc(expression="mask_source = if(col() <= 2000, 1, null())")
+        yield session
