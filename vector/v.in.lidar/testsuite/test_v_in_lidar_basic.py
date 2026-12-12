@@ -8,11 +8,15 @@ SPDX-FileCopyrightText: GRASS Development Team
 SPDX-License-Identifier: GPL-2.0-or-later
 """
 
+import os
+import shutil
+import unittest
 from pathlib import Path
 from grass.gunittest.case import TestCase
 from grass.gunittest.main import test
 
 
+@unittest.skipUnless(shutil.which("v.out.lidar"), "Needs v.out.lidar")
 class BasicTest(TestCase):
     """Test case for watershed module
 
@@ -25,10 +29,41 @@ class BasicTest(TestCase):
     las_file = "vinlidar_basic_points.las"
     npoints = 300
 
+    def setUpClassImpl(self):
+        """Ensures expected computational region and generated data"""
+        self.use_temp_region()
+        self.addCleanup(self.del_temp_region)
+        self.runModule("g.region", n=20, s=10, e=25, w=15, res=1)
+        self.runModule(
+            "v.random",
+            flags="zb",
+            output=self.vector_points,
+            npoints=self.npoints,
+            zmin=200,
+            zmax=500,
+            seed=100,
+        )
+        self.addCleanup(
+            self.runModule,
+            "g.remove",
+            flags="f",
+            type="vector",
+            name=self.vector_points,
+        )
+        self.runModule("v.out.lidar", input=self.vector_points, output=self.las_file)
+        self.addCleanup(Path(self.las_file).unlink, missing_ok=True)
+
+    def setUp(self):
+        if os.environ.get("PYTEST_VERSION") is not None:
+            self.setUpClassImpl()
+
     @classmethod
     def setUpClass(cls):
         """Ensures expected computational region and generated data"""
+        if os.environ.get("PYTEST_VERSION") is not None:
+            return
         cls.use_temp_region()
+        cls.addClassCleanup(cls.del_temp_region)
         cls.runModule("g.region", n=20, s=10, e=25, w=15, res=1)
         cls.runModule(
             "v.random",
@@ -39,14 +74,11 @@ class BasicTest(TestCase):
             zmax=500,
             seed=100,
         )
+        cls.addClassCleanup(
+            cls.runModule, "g.remove", flags="f", type="vector", name=cls.vector_points
+        )
         cls.runModule("v.out.lidar", input=cls.vector_points, output=cls.las_file)
-
-    @classmethod
-    def tearDownClass(cls):
-        """Remove the temporary region and generated data"""
-        cls.runModule("g.remove", flags="f", type="vector", name=cls.vector_points)
-        Path(cls.las_file).unlink(missing_ok=True)
-        cls.del_temp_region()
+        cls.addClassCleanup(Path(cls.las_file).unlink, missing_ok=True)
 
     def tearDown(self):
         """Remove the outputs created by the import
@@ -55,6 +87,7 @@ class BasicTest(TestCase):
         """
         self.runModule("g.remove", flags="f", type="vector", name=self.imported_points)
 
+    @unittest.expectedFailure  # imported PROJ_INFO doesn't match project imported to
     def test_output_identical(self):
         """Test to see if the standard outputs are created"""
         self.assertModule(

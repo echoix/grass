@@ -75,8 +75,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install --break-system-packages -r .github/workflows/python_requirements.txt
           pip install --break-system-packages -r .github/workflows/optional_requirements.txt
-          pip install --break-system-packages pytest pytest-timeout \
-              pytest-github-actions-annotate-failures pytest-xdist pytest-cov
+          pip install --break-system-packages \
+              pytest \
+              pytest-cov \
+              pytest-github-actions-annotate-failures \
+              pytest-randomly \
+              pytest-timeout \
+              pytest-xdist
 
       - wait-all:
 
@@ -160,6 +165,27 @@ jobs:
             @.github/workflows/pytest_args_cov.txt \
             @.github/workflows/pytest_args_gunittest.txt \
             --junitxml=pytest.gunittest.junit.xml
+      - name: Run pytest for gunittest-based tests needing the sample dataset
+        run: |
+          SAMPLE_DATA_URL=${SAMPLE_DATA_URL:-"https://grass.osgeo.org/sampledata/north_carolina/nc_spm_full_v2beta1.tar.gz"}
+          grass --tmp-project XY --exec \
+            g.download.project url="${SAMPLE_DATA_URL}" path="${HOME}"
+
+          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          INITIAL_GISBASE="$(grass --config path)"
+          INITIAL_PWD="${PWD}"
+          export PYTHONPATH
+          export LD_LIBRARY_PATH
+          export INITIAL_GISBASE
+          export INITIAL_PWD
+          grass "${HOME}/nc_spm_full_v2beta1/PERMANENT" --exec \
+            pytest \
+            @.github/workflows/pytest_args_ci.txt \
+            @.github/workflows/pytest_args_cov.txt \
+            --maxfail=4 \
+            @.github/workflows/pytest_args_gunittest_dataset.txt \
+            --junitxml=pytest.gunittest_dataset.junit.xml
       - name: Run pytest for the grass.lib loading tests standalone
         run: |
           # No library search path variable is exported here: the tests

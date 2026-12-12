@@ -60,6 +60,7 @@ jobs:
             ipython
             pytest
             pytest-github-actions-annotate-failures
+            pytest-randomly
             pytest-timeout
             pytest-xdist
             pyyaml
@@ -194,6 +195,26 @@ jobs:
         with:
           path: sample-data/nc_spm_full_v2beta1.tar.gz
           key: nc_spm_full_v2beta1.tar.gz
+
+      - name: Run pytest for gunittest-based tests needing the sample dataset
+        shell: micromamba-shell {0}
+        run: |
+          grass --tmp-project XY --exec \
+            g.download.project url="${SAMPLE_DATA_URL}" path="${HOME}"
+
+          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          export PYTHONPATH
+          export LD_LIBRARY_PATH
+          grass "${HOME}/nc_spm_full_v2beta1/PERMANENT" --exec \
+            pytest \
+            @.github/workflows/pytest_args_ci.txt \
+            @.github/workflows/pytest_args_gunittest_dataset.txt \
+            --junitxml=pytest.gunittest_dataset.junit.xml
+          rm -r "${HOME}/nc_spm_full_v2beta1/"
+        env:
+          SAMPLE_DATA_URL: "file://${{ github.workspace }}/sample-data/\
+            nc_spm_full_v2beta1.tar.gz"
 
       - name: Run gunittest tests
         shell: micromamba-shell {0}
