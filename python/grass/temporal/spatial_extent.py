@@ -3,7 +3,7 @@ Spatial extents classes for map layer and space time datasets
 
 Usage:
 
-.. code-block:: python
+.. code-block:: pycon
 
     >>> import grass.temporal as tgis
     >>> tgis.init()
@@ -62,10 +62,8 @@ Usage:
     ...     bottom=-20,
     ... )
 
-(C) 2012-2013 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2012-2013 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Soeren Gebbert
 """
@@ -83,7 +81,7 @@ class SpatialExtent(SQLDatabaseInterface):
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> extent = SpatialExtent(
@@ -158,12 +156,12 @@ class SpatialExtent(SQLDatabaseInterface):
         - covered
         - equivalent
 
-        .. code-block:: python
+        .. code-block:: pycon
 
-             >>> A = SpatialExtent(north=80, south=20, east=60, west=10)
-             >>> B = SpatialExtent(north=80, south=20, east=60, west=10)
-             >>> A.overlapping_2d(B)
-             True
+            >>> A = SpatialExtent(north=80, south=20, east=60, west=10)
+            >>> B = SpatialExtent(north=80, south=20, east=60, west=10)
+            >>> A.overlapping_2d(B)
+            True
 
         :param extent: The spatial extent to check overlapping with
         :return: True or False
@@ -214,16 +212,16 @@ class SpatialExtent(SQLDatabaseInterface):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
-             >>> A = SpatialExtent(
-             ...     north=80, south=20, east=60, west=10, bottom=-50, top=50
-             ... )
-             >>> B = SpatialExtent(
-             ...     north=80, south=20, east=60, west=10, bottom=-50, top=50
-             ... )
-             >>> A.overlapping(B)
-             True
+            >>> A = SpatialExtent(
+            ...     north=80, south=20, east=60, west=10, bottom=-50, top=50
+            ... )
+            >>> B = SpatialExtent(
+            ...     north=80, south=20, east=60, west=10, bottom=-50, top=50
+            ... )
+            >>> A.overlapping(B)
+            True
 
         :param extent: The spatial extent to check overlapping with
         :return: True or False
@@ -299,7 +297,7 @@ class SpatialExtent(SQLDatabaseInterface):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = SpatialExtent(
             ...     north=80, south=20, east=60, west=10, bottom=-50, top=50
@@ -474,7 +472,7 @@ class SpatialExtent(SQLDatabaseInterface):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = SpatialExtent(
             ...     north=80, south=20, east=60, west=10, bottom=-50, top=50
@@ -633,7 +631,7 @@ class SpatialExtent(SQLDatabaseInterface):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = SpatialExtent(
             ...     north=79, south=21, east=59, west=11, bottom=-49, top=49
@@ -666,7 +664,7 @@ class SpatialExtent(SQLDatabaseInterface):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = SpatialExtent(north=80, south=20, east=60, west=10)
             >>> B = SpatialExtent(north=79, south=21, east=59, west=11)
@@ -686,7 +684,7 @@ class SpatialExtent(SQLDatabaseInterface):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = SpatialExtent(
             ...     north=80, south=20, east=60, west=10, bottom=-50, top=50
@@ -710,7 +708,7 @@ class SpatialExtent(SQLDatabaseInterface):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = SpatialExtent(north=80, south=20, east=60, west=10)
             >>> B = SpatialExtent(north=80, south=20, east=60, west=10)
@@ -759,7 +757,7 @@ class SpatialExtent(SQLDatabaseInterface):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = SpatialExtent(
             ...     north=80, south=20, east=60, west=10, bottom=-50, top=50
@@ -1402,7 +1400,7 @@ class SpatialExtent(SQLDatabaseInterface):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = SpatialExtent(
             ...     north=80, south=20, east=60, west=10, bottom=-50, top=50

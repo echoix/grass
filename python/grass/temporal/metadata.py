@@ -3,7 +3,7 @@ Metadata classes for map layer and space time datasets
 
 Usage:
 
-.. code-block:: python
+.. code-block:: pycon
 
     >>> import grass.temporal as tgis
     >>> tgis.init()
@@ -14,16 +14,19 @@ Usage:
     >>> meta = tgis.STR3DSMetadata()
     >>> meta = tgis.STVDSMetadata()
 
-(C) 2012-2013 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2012-2013 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Soeren Gebbert
 """
 
 from .base import SQLDatabaseInterface
-from .core import SQLDatabaseInterfaceConnection, get_tgis_db_version_from_metadata
+from .core import (
+    SQLDatabaseInterfaceConnection,
+    get_tgis_database_string,
+    get_tgis_db_version,
+    get_tgis_db_version_from_metadata,
+)
 
 ###############################################################################
 
@@ -33,7 +36,7 @@ class RasterMetadataBase(SQLDatabaseInterface):
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> meta = RasterMetadataBase(
@@ -319,7 +322,7 @@ class RasterMetadata(RasterMetadataBase):
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> meta = RasterMetadata(
@@ -446,7 +449,7 @@ class Raster3DMetadata(RasterMetadataBase):
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> meta = Raster3DMetadata(
@@ -601,7 +604,7 @@ class VectorMetadata(SQLDatabaseInterface):
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> meta = VectorMetadata(
@@ -961,31 +964,31 @@ class STDSMetadataBase(SQLDatabaseInterface):
     strds, stvds and str3ds datasets
     setting/getting the id, the title and the description
 
-     Usage:
+    Usage:
 
-     .. code-block:: python
+    .. code-block:: pycon
 
-         >>> init()
-         >>> meta = STDSMetadataBase(
-         ...     ident="soils@PERMANENT", title="Soils", description="Soils 1950 - 2010"
-         ... )
-         >>> meta.id
-         'soils@PERMANENT'
-         >>> meta.title
-         'Soils'
-         >>> meta.description
-         'Soils 1950 - 2010'
-         >>> meta.number_of_maps
-         >>> meta.print_info()
-          | Number of registered maps:.. None
-          |
-          | Title:
-          | Soils
-          | Description:
-          | Soils 1950 - 2010
-          | Command history:
-         >>> meta.print_shell_info()
-         number_of_maps=None
+        >>> init()
+        >>> meta = STDSMetadataBase(
+        ...     ident="soils@PERMANENT", title="Soils", description="Soils 1950 - 2010"
+        ... )
+        >>> meta.id
+        'soils@PERMANENT'
+        >>> meta.title
+        'Soils'
+        >>> meta.description
+        'Soils 1950 - 2010'
+        >>> meta.number_of_maps
+        >>> meta.print_info()
+         | Number of registered maps:.. None
+         |
+         | Title:
+         | Soils
+         | Description:
+         | Soils 1950 - 2010
+         | Command history:
+        >>> meta.print_shell_info()
+        number_of_maps=None
 
     """
 
@@ -1158,12 +1161,12 @@ class STDSRasterMetadataBase(STDSMetadataBase):
     class for strds and str3ds datasets
 
     Most of the metadata values are set by SQL scripts in the database when
-    new maps are added. Therefor only some set- an many
+    new maps are added. Therefore only some set- and many
     get-functions are available.
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> meta = STDSRasterMetadataBase(
@@ -1385,12 +1388,12 @@ class STRDSMetadata(STDSRasterMetadataBase):
     space time raster datasets
 
     Most of the metadata values are set by SQL scripts in the database when
-    new raster maps are added. Therefor only some set- an many
+    new raster maps are added. Therefore only some set- and many
     get-functions are available.
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> meta = STRDSMetadata(
@@ -1457,7 +1460,15 @@ class STRDSMetadata(STDSRasterMetadataBase):
             self, "strds_metadata", ident, title, description
         )
 
-        if get_tgis_db_version_from_metadata() > 2:
+        # TGIS metadata is only available with an accessible temporal database
+        # initialized with tgis.init(). Initialization with tgis.init(skip_db_init=True)
+        # will result in an empty tgis_database_string is empty, fall back to a global
+        # tgis_db_version if tgis is not fully initialized.
+        if get_tgis_database_string() is not None:
+            tgis_db_version_ = get_tgis_db_version_from_metadata()
+        else:
+            tgis_db_version_ = get_tgis_db_version()
+        if tgis_db_version_ > 2:
             self.D["number_of_semantic_labels"] = None
 
         self.set_raster_register(raster_register)
@@ -1491,7 +1502,7 @@ class STRDSMetadata(STDSRasterMetadataBase):
 
         :return: None if not found
         """
-        if get_tgis_db_version_from_metadata() <= 2:
+        if get_tgis_db_version_from_metadata(self.__dict__.items()) <= 2:
             # band names supported from TGIS DB version 3
             return None
 
@@ -1572,12 +1583,12 @@ class STR3DSMetadata(STDSRasterMetadataBase):
     space time 3D raster datasets
 
     Most of the metadata values are set by SQL scripts in the database when
-    new 3D raster maps are added. Therefor only some set- an many
+    new 3D raster maps are added. Therefore only some set- and many
     get-functions are available.
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> meta = STR3DSMetadata(
@@ -1728,75 +1739,75 @@ class STVDSMetadata(STDSMetadataBase):
     space time vector datasets
 
     Most of the metadata values are set by SQL scripts in the database when
-    new vector maps are added. Therefor only some set- an many get-functions
+    new vector maps are added. Therefore only some set- and many get-functions
     are available.
 
-     Usage:
+    Usage:
 
-     .. code-block:: python
+    .. code-block:: pycon
 
-         >>> init()
-         >>> meta = STVDSMetadata(
-         ...     ident="lidars@PERMANENT",
-         ...     title="LIDARS",
-         ...     description="LIDARS 2008 - 2010",
-         ... )
-         >>> meta.id
-         'lidars@PERMANENT'
-         >>> meta.title
-         'LIDARS'
-         >>> meta.description
-         'LIDARS 2008 - 2010'
-         >>> meta.number_of_maps
-         >>> meta.number_of_points
-         >>> meta.number_of_lines
-         >>> meta.number_of_boundaries
-         >>> meta.number_of_centroids
-         >>> meta.number_of_faces
-         >>> meta.number_of_kernels
-         >>> meta.number_of_primitives
-         >>> meta.number_of_nodes
-         >>> meta.number_of_areas
-         >>> meta.number_of_islands
-         >>> meta.number_of_holes
-         >>> meta.number_of_volumes
-         >>> meta.print_info()
-          +-------------------- Metadata information ----------------------------------+
-          | Vector register table:...... None
-          | Number of points ........... None
-          | Number of lines ............ None
-          | Number of boundaries ....... None
-          | Number of centroids ........ None
-          | Number of faces ............ None
-          | Number of kernels .......... None
-          | Number of primitives ....... None
-          | Number of nodes ............ None
-          | Number of areas ............ None
-          | Number of islands .......... None
-          | Number of holes ............ None
-          | Number of volumes .......... None
-          | Number of registered maps:.. None
-          |
-          | Title:
-          | LIDARS
-          | Description:
-          | LIDARS 2008 - 2010
-          | Command history:
-         >>> meta.print_shell_info()
-         vector_register=None
-         points=None
-         lines=None
-         boundaries=None
-         centroids=None
-         faces=None
-         kernels=None
-         primitives=None
-         nodes=None
-         areas=None
-         islands=None
-         holes=None
-         volumes=None
-         number_of_maps=None
+        >>> init()
+        >>> meta = STVDSMetadata(
+        ...     ident="lidars@PERMANENT",
+        ...     title="LIDARS",
+        ...     description="LIDARS 2008 - 2010",
+        ... )
+        >>> meta.id
+        'lidars@PERMANENT'
+        >>> meta.title
+        'LIDARS'
+        >>> meta.description
+        'LIDARS 2008 - 2010'
+        >>> meta.number_of_maps
+        >>> meta.number_of_points
+        >>> meta.number_of_lines
+        >>> meta.number_of_boundaries
+        >>> meta.number_of_centroids
+        >>> meta.number_of_faces
+        >>> meta.number_of_kernels
+        >>> meta.number_of_primitives
+        >>> meta.number_of_nodes
+        >>> meta.number_of_areas
+        >>> meta.number_of_islands
+        >>> meta.number_of_holes
+        >>> meta.number_of_volumes
+        >>> meta.print_info()
+         +-------------------- Metadata information ----------------------------------+
+         | Vector register table:...... None
+         | Number of points ........... None
+         | Number of lines ............ None
+         | Number of boundaries ....... None
+         | Number of centroids ........ None
+         | Number of faces ............ None
+         | Number of kernels .......... None
+         | Number of primitives ....... None
+         | Number of nodes ............ None
+         | Number of areas ............ None
+         | Number of islands .......... None
+         | Number of holes ............ None
+         | Number of volumes .......... None
+         | Number of registered maps:.. None
+         |
+         | Title:
+         | LIDARS
+         | Description:
+         | LIDARS 2008 - 2010
+         | Command history:
+        >>> meta.print_shell_info()
+        vector_register=None
+        points=None
+        lines=None
+        boundaries=None
+        centroids=None
+        faces=None
+        kernels=None
+        primitives=None
+        nodes=None
+        areas=None
+        islands=None
+        holes=None
+        volumes=None
+        number_of_maps=None
 
     """
 
