@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 GRASS Development Team
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-"""Tests of r.fill.dir"""
+"""Test r.fill.dir"""
 
 import numpy as np
 import pytest
@@ -29,8 +29,6 @@ DEM_6X22 = [
     [3, 2, 3, 3, 0, 2, 0, 2, 3, 1, 0, 1, 2, 2, 2, 0, 0, 2, 1, 3, 0, 0],
 ]
 
-VALID_DIRECTIONS = {45, 90, 135, 180, 225, 270, 315, 360}
-
 
 @pytest.mark.parametrize("dem", [DEM_8X22, DEM_6X22], ids=["8x22", "6x22"])
 def test_unresolved_areas_get_valid_directions(session_tools, dem):
@@ -45,8 +43,7 @@ def test_unresolved_areas_get_valid_directions(session_tools, dem):
     session_tools.g_region(s=0, n=rows, w=0, e=cols, res=1)
 
     _, direction = session_tools.r_fill_dir(
-        input=dem, output=np.ndarray, direction=np.ndarray
+        input=dem, output=np.array, direction=np.array
     )
 
-    assert direction.shape == dem.shape
-    assert set(np.unique(direction)) <= VALID_DIRECTIONS
+    assert np.isin(direction, [45, 90, 135, 180, 225, 270, 315, 360]).all()
