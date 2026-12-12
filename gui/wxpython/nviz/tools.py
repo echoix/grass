@@ -9,17 +9,14 @@ Classes:
  - tools::ViewPositionWindow
  - tools::LightPositionWindow
 
-(C) 2008-2011 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2008-2011 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Martin Landa <landa.martin gmail.com> (Google SoC 2008/2010)
 @author Enhancements by Michael Barton <michael.barton asu.edu>
 @author Anna Kratochvilova <kratochanna gmail.com> (Google SoC 2011)
 """
 
-import os
 import sys
 import copy
 
@@ -2783,7 +2780,7 @@ class NvizToolWindow(GNotebook):
         if not prefix:
             GMessage(parent=self, message=_("No file prefix given."))
             return
-        if not os.path.exists(dir):
+        if not Path(dir).exists():
             GMessage(parent=self, message=_("Directory %s does not exist.") % dir)
             return
 
