@@ -16,8 +16,12 @@ if TYPE_CHECKING:
 
 
 def max_processes() -> int:
-    """Get max useful number of parallel processes to run"""
-    return min(multiprocessing.cpu_count(), 4)
+    """Get max useful number of parallel processes to run
+
+    When running under pytest-xdist, the CPUs are shared between its workers.
+    """
+    workers = int(os.environ.get("PYTEST_XDIST_WORKER_COUNT", 1))
+    return max(1, min(multiprocessing.cpu_count() // workers, 4))
 
 
 def run_grid_module(
