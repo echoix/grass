@@ -10,10 +10,8 @@ Classes:
  - decorations::LegendController
  - decorations::TextLayerDialog
 
-(C) 2006-2014 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2006-2014 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Anna Kratochvilova <kratochanna gmail.com>
 """
@@ -301,7 +299,7 @@ class LegendController(OverlayController):
             else:
                 b, t, l, r = (
                     float(number) for number in param.split("=")[1].split(",")
-                )  # pylint: disable-msg=W0612
+                )  # pylint: disable=W0612
             x = int((l / 100.0) * screensize[0])
             y = int((1 - t / 100.0) * screensize[1])
 

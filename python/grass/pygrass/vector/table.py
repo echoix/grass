@@ -7,6 +7,7 @@ Created on Wed Aug  8 15:29:21 2012
 import ctypes
 import os
 from collections import OrderedDict
+from pathlib import Path
 
 import numpy as np
 from sqlite3 import OperationalError
@@ -133,7 +134,8 @@ class Filters:
         :type number: int
         """
         if not isinstance(number, int):
-            raise ValueError("Must be an integer.")
+            msg = "Must be an integer."
+            raise ValueError(msg)
         self._limit = "LIMIT {number}".format(number=number)
         return self
 
@@ -181,6 +183,7 @@ class Columns:
     For a sqlite table:
 
     >>> import sqlite3
+    >>> from grass.pygrass.vector.table import get_path
     >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
     >>> cols_sqlite = Columns(test_vector_name, sqlite3.connect(get_path(path)))
     >>> cols_sqlite.tname
@@ -215,7 +218,7 @@ class Columns:
 
     def __setitem__(self, name, new_type):
         self.cast(name, new_type)
-        self.update_odict(self)
+        self.update_odict()
 
     def __iter__(self):
         return self.odict.__iter__()
@@ -227,6 +230,7 @@ class Columns:
         """Return True if two table have the same columns.
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> connection = sqlite3.connect(get_path(path))
         >>> cols0 = Columns(test_vector_name, connection)
@@ -246,6 +250,7 @@ class Columns:
         """Return True if is a psycopg connection.
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> cols_sqlite = Columns(test_vector_name, sqlite3.connect(get_path(path)))
         >>> cols_sqlite.is_pg()
@@ -264,9 +269,9 @@ class Columns:
         """Read columns name and types from table and update the odict
         attribute.
         """
+        cur = self.conn.cursor()
         if self.is_pg():
             # is a postgres connection
-            cur = self.conn.cursor()
             cur.execute("SELECT oid,typname FROM pg_type")
             diz = dict(cur.fetchall())
             odict = OrderedDict()
@@ -280,17 +285,15 @@ class Columns:
                     odict[name] = diz[ctype]
             except pg.ProgrammingError:
                 pass
-            self.odict = odict
         else:
             # is a sqlite connection
-            cur = self.conn.cursor()
             cur.execute(sql.PRAGMA.format(tname=self.tname))
             descr = cur.fetchall()
             odict = OrderedDict()
             for column in descr:
                 name, ctype = column[1:3]
                 odict[name] = ctype
-            self.odict = odict
+        self.odict = odict
         values = ",".join(
             [
                 "?",
@@ -309,6 +312,7 @@ class Columns:
         Remove it is used to remove a columns.
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> cols_sqlite = Columns(test_vector_name, sqlite3.connect(get_path(path)))
         >>> cols_sqlite.sql_descr()  # doctest: +ELLIPSIS
@@ -330,6 +334,7 @@ class Columns:
         """Return a list with the column types.
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> cols_sqlite = Columns(test_vector_name, sqlite3.connect(get_path(path)))
         >>> cols_sqlite.types()  # doctest: +ELLIPSIS
@@ -349,6 +354,7 @@ class Columns:
         Remove it is used to remove a columns.
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> cols_sqlite = Columns(test_vector_name, sqlite3.connect(get_path(path)))
         >>> cols_sqlite.names()  # doctest: +ELLIPSIS
@@ -362,19 +368,18 @@ class Columns:
         ['cat', 'name', 'value']
 
         """
+        names = list(self.odict.keys())
         if remove:
-            nams = list(self.odict.keys())
-            nams.remove(remove)
-        else:
-            nams = list(self.odict.keys())
+            names.remove(remove)
         if unicod:
-            return nams
-        return [str(name) for name in nams]
+            return names
+        return [str(name) for name in names]
 
     def items(self):
         """Return a list of tuple with column name and column type.
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> cols_sqlite = Columns(test_vector_name, sqlite3.connect(get_path(path)))
         >>> cols_sqlite.items()  # doctest: +ELLIPSIS
@@ -394,10 +399,11 @@ class Columns:
 
         :param col_name: the name of column to add
         :type col_name: str
-        :param col_type: the tipe of column to add
+        :param col_type: the type of column to add
         :type col_type: str
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> from grass.pygrass.utils import copy, remove
         >>> copy(test_vector_name, "mycensus", "vect")
@@ -453,7 +459,7 @@ class Columns:
         )
         sqlcode = [
             sql.ADD_COL.format(tname=self.tname, cname=cn, ctype=ct)
-            for cn, ct in zip(col_name, col_type)
+            for cn, ct in zip(col_name, col_type, strict=True)
         ]
         cur = self.conn.cursor()
         cur.executescript("\n".join(sqlcode))
@@ -470,6 +476,7 @@ class Columns:
         :type new_name: str
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> from grass.pygrass.utils import copy, remove
         >>> copy(test_vector_name, "mycensus", "vect")
@@ -528,6 +535,7 @@ class Columns:
         :type new_type: str
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> from grass.pygrass.utils import copy, remove
         >>> copy(test_vector_name, "mycensus", "vect")
@@ -546,22 +554,20 @@ class Columns:
         'float8'
         >>> remove("mycensus", "vect")
 
-        .. warning ::
+        .. warning::
 
            It is not possible to cast a column with sqlite
 
         """
-        if self.is_pg():
-            cur = self.conn.cursor()
-            cur.execute(
-                sql.CAST_COL.format(tname=self.tname, col=col_name, ctype=new_type)
-            )
-            self.conn.commit()
-            cur.close()
-            self.update_odict()
-        else:
+        if not self.is_pg():
             # sqlite does not support rename columns:
-            raise DBError("SQLite does not support to cast columns.")
+            msg = "SQLite does not support to cast columns."
+            raise DBError(msg)
+        cur = self.conn.cursor()
+        cur.execute(sql.CAST_COL.format(tname=self.tname, col=col_name, ctype=new_type))
+        self.conn.commit()
+        cur.close()
+        self.update_odict()
 
     def drop(self, col_name):
         """Drop a column from the table.
@@ -570,6 +576,7 @@ class Columns:
         :type col_name: str
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> from grass.pygrass.utils import copy, remove
         >>> copy(test_vector_name, "mycensus", "vect")
@@ -663,7 +670,8 @@ class Link:
 
     def _set_layer(self, number):
         if number <= 0:
-            raise TypeError("Number must be positive and greater than 0.")
+            msg = "Number must be positive and greater than 0."
+            raise TypeError(msg)
         self.c_fieldinfo.contents.number = number
 
     layer = property(
@@ -710,18 +718,17 @@ class Link:
         return decode(self.c_fieldinfo.contents.driver)
 
     def _set_driver(self, driver):
-        if driver in DRIVERS:
-            self.c_fieldinfo.contents.driver = ReturnString(driver)
-        elif driver in UNSUPPORTED_DRIVERS:
-            raise NotImplementedError(
-                "The database driver %s is not supported by PyGRASS, "
-                "use: %s." % (driver, ", ".join(DRIVERS))
-            )
-        else:
+        if driver not in DRIVERS:
+            if driver in UNSUPPORTED_DRIVERS:
+                raise NotImplementedError(
+                    "The database driver %s is not supported by PyGRASS, use: %s."
+                    % (driver, ", ".join(DRIVERS))
+                )
             raise ValueError(
-                "The database driver %s is not known to PyGRASS, "
-                "use: %s." % (driver, ", ".join(DRIVERS))
+                "The database driver %s is not known to PyGRASS, use: %s."
+                % (driver, ", ".join(DRIVERS))
             )
+        self.c_fieldinfo.contents.driver = ReturnString(driver)
 
     driver = property(
         fget=_get_driver,
@@ -824,7 +831,7 @@ class Link:
         if driver == "sqlite":
             import sqlite3
 
-            # Numpy is using some custom integer data types to efficiently
+            # NumPy is using some custom integer data types to efficiently
             # pack data into memory. Since these types aren't familiar to
             # sqlite, you'll have to tell it about how to handle them.
             for t in (
@@ -840,8 +847,7 @@ class Link:
                 sqlite3.register_adapter(t, int)
             dbpath = get_path(self.database, self.table_name)
             dbdirpath = os.path.split(dbpath)[0]
-            if not os.path.exists(dbdirpath):
-                os.mkdir(dbdirpath)
+            Path(dbdirpath).mkdir(exist_ok=True)
             return sqlite3.connect(dbpath)
         if driver == "pg":
             try:
@@ -850,12 +856,14 @@ class Link:
                 psycopg2.paramstyle = "qmark"
                 db = " ".join(self.database.split(","))
                 return psycopg2.connect(db)
-            except ImportError:
-                er = "You need to install psycopg2 to connect with this table."
-                raise ImportError(er)
-        else:
-            str_err = "Driver is not supported yet, pleas use: sqlite or pg"
-            raise TypeError(str_err)
+            except ImportError as error:
+                error.add_note(
+                    "You need to install psycopg2 to connect with this table."
+                )
+                raise
+
+        str_err = "Driver is not supported yet, please use: sqlite or pg"
+        raise TypeError(str_err)
 
     def table(self):
         """Return a Table object.
@@ -949,11 +957,16 @@ class DBlinks:
         """
         nlinks = self.num_dblinks()
         if nlinks == 0:
-            raise IndexError
+            msg = _("No links available.")
+            raise IndexError(msg)
         if indx < 0:
             indx += nlinks
         if indx > nlinks:
-            raise IndexError
+            msg = _(
+                "Index out of bounds. The maximum index allowed is "
+                "{max_link_indx}, the queried index is {indx}"
+            ).format(max_link_indx=nlinks - 1, indx=indx)
+            raise IndexError(msg)
         c_fieldinfo = libvect.Vect_get_dblink(self.c_mapinfo, indx)
         return Link(c_fieldinfo=c_fieldinfo) if c_fieldinfo else None
 
@@ -1054,6 +1067,7 @@ class Table:
     """
 
     >>> import sqlite3
+    >>> from grass.pygrass.vector.table import get_path
     >>> path = "$GISDBASE/$LOCATION_NAME/PERMANENT/sqlite/sqlite.db"
     >>> tab_sqlite = Table(
     ...     name=test_vector_name, connection=sqlite3.connect(get_path(path))
@@ -1098,6 +1112,7 @@ class Table:
         """
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/PERMANENT/sqlite/sqlite.db"
         >>> tab_sqlite = Table(
         ...     name=test_vector_name, connection=sqlite3.connect(get_path(path))
@@ -1122,8 +1137,7 @@ class Table:
         :param cursor: the cursor to connect, if None it use the cursor
                        of connection table object
         :type cursor: Cursor object
-        :param force: True to remove the table, by default False to print
-                      advice
+        :param force: True to remove the table, by default False to print advice
         :type force: bool
         """
 
@@ -1145,6 +1159,7 @@ class Table:
         """Return the number of rows
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> tab_sqlite = Table(
         ...     name=test_vector_name, connection=sqlite3.connect(get_path(path))
@@ -1162,8 +1177,7 @@ class Table:
         """Execute SQL code from a given string or build with filters and
         return a cursor object.
 
-        :param sql_code: the SQL code to execute, if not pass it use filters
-                         variable
+        :param sql_code: the SQL code to execute, if not pass it use filters variable
         :type sql_code: str
         :param cursor: the cursor to connect, if None it use the cursor
                      of connection table object
@@ -1174,6 +1188,7 @@ class Table:
         :type values: list of tuple
 
         >>> import sqlite3
+        >>> from grass.pygrass.vector.table import get_path
         >>> path = "$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db"
         >>> tab_sqlite = Table(
         ...     name=test_vector_name, connection=sqlite3.connect(get_path(path))
@@ -1196,10 +1211,10 @@ class Table:
                 "The SQL statement is not correct:\n%r,\n"
                 "values: %r,\n"
                 "SQL error: %s" % (sqlc, values, str(exc))
-            )
+            ) from exc
 
     def exist(self, cursor=None):
-        """Return True if the table already exist in the DB, False otherwise
+        """Return True if the table already exists in the DB, False otherwise
 
         :param cursor: the cursor to connect, if None it use the cursor
                        of connection table object
@@ -1282,10 +1297,10 @@ if __name__ == "__main__":
     utils.create_test_vector_map(test_vector_name)
     doctest.testmod()
 
-    """Remove the generated vector map, if exist"""
     from grass.pygrass.utils import get_mapset_vector
     from grass.script.core import run_command
 
     mset = get_mapset_vector(test_vector_name, mapset="")
     if mset:
+        # Remove the generated vector map, if exists
         run_command("g.remove", flags="f", type="vector", name=test_vector_name)
