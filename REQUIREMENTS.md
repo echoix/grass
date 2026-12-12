@@ -96,6 +96,7 @@ Note: also the respective development packages (commonly named `xxx-dev` or
   [https://www.wxpython.org](https://www.wxpython.org)
 - **NumPy >= 1.0.4** (for various wxGUI components and pyGRASS)
   [https://numpy.org](https://numpy.org)
+
 <!-- markdownlint-disable-next-line line-length -->
 - **Python dateutil Library** (`python-dateutil`, needed for the tgrass modules `t.*`)
   [https://pypi.org/project/python-dateutil/](https://pypi.org/project/python-dateutil/)
@@ -137,7 +138,7 @@ SGI IRIX users may go here to download precompiled libraries etc.:
 MacOSX users may go here to download precompiled libraries etc.:
 [https://fink.sourceforge.net](https://fink.sourceforge.net)
 
----
+______________________________________________________________________
 
 © _GRASS Development Team 1997-2026_
 

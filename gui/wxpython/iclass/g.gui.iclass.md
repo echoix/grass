@@ -71,6 +71,6 @@ page.
 ## AUTHORS
 
 Anna Kratochvilova, [Czech Technical University in
-Prague](https://www.cvut.cz), Czech Republic  
+Prague](https://www.cvut.cz), Czech Republic\
 Vaclav Petras, [Czech Technical University in
 Prague](https://www.cvut.cz), Czech Republic

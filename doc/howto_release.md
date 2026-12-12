@@ -466,10 +466,12 @@ distributed):
 1. After the tag is created, add it to the `grass-ref` list in
    [ci-windows.yml](https://github.com/OSGeo/grass-addons/blob/grass8/.github/workflows/ci-windows.yml)
    in the addons repo, e.g., `"8.5.1"` next to `"8.5.0"`.
-2. After that change is merged, start the _Build and test on Windows_ workflow
+
+1. After that change is merged, start the _Build and test on Windows_ workflow
    manually on the `grass8` branch, or wait for the nightly build. Only these
    two publish the addons, builds for pushes and pull requests do not.
-3. Check that the addons are on the server. The cronjob there takes a new
+
+1. Check that the addons are on the server. The cronjob there takes a new
    build within a few hours:
 
    ```bash
@@ -532,6 +534,7 @@ on the main page:
 - Wiki: <https://grasswiki.osgeo.org/wiki/GRASS-Wiki>
 
 - For major release only:
+
   - {{cmd|xxxx}} macro: <https://grasswiki.osgeo.org/wiki/Template:Cmd>
 
 ### Trac wiki
