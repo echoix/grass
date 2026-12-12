@@ -1,3 +1,4 @@
 Pygments==2.20.0
 pymdown-extensions==13.1.2
 zensical==0.1.2
+mkdoxy==1.2.7
