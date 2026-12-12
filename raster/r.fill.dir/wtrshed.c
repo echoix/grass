@@ -193,7 +193,8 @@ void wtrshed(int fm, int fd, int nl, int ns, int mxbuf)
         /* fill the buffer */
         nline = mxbuf;
         rdline = nl - 2;
-        for (i = mxbuf - 1; i >= 0; i -= 1) {
+        /* Rows before the first one do not exist */
+        for (i = mxbuf - 1; i >= 0 && rdline >= 0; i -= 1) {
             bas[i].offset = dir[i].offset = (off_t)rdline * bufsz;
 
             if (lseek(fm, bas[i].offset, SEEK_SET) == -1) {
