@@ -118,6 +118,30 @@ foreach(srch ${SRCHS})
     list(APPEND include_depends ${output_dir}/${srch_NAME})
 endforeach()
 
+# Makefile fragments (including the generated Platform.make) are installed so
+# that Makefile-based addons can be compiled against a CMake-built GRASS.
+add_subdirectory(Make)
+file(
+    GLOB MAKE_FILES
+    CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/Make/*.make"
+)
+set(include_make_depends)
+foreach(make_file ${MAKE_FILES} ${CMAKE_CURRENT_BINARY_DIR}/Make/Platform.make)
+    get_filename_component(make_NAME ${make_file} NAME)
+    set(make_output_dir ${OUTDIR}/${GRASS_INSTALL_INCLUDEDIR}/Make)
+    add_custom_command(
+        OUTPUT ${make_output_dir}/${make_NAME}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${make_output_dir}
+        COMMAND ${CMAKE_COMMAND} -E copy ${make_file} ${make_output_dir}
+        DEPENDS ${make_file}
+        COMMENT "Copy ${make_file} to ${make_output_dir}/${make_NAME}"
+    )
+    list(APPEND include_make_depends ${make_output_dir}/${make_NAME})
+endforeach()
+add_custom_target(INCLUDE_MAKE ALL DEPENDS ${include_make_depends})
+set_target_properties(INCLUDE_MAKE PROPERTIES FOLDER "GRASS Libraries")
+
 add_custom_target(INCLUDE_HEADERS DEPENDS ${include_depends} LIB_PYTHON)
 target_sources(
     INCLUDE_HEADERS
