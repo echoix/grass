@@ -21,7 +21,6 @@ if [ "$CI" ] ; then
 	fi
 	vctoolsBinPathMsys="$(cygpath -ua "$vctoolsBinPath")"
 	# dumpbin in GH actions moved to sub-directory
-	# export PATH="$PATH:$(cygpath -ua 'C:/Program Files (x86)\Microsoft Visual Studio/2019/Enterprise/VC/Tools/MSVC/14.29.30133/bin/HostX64/x64/')"
 	export PATH="$PATH:${vctoolsBinPathMsys}"
 	# dumpbin in GH actions does not support options starting with "-"
 	DUMPBIN_EXPORT="/EXPORTS"
