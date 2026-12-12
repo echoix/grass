@@ -135,7 +135,9 @@ jobs:
             pytest ^
             pytest-timeout ^
             pytest-xdist ^
-            pytest-randomly
+            pytest-randomly ^
+            slipcover ^
+            coverage
         # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
         shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
       - name: Run pytest with multiple workers in parallel
@@ -157,6 +159,13 @@ jobs:
           call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
           set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
           path %GISBASE%\lib;%GISBASE%\bin;%PATH%
+          set INITIAL_GISBASE=%GISBASE%
+          set INITIAL_PWD=%CD%
+          python -m slipcover ^
+            --json ^
+            --out slipcover.solo.json ^
+            --source .,%INITIAL_GISBASE%,%INITIAL_GISBASE%/scripts ^
+            -m ^
           pytest ^
             @.github/workflows/pytest_args_ci.txt ^
             @.github/workflows/pytest_args_not_parallel.txt ^
@@ -169,6 +178,13 @@ jobs:
           call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
           set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
           path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          set INITIAL_GISBASE=%GISBASE%
+          set INITIAL_PWD=%CD%
+          python -m slipcover ^
+            --json ^
+            --out slipcover.gunittest.json ^
+            --source .,%INITIAL_GISBASE%,%INITIAL_GISBASE%/scripts ^
+            -m ^
           pytest ^
             @.github/workflows/pytest_args_ci.txt ^
             @.github/workflows/pytest_args_deselect.txt ^
@@ -189,6 +205,27 @@ jobs:
             --junitxml=pytest.lib_loading.junit.xml
         # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
         shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+      - name: Convert slipcover's output to coverage.py data files
+        run: |
+          python utils/slipcover_to_coverage.py slipcover.solo.json .coverage.slipcover.solo
+          python utils/slipcover_to_coverage.py slipcover.gunittest.json .coverage.slipcover.gunittest
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+      - name: Fix non-standard installed script paths in coverage data
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%
+          set INITIAL_GISBASE=%GISBASE%
+          set INITIAL_PWD=%CD%
+          coverage combine
+          python utils/coverage_mapper.py
+          coverage combine
+          coverage html
+          coverage report
+          coverage json
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
 
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
@@ -198,6 +235,29 @@ jobs:
           flags: ${{ matrix.os }}-pytest-python
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          verbose: true
+          flags: pytest-osgeo4w
+          name: pytest-osgeo4w
+          token: ${{ secrets.CODECOV_TOKEN }}
+      - name: Make slipcover code coverage files available
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: python-slipcover-${{ matrix.os }}
+          path: |
+            slipcover.*.json
+            .coverage*
+          retention-days: 3
+      - name: Make python-only code coverage test report available
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: python-codecoverage-report-${{ matrix.os }}
+          path: coverage_html_report
+          retention-days: 1
 
       - name: Run tests
         run: .github/workflows/test_thorough.bat '%O4WROOT%\opt\grass\grass86.bat' '%O4WROOT%\bin\python3'
