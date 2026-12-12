@@ -5,6 +5,7 @@ clang_osx-arm64
 clangxx
 clangxx_osx-arm64
 cmake
+coverage
 expat
 fftw
 flex
