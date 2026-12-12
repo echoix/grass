@@ -3,10 +3,8 @@
 
    \brief Vedit library - vertex manipulation
 
-   (C) 2006-2008 by the GRASS Development Team
-
-   This program is free software under the GNU General Public License
-   (>=v2).  Read the file COPYING that comes with GRASS for details.
+   SPDX-FileCopyrightText: 2006-2008 GRASS Development Team
+   SPDX-License-Identifier: GPL-2.0-or-later
 
    \author Jachym Cepicky <jachym.cepicky gmail.com>
    \author Martin Landa <landa.martin gmail.com>
@@ -325,7 +323,7 @@ int Vedit_remove_vertex(struct Map_info *Map, struct ilist *List,
                     rewrite = 1;
                 }
             } /* for each point */
-        }     /* for each bounding box */
+        } /* for each bounding box */
 
         if (rewrite) {
             /* rewrite the line */
