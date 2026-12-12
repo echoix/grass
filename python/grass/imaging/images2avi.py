@@ -102,7 +102,7 @@ def writeAvi(
         raise ValueError(_("Invalid duration parameter for writeAvi.")) from e
 
     # Determine temp dir and create images
-    tempDir = os.path.join(os.path.expanduser("~"), ".tempIms")
+    tempDir = os.path.join(Path("~").expanduser(), ".tempIms")
     images2ims.writeIms(os.path.join(tempDir, "im*.png"), images)
 
     # Determine formatter
@@ -175,7 +175,7 @@ def readAvi(filename, asNumpy=True):
         raise OSError("File not found: " + str(filename))
 
     # Determine temp dir, make sure it exists
-    tempDir = os.path.join(os.path.expanduser("~"), ".tempIms")
+    tempDir = os.path.join(Path("~").expanduser(), ".tempIms")
     Path(tempDir).mkdir(parents=True, exist_ok=True)
 
     # Copy movie there

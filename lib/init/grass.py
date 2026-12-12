@@ -1023,7 +1023,9 @@ def load_env(grass_env_file: StrPath) -> None:
             continue
         if expand:
             # finally, expand $var's within a non-single quoted value
-            v = os.path.expanduser(
+            # Not Path.expanduser(): v is not necessarily a path and
+            # pathlib would normalize it.
+            v = os.path.expanduser(  # noqa: PTH111
                 os.path.expandvars(v.replace("\\$", "\0")).replace("\0", "$")
             )
         debug("Environmental variable set {0}={1}".format(k, v))

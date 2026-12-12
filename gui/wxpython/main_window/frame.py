@@ -1723,7 +1723,7 @@ class GMFrame(wx.Frame):
                 write_end()
                 return
             try:
-                path = os.path.expanduser(cmd[1])
+                path = Path(cmd[1]).expanduser()
                 os.chdir(path)
                 write_changed()
             except OSError as error:

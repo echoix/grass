@@ -32,7 +32,7 @@ def get_possible_database_path():
 
     Returns the path as a string or None if nothing was found.
     """
-    home = os.path.expanduser("~")
+    home = Path("~").expanduser()
 
     candidates = [
         home,
@@ -58,7 +58,7 @@ def create_database_directory():
 
     Returns the new path as a string or None if nothing was found or created.
     """
-    home = os.path.expanduser("~")
+    home = Path("~").expanduser()
 
     # Determine the standard path according to the platform
     if sys.platform == "win32":
