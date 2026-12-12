@@ -1,10 +1,14 @@
-from multiprocessing import cpu_count, Process, Queue
 import time
 from xml.etree.ElementTree import fromstring
 
 from grass.exceptions import CalledModuleError, GrassError, ParameterError
 from grass.script.core import Popen, PIPE, use_temp_region, del_temp_region
-from grass.script.utils import encode, decode
+from grass.script.utils import (
+    _environ_process,
+    _get_multiprocessing_context,
+    decode,
+    resolve_nprocs,
+)
 from .docstring import docstring_property
 from .parameter import Parameter
 from .flag import Flag
@@ -40,185 +44,206 @@ class ParallelModuleQueue:
     will not raise a GrassError in case of failure. This must be manually checked
     by accessing finished modules by calling :py:meth:`get_finished_modules`.
 
-    Usage:
+    :Usage:
 
-    Check with a queue size of 3 and 5 processes
+      Check with a queue size of 3 and 5 processes
 
-    >>> import copy
-    >>> from grass.pygrass.modules import Module, MultiModule, ParallelModuleQueue
-    >>> mapcalc_list = []
+      .. code-block:: pycon
 
-    Setting ``run_`` to False is important, otherwise a parallel processing is not possible
+        >>> import copy
+        >>> from grass.pygrass.modules import Module, MultiModule, ParallelModuleQueue
+        >>> mapcalc_list = []
 
-    >>> mapcalc = Module("r.mapcalc", overwrite=True, run_=False)
-    >>> queue = ParallelModuleQueue(nprocs=3)
-    >>> for i in range(5):
-    ...     new_mapcalc = copy.deepcopy(mapcalc)
-    ...     mapcalc_list.append(new_mapcalc)
-    ...     m = new_mapcalc(expression="test_pygrass_%i = %i" % (i, i))
-    ...     queue.put(m)
-    >>> queue.wait()
-    >>> mapcalc_list = queue.get_finished_modules()
-    >>> queue.get_num_run_procs()
-    0
-    >>> queue.get_max_num_procs()
-    3
-    >>> for mapcalc in mapcalc_list:
-    ...     print(mapcalc.returncode)
-    0
-    0
-    0
-    0
-    0
+      Since r.mapcalc can itself run multithreaded, setting ``nprocs`` for the
+      *r.mapcalc* call (and not just the *ParallelModuleQueue*) is needed to determine
+      the number of threads each *r.mapcalc* will use. With 3 processes for the
+      *ParallelModuleQueue*, the computation will use 6 core total (``3 * 2 = 6``).
+      Setting ``run_`` to False is important, otherwise a parallel processing is not possible.
 
-    Check with a queue size of 8 and 5 processes
+      .. code-block:: pycon
 
-    >>> queue = ParallelModuleQueue(nprocs=8)
-    >>> mapcalc_list = []
-    >>> for i in range(5):
-    ...     new_mapcalc = copy.deepcopy(mapcalc)
-    ...     mapcalc_list.append(new_mapcalc)
-    ...     m = new_mapcalc(expression="test_pygrass_%i = %i" % (i, i))
-    ...     queue.put(m)
-    >>> queue.wait()
-    >>> mapcalc_list = queue.get_finished_modules()
-    >>> queue.get_num_run_procs()
-    0
-    >>> queue.get_max_num_procs()
-    8
-    >>> for mapcalc in mapcalc_list:
-    ...     print(mapcalc.returncode)
-    0
-    0
-    0
-    0
-    0
+        >>> mapcalc = Module("r.mapcalc", nprocs=2, overwrite=True, run_=False)
+        >>> queue = ParallelModuleQueue(nprocs=3)
+        >>> for i in range(5):
+        ...     new_mapcalc = copy.deepcopy(mapcalc)
+        ...     mapcalc_list.append(new_mapcalc)
+        ...     m = new_mapcalc(expression="test_pygrass_%i = %i" % (i, i))
+        ...     queue.put(m)
+        >>> queue.wait()
+        >>> mapcalc_list = queue.get_finished_modules()
+        >>> queue.get_num_run_procs()
+        0
+        >>> queue.get_max_num_procs()
+        3
+        >>> for mapcalc in mapcalc_list:
+        ...     print(mapcalc.returncode)
+        0
+        0
+        0
+        0
+        0
 
-    Check MultiModule approach with three by two processes running in a background process
+      Check with a queue size of 8 and 5 processes
 
-    >>> gregion = Module("g.region", flags="p", run_=False)
-    >>> queue = ParallelModuleQueue(nprocs=3)
-    >>> proc_list = []
-    >>> for i in range(3):
-    ...     new_gregion = copy.deepcopy(gregion)
-    ...     proc_list.append(new_gregion)
-    ...     new_mapcalc = copy.deepcopy(mapcalc)
-    ...     m = new_mapcalc(expression="test_pygrass_%i = %i" % (i, i))
-    ...     proc_list.append(new_mapcalc)
-    ...     mm = MultiModule(
-    ...         module_list=[new_gregion, new_mapcalc], sync=False, set_temp_region=True
-    ...     )
-    ...     queue.put(mm)
-    >>> queue.wait()
-    >>> proc_list = queue.get_finished_modules()
-    >>> queue.get_num_run_procs()
-    0
-    >>> queue.get_max_num_procs()
-    3
-    >>> for proc in proc_list:
-    ...     print(proc.returncode)
-    0
-    0
-    0
-    0
-    0
-    0
+      .. code-block:: pycon
 
-    Check with a queue size of 8 and 4 processes
+        >>> queue = ParallelModuleQueue(nprocs=8)
+        >>> mapcalc_list = []
+        >>> for i in range(5):
+        ...     new_mapcalc = copy.deepcopy(mapcalc)
+        ...     mapcalc_list.append(new_mapcalc)
+        ...     m = new_mapcalc(expression="test_pygrass_%i = %i" % (i, i))
+        ...     queue.put(m)
+        >>> queue.wait()
+        >>> mapcalc_list = queue.get_finished_modules()
+        >>> queue.get_num_run_procs()
+        0
+        >>> queue.get_max_num_procs()
+        8
+        >>> for mapcalc in mapcalc_list:
+        ...     print(mapcalc.returncode)
+        0
+        0
+        0
+        0
+        0
 
-    >>> queue = ParallelModuleQueue(nprocs=8)
-    >>> mapcalc_list = []
-    >>> new_mapcalc = copy.deepcopy(mapcalc)
-    >>> mapcalc_list.append(new_mapcalc)
-    >>> m = new_mapcalc(expression="test_pygrass_1 =1")
-    >>> queue.put(m)
-    >>> queue.get_num_run_procs()
-    1
-    >>> new_mapcalc = copy.deepcopy(mapcalc)
-    >>> mapcalc_list.append(new_mapcalc)
-    >>> m = new_mapcalc(expression="test_pygrass_2 =2")
-    >>> queue.put(m)
-    >>> queue.get_num_run_procs()
-    2
-    >>> new_mapcalc = copy.deepcopy(mapcalc)
-    >>> mapcalc_list.append(new_mapcalc)
-    >>> m = new_mapcalc(expression="test_pygrass_3 =3")
-    >>> queue.put(m)
-    >>> queue.get_num_run_procs()
-    3
-    >>> new_mapcalc = copy.deepcopy(mapcalc)
-    >>> mapcalc_list.append(new_mapcalc)
-    >>> m = new_mapcalc(expression="test_pygrass_4 =4")
-    >>> queue.put(m)
-    >>> queue.get_num_run_procs()
-    4
-    >>> queue.wait()
-    >>> mapcalc_list = queue.get_finished_modules()
-    >>> queue.get_num_run_procs()
-    0
-    >>> queue.get_max_num_procs()
-    8
-    >>> for mapcalc in mapcalc_list:
-    ...     print(mapcalc.returncode)
-    0
-    0
-    0
-    0
+      Check MultiModule approach with three by two processes running in a background process
 
-    Check with a queue size of 3 and 4 processes
+      .. code-block:: pycon
 
-    >>> queue = ParallelModuleQueue(nprocs=3)
-    >>> mapcalc_list = []
-    >>> new_mapcalc = copy.deepcopy(mapcalc)
-    >>> mapcalc_list.append(new_mapcalc)
-    >>> m = new_mapcalc(expression="test_pygrass_1 =1")
-    >>> queue.put(m)
-    >>> queue.get_num_run_procs()
-    1
-    >>> new_mapcalc = copy.deepcopy(mapcalc)
-    >>> mapcalc_list.append(new_mapcalc)
-    >>> m = new_mapcalc(expression="test_pygrass_2 =2")
-    >>> queue.put(m)
-    >>> queue.get_num_run_procs()
-    2
-    >>> new_mapcalc = copy.deepcopy(mapcalc)
-    >>> mapcalc_list.append(new_mapcalc)
-    >>> m = new_mapcalc(expression="test_pygrass_3 =3")
-    >>> queue.put(
-    ...     m
-    ... )  # Now it will wait until all procs finish and set the counter back to 0
-    >>> queue.get_num_run_procs()
-    0
-    >>> new_mapcalc = copy.deepcopy(mapcalc)
-    >>> mapcalc_list.append(new_mapcalc)
-    >>> m = new_mapcalc(expression="test_pygrass_%i = %i" % (i, i))
-    >>> queue.put(m)
-    >>> queue.get_num_run_procs()
-    1
-    >>> queue.wait()
-    >>> mapcalc_list = queue.get_finished_modules()
-    >>> queue.get_num_run_procs()
-    0
-    >>> queue.get_max_num_procs()
-    3
-    >>> for mapcalc in mapcalc_list:
-    ...     print(mapcalc.returncode)
-    0
-    0
-    0
-    0
+        >>> gregion = Module("g.region", flags="p", run_=False)
+        >>> queue = ParallelModuleQueue(nprocs=3)
+        >>> proc_list = []
+        >>> for i in range(3):
+        ...     new_gregion = copy.deepcopy(gregion)
+        ...     proc_list.append(new_gregion)
+        ...     new_mapcalc = copy.deepcopy(mapcalc)
+        ...     m = new_mapcalc(expression="test_pygrass_%i = %i" % (i, i))
+        ...     proc_list.append(new_mapcalc)
+        ...     mm = MultiModule(
+        ...         module_list=[new_gregion, new_mapcalc],
+        ...         sync=False,
+        ...         set_temp_region=True,
+        ...     )
+        ...     queue.put(mm)
+        >>> queue.wait()
+        >>> proc_list = queue.get_finished_modules()
+        >>> queue.get_num_run_procs()
+        0
+        >>> queue.get_max_num_procs()
+        3
+        >>> for proc in proc_list:
+        ...     print(proc.returncode)
+        0
+        0
+        0
+        0
+        0
+        0
+
+      Check with a queue size of 8 and 4 processes
+
+      .. code-block:: pycon
+
+        >>> queue = ParallelModuleQueue(nprocs=8)
+        >>> mapcalc_list = []
+        >>> new_mapcalc = copy.deepcopy(mapcalc)
+        >>> mapcalc_list.append(new_mapcalc)
+        >>> m = new_mapcalc(expression="test_pygrass_1 =1")
+        >>> queue.put(m)
+        >>> queue.get_num_run_procs()
+        1
+        >>> new_mapcalc = copy.deepcopy(mapcalc)
+        >>> mapcalc_list.append(new_mapcalc)
+        >>> m = new_mapcalc(expression="test_pygrass_2 =2")
+        >>> queue.put(m)
+        >>> queue.get_num_run_procs()
+        2
+        >>> new_mapcalc = copy.deepcopy(mapcalc)
+        >>> mapcalc_list.append(new_mapcalc)
+        >>> m = new_mapcalc(expression="test_pygrass_3 =3")
+        >>> queue.put(m)
+        >>> queue.get_num_run_procs()
+        3
+        >>> new_mapcalc = copy.deepcopy(mapcalc)
+        >>> mapcalc_list.append(new_mapcalc)
+        >>> m = new_mapcalc(expression="test_pygrass_4 =4")
+        >>> queue.put(m)
+        >>> queue.get_num_run_procs()
+        4
+        >>> queue.wait()
+        >>> mapcalc_list = queue.get_finished_modules()
+        >>> queue.get_num_run_procs()
+        0
+        >>> queue.get_max_num_procs()
+        8
+        >>> for mapcalc in mapcalc_list:
+        ...     print(mapcalc.returncode)
+        0
+        0
+        0
+        0
+
+      Check with a queue size of 3 and 4 processes
+
+      .. code-block:: pycon
+
+        >>> queue = ParallelModuleQueue(nprocs=3)
+        >>> mapcalc_list = []
+        >>> new_mapcalc = copy.deepcopy(mapcalc)
+        >>> mapcalc_list.append(new_mapcalc)
+        >>> m = new_mapcalc(expression="test_pygrass_1 =1")
+        >>> queue.put(m)
+        >>> queue.get_num_run_procs()
+        1
+        >>> new_mapcalc = copy.deepcopy(mapcalc)
+        >>> mapcalc_list.append(new_mapcalc)
+        >>> m = new_mapcalc(expression="test_pygrass_2 =2")
+        >>> queue.put(m)
+        >>> queue.get_num_run_procs()
+        2
+        >>> new_mapcalc = copy.deepcopy(mapcalc)
+        >>> mapcalc_list.append(new_mapcalc)
+        >>> m = new_mapcalc(expression="test_pygrass_3 =3")
+        >>> queue.put(
+        ...     m
+        ... )  # Now it will wait until all procs finish and set the counter back to 0
+        >>> queue.get_num_run_procs()
+        0
+        >>> new_mapcalc = copy.deepcopy(mapcalc)
+        >>> mapcalc_list.append(new_mapcalc)
+        >>> m = new_mapcalc(expression="test_pygrass_%i = %i" % (i, i))
+        >>> queue.put(m)
+        >>> queue.get_num_run_procs()
+        1
+        >>> queue.wait()
+        >>> mapcalc_list = queue.get_finished_modules()
+        >>> queue.get_num_run_procs()
+        0
+        >>> queue.get_max_num_procs()
+        3
+        >>> for mapcalc in mapcalc_list:
+        ...     print(mapcalc.returncode)
+        0
+        0
+        0
+        0
 
     """  # noqa: E501
 
     def __init__(self, nprocs=1):
         """Constructor
 
-        :param nprocs: The maximum number of Module processes that
-                       can be run in parallel, default is 1, if None
-                       then use all the available CPUs.
+        :param nprocs: The maximum number of Module processes that can be
+                       run in parallel. A positive value is used as-is,
+                       ``0`` means use all available CPUs, ``None`` means
+                       NPROCS set with g.gisenv (all available CPUs when
+                       not set), and a negative value reserves that many
+                       CPUs (clamped to at least 1).
         :type nprocs: int
         """
-        nprocs = int(nprocs) if nprocs else cpu_count()
+        nprocs = resolve_nprocs(nprocs)
         self._num_procs = nprocs
         self._list = nprocs * [None]
         self._proc_count = 0
@@ -276,10 +301,11 @@ class ParallelModuleQueue:
         in parallel
 
         :param nprocs: The maximum number of Module processes that can be
-                       run in parallel
+                       run in parallel. Values are resolved as in the
+                       constructor.
         :type nprocs: int
         """
-        self._num_procs = int(nprocs)
+        self._num_procs = resolve_nprocs(nprocs)
         self.wait()
 
     def get_finished_modules(self):
@@ -337,6 +363,7 @@ class Module:
     >>> neighbors.outputs.output = "mapB"
     >>> neighbors.inputs.size = 5
     >>> neighbors.inputs.quantile = 0.5
+    >>> neighbors.inputs.nprocs = 1
     >>> neighbors.get_bash()
     'r.neighbors input=mapA size=5 method=average weighting_function=none quantile=0.5 nprocs=1 memory=300 output=mapB'
 
@@ -344,6 +371,7 @@ class Module:
     >>> new_neighbors1.inputs.input = "mapD"
     >>> new_neighbors1.inputs.size = 3
     >>> new_neighbors1.inputs.quantile = 0.5
+    >>> new_neighbors1.inputs.nprocs = 1
     >>> new_neighbors1.get_bash()
     'r.neighbors input=mapD size=3 method=average weighting_function=none quantile=0.5 nprocs=1 memory=300 output=mapB'
 
@@ -355,13 +383,13 @@ class Module:
 
     >>> neighbors = Module("r.neighbors")
     >>> neighbors.get_bash()
-    'r.neighbors size=3 method=average weighting_function=none nprocs=1 memory=300'
+    'r.neighbors size=3 method=average weighting_function=none nprocs=0 memory=300'
 
     >>> new_neighbors3 = copy.deepcopy(neighbors)
     >>> new_neighbors3(input="mapA", size=3, output="mapB", run_=False)
     Module('r.neighbors')
     >>> new_neighbors3.get_bash()
-    'r.neighbors input=mapA size=3 method=average weighting_function=none nprocs=1 memory=300 output=mapB'
+    'r.neighbors input=mapA size=3 method=average weighting_function=none nprocs=0 memory=300 output=mapB'
 
     >>> mapcalc = Module(
     ...     "r.mapcalc", expression="test_a = 1", overwrite=True, run_=False
@@ -565,7 +593,9 @@ class Module:
         #
         # extract parameters from the xml
         #
-        self.params_list = [Parameter(p) for p in tree.findall("parameter")]
+        self.params_list: list[Parameter] = [
+            Parameter(xparameter=p) for p in tree.findall("parameter")
+        ]
         self.inputs = TypeDict(Parameter)
         self.outputs = TypeDict(Parameter)
         self.required = []
@@ -582,7 +612,7 @@ class Module:
         #
         # extract flags from the xml
         #
-        flags_list = [Flag(f) for f in tree.findall("flag")]
+        flags_list = [Flag(xflag=f) for f in tree.findall("flag")]
         self.flags = TypeDict(Flag)
         for flag in flags_list:
             self.flags[flag.name] = flag
@@ -598,7 +628,7 @@ class Module:
         self.stdin = None
         self.stdout_ = None
         self.stderr_ = None
-        diz = {
+        diz: dict[str, str | bool | list | tuple | None] = {
             "name": "stdin",
             "required": False,
             "multiple": False,
@@ -669,7 +699,7 @@ class Module:
         #
         # set/update args
         #
-        for param, arg in zip(self.params_list, args):
+        for param, arg in zip(self.params_list, args, strict=False):
             param.value = arg
         for key, val in kargs.items():
             key = key.strip("_")
@@ -837,8 +867,6 @@ class Module:
         :return: A reference to this object
         """
         if self._finished is False:
-            if self.stdin:
-                self.stdin = encode(self.stdin)
             stdout, stderr = self._popen.communicate(input=self.stdin)
             self.outputs["stdout"].value = decode(stdout) if stdout else ""
             self.outputs["stderr"].value = decode(stderr) if stderr else ""
@@ -890,7 +918,7 @@ class MultiModule:
 
         >>> from grass.pygrass.modules import Module
         >>> from grass.pygrass.modules import MultiModule
-        >>> from multiprocessing import Process
+        >>> from multiprocessing.process import BaseProcess
         >>> import copy
 
     Synchronous module run
@@ -928,7 +956,7 @@ class MultiModule:
         ...     sync=False,
         ... )
         >>> t = mm.run()
-        >>> isinstance(t, Process)
+        >>> isinstance(t, BaseProcess)
         True
         >>> m_list = mm.wait()
         >>> m_list[0].returncode
@@ -954,7 +982,7 @@ class MultiModule:
         >>> str(mm)
         'g.region format=plain -p ; g.region format=plain -p ; g.region format=plain -p ; g.region format=plain -p ; g.region format=plain -p'
         >>> t = mm.run()
-        >>> isinstance(t, Process)
+        >>> isinstance(t, BaseProcess)
         True
         >>> m_list = mm.wait()
         >>> m_list[0].returncode
@@ -991,7 +1019,8 @@ class MultiModule:
         self.set_temp_region = set_temp_region
         self.finish_ = sync  # We use the same variable name a Module
         self.p = None
-        self.q = Queue()
+        self.ctx = _get_multiprocessing_context()
+        self.q = self.ctx.Queue()
 
     def __str__(self):
         """Return the command string that can be executed in a shell"""
@@ -1016,7 +1045,7 @@ class MultiModule:
         be run one after the another.
 
         :return: None in case of ``self.finish_`` is True,
-                 otherwise a multiprocessing.Process object that invokes the modules
+                 otherwise a multiprocessing process object that invokes the modules
         """
 
         if self.finish_ is True:
@@ -1025,11 +1054,11 @@ class MultiModule:
                 module.run()
             return None
         if self.set_temp_region is True:
-            self.p = Process(
-                target=run_modules_in_temp_region, args=[self.module_list, self.q]
+            self.p = _environ_process(
+                run_modules_in_temp_region, (self.module_list, self.q), self.ctx
             )
         else:
-            self.p = Process(target=run_modules, args=[self.module_list, self.q])
+            self.p = _environ_process(run_modules, (self.module_list, self.q), self.ctx)
         self.p.start()
 
         return self.p
@@ -1050,7 +1079,7 @@ class MultiModule:
 def run_modules_in_temp_region(module_list, q):
     """Run the modules in a temporary region environment
 
-    This function is the argument for multiprocessing.Process class
+    This function is the target of the multiprocessing process
     in the MultiModule asynchronous execution.
 
     :param module_list: The list of modules to run in serial
@@ -1069,7 +1098,7 @@ def run_modules_in_temp_region(module_list, q):
 def run_modules(module_list, q):
     """Run the modules
 
-    This function is the argument for multiprocessing.Process class
+    This function is the target of the multiprocessing process
     in the MultiModule asynchronous execution.
 
     :param module_list: The list of modules to run in serial
