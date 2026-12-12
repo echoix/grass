@@ -9,28 +9,26 @@ List of classes:
  - wms_cap_parsers::WMTSCapabilitiesTree
  - wms_cap_parsers::OnEarthCapabilitiesTree
 
-(C) 2012 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2012 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Stepan Turek <stepan.turek seznam.cz> (Mentor: Martin Landa)
 """
 
-import pathlib
+from pathlib import Path
 
 from xml.etree.ElementTree import ParseError
 
-import xml.etree.ElementTree as etree
+import xml.etree.ElementTree as ET
 import grass.script as gs
 
 
-class BaseCapabilitiesTree(etree.ElementTree):
+class BaseCapabilitiesTree(ET.ElementTree):
     def __init__(self, cap_file):
         """!Initialize xml.etree.ElementTree"""
         is_file = False
         try:
-            xml = pathlib.Path(cap_file)
+            xml = Path(cap_file)
             if xml.exists():
                 is_file = True
         except OSError as exc:
@@ -40,18 +38,18 @@ class BaseCapabilitiesTree(etree.ElementTree):
                 raise
         if is_file:
             try:
-                etree.ElementTree.__init__(self, file=cap_file)
-            except ParseError:
-                raise ParseError(_("Unable to parse XML file"))
+                ET.ElementTree.__init__(self, file=cap_file)
+            except ParseError as pe:
+                raise ParseError(_("Unable to parse XML file")) from pe
             except OSError as error:
                 raise ParseError(
-                    _("Unable to open XML file '%s'.\n%s\n" % (cap_file, error))
-                )
+                    _("Unable to open XML file '%s'.\n%s\n") % (cap_file, error)
+                ) from error
         else:
             try:
-                etree.ElementTree.__init__(self, element=etree.fromstring(cap_file))
-            except ParseError:
-                raise ParseError(_("Unable to parse XML file"))
+                ET.ElementTree.__init__(self, element=ET.fromstring(cap_file))
+            except ParseError as pe:
+                raise ParseError(_("Unable to parse XML file")) from pe
 
         if self.getroot() is None:
             raise ParseError(_("Root node was not found."))
@@ -88,7 +86,7 @@ class WMSCapabilitiesTree(BaseCapabilitiesTree):
             If the capabilities file cannot be parsed if it raises
             xml.etree.ElementTree.ParseError.
 
-        The class manges inheritance in 'Layer' elements. Inherited elements
+        The class manages inheritance in 'Layer' elements. Inherited elements
         are added to 'Layer' element.
         The class also removes elements which are in invalid form and are needed
         by wxGUI capabilities dialog.
@@ -105,8 +103,7 @@ class WMSCapabilitiesTree(BaseCapabilitiesTree):
             raise ParseError(
                 _("Missing version attribute root node in Capabilities XML file")
             )
-        else:
-            wms_version = self.getroot().attrib["version"]
+        wms_version = self.getroot().attrib["version"]
 
         if wms_version == "1.3.0":
             self.proj_tag = "CRS"
@@ -131,7 +128,7 @@ class WMSCapabilitiesTree(BaseCapabilitiesTree):
         """!Check if format element is defined."""
         request = self._find(capability, "Request")
         get_map = self._find(request, "GetMap")
-        formats = self._findall(get_map, "Format")
+        self._findall(get_map, "Format")
 
     def _checkLayerTree(self, parent_layer, first=True):
         """!Recursively check layer tree and manage inheritance in the tree"""
@@ -234,17 +231,17 @@ class WMSCapabilitiesTree(BaseCapabilitiesTree):
                 continue
 
             is_there = False
-            for _elem in elem:
+            for elem_ in elem:
                 cmp_text = None
                 if cmp_type == "attribute":
-                    if add_arg in _elem.attrib:
-                        cmp_text = _elem.attrib[add_arg]
+                    if add_arg in elem_.attrib:
+                        cmp_text = elem_.attrib[add_arg]
 
                 elif cmp_type == "element_content":
-                    cmp_text = _elem.text
+                    cmp_text = elem_.text
 
                 elif cmp_type == "child_element_content":
-                    cmp = _elem.find(self.xml_ns.Ns(add_arg))
+                    cmp = elem_.find(self.xml_ns.Ns(add_arg))
                     if cmp is not None:
                         cmp_text = cmp.text
 
@@ -350,7 +347,7 @@ class WMTSCapabilitiesTree(BaseCapabilitiesTree):
 
         gs.debug("Check of WMTS capabilities tree was finished.", 4)
 
-    def _checkMatSet(self, mat_set):
+    def _checkMatSet(self, mat_set) -> bool:
         """!Check <TileMatrixSet>."""
         mat_set_id = mat_set.find(self.xml_ns.NsOws("Identifier"))
         if mat_set_id is None or not mat_set_id.text:
@@ -370,15 +367,12 @@ class WMTSCapabilitiesTree(BaseCapabilitiesTree):
                 mat_set.remove(t_mat)
 
         tile_mats = mat_set.findall(self.xml_ns.NsWmts("TileMatrix"))
-        if not tile_mats:
-            return False
-
-        return True
+        return bool(tile_mats)
 
     def _checkMat(self, t_mat):
         """!Check <TileMatrix>."""
 
-        def _checkElement(t_mat, e, func):
+        def _checkElement(t_mat, e, func) -> bool:
             element = t_mat.find(self.xml_ns.NsWmts(e))
             if element is None or not element.text:
                 return False
@@ -388,9 +382,7 @@ class WMTSCapabilitiesTree(BaseCapabilitiesTree):
             except ValueError:
                 return False
 
-            if e < 0:
-                return False
-            return True
+            return not e < 0
 
         for e, func in [
             ["ScaleDenominator", float],
@@ -450,7 +442,7 @@ class WMTSCapabilitiesTree(BaseCapabilitiesTree):
 
         return True
 
-    def _checkMatSetLink(self, link, mat_sets):
+    def _checkMatSetLink(self, link, mat_sets) -> bool:
         """!Check <TileMatrixSetLink> element."""
         mat_set_link_id = link.find(self.xml_ns.NsWmts("TileMatrixSet")).text
         found = False
@@ -484,10 +476,7 @@ class WMTSCapabilitiesTree(BaseCapabilitiesTree):
                 gs.debug("Removed invalid <TileMatrixSetLimits> element.", 4)
                 link.remove(tile_mat_set_limits)
 
-        if not found:
-            return False
-
-        return True
+        return found
 
     def _checkMatSetLimit(self, limit):
         """!Check <TileMatrixLimits> element."""
@@ -509,10 +498,7 @@ class WMTSCapabilitiesTree(BaseCapabilitiesTree):
         """!Find child element.
         If the element is not found it raises xml.etree.ElementTree.ParseError.
         """
-        if not ns:
-            res = etreeElement.find(tag)
-        else:
-            res = etreeElement.find(ns(tag))
+        res = etreeElement.find(tag) if not ns else etreeElement.find(ns(tag))
 
         if res is None:
             raise ParseError(
@@ -529,10 +515,7 @@ class WMTSCapabilitiesTree(BaseCapabilitiesTree):
         """!Find all children element.
         If no element is found it raises xml.etree.ElementTree.ParseError.
         """
-        if not ns:
-            res = etreeElement.findall(tag)
-        else:
-            res = etreeElement.findall(ns(tag))
+        res = etreeElement.findall(tag) if not ns else etreeElement.findall(ns(tag))
 
         if not res:
             raise ParseError(
@@ -604,7 +587,7 @@ class OnEarthCapabilitiesTree(BaseCapabilitiesTree):
 
         return res
 
-    def _checkLayer(self, layer):
+    def _checkLayer(self, layer) -> bool:
         """!Check <TiledGroup>/<TiledGroups> elements."""
         if layer.tag == "TiledGroups":
             return True
@@ -628,10 +611,7 @@ class OnEarthCapabilitiesTree(BaseCapabilitiesTree):
             patt.text = "\n".join(urls)
 
         t_patts = layer.findall("TilePattern")
-        if not t_patts:
-            return False
-
-        return True
+        return bool(t_patts)
 
     def _getUrls(self, tile_pattern):
         """!Get all urls from tile pattern."""

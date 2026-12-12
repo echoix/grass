@@ -6,10 +6,8 @@
 Classes:
  - mapwindow::VDigitWindow
 
-(C) 2011-2013 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2011-2013 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Martin Landa <landa.martin gmail.com>
 """
@@ -290,11 +288,11 @@ class VDigitWindow(BufferedMapWindow):
         """Left mouse button pressed - add new feature"""
         try:
             mapLayer = self.toolbar.GetLayer().GetName()
-        except:
+        except AttributeError:
             return
 
         if self.toolbar.GetAction("type") in {"point", "centroid"}:
-            # add new point / centroiud
+            # add new point / centroid
             east, north = self.Pixel2Cell(self.mouse["begin"])
             nfeat, fids = self.digit.AddFeature(
                 self.toolbar.GetAction("type"), [(east, north)]
@@ -394,40 +392,40 @@ class VDigitWindow(BufferedMapWindow):
             return
 
         dbInfo = gselect.VectorDBInfo(vectorName)
-        sqlfile = tempfile.NamedTemporaryFile(mode="w")
-        for fid in fids:
-            for layer, cats in self.digit.GetLineCats(fid).items():
-                table = dbInfo.GetTable(layer)
-                for attrb, item in vdigit["geomAttr"].items():
-                    val = -1
-                    if attrb == "length":
-                        val = self.digit.GetLineLength(fid)
-                        type = attrb
-                    elif attrb == "area":
-                        val = self.digit.GetAreaSize(fid)
-                        type = attrb
-                    elif attrb == "perimeter":
-                        val = self.digit.GetAreaPerimeter(fid)
-                        type = "length"
-
-                    if val < 0:
+        with tempfile.NamedTemporaryFile(mode="w") as sqlfile:
+            for fid in fids:
+                for layer, cats in self.digit.GetLineCats(fid).items():
+                    if layer not in dbInfo.layers:
                         continue
-                    val = UnitsConvertValue(val, type, item["units"])
-
-                    for cat in cats:
-                        sqlfile.write(
-                            "UPDATE %s SET %s = %f WHERE %s = %d;\n"
-                            % (
-                                table,
-                                item["column"],
-                                val,
-                                dbInfo.GetKeyColumn(layer),
-                                cat,
+                    table = dbInfo.GetTable(layer)
+                    for attrb, item in vdigit["geomAttr"].items():
+                        val = -1
+                        if attrb == "length":
+                            val = self.digit.GetLineLength(fid)
+                            type = attrb
+                        elif attrb == "area":
+                            val = self.digit.GetAreaSize(fid)
+                            type = attrb
+                        elif attrb == "perimeter":
+                            val = self.digit.GetAreaPerimeter(fid)
+                            type = "length"
+                        if val < 0:
+                            continue
+                        val = UnitsConvertValue(val, type, item["units"])
+                        for cat in cats:
+                            sqlfile.write(
+                                "UPDATE %s SET %s = %f WHERE %s = %d;\n"
+                                % (
+                                    table,
+                                    item["column"],
+                                    val,
+                                    dbInfo.GetKeyColumn(layer),
+                                    cat,
+                                )
                             )
-                        )
-
-            sqlfile.file.flush()
-            RunCommand("db.execute", parent=True, quiet=True, input=sqlfile.name)
+            if sqlfile.tell():
+                sqlfile.file.flush()
+                RunCommand("db.execute", parent=True, quiet=True, input=sqlfile.name)
 
     def _updateATM(self):
         """Update open Attribute Table Manager
@@ -482,7 +480,7 @@ class VDigitWindow(BufferedMapWindow):
         """
         try:
             mapLayer = self.toolbar.GetLayer().GetName()
-        except:
+        except AttributeError:
             return
 
         coords = self.Pixel2Cell(self.mouse["begin"])
@@ -534,7 +532,7 @@ class VDigitWindow(BufferedMapWindow):
                     # highlight feature & re-draw map
                     if not self.parent.dialogs["attributes"].IsShown():
                         self.parent.dialogs["attributes"].Show()
-                else:
+                else:  # noqa: PLR5501
                     if (
                         self.parent.dialogs["attributes"]
                         and self.parent.dialogs["attributes"].IsShown()
@@ -561,7 +559,7 @@ class VDigitWindow(BufferedMapWindow):
                     # highlight feature & re-draw map
                     if not self.parent.dialogs["category"].IsShown():
                         self.parent.dialogs["category"].Show()
-                else:
+                else:  # noqa: PLR5501
                     if self.parent.dialogs["category"].IsShown():
                         self.parent.dialogs["category"].Hide()
 
@@ -624,8 +622,7 @@ class VDigitWindow(BufferedMapWindow):
                         removed,
                     ],
                 )
-                # self.mouse['begin'] = self.Cell2Pixel(self.polycoords[-1])
-            except:
+            except IndexError:
                 pass
 
         if action == "editLine":
@@ -690,8 +687,8 @@ class VDigitWindow(BufferedMapWindow):
     def _onLeftDown(self, event):
         """Left mouse button donw - vector digitizer various actions"""
         try:
-            mapLayer = self.toolbar.GetLayer().GetName()
-        except:
+            self.toolbar.GetLayer().GetName()
+        except AttributeError:
             GMessage(parent=self, message=_("No vector map selected for editing."))
             event.Skip()
             return
@@ -826,29 +823,23 @@ class VDigitWindow(BufferedMapWindow):
             if nselected > 0:
                 self.digit.GetDisplay().SetSelected(selected)
 
+        # -> moveLine || deleteLine, etc. (select by point/box)
+        elif action == "moveLine" and len(self.digit.GetDisplay().GetSelected()) > 0:
+            nselected = 0
+        elif action == "deleteArea":
+            nselected = int(
+                self.digit.GetDisplay().SelectAreaByPoint(pos1)["area"] != -1
+            )
         else:
-            # -> moveLine || deleteLine, etc. (select by point/box)
-            if action == "moveLine" and len(self.digit.GetDisplay().GetSelected()) > 0:
-                nselected = 0
-            else:
-                if action == "deleteArea":
-                    nselected = int(
-                        self.digit.GetDisplay().SelectAreaByPoint(pos1)["area"] != -1
-                    )
-                else:
-                    if action == "moveLine":
-                        drawSeg = True
-                    else:
-                        drawSeg = False
+            drawSeg = action == "moveLine"
 
-                    nselected = self.digit.GetDisplay().SelectLinesByBox(
-                        bbox=(pos1, pos2), drawSeg=drawSeg
-                    )
-                    if nselected == 0:
-                        nselected = int(
-                            self.digit.GetDisplay().SelectLineByPoint(pos1)["line"]
-                            != -1
-                        )
+            nselected = self.digit.GetDisplay().SelectLinesByBox(
+                bbox=(pos1, pos2), drawSeg=drawSeg
+            )
+            if nselected == 0:
+                nselected = int(
+                    self.digit.GetDisplay().SelectLineByPoint(pos1)["line"] != -1
+                )
 
         if nselected > 0:
             if action in {"moveLine", "moveVertex"} and hasattr(self, "moveInfo"):
@@ -891,14 +882,14 @@ class VDigitWindow(BufferedMapWindow):
                 # -> move line || move vertex
                 self.UpdateMap(render=False)
 
-        else:  # no vector object found
-            if not (
-                action in {"moveLine", "moveVertex"}
-                and hasattr(self, "moveInfo")
-                and len(self.moveInfo["id"]) > 0
-            ):
-                # avoid left-click when features are already selected
-                self.UpdateMap(render=False, renderVector=False)
+        # no vector object found
+        elif not (
+            action in {"moveLine", "moveVertex"}
+            and hasattr(self, "moveInfo")
+            and len(self.moveInfo["id"]) > 0
+        ):
+            # avoid left-click when features are already selected
+            self.UpdateMap(render=False, renderVector=False)
 
     def OnLeftUpModifyLine(self, event):
         """Left mouse button released - vector digitizer split line,
@@ -986,10 +977,9 @@ class VDigitWindow(BufferedMapWindow):
                     )
                 else:
                     self.layerTmp.SetCmd(dVectTmp)
-            else:
-                if self.layerTmp:
-                    self.Map.DeleteLayer(self.layerTmp)
-                    self.layerTmp = None
+            elif self.layerTmp:
+                self.Map.DeleteLayer(self.layerTmp)
+                self.layerTmp = None
 
             self.UpdateMap(render=True, renderVector=True)
 
@@ -1083,11 +1073,12 @@ class VDigitWindow(BufferedMapWindow):
                 if fid < 0:
                     return
 
-                self._geomAttrbUpdate(
-                    [
-                        fid,
-                    ]
-                )
+                if fid > 0:
+                    self._geomAttrbUpdate(
+                        [
+                            fid,
+                        ]
+                    )
 
             del self.moveInfo
 
@@ -1102,15 +1093,12 @@ class VDigitWindow(BufferedMapWindow):
             # -> add new line / boundary
             try:
                 mapName = self.toolbar.GetLayer().GetName()
-            except:
+            except AttributeError:
                 mapName = None
                 GError(parent=self, message=_("No vector map selected for editing."))
 
             if mapName:
-                if self.toolbar.GetAction("type") == "line":
-                    line = True
-                else:
-                    line = False
+                line = self.toolbar.GetAction("type") == "line"
 
                 if len(self.polycoords) < 2:  # ignore 'one-point' lines
                     return
@@ -1192,11 +1180,12 @@ class VDigitWindow(BufferedMapWindow):
             fid = self.digit.RemoveVertex(self.Pixel2Cell(self.mouse["begin"]))
             if fid < 0:
                 return
-            self._geomAttrbUpdate(
-                [
-                    fid,
-                ]
-            )
+            if fid > 0:
+                self._geomAttrbUpdate(
+                    [
+                        fid,
+                    ]
+                )
         elif action in {"copyCats", "copyAttrs"} and hasattr(self, "copyCatsIds"):
             if action == "copyCats":
                 if (
@@ -1206,14 +1195,11 @@ class VDigitWindow(BufferedMapWindow):
                     < 0
                 ):
                     return
-            else:
-                if (
-                    self.digit.CopyCats(
-                        self.copyCatsList, self.copyCatsIds, copyAttrb=True
-                    )
-                    < 0
-                ):
-                    return
+            elif (
+                self.digit.CopyCats(self.copyCatsList, self.copyCatsIds, copyAttrb=True)
+                < 0
+            ):
+                return
 
             del self.copyCatsList
             del self.copyCatsIds
