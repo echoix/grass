@@ -18,12 +18,39 @@ SPDX-License-Identifier: GPL-2.0-or-later
 :authors: Soeren Gebbert
 """
 
+from __future__ import annotations
+
+from typing import Generic, TypeVar
+
+from ._typing import (
+    STT,
+    AnyTTST4,
+    Raster3DT,
+    RasterT,
+    SpaceTimeT,
+    VectorT,
+)
 from .base import SQLDatabaseInterface
+from datetime import datetime
 
+# from python.grass.temporal._typing import TT
+# from .space_time_datasets import MapDatasetType
+
+# from python.grass.temporal.space_time_datasets import MapDatasetType
 ###############################################################################
+# RelT = TypeVar("RelT")
+# AbsT = TypeVar("AbsT")
 
 
-class TemporalExtent(SQLDatabaseInterface):
+# Generic[RelT]
+
+TimeT_co = TypeVar("TimeT_co", datetime, int, covariant=True)
+
+
+# class TemporalExtent(SQLDatabaseInterface, Generic[AnyTTST]):
+# class TemporalExtent(SQLDatabaseInterface, Generic[AnyTTST]):
+# class TemporalExtent(SQLDatabaseInterface):
+class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
     """This is the abstract time base class for relative and absolute time
     objects.
 
@@ -79,7 +106,13 @@ class TemporalExtent(SQLDatabaseInterface):
 
     """
 
-    def __init__(self, table=None, ident=None, start_time=None, end_time=None) -> None:
+    def __init__(
+        self,
+        table=None,
+        ident=None,
+        start_time: TimeT_co | None = None,
+        end_time: TimeT_co | None = None,
+    ) -> None:
         SQLDatabaseInterface.__init__(self, table, ident)
 
         self.set_id(ident)
@@ -970,11 +1003,11 @@ class TemporalExtent(SQLDatabaseInterface):
         self.ident = ident
         self.D["id"] = ident
 
-    def set_start_time(self, start_time) -> None:
+    def set_start_time(self, start_time: TimeT_co | None) -> None:
         """Set the valid start time of the extent"""
         self.D["start_time"] = start_time
 
-    def set_end_time(self, end_time) -> None:
+    def set_end_time(self, end_time: TimeT_co | None) -> None:
         """Set the valid end time of the extent"""
         self.D["end_time"] = end_time
 
@@ -987,7 +1020,7 @@ class TemporalExtent(SQLDatabaseInterface):
             return self.D["id"]
         return None
 
-    def get_start_time(self):
+    def get_start_time(self) -> TimeT_co | None:
         """Get the valid start time of the extent
 
         :return: None if not found
@@ -996,7 +1029,7 @@ class TemporalExtent(SQLDatabaseInterface):
             return self.D["start_time"]
         return None
 
-    def get_end_time(self):
+    def get_end_time(self) -> TimeT_co | None:
         """Get the valid end time of the extent
 
         :return: None if not found
@@ -1025,13 +1058,23 @@ class TemporalExtent(SQLDatabaseInterface):
 ###############################################################################
 
 
-class AbsoluteTemporalExtent(TemporalExtent):
+# class AbsoluteTemporalExtent(TemporalExtent, Generic[MapDatasetType]):
+# class AbsoluteTemporalExtent(TemporalExtent[AnyTTST], Generic[AnyTTST]):
+# class AbsoluteTemporalExtent(TemporalExtent[datetime], Generic[AnyTTST]):
+# class AbsoluteTemporalExtent(TemporalExtent[datetime], Generic[AnyTTST3]):
+class AbsoluteTemporalExtent(TemporalExtent[datetime], Generic[AnyTTST4]):
     """This is the absolute time class for all maps and spacetime datasets
 
     start_time and end_time must be of type datetime
     """
 
-    def __init__(self, table=None, ident=None, start_time=None, end_time=None) -> None:
+    def __init__(
+        self,
+        table=None,
+        ident=None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None,
+    ) -> None:
         TemporalExtent.__init__(self, table, ident, start_time, end_time)
 
     def print_info(self) -> None:
@@ -1050,31 +1093,54 @@ class AbsoluteTemporalExtent(TemporalExtent):
 ###############################################################################
 
 
-class RasterAbsoluteTime(AbsoluteTemporalExtent):
-    def __init__(self, ident=None, start_time=None, end_time=None) -> None:
+class RasterAbsoluteTime(AbsoluteTemporalExtent[RasterT]):
+    def __init__(
+        self,
+        ident=None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None,
+    ) -> None:
         AbsoluteTemporalExtent.__init__(
             self, "raster_absolute_time", ident, start_time, end_time
         )
 
 
-class Raster3DAbsoluteTime(AbsoluteTemporalExtent):
-    def __init__(self, ident=None, start_time=None, end_time=None) -> None:
+class Raster3DAbsoluteTime(AbsoluteTemporalExtent[Raster3DT]):
+    def __init__(
+        self,
+        ident=None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None,
+    ) -> None:
         AbsoluteTemporalExtent.__init__(
             self, "raster3d_absolute_time", ident, start_time, end_time
         )
 
 
-class VectorAbsoluteTime(AbsoluteTemporalExtent):
-    def __init__(self, ident=None, start_time=None, end_time=None) -> None:
+class VectorAbsoluteTime(AbsoluteTemporalExtent[VectorT]):
+    def __init__(
+        self,
+        ident=None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None,
+    ) -> None:
         AbsoluteTemporalExtent.__init__(
             self, "vector_absolute_time", ident, start_time, end_time
         )
 
+    ###############################################################################
 
-###############################################################################
+    # class STDSAbsoluteTime(AbsoluteTemporalExtent[STT]):
 
 
-class STDSAbsoluteTime(AbsoluteTemporalExtent):
+# class STDSAbsoluteTime(AbsoluteTemporalExtent[SpaceTimeT[TT]], Generic[TT]):
+# class STDSAbsoluteTime(AbsoluteTemporalExtent[STT2], Generic[STT2]):
+# class STDSAbsoluteTime(AbsoluteTemporalExtent[STT], Generic[STT]):
+# class STDSAbsoluteTime(AbsoluteTemporalExtent[SpaceTimeT[TT]], Generic[TT]):
+# class STDSAbsoluteTime(AbsoluteTemporalExtent[STT], Generic[STT]):
+# class STDSAbsoluteTime(AbsoluteTemporalExtent[STT2], Generic[STT2]):
+# class STDSAbsoluteTime(AbsoluteTemporalExtent[STT3], Generic[STT3]):
+class STDSAbsoluteTime(AbsoluteTemporalExtent[STT], Generic[STT]):
     """This class implements the absolute time extent for space time dataset
 
     In addition to the existing functionality the granularity and the
@@ -1121,12 +1187,12 @@ class STDSAbsoluteTime(AbsoluteTemporalExtent):
         self,
         table=None,
         ident=None,
-        start_time=None,
-        end_time=None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None,
         granularity=None,
         map_time=None,
-    ) -> None:
-        AbsoluteTemporalExtent.__init__(self, table, ident, start_time, end_time)
+    ):
+        super().__init__(table, ident, start_time, end_time)
 
         self.set_granularity(granularity)
         self.set_map_time(map_time)
@@ -1193,27 +1259,39 @@ class STDSAbsoluteTime(AbsoluteTemporalExtent):
 ###############################################################################
 
 
-class STRDSAbsoluteTime(STDSAbsoluteTime):
+class STRDSAbsoluteTime(STDSAbsoluteTime[SpaceTimeT[RasterT]]):
     def __init__(
-        self, ident=None, start_time=None, end_time=None, granularity=None
+        self,
+        ident=None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None,
+        granularity=None,
     ) -> None:
         STDSAbsoluteTime.__init__(
             self, "strds_absolute_time", ident, start_time, end_time, granularity
         )
 
 
-class STR3DSAbsoluteTime(STDSAbsoluteTime):
+class STR3DSAbsoluteTime(STDSAbsoluteTime[SpaceTimeT[Raster3DT]]):
     def __init__(
-        self, ident=None, start_time=None, end_time=None, granularity=None
+        self,
+        ident=None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None,
+        granularity=None,
     ) -> None:
         STDSAbsoluteTime.__init__(
             self, "str3ds_absolute_time", ident, start_time, end_time, granularity
         )
 
 
-class STVDSAbsoluteTime(STDSAbsoluteTime):
+class STVDSAbsoluteTime(STDSAbsoluteTime[SpaceTimeT[VectorT]]):
     def __init__(
-        self, ident=None, start_time=None, end_time=None, granularity=None
+        self,
+        ident=None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None,
+        granularity=None,
     ) -> None:
         STDSAbsoluteTime.__init__(
             self, "stvds_absolute_time", ident, start_time, end_time, granularity
@@ -1223,7 +1301,11 @@ class STVDSAbsoluteTime(STDSAbsoluteTime):
 ###############################################################################
 
 
-class RelativeTemporalExtent(TemporalExtent):
+# class RelativeTemporalExtent(TemporalExtent, Generic[RelT]):
+# class RelativeTemporalExtent(TemporalExtent, Generic[MapDatasetType]):
+# class RelativeTemporalExtent(TemporalExtent[TT], Generic[TT]):
+# class RelativeTemporalExtent(TemporalExtent[AnyTTST], Generic[AnyTTST]):
+class RelativeTemporalExtent(TemporalExtent[int], Generic[AnyTTST4]):
     """This is the relative time class for all maps and space time datasets
 
     start_time and end_time must be of type integer
@@ -1261,9 +1343,14 @@ class RelativeTemporalExtent(TemporalExtent):
     """
 
     def __init__(
-        self, table=None, ident=None, start_time=None, end_time=None, unit=None
+        self,
+        table=None,
+        ident=None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        unit=None,
     ) -> None:
-        TemporalExtent.__init__(self, table, ident, start_time, end_time)
+        super().__init__(table, ident, start_time, end_time)
         self.set_unit(unit)
 
     def set_unit(self, unit) -> None:
@@ -1324,24 +1411,45 @@ class RelativeTemporalExtent(TemporalExtent):
 
 
 ###############################################################################
+# RelT = TypeVar("RelT")
+# AbsT = TypeVar("AbsT")
+# Generic[RelT]
 
 
-class RasterRelativeTime(RelativeTemporalExtent):
-    def __init__(self, ident=None, start_time=None, end_time=None, unit=None) -> None:
+class RasterRelativeTime(RelativeTemporalExtent[RasterT]):
+    def __init__(
+        self,
+        ident=None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        unit=None,
+    ) -> None:
         RelativeTemporalExtent.__init__(
             self, "raster_relative_time", ident, start_time, end_time, unit
         )
 
 
-class Raster3DRelativeTime(RelativeTemporalExtent):
-    def __init__(self, ident=None, start_time=None, end_time=None, unit=None) -> None:
+class Raster3DRelativeTime(RelativeTemporalExtent[Raster3DT]):
+    def __init__(
+        self,
+        ident=None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        unit=None,
+    ) -> None:
         RelativeTemporalExtent.__init__(
             self, "raster3d_relative_time", ident, start_time, end_time, unit
         )
 
 
-class VectorRelativeTime(RelativeTemporalExtent):
-    def __init__(self, ident=None, start_time=None, end_time=None, unit=None) -> None:
+class VectorRelativeTime(RelativeTemporalExtent[VectorT]):
+    def __init__(
+        self,
+        ident=None,
+        start_time: int | None = None,
+        end_time: int | None = None,
+        unit=None,
+    ) -> None:
         RelativeTemporalExtent.__init__(
             self, "vector_relative_time", ident, start_time, end_time, unit
         )
@@ -1350,7 +1458,11 @@ class VectorRelativeTime(RelativeTemporalExtent):
 ###############################################################################
 
 
-class STDSRelativeTime(RelativeTemporalExtent):
+# class STDSRelativeTime(RelativeTemporalExtent[STT], Generic[STT]):
+# class STDSRelativeTime(RelativeTemporalExtent[SpaceTimeT[TT]], Generic[TT]):
+# class STDSRelativeTime(RelativeTemporalExtent[STT], Generic[STT]):
+# class STDSRelativeTime(RelativeTemporalExtent[STT2], Generic[STT2]):
+class STDSRelativeTime(RelativeTemporalExtent[STT], Generic[STT]):
     """This is the relative time class for all maps and space time datasets
 
     start_time and end_time must be of type integer
@@ -1401,13 +1513,13 @@ class STDSRelativeTime(RelativeTemporalExtent):
         self,
         table=None,
         ident=None,
-        start_time=None,
-        end_time=None,
+        start_time: int | None = None,
+        end_time: int | None = None,
         unit=None,
         granularity=None,
         map_time=None,
-    ) -> None:
-        RelativeTemporalExtent.__init__(self, table, ident, start_time, end_time, unit)
+    ):
+        super().__init__(table, ident, start_time, end_time, unit)
 
         self.set_granularity(granularity)
         self.set_map_time(map_time)
@@ -1474,12 +1586,14 @@ class STDSRelativeTime(RelativeTemporalExtent):
 ###############################################################################
 
 
-class STRDSRelativeTime(STDSRelativeTime):
+# class STRDSRelativeTime(STDSRelativeTime[SpaceTimeT[RasterT]]):
+# class STRDSRelativeTime(STDSRelativeTime[RasterT]):
+class STRDSRelativeTime(STDSRelativeTime[SpaceTimeT[RasterT]]):
     def __init__(
         self,
         ident=None,
-        start_time=None,
-        end_time=None,
+        start_time: int | None = None,
+        end_time: int | None = None,
         unit=None,
         granularity=None,
         map_time=None,
@@ -1494,20 +1608,30 @@ class STRDSRelativeTime(STDSRelativeTime):
             granularity,
             map_time,
         )
+        # STDSRelativeTime.__init__(
+        #     self,
+        #     "strds_relative_time",
+        #     ident,
+        #     start_time,
+        #     end_time,
+        #     unit,
+        #     granularity,
+        #     map_time,
+        # )
 
 
-class STR3DSRelativeTime(STDSRelativeTime):
+# class STR3DSRelativeTime(STDSRelativeTime[Raster3DT]):
+class STR3DSRelativeTime(STDSRelativeTime[SpaceTimeT[Raster3DT]]):
     def __init__(
         self,
         ident=None,
-        start_time=None,
-        end_time=None,
+        start_time: int | None = None,
+        end_time: int | None = None,
         unit=None,
         granularity=None,
         map_time=None,
-    ) -> None:
-        STDSRelativeTime.__init__(
-            self,
+    ):
+        super().__init__(
             "str3ds_relative_time",
             ident,
             start_time,
@@ -1516,20 +1640,30 @@ class STR3DSRelativeTime(STDSRelativeTime):
             granularity,
             map_time,
         )
+        # STDSRelativeTime.__init__(
+        #     self,
+        #     "str3ds_relative_time",
+        #     ident,
+        #     start_time,
+        #     end_time,
+        #     unit,
+        #     granularity,
+        #     map_time,
+        # )
 
 
-class STVDSRelativeTime(STDSRelativeTime):
+# class STVDSRelativeTime(STDSRelativeTime[VectorT]):
+class STVDSRelativeTime(STDSRelativeTime[SpaceTimeT[VectorT]]):
     def __init__(
         self,
         ident=None,
-        start_time=None,
-        end_time=None,
+        start_time: int | None = None,
+        end_time: int | None = None,
         unit=None,
         granularity=None,
         map_time=None,
-    ) -> None:
-        STDSRelativeTime.__init__(
-            self,
+    ):
+        super().__init__(
             "stvds_relative_time",
             ident,
             start_time,
@@ -1538,6 +1672,16 @@ class STVDSRelativeTime(STDSRelativeTime):
             granularity,
             map_time,
         )
+        # STDSRelativeTime.__init__(
+        #     self,
+        #     "stvds_relative_time",
+        #     ident,
+        #     start_time,
+        #     end_time,
+        #     unit,
+        #     granularity,
+        #     map_time,
+        # )
 
 
 ###############################################################################
