@@ -6,10 +6,8 @@
 Classes:
  - pystc::PyStc
 
-(C) 2012-2020 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2012-2020 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Martin Landa <landa.martin gmail.com>
 @author Anna Petrasova <kratochanna gmail.com> (dark theme)
@@ -98,7 +96,6 @@ class PyStc(stc.StyledTextCtrl):
             9, wx.FONTFAMILY_MODERN, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_NORMAL
         )
         face = font.GetFaceName()
-        size = font.GetPointSize()
 
         # setting the monospace here to not mess with the rest of the code
         # TODO: review the whole styling
@@ -262,10 +259,8 @@ class PyStc(stc.StyledTextCtrl):
             self.modified = True
             if self.statusbar:
                 self.statusbar.SetStatusText(
-                    _(
-                        "{} script contains local modifications".format(
-                            self.script_type
-                        )
+                    _("{} script contains local modifications").format(
+                        self.script_type
                     ),
                     0,
                 )
