@@ -37,6 +37,7 @@
 #include <stdlib.h>
 #include <algorithm>
 #include <assert.h>
+#include <algorithm>
 
 extern "C" {
 #include <grass/gis.h>
