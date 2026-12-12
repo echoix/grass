@@ -70,6 +70,7 @@ jobs:
                 openblas
                 pcre
                 pkgconf
+                sccache
                 toolchain
                 zlib
 
@@ -107,12 +108,29 @@ jobs:
           echo "MAKEFLAGS=-j$(nproc)" >> "${GITHUB_ENV}"
         shell: msys2 {0}
 
+      - name: Cache sccache (do not use for release artifacts)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0  # zizmor: ignore[cache-poisoning]
+        with:
+          path: .sccache
+          key: sccache-${{ github.job }}-${{ matrix.os }}-${{ github.head_ref || github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            sccache-${{ github.job }}-${{ matrix.os }}-${{ github.head_ref || github.ref_name }}
+            sccache-${{ github.job }}-${{ matrix.os }}-main
+
       - name: Compile GRASS
         shell: msys2 {0}
         run: |
+          export SCCACHE_DIR="$(cygpath -u "${GITHUB_WORKSPACE}")/.sccache"
+          sccache --start-server
           .github/workflows/build_osgeo4w.sh
+          sccache --show-stats
+          sccache --stop-server
         env:
           MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+          CC: sccache gcc
+          CXX: sccache g++
+          SCCACHE_CACHE_SIZE: 500M
+          SCCACHE_IDLE_TIMEOUT: 0
 
       - name: Print installed versions
         if: always()

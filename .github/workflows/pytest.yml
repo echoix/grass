@@ -80,6 +80,14 @@ jobs:
 
       - wait-all:
 
+      - name: ccache (do not use for release artifacts)
+        uses: hendrikmuhs/ccache-action@d62db5f07c26379fc4b4e0916f098a92573c3b03 # v1.2.23
+        with:
+          create-symlink: true
+          verbose: 2
+          evict-old-files: 7d
+          key: ${{ github.workflow }}-${{ github.job }}-${{ matrix.config }}-python${{ matrix.python-version }}
+
       # Needs gdal-config, installed by the apt step.
       - name: Install GDAL Python bindings
         timeout-minutes: 10
