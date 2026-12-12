@@ -50,7 +50,7 @@ int fill_row(int nl G_UNUSED, int ns, struct band3 *bnd)
         offset = j * bpe();
         center = bnd->b[1] + offset;
         if (is_null(center))
-            return rc;
+            continue;
 
         edge = bnd->b[0] + offset;
         min = edge - inc;
