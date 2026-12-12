@@ -47,3 +47,21 @@ def test_long_rule_token(run_parser):
     rules = f"# %rules\n# % requires_all: a,{long_key}\n# %end\n"
     result = run_parser(MODULE + OPTION_A + option + rules)
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    ("rule", "args", "message"),
+    [
+        ("requires: a,nosuch", [], "in rule at line"),
+        ("requires: a,nosuch", ["a=1"], "in rule at line"),
+        ("exclusive:", ["a=1"], "in rule at line"),
+        ("requires: -f", ["-f"], "Too few options in rule"),
+        ("excludes: a", [], "Too few options in rule"),
+    ],
+)
+def test_bad_rule_is_rejected_whatever_the_arguments(run_parser, rule, args, message):
+    """Unknown names and too few tokens fail when the script is read."""
+    script = MODULE + OPTION_A + FLAG_F + f"# %rules\n# % {rule}\n# %end\n"
+    result = run_parser(script, *args)
+    assert result.returncode == 1
+    assert message in result.stderr
