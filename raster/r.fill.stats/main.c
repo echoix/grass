@@ -6,10 +6,8 @@
  * PURPOSE:   Rapidly fill "no data" cells in a raster map by simple
  *            interpolation.
  *
- * COPYRIGHT: (C) 2011-2018 by the GRASS Development Team
- *
- *            This program is free software under the GPL (>=v2)
- *            Read the file COPYING that comes with GRASS for details.
+ * SPDX-FileCopyrightText: 2011-2018 GRASS Development Team
+ * SPDX-License-Identifier: GPL-2.0-or-later
  *
  ****************************************************************************
  */
@@ -147,6 +145,8 @@ long int estimate_mem_needed(long int cols, char *mode)
     return (mem_count);
 }
 
+#define WEIGHT_MATRIX_LINE_LENGTH 80
+
 /*
  * Prints the spatial weights matrix to the console.
  * This uses a fixed layout which may not be able to print very
@@ -155,27 +155,26 @@ long int estimate_mem_needed(long int cols, char *mode)
 void print_weights_matrix(long int rows, long int cols)
 {
     int i, j;
-    size_t weight_matrix_line_length = 80;
-    char weight_matrix_line_buf[weight_matrix_line_length + 1];
-    char weight_matrix_weight_buf[weight_matrix_line_length + 1];
+    char weight_matrix_line_buf[WEIGHT_MATRIX_LINE_LENGTH + 1];
+    char weight_matrix_weight_buf[WEIGHT_MATRIX_LINE_LENGTH + 1];
 
     G_message(_("Spatial weights neighborhood (cells):"));
     for (i = 0; i < rows; i++) {
         weight_matrix_line_buf[0] = '\0';
         for (j = 0; j < cols; j++) {
             if (WEIGHTS[i][j] != -1.0) {
-                snprintf(weight_matrix_weight_buf, weight_matrix_line_length,
+                snprintf(weight_matrix_weight_buf, WEIGHT_MATRIX_LINE_LENGTH,
                          "%06.2f ", WEIGHTS[i][j]);
             }
             else {
-                snprintf(weight_matrix_weight_buf, weight_matrix_line_length,
+                snprintf(weight_matrix_weight_buf, WEIGHT_MATRIX_LINE_LENGTH,
                          "...... ");
             }
             if (strlen(weight_matrix_weight_buf) +
                     strlen(weight_matrix_line_buf) >
-                weight_matrix_line_length) {
+                WEIGHT_MATRIX_LINE_LENGTH) {
                 strncpy(weight_matrix_line_buf, "[line too long to print]",
-                        weight_matrix_line_length);
+                        WEIGHT_MATRIX_LINE_LENGTH);
                 break;
             }
             else {
@@ -232,8 +231,8 @@ void *get_input_row(unsigned long row_idx)
  * types of information to be collected.
  */
 
-void collect_values_unfiltered(double val1, double val2, double min UNUSED,
-                               double max UNUSED, stats_struct *stats)
+void collect_values_unfiltered(double val1, double val2, double min G_UNUSED,
+                               double max G_UNUSED, stats_struct *stats)
 {
     stats->values[stats->num_values] = val1;
     stats->certainty += val2;
@@ -249,7 +248,8 @@ void collect_values_filtered(double val1, double val2, double min, double max,
 }
 
 void collect_values_and_weights_unfiltered(double val1, double val2,
-                                           double min UNUSED, double max UNUSED,
+                                           double min G_UNUSED,
+                                           double max G_UNUSED,
                                            stats_struct *stats)
 {
     stats->values[stats->num_values] = val1;
@@ -267,8 +267,8 @@ void collect_values_and_weights_filtered(double val1, double val2, double min,
 }
 
 void collect_values_and_frequencies_unfiltered(double val1, double val2,
-                                               double min UNUSED,
-                                               double max UNUSED,
+                                               double min G_UNUSED,
+                                               double max G_UNUSED,
                                                stats_struct *stats)
 {
     unsigned long i;
