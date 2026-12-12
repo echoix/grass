@@ -6,12 +6,8 @@
  *
  * PURPOSE:      Import OGR vectors
  *
- * COPYRIGHT:    (C) 2001 by the GRASS Development Team
- *
- *               This program is free software under the
- *               GNU General Public License (>=v2).
- *               Read the file COPYING that comes with GRASS
- *               for details.
+ * SPDX-FileCopyrightText: 2001 GRASS Development Team
+ * SPDX-License-Identifier: GPL-2.0-or-later
  *
  **************************************************************/
 
@@ -419,7 +415,7 @@ int geom(OGRGeometryH hGeomAny, struct Map_info *Map, int field, int cat,
                 }
                 Vect_line_prune(IPoints[valid_isles]);
 
-                lastidx = Points->n_points - 1;
+                lastidx = IPoints[valid_isles]->n_points - 1;
                 if (IPoints[valid_isles]->x[0] !=
                         IPoints[valid_isles]->x[lastidx] ||
                     IPoints[valid_isles]->y[0] !=
