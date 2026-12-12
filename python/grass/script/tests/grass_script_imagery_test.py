@@ -106,8 +106,8 @@ def test_metadata_values(group_session):
     group_dict = gs.group_to_dict(
         "test_group", dict_values="metadata", env=group_session.env
     )
-    assert group_dict["L8_1"]["rows"] == "2"
-    assert group_dict["L8_1"]["cols"] == "2"
+    assert group_dict["L8_1"]["rows"] == 2
+    assert group_dict["L8_1"]["cols"] == 2
 
 
 def test_subgroup_restricts_to_its_maps(group_session, mapset):

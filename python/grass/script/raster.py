@@ -85,7 +85,7 @@ def raster_info(map, env=None):
       .. code-block:: pycon
 
         >>> raster_info("elevation")  # doctest: +ELLIPSIS
-        {'creator': '"helena"', 'cols': '1500' ... 'south': 215000.0}
+        {'creator': '"helena"', 'cols': 1500 ... 'south': 215000.0}
 
     :param str map: map name
     :param env: environment
@@ -105,6 +105,8 @@ def raster_info(map, env=None):
         kv[k] = float(kv[k])
     for k in ["nsres", "ewres"]:
         kv[k] = float_or_dms(kv[k])
+    for k in ["rows", "cols", "cells", "ncats"]:
+        kv[k] = int(kv[k])
     return kv
 
 
