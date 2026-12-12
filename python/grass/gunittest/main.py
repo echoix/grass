@@ -1,27 +1,30 @@
 """
 GRASS Python testing framework module for running from command line
 
-Copyright (C) 2014-2021 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS GIS
-for details.
+SPDX-FileCopyrightText: 2014-2021 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Vaclav Petras
 """
-from __future__ import annotations
+
 import os
-import pathlib
 import sys
 import argparse
 import configparser
 from pathlib import Path
 
-from unittest import TestProgram
+from unittest.main import TestProgram
 
 import grass.script.core as gs
 
 from .loader import GrassTestLoader
-from .runner import GrassTestRunner, MultiTestResult, TextTestResult, KeyValueTestResult
+from .runner import (
+    GrassTestRunner,
+    KeyValueTestResult,
+    MultiTestResult,
+    TextTestResult,
+    _WritelnDecorator,
+)
 from .invoker import GrassTestFilesInvoker
 from .utils import silent_rmtree
 from .reporters import FileAnonymizer
@@ -30,20 +33,18 @@ from .reporters import FileAnonymizer
 class GrassTestProgram(TestProgram):
     """A class to be used by individual test files (wrapped in the function)"""
 
-    gisdbase: str | os.PathLike | None = None
-
     def __init__(
         self,
-        exit_at_end: bool = False,
-        grass_location=None,
-        clean_outputs: bool = True,
+        exit_at_end,
+        grass_location,
+        clean_outputs=True,
         unittest_argv=None,
         module=None,
-        verbosity: int = 2,
-        failfast: bool | None = None,
-        catchbreak=True,
-        min_success: int = 100,
-        results_dir: str = "testreport",
+        verbosity=1,
+        failfast=None,
+        catchbreak=None,
+        *,
+        tb_locals=False,
         **kwargs,
     ):
         """Prepares the tests in GRASS way and then runs the tests.
@@ -52,22 +53,16 @@ class GrassTestProgram(TestProgram):
         """
         self.test = None
         self.grass_location = grass_location
-        self.min_success = min_success
-
-        self.results_dir = results_dir
-
         # it is unclear what the exact behavior is in unittest
         # buffer stdout and stderr during tests
         buffer_stdout_stderr = False
 
-        if failfast is None:
-            failfast = False
         grass_loader = GrassTestLoader(grass_location=self.grass_location)
 
         text_result = TextTestResult(
-            stream=sys.stderr, descriptions=True, verbosity=verbosity
+            stream=_WritelnDecorator(sys.stderr), descriptions=True, verbosity=verbosity
         )
-        with open("test_keyvalue_result.txt", "w") as keyval_file:
+        with open("test_keyvalue_result.txt", "w", encoding="utf-8") as keyval_file:
             keyval_result = KeyValueTestResult(stream=keyval_file)
             result = MultiTestResult(results=[text_result, keyval_result])
 
@@ -80,46 +75,24 @@ class GrassTestProgram(TestProgram):
             super().__init__(
                 module=module,
                 argv=unittest_argv,
-                testLoader=grass_loader,
                 testRunner=grass_runner,
+                testLoader=grass_loader,
                 exit=exit_at_end,
                 verbosity=verbosity,
                 failfast=failfast,
                 catchbreak=catchbreak,
                 buffer=buffer_stdout_stderr,
+                tb_locals=tb_locals,
                 **kwargs,
             )
-            self._discovery_parser: argparse.ArgumentParser
-
-    def _getDiscoveryArgParser(
-        self, parent: argparse.ArgumentParser
-    ) -> argparse.ArgumentParser:
-        return super()._getDiscoveryArgParser(parent)  # type: ignore
-
-    def _getMainArgParser(
-        self, parent: argparse.ArgumentParser
-    ) -> argparse.ArgumentParser:
-        return super()._getMainArgParser(parent)  # type: ignore
-
-    def _initArgParsers(self) -> None:
-        self.parent_parser = self._getParentArgParser()  # type: ignore
-        self.parent_parser = getGrassTestProgramParser(self.parent_parser)
-        self._main_parser = self._getMainArgParser(self.parent_parser)
-        self._discovery_parser = self._getDiscoveryArgParser(self.parent_parser)
-
-    def parseArgs(self, argv: list[str]) -> None:
-        super().parseArgs(argv)
-        if self.gisdbase is None:
-            # here we already rely on being in GRASS session
-            gisdbase = gs.gisenv()["GISDBASE"]
-        return
 
 
 def test():
     """Run a test of a module."""
     # TODO: put the link to to the report only if available
     # TODO: how to disable Python code coverage for module and C tests?
-    # TODO: we probably need to have different test  functions for C, Python modules, and Python code
+    # TODO: we probably need to have different test  functions for C, Python modules,
+    # and Python code
     # TODO: combine the results using python -m coverage --help | grep combine
     # TODO: function to anonymize/beautify file names (in content and actual filenames)
     # TODO: implement coverage but only when requested by invoker and only if
@@ -149,6 +122,9 @@ def test():
     sys.exit(not program.result.wasSuccessful())
 
 
+test.__test__ = False  # prevent running this function as a test in pytest
+
+
 def discovery():
     """Recursively find all tests in testsuite directories and run them
 
@@ -157,10 +133,8 @@ def discovery():
     Runs using::
         python main.py discovery [start_directory]
     """
-    aaa = 1 / 0
-    program = GrassTestProgram(
-        grass_location="nc", exit_at_end=False, verbosity=verbosity
-    )
+
+    program = GrassTestProgram(grass_location="nc", exit_at_end=False)
 
     sys.exit(not program.result.wasSuccessful())
 
@@ -173,8 +147,9 @@ def get_config(start_directory, config_file):
 
     If file is explicitly specified, it must exist.
 
-    Raises OSError if file is not accessible, e.g., if it exists,
-    but there is an issue with permissions.
+    :raises OSError: if file is not accessible, e.g., if it exists,
+        but there is an issue with permissions.
+    :raises ValueError: If neither start_directory nor config_file are set.
     """
     config_parser = configparser.ConfigParser()
     if config_file:
@@ -185,16 +160,66 @@ def get_config(start_directory, config_file):
         # Does not check presence of the file
         config_parser.read(config_file)
     else:
-        raise ValueError("Either start_directory or config_file must be set")
+        msg = "Either start_directory or config_file must be set"
+        raise ValueError(msg)
     if "gunittest" not in config_parser:
         # Create an empty section if file is not available or section is not present.
         config_parser.read_dict({"gunittest": {}})
     return config_parser["gunittest"]
 
 
-def main_function():
-    parser = getGrassTestProgramParser()
-
+def main():
+    parser = argparse.ArgumentParser(
+        description="Run test files in all testsuite directories starting"
+        " from the current one"
+        " (runs on active GRASS session)"
+    )
+    parser.add_argument(
+        "--location",
+        dest="location",
+        action="store",
+        help="Name of location where to perform test",
+        required=True,
+    )
+    parser.add_argument(
+        "--location-type",
+        dest="location_type",
+        action="store",
+        default="nc",
+        help="Type of tests which should be run (tag corresponding to location)",
+    )
+    parser.add_argument(
+        "--grassdata",
+        dest="gisdbase",
+        action="store",
+        default=None,
+        help="GRASS data(base) (GISDBASE) directory (current GISDBASE by default)",
+    )
+    parser.add_argument(
+        "--output",
+        dest="output",
+        action="store",
+        default="testreport",
+        help="Output directory",
+    )
+    parser.add_argument(
+        "--min-success",
+        dest="min_success",
+        action="store",
+        default="100",
+        type=float,
+        help=(
+            "Minimum success percentage (lower percentage"
+            " than this will result in a non-zero return code; values 0-100)"
+        ),
+    )
+    parser.add_argument(
+        "--config",
+        dest="config",
+        action="store",
+        type=str,
+        help=f"Path to a configuration file (default: {CONFIG_FILENAME})",
+    )
     args = parser.parse_args()
     gisdbase = args.gisdbase
     if gisdbase is None:
@@ -205,9 +230,9 @@ def main_function():
 
     if not gisdbase:
         return "GISDBASE (grassdata directory) cannot be empty string\n"
-    if not os.path.exists(gisdbase):
+    if not Path(gisdbase).exists():
         return f"GISDBASE (grassdata directory) <{gisdbase}> does not exist\n"
-    if not os.path.exists(os.path.join(gisdbase, location)):
+    if not Path(gisdbase, location).exists():
         return (
             f"GRASS Location <{location}>"
             f" does not exist in GRASS Database <{gisdbase}>\n"
@@ -246,83 +271,5 @@ def main_function():
     return 1
 
 
-def getGrassTestProgramParser(parent: argparse.ArgumentParser | None = None):
-    if parent is None:
-        parent = argparse.ArgumentParser()
-
-    parser = argparse.ArgumentParser(parents=[parent], add_help=False)
-    parser.description = (
-        "Run test files in all testsuite directories starting"
-        " from the current one"
-        " (runs on active GRASS session)"
-    )
-    group = parser.add_argument_group(
-        "grass.gunittest options", "Options related to GRASS gunittest module"
-    )
-    group.add_argument(
-        "--location",
-        dest="location",
-        action="store",
-        help="Name of location where to perform test",
-        # required=True,
-    )
-    group.add_argument(
-        "--location-type",
-        dest="location_type",
-        action="store",
-        default="nc",
-        help="Type of tests which should be run" " (tag corresponding to location)",
-    )
-    group.add_argument(
-        "--grassdata",
-        dest="gisdbase",
-        action="store",
-        default=None,
-        help="GRASS data(base) (GISDBASE) directory" " (current GISDBASE by default)",
-    )
-    group.add_argument(
-        "--output",
-        dest="results_dir",
-        action="store",
-        default="testreport",
-        help="Output directory",
-    )
-    group.add_argument(
-        "--min-success",
-        dest="min_success",
-        action="store",
-        default="100",
-        type=int,
-        help=(
-            "Minimum success percentage (lower percentage"
-            " than this will result in a non-zero return code; values 0-100)"
-        ),
-    )
-    group.add_argument(
-        "--config",
-        dest="config",
-        action="store",
-        type=str,
-        help=f"Path to a configuration file (default: {CONFIG_FILENAME})",
-    )
-
-    return parser
-
-
-main = GrassTestProgram
-
 if __name__ == "__main__":
-    # sys.exit(main_function())
-
-    # Taken from the __main__.py file, in order to override the usage suggestions
-    # at the top of the help description
-    import os.path
-
-    # We change sys.argv[0] to make help message more useful
-    # use executable without path, unquoted
-    # (it's just a hint anyway)
-    # (if you have spaces in your executable you get what you deserve!)
-    executable = os.path.basename(sys.executable)
-    sys.argv[0] = executable + " -m grass.gunittest"
-    del os
-    main(module=None)
+    sys.exit(main())

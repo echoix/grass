@@ -20,7 +20,6 @@ class TestRGrow(TestCase):
     mapsets_to_remove = []
     # mapset with a name is also a valid mathematical expression
     mapset_name = "1234-56-78"
-    old_mapset = None
 
     @classmethod
     def setUpClass(cls):
