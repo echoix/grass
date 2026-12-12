@@ -2,10 +2,8 @@
 Fast and exit-safe interface to GRASS C-library functions
 using ctypes and multiprocessing
 
-(C) 2013-2024 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2013-2024 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Soeren Gebbert
 """
@@ -13,10 +11,10 @@ for details.
 from __future__ import annotations
 
 import logging
+import math
 import sys
 from ctypes import CFUNCTYPE, POINTER, byref, c_int, c_void_p, cast
 from datetime import datetime
-from multiprocessing import Lock, Pipe, Process
 from typing import TYPE_CHECKING, Any, Literal
 
 import grass.lib.date as libdate
@@ -30,7 +28,7 @@ from grass.pygrass.raster import RasterRow
 from grass.pygrass.rpc.base import RPCServerBase
 from grass.pygrass.utils import decode
 from grass.pygrass.vector import VectorTopo
-from grass.script.utils import encode
+from grass.script.utils import _environ_process, _get_multiprocessing_context, encode
 import grass.script as gs
 
 if TYPE_CHECKING:
@@ -703,8 +701,8 @@ def _read_raster_info(name, mapset):
     kvp["west"] = region.west
     kvp["nsres"] = region.ns_res
     kvp["ewres"] = region.ew_res
-    kvp["rows"] = region.cols
-    kvp["cols"] = region.rows
+    kvp["rows"] = region.rows
+    kvp["cols"] = region.cols
 
     maptype = libraster.Rast_map_type(name, mapset)
 
@@ -788,8 +786,8 @@ def _read_raster3d_info(name, mapset):
     kvp["nsres"] = region.ns_res
     kvp["ewres"] = region.ew_res
     kvp["tbres"] = region.tb_res
-    kvp["rows"] = region.cols
-    kvp["cols"] = region.rows
+    kvp["rows"] = region.rows
+    kvp["cols"] = region.cols
     kvp["depths"] = region.depths
     kvp["top"] = region.top
     kvp["bottom"] = region.bottom
@@ -828,11 +826,11 @@ def _read_raster3d_info(name, mapset):
         return None
     libraster3d.Rast3d_range_min_max(g3map, byref(min), byref(max))
 
-    if min.value != min.value:
+    if math.isnan(min.value):
         kvp["min"] = None
     else:
         kvp["min"] = float(min.value)
-    if max.value != max.value:
+    if math.isnan(max.value):
         kvp["max"] = None
     else:
         kvp["max"] = float(max.value)
@@ -1098,8 +1096,8 @@ def _convert_timestamp_from_grass(ts):
     In case of relative time a tuple with start time, end time and the
     relative unit (start, end, unit) will be returned.
 
-    Note:
-    The end time will be set to None in case of a time instance.
+    .. note::
+        The end time will be set to None in case of a time instance.
 
     :param ts grass.lib.gis.TimeStamp object created by G_read_*_timestamp
     """
@@ -1179,7 +1177,6 @@ def _convert_timestamp_from_grass(ts):
 def _stop(lock: _LockLike, conn: Connection, data) -> None:
     libgis.G_debug(1, "Stop C-interface server")
     conn.close()
-    lock.release()
     sys.exit()
 
 
@@ -1199,11 +1196,9 @@ def c_library_server(lock: _LockLike, conn: Connection) -> None:
         """This function will be called in case of a fatal error in libgis"""
         # sys.stderr.write("Error handler was called\n")
         # We send an exception that will be handled in
-        # the parent process, then close the pipe
-        # and release any possible lock
+        # the parent process, then close the pipe.
         conn.send(FatalError())
         conn.close()
-        lock.release()
 
     CALLBACK = CFUNCTYPE(c_void_p, c_void_p)
     CALLBACK.restype = c_void_p
@@ -1264,7 +1259,7 @@ class CLibrariesInterface(RPCServerBase):
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> import grass.script as gscript
         >>> import grass.temporal as tgis
@@ -1331,7 +1326,7 @@ class CLibrariesInterface(RPCServerBase):
         >>> print(check)
         True
         >>> ciface.read_raster_info("test", tgis.get_current_mapset())
-        {'rows': 12, 'north': 80.0, 'min': 1, 'datatype': 'CELL', 'max': 1, 'ewres': 10.0, 'cols': 8, 'west': 0.0, 'east': 120.0, 'nsres': 10.0, 'south': 0.0}
+        {'rows': 8, 'north': 80.0, 'min': 1, 'datatype': 'CELL', 'max': 1, 'ewres': 10.0, 'cols': 12, 'west': 0.0, 'east': 120.0, 'nsres': 10.0, 'south': 0.0}
 
         >>> info = ciface.read_raster_full_info("test", tgis.get_current_mapset())
         >>> info  # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
@@ -1350,7 +1345,6 @@ class CLibrariesInterface(RPCServerBase):
         ...     if res[0]:
         ...         print(str(res[1][0]), str(res[1][0]))
         ...         ciface.remove_raster_timestamp("test", tgis.get_current_mapset())
-        ...
         1995-03-12 10:34:40 1995-03-12 10:34:40
         1
         >>> ciface.has_raster_timestamp("test", tgis.get_current_mapset())
@@ -1368,7 +1362,7 @@ class CLibrariesInterface(RPCServerBase):
         >>> print(check)
         True
         >>> ciface.read_raster3d_info("test", tgis.get_current_mapset())
-        {'tbres': 1.0, 'rows': 12, 'north': 80.0, 'bottom': 0.0, 'datatype': 'DCELL', 'max': 1.0, 'top': 1.0, 'min': 1.0, 'cols': 8, 'depths': 1, 'west': 0.0, 'ewres': 10.0, 'east': 120.0, 'nsres': 10.0, 'south': 0.0}
+        {'tbres': 1.0, 'rows': 8, 'north': 80.0, 'bottom': 0.0, 'datatype': 'DCELL', 'max': 1.0, 'top': 1.0, 'min': 1.0, 'cols': 12, 'depths': 1, 'west': 0.0, 'ewres': 10.0, 'east': 120.0, 'nsres': 10.0, 'south': 0.0}
         >>> check = ciface.has_raster3d_timestamp("test", tgis.get_current_mapset())
         >>> print(check)
         True
@@ -1377,7 +1371,6 @@ class CLibrariesInterface(RPCServerBase):
         ...     if res[0]:
         ...         print(str(res[1][0]), str(res[1][0]))
         ...         ciface.remove_raster3d_timestamp("test", tgis.get_current_mapset())
-        ...
         1995-03-12 10:34:40 1995-03-12 10:34:40
         1
         >>> ciface.has_raster3d_timestamp("test", tgis.get_current_mapset())
@@ -1423,7 +1416,6 @@ class CLibrariesInterface(RPCServerBase):
         ...     if res[0]:
         ...         print(str(res[1][0]), str(res[1][0]))
         ...         ciface.remove_vector_timestamp("test", tgis.get_current_mapset())
-        ...
         1995-03-12 10:34:40 1995-03-12 10:34:40
         1
         >>> ciface.has_vector_timestamp("test", tgis.get_current_mapset())
@@ -1474,10 +1466,11 @@ class CLibrariesInterface(RPCServerBase):
         RPCServerBase.__init__(self)
 
     def start_server(self) -> None:
-        self.client_conn, self.server_conn = Pipe(True)
-        self.lock = Lock()
-        self.server = Process(
-            target=c_library_server, args=(self.lock, self.server_conn)
+        ctx = _get_multiprocessing_context()
+        self.client_conn, self.server_conn = ctx.Pipe(True)
+        self.lock = ctx.Lock()
+        self.server = _environ_process(
+            target=c_library_server, args=(self.lock, self.server_conn), ctx=ctx
         )
         self.server.daemon = True
         self.server.start()
@@ -1599,7 +1592,7 @@ class CLibrariesInterface(RPCServerBase):
         Please have a look at the documentation G_write_raster_timestamp
         for the return values description.
 
-        Note:
+        .. note::
             Only timestamps of maps from the current mapset can written.
 
         :param name: The name of the map
@@ -1651,7 +1644,7 @@ class CLibrariesInterface(RPCServerBase):
     def write_raster_semantic_label(self, name, mapset, semantic_label):
         """Write a file based raster semantic label
 
-        Note:
+        .. note::
             Only semantic labels of maps from the current mapset can be written.
 
         :param name: The name of the map
@@ -1773,7 +1766,7 @@ class CLibrariesInterface(RPCServerBase):
         Please have a look at the documentation G_write_raster3d_timestamp
         for the return values description.
 
-        Note:
+        .. note::
             Only timestamps of maps from the current mapset can written.
 
         :param name: The name of the map
@@ -1913,7 +1906,7 @@ class CLibrariesInterface(RPCServerBase):
         Please have a look at the documentation G_write_vector_timestamp
         for the return values description.
 
-        Note:
+        .. note::
             Only timestamps pf maps from the current mapset can written.
 
         :param name: The name of the map
