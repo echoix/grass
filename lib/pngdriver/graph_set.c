@@ -3,10 +3,9 @@
 
    \brief GRASS png display driver - set graphics processing
 
-   (C) 2003-2014 by Glynn Clements and the GRASS Development Team
-
-   This program is free software under the GNU General Public License
-   (>=v2). Read the file COPYING that comes with GRASS for details.
+   SPDX-FileCopyrightText: 2003-2014 Glynn Clements
+   SPDX-FileCopyrightText: GRASS Development Team
+   SPDX-License-Identifier: GPL-2.0-or-later
 
    \author Per Henrik Johansen (original contributor)
    \author Glynn Clements
@@ -41,7 +40,8 @@ struct png_state png;
 
 static void map_file(void)
 {
-    size_t size = HEADER_SIZE + png.width * png.height * sizeof(unsigned int);
+    size_t size =
+        HEADER_SIZE + (size_t)png.width * png.height * sizeof(unsigned int);
     void *ptr;
     int fd;
 
@@ -52,15 +52,21 @@ static void map_file(void)
 #ifdef _WIN32
     png.handle = CreateFileMapping((HANDLE)_get_osfhandle(fd), NULL,
                                    PAGE_READWRITE, 0, size, NULL);
-    if (!png.handle)
+    if (!png.handle) {
+        close(fd);
         return;
+    }
     ptr = MapViewOfFile(png.handle, FILE_MAP_WRITE, 0, 0, size);
-    if (!ptr)
+    if (!ptr) {
+        close(fd);
         return;
+    }
 #else
     ptr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, (off_t)0);
-    if (ptr == MAP_FAILED)
+    if (ptr == MAP_FAILED) {
+        close(fd);
         return;
+    }
 #endif
 
     if (png.grid)
@@ -85,7 +91,6 @@ static void map_file(void)
    screen_left < screen_right
    screen_top  < screen_bottom
  */
-
 int PNG_Graph_set(void)
 {
     unsigned int red, grn, blu;
@@ -161,7 +166,8 @@ int PNG_Graph_set(void)
         map_file();
 
     if (!png.mapped)
-        png.grid = G_malloc(png.width * png.height * sizeof(unsigned int));
+        png.grid =
+            G_malloc((size_t)png.width * png.height * sizeof(unsigned int));
 
     if (!do_read) {
         PNG_Erase();
