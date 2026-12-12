@@ -1,31 +1,70 @@
-#TODO: docs vectorascii
-# PGM = vectorascii
-
 build_library_in_subdir(rtree HEADERS "rtree.h" DEPENDS grass_gis)
 
 add_subdirectory(dglib)
 add_subdirectory(diglib)
 
 build_library_in_subdir(
-  Vlib
-  NAME
-  grass_vector
-  DEPENDS
-  grass_gis
-  grass_raster
-  grass_rtree
-  grass_graph
-  grass_dig2
-  grass_dbmibase
-  grass_btree2
-  grass_dbmiclient
-  grass_linkm
-  grass_gproj)
+    Vlib
+    NAME grass_vector
+    DEPENDS
+        GDAL::GDAL
+        grass_btree2
+        grass_dbmibase
+        grass_dbmiclient
+        grass_dbmidriver
+        grass_dgl
+        grass_dig2
+        grass_gis
+        grass_gproj
+        grass_linkm
+        grass_raster
+        grass_rtree
+    OPTIONAL_DEPENDS GEOS::geos_c
+)
 
-if(TARGET POSTGRES)
-  target_link_libraries(grass_vector POSTGRES)
+target_include_directories(
+    grass_vector
+    INTERFACE $<TARGET_PROPERTY:GDAL::GDAL,INTERFACE_INCLUDE_DIRECTORIES>
+)
+if(TARGET PostgreSQL::PostgreSQL)
+    target_link_libraries(grass_vector PRIVATE PostgreSQL::PostgreSQL)
+    target_include_directories(
+        grass_vector
+        INTERFACE
+            $<TARGET_PROPERTY:PostgreSQL::PostgreSQL,INTERFACE_INCLUDE_DIRECTORIES>
+    )
 endif()
 
-add_subdirectory(vedit)
+if(TARGET LAPACKE)
+    target_link_libraries(grass_vector PRIVATE LAPACKE)
+endif()
 
-add_subdirectory(neta)
+build_library_in_subdir(
+    vedit
+    NAME grass_vedit
+    DEPENDS
+        ${LIBM}
+        GDAL::GDAL
+        grass_dbmibase
+        grass_dbmiclient
+        grass_dbmidriver
+        grass_gis
+        grass_vector
+)
+
+build_library_in_subdir(
+    neta
+    NAME grass_neta
+    DEPENDS
+        GDAL::GDAL
+        grass_dbmibase
+        grass_dbmiclient
+        grass_dbmidriver
+        grass_dgl
+        grass_gis
+        grass_vector
+)
+
+if(WITH_DOCS)
+    generate_docs(vectorascii TARGET grass_vector)
+endif()

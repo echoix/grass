@@ -1,196 +1,161 @@
 # #for i18N support
 
-file(GLOB init_HTMLFILES "*.html")
+add_custom_target(ADD_INIT_DOCS ALL COMMENT "Generate init docs.")
+set_target_properties(ADD_INIT_DOCS PROPERTIES FOLDER Docs)
+
+if(WITH_DOCS)
+    generate_docs_list(
+        TARGET ADD_INIT_DOCS
+        DOC_FILES grass helptext variables
+        IMG_FILES
+            grass_start.png
+            grassdb.png
+            help_project_structure.png
+            location-add.png
+            location-download.png
+            location.png
+            mapset.png
+            raster-import.png
+            vector-import.png
+    )
+endif()
 
 # START_UP is the variable used in grass.py, grass.sh.in and grass.bat.in
-set(START_UP "grass${GRASS_VERSION_MAJOR}${GRASS_VERSION_MINOR}.py")
+set(START_UP ${PROJECT_NAME_LOWER})
 if(WIN32)
-  set(script_file_name "grass.bat")
+    set(START_UP "${START_UP}_main.py")
+    set(script_file_name "grass.bat")
+    set(script_input_file_name ${script_file_name}.in)
 else()
-  set(script_file_name "grass.sh")
+    set(script_file_name "grass")
+    set(script_input_file_name ${script_file_name}.sh.in)
 endif()
-
-file(TO_NATIVE_PATH ${CMAKE_BINARY_DIR}/bin BINARY_DIR)
-set(CONFIG_PROJSHARE)
-get_filename_component(PROJ_INSTALL_PREFIX ${PROJ_INCLUDE_DIR} PATH)
-if(DEFINED ENV{PROJSHARE})
-  message(
-    WARNING "External PROJ.4 directory not specified; default will be used")
-  set(CONFIG_PROJSHARE "$ENV{PROJSHARE}")
-else()
-  set(CONFIG_PROJSHARE "${PROJ_INSTALL_PREFIX}/share/proj")
-  if(EXISTS ${CONFIG_PROJSHARE}/epsg)
-    message(STATUS "PROJ.4 directory ${CONFIG_PROJSHARE}")
-  endif()
-endif()
-file(TO_NATIVE_PATH "${PROJ_INSTALL_PREFIX}/share/proj" PROJ_LIB)
-file(TO_NATIVE_PATH ${CONFIG_PROJSHARE} GRASS_PROJSHARE)
 
 find_path(gdal_share_dir "gdal" PATH_SUFFIXES share)
 if(NOT gdal_share_dir)
-  message(FATAL_ERROR "Cannot find share/gdal")
+    message(FATAL_ERROR "Cannot find share/gdal")
 endif()
 mark_as_advanced(gdal_share_dir)
 
 file(TO_NATIVE_PATH "${gdal_share_dir}/gdal" GDAL_DATA)
-
-if(MSVC)
-  find_path(geotiff_share_dir "epsg_csv" PATH_SUFFIXES share)
-  mark_as_advanced(geotiff_share_dir)
-  if(geotiff_share_dir)
-    file(TO_NATIVE_PATH "${geotiff_share_dir}/epsg_csv" GEOTIFF_CSV)
-  else()
-    message(FATAL_ERROR "Cannot find share/epsg_csv.")
-  endif()
-endif() #MSVC
-
-get_filename_component(GDAL_DIR ${GDAL_LIBRARY} PATH)
-get_filename_component(GDAL_DIR ${GDAL_DIR} PATH)
+get_filename_component(GDAL_DIR "${GDAL_LIBRARY}" PATH)
+get_filename_component(GDAL_DIR "${GDAL_DIR}" PATH)
 
 file(TO_NATIVE_PATH ${GDAL_DIR}/bin DEPS_DLL_PATH)
 list(APPEND DLL_PATH_LIST ${DEPS_DLL_PATH})
 
-file(TO_NATIVE_PATH ${PYTHON_EXECUTABLE} GRASS_PYTHON)
-
-# For install tree (first do install tree)
-if(UNIX OR MINGW)
-  if(DEFINED ENV{LD_LIBRARY_PATH})
-    set(LD_LIBRARY_PATH_VAR "${CMAKE_INSTALL_PREFIX}/lib:$ENV{LD_LIBRARY_PATH}")
-  else()
-    set(LD_LIBRARY_PATH_VAR "${CMAKE_INSTALL_PREFIX}/lib")
-  endif()
-endif()
-
-if(WIN32)
-  set(app_data_dir $ENV{APPDATA})
-  if(NOT EXISTS ${app_data_dir})
-    # this can happen with some strange settings
-    message(
-      FATAL_ERROR
-        "The APPDATA variable is not set, ask your operating system support")
-  endif()
-  file(TO_NATIVE_PATH "${app_data_dir}/GRASS7" grass_config_dir)
-else()
-  set(grass_config_dir "$ENV{HOME}/.grass7")
-endif()
-
-file(TO_NATIVE_PATH "${CMAKE_INSTALL_PREFIX}" gisbase_init_dir)
-message(STATUS "GISBASE (install) : ${gisbase_init_dir}")
-message(STATUS "grass config directory (install): ${grass_config_dir}")
-
-#configure and install env.sh
-if(NOT MSVC)
-  configure_file(env.sh ${CMAKE_CURRENT_BINARY_DIR}/bashrc @ONLY)
-  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/bashrc
-          DESTINATION ${grass_config_dir})
-endif()
-
 # configure and install grass.py
-configure_file(grass.py ${CMAKE_CURRENT_BINARY_DIR}/etc/${START_UP} @ONLY)
-install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/etc/${START_UP} DESTINATION etc)
+set(GRASS_PYDIR ${GRASS_INSTALL_PYDIR_RUNTIME_PATH})
+if(WIN32)
+    configure_file(grass.py ${OUTDIR}/${GRASS_INSTALL_ETCDIR}/${START_UP} @ONLY)
 
-#configure and install grass wrapper script (grass.bat or grass.sh
-configure_file(${script_file_name}.in
-               ${CMAKE_CURRENT_BINARY_DIR}/${script_file_name} @ONLY)
-install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/${script_file_name}
-        DESTINATION bin)
+    set(GRASS_PYDIR ${GRASS_INSTALL_PYDIR_PATH})
+    configure_file(grass.py ${CMAKE_CURRENT_BINARY_DIR}/${START_UP} @ONLY)
+    unset(GRASS_PYDIR)
 
-# For build tree
-file(TO_NATIVE_PATH ${GISBASE} gisbase_init_dir)
-file(TO_NATIVE_PATH "${GISBASE}/etc/config" grass_config_dir)
-configure_file(${script_file_name}.in ${GISBASE}/${script_file_name} @ONLY)
-file(COPY ${CMAKE_SOURCE_DIR}/demolocation/PERMANENT
-     DESTINATION ${GISBASE}/demolocation/)
+    install(
+        PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/${START_UP}
+        DESTINATION ${GRASS_INSTALL_ETCDIR}
+    )
 
-configure_file(${CMAKE_SOURCE_DIR}/demolocation/grassrc.cmake.in
-               "${grass_config_dir}/rc" @ONLY)
+    file(TO_NATIVE_PATH ${GISBASE_DIR} gisbase_init_dir)
 
-file(TO_NATIVE_PATH ${GISBASE}/bin grass_dll_dir)
+    set(GRASS_PYTHON ${Python3_EXECUTABLE})
+    configure_file(
+        ${script_input_file_name}
+        ${OUTDIR}/${CMAKE_INSTALL_BINDIR}/${script_file_name}
+        @ONLY
+    )
+    install(
+        PROGRAMS ${OUTDIR}/${CMAKE_INSTALL_BINDIR}/${script_file_name}
+        DESTINATION ${CMAKE_INSTALL_BINDIR}
+    )
+else()
+    configure_file(grass.py ${OUTDIR}/${CMAKE_INSTALL_BINDIR}/${START_UP} @ONLY)
+
+    set(GRASS_PYDIR ${GRASS_INSTALL_PYDIR_PATH})
+    configure_file(grass.py ${CMAKE_CURRENT_BINARY_DIR}/${START_UP} @ONLY)
+    unset(GRASS_PYDIR)
+
+    install(
+        PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/${START_UP}
+        DESTINATION ${CMAKE_INSTALL_BINDIR}
+    )
+endif()
+
+file(TO_NATIVE_PATH ${OUTDIR}/${GRASS_INSTALL_BINDIR} grass_dll_dir)
 set(DLL_PATH_LIST)
 list(APPEND DLL_PATH_LIST ${grass_dll_dir})
 separate_arguments(DLL_PATH_LIST)
 
-set(LD_LIBRARY_PATH_VAR)
-if(UNIX OR MINGW)
-  if(DEFINED ENV{LD_LIBRARY_PATH})
-    set(LD_LIBRARY_PATH_VAR "${GISBASE}/lib:$ENV{LD_LIBRARY_PATH}")
-  else()
-    set(LD_LIBRARY_PATH_VAR "${GISBASE}/lib")
-  endif()
-endif()
-message(STATUS "GISBASE (build) : ${gisbase_init_dir}")
+message(STATUS "GISBASE (build) : ${GISBASE_DIR}")
 message(STATUS "grass config directory (build): ${grass_config_dir}")
-if(NOT MSVC)
-  configure_file(env.sh ${grass_config_dir}/bashrc @ONLY)
-  message(STATUS "env variables: ${GISBASE}/etc/config/bashrc")
-endif()
 
-configure_file(grass.py ${GISBASE}/etc/${START_UP} @ONLY)
-message(STATUS "Startup (build): ${GISBASE}/${script_file_name}")
-message(STATUS "gisrc (build): ${GISBASE}/etc/config/rc")
+message(STATUS "gisrc (build): ${GISRC}")
 
-#finish installtree and buildtree configurations
+# finish installtree and buildtree configurations
 
 build_program(
-  NAME
-  echo
-  SOURCES
-  echo.c
-  PACKAGE
-  "grasslibs"
-  RUNTIME_OUTPUT_DIR
-  etc)
+    NAME echo
+    SOURCES echo.c
+    PACKAGE "grasslibs"
+    RUNTIME_OUTPUT_DIR ${GRASS_INSTALL_ETCBINDIR}
+    NO_DOCS
+)
 
 build_program(
-  NAME
-  run
-  SOURCES
-  run.c
-  PACKAGE
-  "grasslibs"
-  RUNTIME_OUTPUT_DIR
-  etc)
+    NAME run
+    SOURCES run.c
+    PACKAGE "grasslibs"
+    RUNTIME_OUTPUT_DIR ${GRASS_INSTALL_ETCBINDIR}
+    NO_DOCS
+)
 
 build_program(
-  NAME
-  clean_temp
-  SOURCES
-  clean_temp.c
-  DEPENDS
-  grass_gis
-  PACKAGE
-  "grasslibs"
-  RUNTIME_OUTPUT_DIR
-  etc)
+    NAME clean_temp
+    SOURCES clean_temp.c
+    DEPENDS grass_gis
+    PACKAGE "grasslibs"
+    RUNTIME_OUTPUT_DIR ${GRASS_INSTALL_ETCBINDIR}
+    NO_DOCS
+)
 
 build_program(
-  NAME
-  lock
-  SOURCES
-  lock.c
-  DEPENDS
-  grass_gis
-  grass_datetime
-  PACKAGE
-  "grasslibs"
-  RUNTIME_OUTPUT_DIR
-  etc)
+    NAME lock
+    SOURCES lock.c
+    DEPENDS grass_datetime grass_gis
+    PACKAGE "grasslibs"
+    RUNTIME_OUTPUT_DIR ${GRASS_INSTALL_ETCBINDIR}
+    NO_DOCS
+)
 
 if(MINGW)
-  build_program(NAME winlocale SOURCES winlocale.c RUNTIME_OUTPUT_DIR etc)
+    build_program(
+        NAME winlocale
+        SOURCES winlocale.c
+        RUNTIME_OUTPUT_DIR ${GRASS_INSTALL_ETCBINDIR}
+        NO_DOCS
+    )
 endif()
 
 set(VERSIONNUMBER_CONTENTS "${GRASS_VERSION_NUMBER}")
 if(GRASS_VERSION_GIT)
-  list(APPEND VERSIONNUMBER_CONTENTS
-       "${VERSIONNUMBER_CONTENTS} ${GRASS_VERSION_GIT}")
+    string(APPEND VERSIONNUMBER_CONTENTS " ${GRASS_VERSION_GIT}")
 endif()
 
-file(WRITE ${CMAKE_BINARY_DIR}/gisbase/etc/VERSIONNUMBER
-     "${VERSIONNUMBER_CONTENTS}")
-install(FILES ${CMAKE_BINARY_DIR}/gisbase/etc/VERSIONNUMBER DESTINATION etc)
+file(
+    WRITE ${OUTDIR}/${GRASS_INSTALL_ETCDIR}/VERSIONNUMBER
+    "${VERSIONNUMBER_CONTENTS}\n"
+)
 
-configure_file(license.txt.in ${CMAKE_BINARY_DIR}/gisbase/etc/license)
+install(
+    FILES ${OUTDIR}/${GRASS_INSTALL_ETCDIR}/VERSIONNUMBER
+    DESTINATION ${GRASS_INSTALL_ETCDIR}
+)
 
-install(FILES ${CMAKE_BINARY_DIR}/gisbase/etc/VERSIONNUMBER DESTINATION etc)
-install(FILES ${CMAKE_BINARY_DIR}/gisbase/etc/license DESTINATION etc)
+configure_file(license.txt "${OUTDIR}/${GRASS_INSTALL_ETCDIR}/license" @ONLY)
+
+install(
+    FILES ${OUTDIR}/${GRASS_INSTALL_ETCDIR}/license
+    DESTINATION ${GRASS_INSTALL_ETCDIR}
+)

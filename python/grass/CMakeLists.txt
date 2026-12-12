@@ -1,56 +1,92 @@
-copy_python_files_in_subdir(bandref etc/python/grass)
-copy_python_files_in_subdir(exceptions etc/python/grass)
-copy_python_files_in_subdir(gunittest etc/python/grass)
-copy_python_files_in_subdir(imaging etc/python/grass)
-copy_python_files_in_subdir(pydispatch etc/python/grass)
-copy_python_files_in_subdir(script etc/python/grass)
-copy_python_files_in_subdir(temporal etc/python/grass)
-copy_python_files_in_subdir(pygrass etc/python/grass)
-copy_python_files_in_subdir(pygrass/messages etc/python/grass)
-copy_python_files_in_subdir(pygrass/modules etc/python/grass)
-copy_python_files_in_subdir(pygrass/raster etc/python/grass)
-copy_python_files_in_subdir(pygrass/vector etc/python/grass)
-copy_python_files_in_subdir(pygrass/gis etc/python/grass)
-copy_python_files_in_subdir(pygrass/shell etc/python/grass)
-copy_python_files_in_subdir(pygrass/tests etc/python/grass)
-copy_python_files_in_subdir(pygrass/rpc etc/python/grass)
-copy_python_files_in_subdir(pygrass/modules/interface etc/python/grass)
-copy_python_files_in_subdir(pygrass/modules/grid etc/python/grass)
+set(PYDIRS
+    benchmark
+    exceptions
+    experimental
+    grassdb
+    gunittest
+    imaging
+    jupyter
+    pydispatch
+    pygrass
+    pygrass/gis
+    pygrass/messages
+    pygrass/modules
+    pygrass/modules/grid
+    pygrass/modules/interface
+    pygrass/raster
+    pygrass/rpc
+    pygrass/shell
+    pygrass/tests
+    pygrass/vector
+    script
+    semantic_label
+    temporal
+    temporal/ply
+    tools
+    utils
+)
 
-configure_file(script/setup.py
-               ${CMAKE_BINARY_DIR}/etc/python/grass/script/setup.py COPYONLY)
+set(PYDIR_GRASS ${GRASS_INSTALL_PYDIR}/grass)
 
-add_custom_target(
-  LIB_PYTHON
-  COMMAND ${CMAKE_COMMAND} -E echo "#coding=utf-8" >
-          ${GISBASE}/etc/python/__init__.py
-  COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/__init__.py
-          ${GISBASE}/etc/python/grass/
-  COMMAND
-    ${CMAKE_COMMAND} -E copy
-    ${CMAKE_BINARY_DIR}/etc/python/grass/script/setup.py
-    ${GISBASE}/etc/python/grass/script/
-  DEPENDS python_bandref
-          python_exceptions
-          python_imaging
-          python_pydispatch
-          python_script
-          python_temporal
-          python_pygrass
-          python_pygrass_messages
-          python_pygrass_modules
-          python_pygrass_modules
-          python_pygrass_raster
-          python_pygrass_vector
-          python_pygrass_gis
-          python_pygrass_shell
-          python_pygrass_tests
-          python_pygrass_rpc
-          python_pygrass_modules_interface
-          python_pygrass_modules_grid)
+foreach(pydir ${PYDIRS})
+    copy_python_files_in_subdir(${pydir} ${PYDIR_GRASS})
+endforeach()
+copy_python_files_in_subdir(app ${PYDIR_GRASS} EXCLUDE resource_paths.py)
 
-add_subdirectory(ctypes)
+configure_file(__init__.py ${OUTDIR}/${PYDIR_GRASS}/ COPYONLY)
 
-set_target_properties(LIB_PYTHON PROPERTIES FOLDER lib)
+file(TO_NATIVE_PATH ${CMAKE_BINARY_DIR}/bin BINARY_DIR)
+set(CONFIG_PROJSHARE)
+get_filename_component(PROJ_INSTALL_PREFIX ${PROJ_INCLUDE_DIRS} PATH)
+if(DEFINED ENV{PROJSHARE})
+    message(
+        WARNING
+        "External PROJ directory not specified; default will be used"
+    )
+    set(CONFIG_PROJSHARE "$ENV{PROJSHARE}")
+else()
+    set(CONFIG_PROJSHARE "${PROJ_INSTALL_PREFIX}/share/proj")
+    if(EXISTS ${CONFIG_PROJSHARE}/epsg)
+        message(STATUS "PROJ directory ${CONFIG_PROJSHARE}")
+    endif()
+endif()
+file(TO_NATIVE_PATH "${PROJ_INSTALL_PREFIX}/share/proj" PROJ_LIB)
+file(TO_NATIVE_PATH ${CONFIG_PROJSHARE} GRASS_PROJSHARE)
 
-install(DIRECTORY ${GISBASE}/etc/python/grass DESTINATION etc/python/grass/)
+# configure and install resource_paths.py
+set(GRASS_PREFIX ${OUTDIR})
+set(GISBASE_INSTALL_PATH ${GISBASE_DIR})
+set(START_UP ${PROJECT_NAME_LOWER})
+configure_file(
+    app/resource_paths.py
+    ${OUTDIR}/${PYDIR_GRASS}/app/resource_paths.py
+    @ONLY
+)
+
+set(GRASS_PREFIX ${CMAKE_INSTALL_PREFIX})
+configure_file(
+    app/resource_paths.py
+    ${CMAKE_CURRENT_BINARY_DIR}/resource_paths.py
+    @ONLY
+)
+unset(GISBASE_INSTALL_PATH)
+unset(GRASS_PREFIX)
+unset(START_UP)
+
+set(pydir_targets ${PYDIRS} app)
+list(TRANSFORM pydir_targets REPLACE "/" "_")
+list(TRANSFORM pydir_targets PREPEND "python_")
+
+add_custom_target(LIB_PYTHON VERBATIM DEPENDS ${pydir_targets})
+
+set_target_properties(LIB_PYTHON PROPERTIES FOLDER Misc)
+
+install(
+    DIRECTORY ${OUTDIR}/${PYDIR_GRASS}
+    DESTINATION ${GRASS_INSTALL_PYDIR}
+    PATTERN "*/resource_paths.py" EXCLUDE
+)
+install(
+    FILES ${CMAKE_CURRENT_BINARY_DIR}/resource_paths.py
+    DESTINATION ${GRASS_INSTALL_PYDIR}/grass/app
+)
