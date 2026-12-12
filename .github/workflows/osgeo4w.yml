@@ -7,269 +7,207 @@ on:
       - main
       - releasebranch_*
   pull_request:
-    branches:
-      - main
-      - releasebranch_*
+
+permissions: {}
 
 jobs:
   build:
     name: ${{ matrix.os }} build and tests
 
     concurrency:
-      group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}-${{
+      group: >-
+        ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}-${{
         matrix.os }}
       cancel-in-progress: true
 
     runs-on: ${{ matrix.os }}
+    env:
+      PYTHONWARNINGS: always
     strategy:
       matrix:
         os:
-          - windows-2019
+          - windows-2022
       fail-fast: false
+
     steps:
-      - name: Collect Workflow Telemetry
-        uses: catchpoint/workflow-telemetry-action@v1
-        with:
-          comment_on_pr: false
+      # Must be done before the checkout, so it cannot be part of the parallel group.
       - name: Set git to use LF
         run: |
           git config --global core.autocrlf false
           git config --global core.eol lf
-      - run: |
-          echo "PackageDir=OSGeo4W_v2-Packages" >> $env:GITHUB_ENV
-      - uses: actions/github-script@v7
-        id: osgeo4w-pkgs
-        with:
-          result-encoding: string
-          script: >-
-            return process.env.Deps
-                    .split(",").join(" ").split(" ")
-                    .filter((x) => x != "")
-                    // .join(",");
-                    .join(" -P ");
-        env:
-          Deps: >-
-            proj-devel,gdal-devel,geos-devel,libtiff-devel,libpng-devel,
-            netcdf-devel,cairo-devel,fftw,freetype-devel,gdal-ecw,
-            gdal-mrsid,liblas-devel,libxdr,libpq-devel,pdcurses,
-            python3-matplotlib,python3-numpy,python3-ply,python3-pywin32,
-            python3-wxpython,zstd-devel
+      - parallel:
+          - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            with:
+              persist-credentials: false
+          - uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
+            timeout-minutes: 30
+            id: msys2
+            with:
+              path-type: inherit
+              location: D:\
+              update: true
+              msystem: MINGW64
+              install: >-
+                bison
+                diffutils
+                dos2unix
+                flex
+                git
+                libintl
+                make
+                tar
+                zip
+              pacboy: >-
+                bzip2
+                ccache
+                fftw
+                gcc
+                gettext
+                libiconv
+                libsystre
+                libtre
+                libwinpthread-git
+                openblas
+                pcre
+                pkgconf
+                toolchain
+                zlib
 
-      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4
-      - uses: msys2/setup-msys2@v2
-        with:
-          path-type: inherit
-          # location: D:\
-          msystem: mingw64
-          update: true
-          # install: tar libintl bison flex git dos2unix zip 
-          pacboy: >-
-            tar: libintl: bison: flex: git: dos2unix: zip:
-            make: diffutils:p toolchain:p
-            fftw:p lapack:p pkgconf:p gcc:p ccache:p zlib:p libiconv:p bzip2:p gettext:p 
-            libsystre:p libtre-git:p libwinpthread-git:p libpng:p pcre:p
-      # not removed: mingw-w64-x86_64-libpng
+          - name: Setup OSGeo4W environment
+            timeout-minutes: 30
+            uses: echoix/setup-OSGeo4W@1e711832882e03603e9013181a87885b10af8a98 # v0.3.0
+            id: osgeo4w
+            with:
+              package-dir: "D:/OSGeo4W_pkg"
+              packages: |
+                cairo-devel
+                freetype-devel
+                gdal-devel
+                geos-devel
+                libjpeg-turbo-devel
+                liblas-devel
+                libpng-devel
+                libpq-devel
+                libtiff-devel
+                netcdf-devel
+                proj-devel
+                python3-core
+                python3-gdal
+                python3-jupyter
+                python3-matplotlib
+                python3-numpy
+                python3-pip
+                python3-pywin32
+                python3-wxpython
+                sqlite3-devel
+                zstd-devel
 
-
-      # - name: Restore PROJ data cache
-      #   id: restore-proj-data
-      #   uses: actions/cache/restore@v3
-      #   with:
-      #     # The key here will never match, it will always use the restore-keys.
-      #     # Since we don't have a lockfile or a way of knowing which
-      #     # version of proj-data is needed used, we cannot have a better key.
-      #     key: OSGeo4W-proj-data-${{ env.PackageDir }}-
-      #     restore-keys: |
-      #       OSGeo4W-proj-data-${{ env.PackageDir }}-
-      #     path: ${{ env.PackageDir }}/**/proj-data**
-      # - name: Restore OSGeo4W package cache
-      #   id: restore-pkgs
-      #   uses: actions/cache/restore@v3
-      #   with:
-      #     # The key here will never match, it will always use the restore-keys.
-      #     # Since we don't have a lockfile or a way of knowing which
-      #     # dependencies were used, we cannot use hashfiles() on files that 
-      #     # don't exist yet.
-      #     key: OSGeo4W-packages-cache-${{ env.PackageDir }}-
-      #     restore-keys: |
-      #       OSGeo4W-packages-cache-${{ env.PackageDir }}-
-      #     path: |
-      #       ${{ env.PackageDir }}/*/*/*/*
-      #       !${{ env.PackageDir }}/*/*/*/proj/proj-data
-      #       !${{ env.PackageDir }}/*/*/*/gdal/gdal-dev
-      #       !${{ env.PackageDir }}/*/*/setup.ini
-      # - name: Save hashes of restored cache before update
-      #   id: restored-cache-hash
-      #   run: |
-      #     echo "proj-data=${{ hashfiles(
-      #       format('{0}/**/proj-data**', env.PackageDir) )
-      #     }}" >> "$env:GITHUB_OUTPUT"
-      #     echo "packages=${{ hashfiles(
-      #       format('{0}/**', env.PackageDir),
-      #       format('!{0}/**/proj-data**', env.PackageDir),
-      #       format('!{0}/**/gdal-dev/**', env.PackageDir),
-      #       format('!{0}/**/setup.ini', env.PackageDir) )
-      #     }}" >> "$env:GITHUB_OUTPUT"
-      # - run: echo "${{ hashFiles( format('{0}{1}', env.PackageDir,'/**/proj-data**')) }}"
-
-      - name: Download OSGeo4W
-        run: Invoke-WebRequest -Uri "${{ env.BASE_URL }}/${{ env.FILE_NAME }}"  -OutFile "${{ env.FILE_NAME }}"
-        env:
-          BASE_URL: https://download.osgeo.org/osgeo4w/v2
-          FILE_NAME: osgeo4w-setup.exe
-      - name: Install OSGeo4W
+      - name: Set number of cores for compilation
         run: |
-          .\"${{ env.FILE_NAME }}"  -A -g -k -q --no-desktop --no-shortcuts --no-startmenu -s ${{ env.BASE_URL }} -P ${{ env.Deps }} -l "${{ env.PackageDir }}" | Out-Default
+          echo "MAKEFLAGS=-j$(nproc)" >> "${GITHUB_ENV}"
+        shell: msys2 {0}
+
+      - name: Compile GRASS
+        shell: msys2 {0}
+        run: |
+          .github/workflows/build_osgeo4w.sh
         env:
-          BASE_URL: https://download.osgeo.org/osgeo4w/v2
-          FILE_NAME: osgeo4w-setup.exe
-          Deps: ${{ steps.osgeo4w-pkgs.outputs.result}}
-          # Deps: >-
-          #   proj-devel,gdal-devel,geos-devel,libtiff-devel,libpng-devel,netcdf-devel,cairo-devel,fftw,freetype-devel,gdal-ecw,gdal-mrsid,liblas-devel,libxdr,libpq-devel,pdcurses,python3-matplotlib,python3-numpy,python3-ply,python3-pywin32,python3-wxpython,zstd-devel
-            
-      # removed: regex-devel,pdal-devel,
-    
-      # - name: Remove outdated OSGeo4W cached packages
-      #   shell: msys2 {0}
-      #   # First sed pattern: 
-      #   #   Filters out the lines after the [prev] section until next blank line by
-      #   #   keeping lines between "@ osgeo4w-package-name" and "[prev]" or a blank line.
-      #   #   Adapted from: https://github.com/jef-n/OSGeo4W/blob/9b26e568b5660b9e18839076327cfdade769fcd9/scripts/build-helpers#L376
-      #   # Second sed pattern:
-      #   #   Keeps only the path subgroup of lines starting with `install:` or `license:`
-      #   #   Adapted from https://github.com/jef-n/OSGeo4W/blob/9b26e568b5660b9e18839076327cfdade769fcd9/scripts/build-inorder.pl#L22-L23
-      #   run: >-
-      #     pwd \n
-      #     find ${{ env.PackageDir }} -type f \(  ! -name "setup.ini"  $(
-      #       sed -rne '/^@ .*$/,/^(\[prev\])?$/p' setup.ini |
-      #       sed -nr 's/^(install|source|license):\s+(\S+)\s+[0-9]+\s+\S+/\2/p' |
-      #       xargs printf ' -a ! -path ${{ env.PackageDir }}/http*/%s\n'
-      #     ) \)
-      #   continue-on-error: true
-      #   env:
-      #     PackageDir: ${{ env.PackageDir }}
-   
-  
-     # - name: Install OSGeo4W
-     #   run: |
-     #     $exe = 'osgeo4w-setup.exe'
-     #     $url = 'http://download.osgeo.org/osgeo4w/v2/' + $exe
-     #     (New-Object System.Net.WebClient).DownloadFile($url, $exe)
-     #     Start-Process ('.\'+$exe) -ArgumentList '-A -g -k -q \
-     #       -s http://download.osgeo.org/osgeo4w/v2/ -P ${{ env.Deps }}' -Wait
-     #   env:
-     #     Deps: "proj-devel,gdal-devel,geos-devel,libtiff-devel,libpng-devel,\
-     #       pdal-devel,netcdf-devel,cairo-devel,fftw,freetype-devel,gdal-ecw,\
-     #       gdal-mrsid,liblas-devel,libxdr,libpq-devel,pdcurses,\
-     #       python3-matplotlib,python3-numpy,python3-ply,python3-pywin32,\
-     #       python3-wxpython,regex-devel,zstd-devel"
-     #   shell: pwsh
-      
-      # - name: Get hashes of caches to save
-      #   id: save-cache-hash
-      #   run: |
-      #     echo "proj-data=${{ hashfiles(
-      #       format('{0}/**/proj-data**', env.PackageDir) )
-      #     }}" >> "$env:GITHUB_OUTPUT"
-      #     echo "packages=${{ hashfiles(
-      #       format('{0}/**', env.PackageDir),
-      #       format('!{0}/**/proj-data**', env.PackageDir),
-      #       format('!{0}/**/gdal-dev/**', env.PackageDir),
-      #       format('!{0}/**/setup.ini', env.PackageDir) )
-      #     }}" >> "$env:GITHUB_OUTPUT"
-      # - name: Save proj-data cache
-      #   if: ${{ steps.restored-cache-hash.outputs.proj-data != steps.save-cache-hash.outputs.proj-data }}
-      #   uses: actions/cache/save@v3
-      #   with:
-      #     key: OSGeo4W-proj-data-${{ env.PackageDir }}-${{ steps.save-cache-hash.outputs.proj-data  }}
-      #     path: ${{ env.PackageDir }}/**/proj-data**
-      # - name: Save OSGeo4W package cache
-      #   if: ${{ steps.restored-cache-hash.outputs.packages != steps.save-cache-hash.outputs.packages }}
-      #   uses: actions/cache/save@v3
-      #   with:
-      #     key: OSGeo4W-packages-cache-${{ env.PackageDir }}-${{ steps.save-cache-hash.outputs.packages  }}
-      #     path: |
-      #       ${{ env.PackageDir }}/*/*/*/*
-      #       !${{ env.PackageDir }}/*/*/*/proj/proj-data
-      #       !${{ env.PackageDir }}/*/*/*/gdal/gdal-dev
-      #       !${{ env.PackageDir }}/*/*/setup.ini
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
 
-
-      - name: ccache
-        uses: hendrikmuhs/ccache-action@v1.2
-      # - run: ccache -s -v -v
-      #   if: ${{ always() }}
-      #   shell: msys2 {0}
-      # - name: Configure ccache settings
-      #   run: |
-      #     ccache --set-config=cache_dir='${{ github.workspace }}/.ccache'
-      #     ccache --set-config=max_size=500M
-      #     ccache --set-config=compression=true
-      #     echo "ccache config:"
-      #     ccache --show-config
-      #     ccache --zero-stats
-      #   shell: msys2 {0}
-      # - name: Configure ccache settings
-      #   run: |
-      #     ccache --set-config=cache_dir='${{ github.workspace }}/.ccache'
-      #     ccache --set-config=max_size=500M
-      #     ccache --set-config=compression=true
-      #     echo "ccache config:"
-      #     ccache -p
-      #   shell: msys2 {0}
-
-      - run: ls -la mswindows/osgeo4w/
+      - name: Print installed versions
+        if: always()
         shell: msys2 {0}
-      - run: ls -la /c/OSGeo4W/bin/
-        shell: msys2 {0}
-      - run: pwd
-        shell: msys2 {0}
-      - run: ls -la mswindows/osgeo4w/
-        shell: msys2 {0}
-      - run: ls -la /c/OSGeo4W/bin/
-        shell: msys2 {0}
-      - name: Compile GRASS GIS
-        run: SRC="$(pwd)" ./mswindows/osgeo4w/build_osgeo4w.sh
-        shell: msys2 {0}
-        env:
-          MAKEFLAGS: -j 4
-          OSGEO4W_ROOT_MSYS: /c/OSGeo4W
-          UNITTEST: 1
-          GCC_COLORS: 'error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
-          CC: 'ccache x86_64-w64-mingw32-gcc'
-          CXX: 'ccache x86_64-w64-mingw32-g++'
-
-      - run: ls -la mswindows/osgeo4w/
-        if: ${{ always() }}
-        shell: msys2 {0}
-      - run: ls -la /c/OSGeo4W/bin/
-        if: ${{ always() }}
-        shell: msys2 {0}
-      # - run: mkdir -p .ccache && ls -la .ccache
-      #   if: ${{ always() }}
-      #   shell: msys2 {0}
-      # - run: ccache --show-stats -v -v
-      #   if: ${{ always() }}
-      #   shell: msys2 {0}
-      
-      
-      #- name: Compile GRASS GIS
-        #run: .github/workflows/build_osgeo4w.sh .
-        #shell: msys2 {0}
-        #env:
-          #MAKEFLAGS: -j0
-        #run: D:\msys64\usr\bin\bash.exe -l (''+(Get-Location)+'\.github\workflows\build_osgeo4w.sh') (Get-Location)
+        run: .github/workflows/print_versions.sh
 
       - name: Test executing of the grass command
-        run: .github/workflows/test_simple.bat 'C:\OSGeo4W\opt\grass\grass84.bat'
-        #shell: msys2 {0}
-      #- run: exit 1
+        run: .github/workflows/test_simple.bat '%O4WROOT%\opt\grass\grass86.bat'
+        env:
+          O4WROOT: ${{ steps.osgeo4w.outputs.root }}
+
       - name: Test executing of the grass command in bash
-        run: .github/workflows/test_simple.sh
         shell: msys2 {0}
-       # run: D:\msys64\usr\bin\bash.exe .github/workflows/test_simple.sh
+        run: .github/workflows/test_simple.sh
+
+      - name: Install additional python packages
+        timeout-minutes: 10
+        run: |
+          python -m pip install ^
+            pytest ^
+            pytest-timeout ^
+            pytest-xdist ^
+            pytest-randomly
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+      - name: Run pytest with multiple workers in parallel
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%
+          pytest ^
+            @.github/workflows/pytest_args_ci.txt ^
+            @.github/workflows/pytest_args_parallel.txt ^
+            --junitxml=pytest.xdist.junit.xml ^
+            -k "not testsuite"
+        env:
+          OMP_NUM_THREADS: 1
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+      - name: Run pytest with a single worker (for tests marked with needs_solo_run)
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%
+          pytest ^
+            @.github/workflows/pytest_args_ci.txt ^
+            @.github/workflows/pytest_args_not_parallel.txt ^
+            --junitxml=pytest.needs_solo_run.junit.xml ^
+            -k "not testsuite"
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+      - name: Run pytest with a single worker (for gunittest-based tests)
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          pytest ^
+            @.github/workflows/pytest_args_ci.txt ^
+            @.github/workflows/pytest_args_deselect.txt ^
+            @.github/workflows/pytest_args_gunittest.txt ^
+            --junitxml=pytest.gunittest.junit.xml
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+      - name: Run pytest for the grass.lib loading tests standalone
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          REM The library directory is deliberately not added to PATH here:
+          REM the tests provide their own environment, so this pins what
+          REM works without the setup done by the other steps.
+          pytest ^
+            python/grass/script/tests/grass_script_setup_lib_loading_test.py ^
+            python/grass/app/tests/grass_app_runtime_lib_loading_test.py ^
+            --junitxml=pytest.lib_loading.junit.xml
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          exclude: gui
+          flags: ${{ matrix.os }}-pytest-python
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
 
       - name: Run tests
-        run: .github/workflows/test_thorough.bat 'C:\OSGeo4W\opt\grass\grass84.bat' 'C:\OSGeo4W\bin\python3'
-        #run: .github/workflows/test_thorough.bat 'C:\OSGeo4W\opt\grass\grass84.bat' 'C:\OSGeo4W\bin\python3'
-      
+        run: .github/workflows/test_thorough.bat '%O4WROOT%\opt\grass\grass86.bat' '%O4WROOT%\bin\python3'
+        env:
+          O4WROOT: ${{ steps.osgeo4w.outputs.root }}
+
+      - name: Make HTML test report available
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: testreport-${{ matrix.os }}
+          path: testreport
+          retention-days: 3
