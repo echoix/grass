@@ -196,6 +196,7 @@ stored in the history of the output raster maps under the same keys (see
 | `walkers_requested` | Number of walkers from **nwalkers**, by default twice the number of cells | count |
 | `walkers_generated` | Walkers created, at least one per cell and more where the source rate is higher | count |
 | `walkers_remaining` | Walkers still in the domain at the end of the run | count |
+| `seed` | Seed of the random numbers, given or generated | |
 | `duration` | Requested simulation length (**duration**) | s |
 | `simulated_time` | Simulated time reached at the end of the run | s |
 | `time_step` | Simulated time per iteration | s |
@@ -221,7 +222,7 @@ Summary of a time series run with two output steps in JSON:
 
     ```sh
     r.sim.water elevation=elevation depth=depth discharge=discharge rain_value=50 \
-        man_value=0.05 nwalkers=100000 duration=20 output_step=10 random_seed=3 \
+        man_value=0.05 nwalkers=100000 duration=20 output_step=10 seed=3 \
         -t -p format=json
     ```
 
@@ -240,7 +241,7 @@ Summary of a time series run with two output steps in JSON:
         nwalkers=100000,
         duration=20,
         output_step=10,
-        random_seed=3,
+        seed=3,
         flags="tp",
         format="json",
     )
@@ -262,7 +263,7 @@ Summary of a time series run with two output steps in JSON:
         nwalkers=100000,
         duration=20,
         output_step=10,
-        random_seed=3,
+        seed=3,
         flags="tp",
         format="json",
     )
@@ -277,6 +278,7 @@ The printed summary:
     "walkers_requested": 100000,
     "walkers_generated": 120000,
     "walkers_remaining": 112724,
+    "seed": 3,
     "duration": 1200,
     "simulated_time": 1199.2085202681737,
     "time_step": 1.0631281208051186,
@@ -310,6 +312,41 @@ The printed summary:
     ]
 }
 ```
+
+### Random numbers and parallel processing
+
+The walkers are placed and moved using pseudo-random numbers. The seed
+is given by **seed**; without it, a seed is generated and
+recorded in the history of the output maps and in the run summary as
+`seed`, so that the run can be repeated. With more than one thread, the
+results differ slightly between thread counts and between repeated runs,
+since the order in which the walkers reach a cell depends on the
+threads. Use **nprocs=1** when results must be reproducible.
+
+### Performance
+
+*r.sim.water* simulates the walkers in parallel, with each thread moving
+its share of the walkers. The run time grows with the number of walkers
+(by default twice the number of cells) and with the number of
+iterations, which is the **duration** divided by the time step. The time
+step is derived from the cell size and the mean flow velocity, which
+depends on the terrain and on Manning's n (**man** or **man_value**).
+Other study areas and parameters may therefore give other times. Peak
+memory does not depend on **nprocs**.
+
+![Run time, speedup, and memory of r.sim.water by number of threads. On 23
+million cells, one thread takes 22 minutes and 64 threads take 42
+seconds. 16 threads give 8.3 to 14 times the speed of one. Memory is
+about 205 bytes per cell
+(4.6 GB for 23 million cells).](r_sim_water_benchmark_threads.png)
+
+***r.sim.water* runs 32 times faster with 64 threads on 23 million
+cells.**
+*Run time, speedup, and peak memory of the overland flow simulation with
+default settings on the elevation of the North Carolina sample dataset
+at 12, 6, and 3 m (1.4, 5.6, and 23 million cells, interpolated from
+10 m). The gray bars show the uncompressed size of the rasters. Median
+of 3 to 5 runs on a node with 2× Intel Xeon Platinum 8462Y+ (64 cores).*
 
 ## EXAMPLE
 
@@ -400,7 +437,7 @@ Simulate 30 minutes of overland flow with a uniform rainfall excess of
 
     ```sh
     r.sim.water elevation=elevation man=mannings rain_value=20 depth=depth \
-        duration=30 random_seed=1
+        duration=30 seed=1
     ```
 
 === "Python (grass.script)"
@@ -413,7 +450,7 @@ Simulate 30 minutes of overland flow with a uniform rainfall excess of
         rain_value=20,
         depth="depth",
         duration=30,
-        random_seed=1,
+        seed=1,
     )
     ```
 
@@ -426,7 +463,7 @@ Simulate 30 minutes of overland flow with a uniform rainfall excess of
         rain_value=20,
         depth="depth",
         duration=30,
-        random_seed=1,
+        seed=1,
     )
     ```
 <!-- markdownlint-enable MD046 -->

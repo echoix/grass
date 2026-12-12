@@ -1,58 +1,87 @@
 """Test main functions of PyGRASS GridModule"""
 
+from __future__ import annotations
+
 import multiprocessing
+import os
+from typing import TYPE_CHECKING
 
 import pytest
 
 import grass.script as gs
 from grass.pygrass.modules.grid import GridModule
 
-xfail_mp_spawn = pytest.mark.xfail(
-    multiprocessing.get_start_method() == "spawn",
-    reason="Multiprocessing using 'spawn' start method requires pickable functions",
-    raises=AttributeError,
-    strict=True,
-)
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
-@pytest.fixture(scope="module")
 def max_processes() -> int:
-    """Get max useful number of parallel processes to run"""
-    import os
+    """Get max useful number of parallel processes to run
 
-    if "PYTEST_XDIST_WORKER_COUNT" in os.environ:
-        n_workers = int(os.environ["PYTEST_XDIST_WORKER_COUNT"])
-        allowed_logical_cpus = len(os.sched_getaffinity(0))
-        return min(allowed_logical_cpus // n_workers, 4)
-    return min(multiprocessing.cpu_count(), 4)
+    When running under pytest-xdist, the CPUs are shared between its workers.
+    """
+    workers = int(os.environ.get("PYTEST_XDIST_WORKER_COUNT", 1))
+    return max(1, min(multiprocessing.cpu_count() // workers, 4))
 
 
-def max_processes_result():
-    """Get max useful number of parallel processes to run"""
-    import os
+def run_grid_module(
+    environ: Mapping[str, str],
+    name: str,
+    *,
+    run_kwargs: dict[str, object],
+    **kwargs: object,
+) -> None:
+    """Create and run a GridModule
 
-    if "PYTEST_XDIST_WORKER_COUNT" in os.environ:
-        n_workers = int(os.environ["PYTEST_XDIST_WORKER_COUNT"])
-        allowed_logical_cpus = len(os.sched_getaffinity(0))
-        return min(allowed_logical_cpus // n_workers, 4)
-    return min(multiprocessing.cpu_count(), 4)
+    This is a module-level function so that it can be pickled when the start
+    method is "spawn" or "forkserver". The environment is passed explicitly
+    because a forkserver process keeps the environment from when it was
+    started, so it does not see the session of the current test.
+    """
+    os.environ.clear()
+    os.environ.update(environ)
+    GridModule(name, **kwargs).run(**run_kwargs)
+
+
+@pytest.fixture(autouse=True)
+def importable_test_module(
+    monkeypatch: pytest.MonkeyPatch, pytestconfig: pytest.Config
+) -> None:
+    """Make this module importable by name in spawn and forkserver workers
+
+    With --import-mode=importlib, pytest imports this module by its path
+    relative to the root directory without adding the root to sys.path,
+    so a worker could not import it to get the target function.
+    """
+    monkeypatch.syspath_prepend(str(pytestconfig.rootpath))
 
 
 # GridModule uses C libraries which can easily initialize only once
 # and thus can't easily change location/mapset, so we use a subprocess
 # to separate individual GridModule calls.
-def run_in_subprocess(function):
-    """Run function in a separate process"""
-    process = multiprocessing.Process(target=function)
+def run_in_subprocess(
+    name: str,
+    run_kwargs: dict[str, object] | None = None,
+    *,
+    succeeds: bool = True,
+    **kwargs: object,
+) -> None:
+    """Run GridModule with the given arguments in a separate process
+
+    The process is expected to succeed unless *succeeds* is false.
+    """
+    process = multiprocessing.Process(
+        target=run_grid_module,
+        args=(os.environ.copy(), name),
+        kwargs={"run_kwargs": run_kwargs or {}, **kwargs},
+    )
     process.start()
     process.join()
+    assert (process.exitcode == 0) == succeeds
 
 
-@xfail_mp_spawn
 @pytest.mark.needs_solo_run
-@pytest.mark.parametrize(
-    "processes", list(range(1, max_processes_result() + 1)) + [None]
-)
+@pytest.mark.parametrize("processes", [*range(1, max_processes() + 1), None, 0, -1])
 def test_processes(tmp_path, processes):
     """Check that running with multiple processes works"""
     project = tmp_path / "test"
@@ -63,20 +92,16 @@ def test_processes(tmp_path, processes):
         surface = "surface"
         gs.run_command("r.surf.fractal", output=surface)
 
-        def run_grid_module():
-            grid = GridModule(
-                "r.slope.aspect",
-                width=10,
-                height=5,
-                overlap=2,
-                processes=processes,
-                elevation=surface,
-                slope="slope",
-                aspect="aspect",
-            )
-            grid.run()
-
-        run_in_subprocess(run_grid_module)
+        run_in_subprocess(
+            "r.slope.aspect",
+            width=10,
+            height=5,
+            overlap=2,
+            processes=processes,
+            elevation=surface,
+            slope="slope",
+            aspect="aspect",
+        )
 
         info = gs.raster_info("slope")
         assert info["min"] > 0
@@ -85,11 +110,9 @@ def test_processes(tmp_path, processes):
 # @pytest.mark.parametrize("split", [False])  # True does not work.
 
 
-@xfail_mp_spawn
 @pytest.mark.parametrize("width", [5, 10, 50])  # None does not work.
 @pytest.mark.parametrize("height", [5, 10, 50])
-# def test_tiling_schemes(tmp_path, width, height):
-def test_tiling_schemes(tmp_path, width, height, max_processes):
+def test_tiling_schemes(tmp_path, width, height):
     """Check that different shapes of tiles work"""
     project = tmp_path / "test"
     gs.create_project(project)
@@ -99,30 +122,23 @@ def test_tiling_schemes(tmp_path, width, height, max_processes):
         surface = "surface"
         gs.run_command("r.surf.fractal", output=surface)
 
-        def run_grid_module():
-            grid = GridModule(
-                "r.slope.aspect",
-                width=width,
-                height=height,
-                overlap=2,
-                processes=max_processes,
-                # processes=max_processes(),
-                elevation=surface,
-                slope="slope",
-                aspect="aspect",
-            )
-            grid.run()
-
-        run_in_subprocess(run_grid_module)
+        run_in_subprocess(
+            "r.slope.aspect",
+            width=width,
+            height=height,
+            overlap=2,
+            processes=max_processes(),
+            elevation=surface,
+            slope="slope",
+            aspect="aspect",
+        )
 
         info = gs.raster_info("slope")
         assert info["min"] > 0
 
 
-@xfail_mp_spawn
 @pytest.mark.parametrize("overlap", [0, 1, 2, 5])
-# def test_overlaps(tmp_path, overlap):
-def test_overlaps(tmp_path, overlap, max_processes):
+def test_overlaps(tmp_path, overlap):
     """Check that overlap accepts different values"""
     project = tmp_path / "test"
     gs.create_project(project)
@@ -131,31 +147,24 @@ def test_overlaps(tmp_path, overlap, max_processes):
         surface = "surface"
         gs.run_command("r.surf.fractal", output=surface)
 
-        def run_grid_module():
-            grid = GridModule(
-                "r.slope.aspect",
-                width=10,
-                height=5,
-                overlap=overlap,
-                # processes=max_processes(),
-                processes=max_processes,
-                elevation=surface,
-                slope="slope",
-                aspect="aspect",
-            )
-            grid.run()
-
-        run_in_subprocess(run_grid_module)
+        run_in_subprocess(
+            "r.slope.aspect",
+            width=10,
+            height=5,
+            overlap=overlap,
+            processes=max_processes(),
+            elevation=surface,
+            slope="slope",
+            aspect="aspect",
+        )
 
         info = gs.raster_info("slope")
         assert info["min"] > 0
 
 
-@xfail_mp_spawn
 @pytest.mark.parametrize("clean", [True, False])
 @pytest.mark.parametrize("surface", ["surface", "non_exist_surface"])
-# def test_cleans(tmp_path, clean, surface):
-def test_cleans(tmp_path, clean, surface, max_processes):
+def test_cleans(tmp_path, clean, surface):
     """Check that temporary mapsets are cleaned when appropriate"""
     project = tmp_path / "test"
     mapset_prefix = "abc"
@@ -165,22 +174,20 @@ def test_cleans(tmp_path, clean, surface, max_processes):
         if surface == "surface":
             gs.run_command("r.surf.fractal", output=surface)
 
-        def run_grid_module():
-            grid = GridModule(
-                "r.slope.aspect",
-                width=10,
-                height=5,
-                overlap=0,
-                # processes=max_processes(),
-                processes=max_processes,
-                elevation=surface,
-                slope="slope",
-                aspect="aspect",
-                mapset_prefix=mapset_prefix,
-            )
-            grid.run(clean=clean)
-
-        run_in_subprocess(run_grid_module)
+        run_in_subprocess(
+            "r.slope.aspect",
+            width=10,
+            height=5,
+            overlap=0,
+            processes=max_processes(),
+            elevation=surface,
+            slope="slope",
+            aspect="aspect",
+            mapset_prefix=mapset_prefix,
+            run_kwargs={"clean": clean},
+            # A missing input map makes the module fail.
+            succeeds=surface == "surface",
+        )
 
         prefixed = 0
         for item in project.iterdir():
@@ -195,10 +202,8 @@ def test_cleans(tmp_path, clean, surface, max_processes):
             assert prefixed, "Not even one prefixed mapset"
 
 
-@xfail_mp_spawn
 @pytest.mark.parametrize("patch_backend", [None, "r.patch", "RasterRow"])
-# def test_patching_backend(tmp_path, patch_backend):
-def test_patching_backend(tmp_path, patch_backend, max_processes):
+def test_patching_backend(tmp_path, patch_backend):
     """Check patching backend works"""
     project = tmp_path / "test"
     gs.create_project(project)
@@ -212,36 +217,30 @@ def test_patching_backend(tmp_path, patch_backend, max_processes):
             "v.to.rast", input=points, output=reference, type="point", use="cat"
         )
 
-        def run_grid_module():
-            grid = GridModule(
-                "v.to.rast",
-                width=10,
-                height=5,
-                overlap=0,
-                patch_backend=patch_backend,
-                # processes=max_processes(),
-                processes=max_processes,
-                input=points,
-                output="output",
-                type="point",
-                use="cat",
-            )
-            grid.run()
-
-        run_in_subprocess(run_grid_module)
+        run_in_subprocess(
+            "v.to.rast",
+            width=10,
+            height=5,
+            overlap=0,
+            patch_backend=patch_backend,
+            processes=max_processes(),
+            input=points,
+            output="output",
+            type="point",
+            use="cat",
+        )
 
         mean_ref = float(gs.parse_command("r.univar", map=reference, flags="g")["mean"])
         mean = float(gs.parse_command("r.univar", map="output", flags="g")["mean"])
         assert abs(mean - mean_ref) < 0.0001
 
 
-@xfail_mp_spawn
 @pytest.mark.parametrize(
     ("width", "height", "processes"),
     [
-        (None, None, max_processes_result()),
-        (10, None, max_processes_result()),
-        (None, 5, max_processes_result()),
+        (None, None, max_processes()),
+        (10, None, max_processes()),
+        (None, 5, max_processes()),
     ],
 )
 def test_tiling(tmp_path, width, height, processes):
@@ -254,26 +253,21 @@ def test_tiling(tmp_path, width, height, processes):
         surface = "surface"
         gs.run_command("r.surf.fractal", output=surface)
 
-        def run_grid_module():
-            grid = GridModule(
-                "r.slope.aspect",
-                width=width,
-                height=height,
-                overlap=2,
-                processes=processes,
-                elevation=surface,
-                slope="slope",
-                aspect="aspect",
-            )
-            grid.run()
-
-        run_in_subprocess(run_grid_module)
+        run_in_subprocess(
+            "r.slope.aspect",
+            width=width,
+            height=height,
+            overlap=2,
+            processes=processes,
+            elevation=surface,
+            slope="slope",
+            aspect="aspect",
+        )
 
         info = gs.raster_info("slope")
         assert info["min"] > 0
 
 
-@xfail_mp_spawn
 @pytest.mark.needs_solo_run
 @pytest.mark.parametrize(
     ("processes", "backend"),
@@ -293,18 +287,14 @@ def test_patching_error(tmp_path, processes, backend):
         gs.run_command("g.region", s=0, n=10, w=0, e=10, res=0.1)
         surface = "fractal"
 
-        def run_grid_module():
-            grid = GridModule(
-                "r.surf.fractal",
-                overlap=0,
-                processes=processes,
-                output=surface,
-                patch_backend=backend,
-                debug=True,
-            )
-            grid.run()
-
-        run_in_subprocess(run_grid_module)
+        run_in_subprocess(
+            "r.surf.fractal",
+            overlap=0,
+            processes=processes,
+            output=surface,
+            patch_backend=backend,
+            debug=True,
+        )
 
         info = gs.parse_command("r.univar", flags="g", map=surface)
         assert int(info["null_cells"]) == 0
