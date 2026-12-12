@@ -17,11 +17,8 @@
  *               area of each cell. It also outputs the "centroid" location of
  *               each clump. Output is to standard out.
  *
- * COPYRIGHT:    (C) 1999-2006, 2013 by the GRASS Development Team
- *
- *               This program is free software under the GNU General Public
- *               License (>=v2). Read the file COPYING that comes with GRASS
- *               for details.
+ * SPDX-FileCopyrightText: 1999-2006, 2013 GRASS Development Team
+ * SPDX-License-Identifier: GPL-2.0-or-later
  *
  *****************************************************************************/
 
@@ -50,6 +47,7 @@ int main(int argc, char *argv[])
     unsigned long *n, *e;
     long int *count;
     int fd_data, fd_clump;
+    int skip_header = 0;
 
     const char *datamap, *clumpmap, *centroidsmap;
 
@@ -75,9 +73,9 @@ int main(int argc, char *argv[])
     } flag;
     char *fs;
     enum OutputFormat format;
-    JSON_Value *root_value = NULL, *cat_value = NULL;
-    JSON_Array *root_array = NULL;
-    JSON_Object *cat_object = NULL;
+    G_JSON_Value *root_value = NULL, *cat_value = NULL;
+    G_JSON_Array *root_array = NULL;
+    G_JSON_Object *cat_object = NULL;
 
     /* define parameters and flags */
     G_gisinit(argv[0]);
@@ -192,6 +190,9 @@ int main(int argc, char *argv[])
             G_fatal_error(_("The -f flag cannot be used with format=json. "
                             "Please select only one output format."));
         }
+        else if (format == PLAIN)
+            skip_header = 1; /* For backward compatibility */
+
         format = CSV;
     }
     // print = flag.print->answer;
@@ -355,7 +356,14 @@ int main(int argc, char *argv[])
     total_vol = 0.0;
 
     /* print output, write centroids */
-    if (fd_centroids || print)
+    if (fd_centroids || print) {
+        if (print && !skip_header && format == CSV) {
+            /* CSV Header */
+            fprintf(stdout, "%s%s%s%s%s%s%s%s%s%s%s%s%s\n", "cat", fs,
+                    "average", fs, "sum", fs, "cells", fs, "easting", fs,
+                    "northing", fs, "volume");
+        }
+
         for (i = 1; i <= max; i++) {
             if (count[i]) {
                 avg = sum[i] / (double)count[i];
@@ -414,6 +422,7 @@ int main(int argc, char *argv[])
                 }
             }
         }
+    }
 
     /* write centroid attributes and close the map */
     if (fd_centroids) {
