@@ -107,27 +107,6 @@ fi
 
 exec 3>&1 > >(tee mswindows/osgeo4w/package.log) 2>&1
 
-DLLS="
-	/mingw64/bin/libbz2-1.dll
-	/mingw64/bin/libfftw3-3.dll
-	/mingw64/bin/libgcc_s_seh-1.dll
-	/mingw64/bin/libgfortran-5.dll
-	/mingw64/bin/libgomp-1.dll
-	/mingw64/bin/libiconv-2.dll
-	/mingw64/bin/libintl-8.dll
-	/mingw64/bin/libopenblas.dll
-	/mingw64/bin/libpcre-1.dll
-	/mingw64/bin/libpixman-1-0.dll
-	/mingw64/bin/libpng16-16.dll
-	/mingw64/bin/libquadmath-0.dll
-	/mingw64/bin/libreadline8.dll
-	/mingw64/bin/libstdc++-6.dll
-	/mingw64/bin/libsystre-0.dll
-	/mingw64/bin/libtre-5.dll
-	/mingw64/bin/libwinpthread-1.dll
-	/mingw64/bin/zlib1.dll
-"
-
 if ! [ -f mswindows/osgeo4w/configure-stamp ]; then
 	if [ -e include/Make/Platform.make ] ; then
 	    log make distclean
@@ -138,6 +117,8 @@ if ! [ -f mswindows/osgeo4w/configure-stamp ]; then
 	rm -f mswindows/osgeo4w/package.log.*
 
 	mkdir -p mswindows/osgeo4w/lib
+	rm -f $OSGEO4W_ROOT_MSYS/lib/libpq.a
+	cp -uv $OSGEO4W_ROOT_MSYS/lib/libpq.lib mswindows/osgeo4w/lib/libpq.lib
 	cp -uv $OSGEO4W_ROOT_MSYS/lib/sqlite3_i.lib mswindows/osgeo4w/lib/sqlite3.lib
 
 
@@ -155,7 +136,7 @@ if ! [ -f mswindows/osgeo4w/configure-stamp ]; then
 		--with-blas \
 		--with-bzlib \
 		--with-cairo \
-		--with-cairo-includes=${OSGEO4W_ROOT_MSYS}/include \
+		--with-cairo-includes=${OSGEO4W_ROOT_MSYS}/include/cairo \
 		--with-cairo-ldflags="-L${SRC}/mswindows/osgeo4w/lib -lcairo" \
 		--with-cairo-libs=${OSGEO4W_ROOT_MSYS}/lib \
 		--with-cxx \
@@ -176,7 +157,7 @@ if ! [ -f mswindows/osgeo4w/configure-stamp ]; then
 		--with-openmp \
 		--with-postgres \
 		--with-postgres-includes=${OSGEO4W_ROOT_MSYS}/include \
-		--with-postgres-libs=${OSGEO4W_ROOT_MSYS}/lib \
+		--with-postgres-libs=${SRC}/mswindows/osgeo4w/lib \
 		--with-proj-includes=${OSGEO4W_ROOT_MSYS}/include \
 		--with-proj-libs=${OSGEO4W_ROOT_MSYS}/lib \
 		--with-proj-share=${OSGEO4W_ROOT_MSYS}/share/proj \

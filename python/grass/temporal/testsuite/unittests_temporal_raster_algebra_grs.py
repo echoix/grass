@@ -1,8 +1,6 @@
 """
-(C) 2014 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2014 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Soeren Gebbert and Thomas Leppelt
 """
@@ -148,9 +146,8 @@ class TestTemporalRasterAlgebra(TestCase):
 
     @classmethod
     def tearDownClass(cls) -> None:
+        """Remove the temporary region"""
         return
-        """Remove the temporary region
-        """
         cls.runModule("t.remove", flags="rf", inputs="A,B,C,D", quiet=True)
         cls.runModule("t.unregister", maps="singletmap", quiet=True)
         cls.del_temp_region()
