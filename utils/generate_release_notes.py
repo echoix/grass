@@ -97,9 +97,7 @@ def print_category(category, changes, file=None):
         # Relies on author being specified as username.
         if " " in author:
             author = author.split(" ", maxsplit=1)[0]
-        if author.startswith("@"):
-            # We expect that to be always the case, but we test anyway.
-            author = author[1:]
+        author = author.removeprefix("@")
         if author in known_bot_names or author.endswith("[bot]"):
             hidden.append(item)
         elif len(visible) > max_section_length:
@@ -127,20 +125,20 @@ def print_by_category(changes, categories, file=None):
 def binder_badge(tag):
     """Get mybinder Binder badge from a given tag, hash, or branch"""
     binder_image_url = "https://mybinder.org/badge_logo.svg"
-    binder_url = f"https://mybinder.org/v2/gh/OSGeo/grass/{tag}?urlpath=lab%2Ftree%2Fdoc%2Fnotebooks%2Fjupyter_example.ipynb"  # noqa
+    binder_url = f"https://mybinder.org/v2/gh/OSGeo/grass/{tag}?urlpath=lab%2Ftree%2Fdoc%2Fexamples%2Fnotebooks%2Fjupyter_example.ipynb"
     return f"[![Binder]({binder_image_url})]({binder_url})"
 
 
 def print_support(file=None):
     url = "https://opencollective.com/grass/tiers/supporter/all.json"
-    response = requests.get(url=url)
+    response = requests.get(url=url, timeout=7)
     data = response.json()
     if data:
         print_section_heading_3("Monthly Financial Supporters", file=file)
         random.shuffle(data)
         supporters = []
         for member in data:
-            supporters.append(f"""[{member['name']}]({member['profile']})""")
+            supporters.append(f"""[{member["name"]}]({member["profile"]})""")
         print(", ".join(supporters))
         print()
 
@@ -156,7 +154,7 @@ def adjust_after(lines):
             username = username.replace("@", "")
             if username in known_bot_names:
                 continue
-            output = subprocess.run(
+            output = subprocess.run(  # nosec B607: fixed external tool "gh" with no portable absolute path
                 ["gh", "api", f"users/{username}"],
                 capture_output=True,
                 text=True,
@@ -179,7 +177,7 @@ def print_notes(
     """
     num_changes = round_down_to_five(len(changes))
     print(
-        f"The GRASS GIS {end_tag} release provides more than "
+        f"The GRASS {end_tag} release provides more than "
         f"{num_changes} improvements and fixes "
         f"with respect to the release {start_tag}.\n"
     )
@@ -190,7 +188,7 @@ def print_notes(
     print("* _Put handcrafted list of 2-15 items here._\n")
     print_section_heading_2("New Addon Tools", file=file)
     print(
-        "* _Put here a list of new addos since last release "
+        "* _Put here a list of new addons since last release "
         "or delete the section if there are none._\n"
     )
     print_support(file=file)
@@ -205,7 +203,7 @@ def print_notes(
 
 def notes_from_gh_api(start_tag, end_tag, branch, categories, exclude):
     """Generate notes from GitHub API"""
-    text = subprocess.run(
+    text = subprocess.run(  # nosec B607: fixed external tool "gh" with no portable absolute path
         [
             "gh",
             "api",
@@ -229,7 +227,7 @@ def notes_from_gh_api(start_tag, end_tag, branch, categories, exclude):
     raw_changes = lines[start_whats_changed + 1 : end_whats_changed]
     changes = []
     for change in raw_changes:
-        if change.startswith("* ") or change.startswith("- "):
+        if change.startswith(("* ", "- ")):
             changes.append(change[2:])
         else:
             changes.append(change)
@@ -257,7 +255,7 @@ def csv_to_dict(filename, key, value):
 
 def notes_from_git_log(start_tag, end_tag, categories, exclude):
     """Generate notes from git log"""
-    text = subprocess.run(
+    text = subprocess.run(  # nosec B607: fixed external tool "git" with no portable absolute path
         ["git", "log", f"{start_tag}..{end_tag}", f"--pretty=format:{PRETTY_TEMPLATE}"],
         capture_output=True,
         text=True,
@@ -265,7 +263,8 @@ def notes_from_git_log(start_tag, end_tag, categories, exclude):
     ).stdout
     commits = yaml.safe_load(text)
     if not commits:
-        raise RuntimeError("No commits retrieved from git log (try different tags)")
+        msg = "No commits retrieved from git log (try different tags)"
+        raise RuntimeError(msg)
 
     svn_name_by_git_author = csv_to_dict(
         CONFIG_DIRECTORY / "svn_name_git_author.csv",
@@ -287,14 +286,16 @@ def notes_from_git_log(start_tag, end_tag, categories, exclude):
     lines = []
     unknow_authors = []
     for commit in commits:
-        if commit["author_email"].endswith("users.noreply.github.com"):
-            github_name = commit["author_email"].split("@")[0]
+        author_email = commit["author_email"]
+        local_part, sep, domain = author_email.rpartition("@")
+        if sep and domain == "users.noreply.github.com" and local_part:
+            github_name = local_part
             if "+" in github_name:
-                github_name = github_name.split("+")[1]
+                github_name = github_name.split("+", 1)[1]
             github_name = f"@{github_name}"
         else:
             # Emails are stored with @ replaced by a space.
-            email = commit["author_email"].replace("@", " ")
+            email = author_email.replace("@", " ")
             git_author = f"{commit['author_name']} <{email}>"
             if git_author in github_name_by_git_author:
                 github_name = github_name_by_git_author[git_author]
@@ -336,7 +337,7 @@ def create_release_notes(args):
     end_tag = args.end_tag
     if not end_tag:
         # git log has default, but the others do not.
-        end_tag = subprocess.run(
+        end_tag = subprocess.run(  # nosec B607: fixed external tool "git" with no portable absolute path
             ["git", "rev-parse", "--verify", "HEAD"],
             capture_output=True,
             text=True,
