@@ -1,3 +1,7 @@
+---
+# When modifying this file, please validate using
+# curl -X POST --data-binary @codecov.yml https://codecov.io/validate
+
 coverage:
   status:
     project:
@@ -7,13 +11,15 @@ coverage:
     patch:
       default:
         informational: true
+
+# Disable PR comments initially, until it is possible to have the information as a job summary
+comment: false
+
+github_checks:
+  # Until more tests are added, disable GitHub checks annotation when added lines aren't covered by tests
+  annotations: false
+
 component_management:
-  # default_rules:  # default rules that will be inherited by all components
-  #   statuses:
-  #     - type: project # in this case every component that doens't have a status defined will have a project type one
-  #       target: auto
-  #       branches:
-  #         - "!main"
   individual_components:
     - component_id: modules_database # this is an identifier that should not be changed
       name: db # this is a display name, and can be changed freely
@@ -106,8 +112,3 @@ component_management:
       name: python library
       paths:
         - python/grass/**
-# comment:
-#   require_changes: true
-
-# When modifying this file, please validate using
-# curl -X POST --data-binary @codecov.yml https://codecov.io/validate
