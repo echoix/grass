@@ -160,7 +160,7 @@ jobs:
           CXXFLAGS: -fPIC -ffp-contract=off
           MATRIX_CONFIG: ${{ matrix.config }}
         run: |
-          ".github/workflows/build_${MATRIX_CONFIG}.sh" "${HOME}/install" -Werror
+          ".github/workflows/build_${MATRIX_CONFIG}.sh" "${HOME}/install" -Werror -ftime-report
 
       - name: Add the bin directory to PATH
         run: |
