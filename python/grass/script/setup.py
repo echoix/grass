@@ -65,10 +65,8 @@ and session without using grassXY.
     session.finish()
 
 
-(C) 2010-2025 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2010-2026 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Martin Landa <landa.martin gmail.com>
 @author Vaclav Petras <wenzeslaus gmail.com>
@@ -79,6 +77,8 @@ for details.
 # perhaps grass.py can import without much trouble once GISBASE
 # is known, this would allow moving things from there, here
 # then this could even do locking
+
+from __future__ import annotations
 
 from pathlib import Path
 import datetime
@@ -104,12 +104,12 @@ def write_gisrc(dbase, location, mapset):
 
 def set_gui_path():
     """Insert wxPython GRASS path to sys.path."""
-    gui_path = os.path.join(os.environ["GISBASE"], "gui", "wxpython")
+    gui_path = os.environ["GRASS_GUIWXDIR"]
     if gui_path and gui_path not in sys.path:
         sys.path.insert(0, gui_path)
 
 
-def get_install_path(path=None):
+def get_install_path(path: str | Path | None = None) -> str:
     """Get path to GRASS installation usable for setup of environmental variables.
 
     The function tries to determine path tp GRASS installation so that the
@@ -145,19 +145,21 @@ def get_install_path(path=None):
             [arg, "--config", "path"], text=True, check=True, capture_output=True
         ).stdout.strip()
 
+    # Directory was provided as a parameter.
+    if path and Path(path).is_dir():
+        return os.fspath(path)
+
     # Executable was provided as parameter.
     if path and shutil.which(path):
         # The path was provided by the user and it is an executable
         # (on path or provided with full path), so raise exception on failure.
-        return ask_executable(path)
+        path_from_executable = ask_executable(path)
+        if Path(path_from_executable).is_dir():
+            return path_from_executable
 
-    # Presumably directory was provided.
-    if path:
-        return path
-
-    # GISBASE is already set.
+    # GISBASE is set from the outside or already set.
     env_gisbase = os.environ.get("GISBASE")
-    if env_gisbase:
+    if env_gisbase and Path(env_gisbase).is_dir():
         return env_gisbase
 
     # Executable provided in environment (name is from grass-session).
@@ -165,7 +167,9 @@ def get_install_path(path=None):
     # at this point (to be re-evaluated).
     grass_bin = os.environ.get("GRASSBIN")
     if grass_bin and shutil.which(grass_bin):
-        return ask_executable(grass_bin)
+        path_from_executable = ask_executable(grass_bin)
+        if Path(path_from_executable).is_dir():
+            return path_from_executable
 
     # Derive the path from path to this file (Python module).
     # This is the standard way when there is no user-provided settings.
@@ -176,7 +180,7 @@ def get_install_path(path=None):
     bin_path = install_path / "bin"
     lib_path = install_path / "lib"
     if bin_path.is_dir() and lib_path.is_dir():
-        return install_path
+        return os.fspath(install_path)
 
     # As a last resort, try running grass command if it exists.
     # This is less likely give the right result than the relative path on systems
@@ -184,9 +188,13 @@ def get_install_path(path=None):
     # However, it allows for non-standard installations with standard command.
     grass_bin = "grass"
     if grass_bin and shutil.which(grass_bin):
-        return ask_executable(grass_bin)
+        path_from_executable = ask_executable(grass_bin)
+        if Path(path_from_executable).is_dir():
+            return path_from_executable
 
-    return None
+    # We fallback to whatever was provided. This may help trace the issue
+    # in broken installations.
+    return os.fspath(path) if path else path
 
 
 def setup_runtime_env(gisbase=None, *, env=None):
@@ -202,37 +210,54 @@ def setup_runtime_env(gisbase=None, *, env=None):
     If _gisbase_ is not provided, a heuristic is used to find the path to GRASS
     installation (see the :func:`get_install_path` function for details).
     """
-    if not gisbase:
-        gisbase = get_install_path()
-
-    # Accept Path objects.
-    gisbase = os.fspath(gisbase)
-
-    # If environment is not provided, use the global one.
-    if not env:
-        env = os.environ
-
     from grass.app.runtime import (
         get_grass_config_dir,
         set_dynamic_library_path,
         set_executable_paths,
         set_path_to_python_executable,
+        set_proj_data_for_conda,
         set_python_path_variable,
         RuntimePaths,
     )
 
-    # Set GISBASE
-    env["GISBASE"] = gisbase
+    from grass.script.core import sanitize_mapset_environment
+
+    # If environment is not provided, use the global one.
+    if not env:
+        env = os.environ
+    # Remove mapset-specific variables that should not leak into the
+    # runtime environment being set up.
+    sanitize_mapset_environment(env)
+    # Derive the resource paths from an existing GISBASE rather than from
+    # the build-time prefix, which is wrong for a relocated installation
+    # (e.g., a copied distribution or a custom OSGeo4W root).
+    # TODO(FHS): remove need for gisbase, which is now decoupled from resource paths
+    runtime_paths = RuntimePaths(env=env, prefix=gisbase or env.get("GISBASE"))
+    gisbase = runtime_paths.gisbase
+    if not Path(gisbase).is_dir():
+        gisbase = get_install_path(gisbase)
+        # Set the main prefix again.
+        # See also the main grass executable code.
+        runtime_paths = RuntimePaths(env=env, prefix=gisbase)
+        runtime_paths.set_env_variables()
+        # The mechanism already failed once to set it, so overwrite
+        # the path it set with what we know exists. (This will make
+        # it work when the variable is not substituted.)
+        os.environ["GISBASE"] = gisbase
+    else:
+        runtime_paths.set_env_variables()
+
     set_executable_paths(
         install_path=gisbase,
         grass_config_dir=get_grass_config_dir(env=env),
         env=env,
     )
     set_dynamic_library_path(
-        variable_name=RuntimePaths().ld_library_path_var, install_path=gisbase, env=env
+        variable_name=runtime_paths.ld_library_path_var, install_path=gisbase, env=env
     )
     set_python_path_variable(install_path=gisbase, env=env)
     set_path_to_python_executable(env=env)
+    set_proj_data_for_conda(install_path=gisbase, env=env)
 
 
 def runtime_env_is_active(env=None):
@@ -243,10 +268,16 @@ def runtime_env_is_active(env=None):
 
     If *env* is not provided, uses the global environment (os.environ).
     """
+    from grass.app.runtime import RuntimePaths
+
     if not env:
         env = os.environ
     gisbase = env.get("GISBASE")
     if not gisbase:
+        return False
+    # GISBASE alone (e.g., set by a wrapper script) is not enough because
+    # tools read the resource directories from their own variables.
+    if not all(env.get(name) for name in RuntimePaths.env_variable_names()):
         return False
     # Check also path to tools.
     return gisbase in env["PATH"]
@@ -284,10 +315,23 @@ def init(
     standard main executable grass. No GRASS modules shall be called before
     call of this function but any module or user script can be called
     afterwards because a GRASS session has been set up. GRASS Python
-    libraries are usable as well in general but the ones using C
-    libraries through ``ctypes`` are not (which is caused by library
-    path not being updated for the current process which is a common
-    operating system limitation).
+    libraries are usable as well, including the ones using C libraries
+    through ``ctypes`` (:mod:`grass.lib`). Importing :mod:`grass.lib` does
+    not depend on this function, but using it does: the C libraries read
+    the session from the environment of the process, so :mod:`grass.lib`
+    sees the session only when it is set up in the global environment,
+    i.e., without *env*. The import works for an installation at the
+    prefix it was configured for, where the GRASS libraries find the
+    libraries they depend on through the search path recorded at build
+    time. For an installation moved elsewhere, the dynamic library search
+    path variable must be set before the process starts, because the
+    operating system does not apply a modified variable to an already
+    running process.
+
+    On Windows, the C libraries do not see environment variables set in
+    the running process, so :mod:`grass.lib` functions see a session set
+    up by this function only in processes started afterwards, such as
+    subprocesses.
 
     When the path or specified mapset does not exist, ValueError is raised.
 
@@ -464,7 +508,7 @@ class SessionHandle:
     def __init__(self, *, env, active=True, locked=False):
         self._env = env
         self._active = active
-        self._start_time = datetime.datetime.now(datetime.timezone.utc)
+        self._start_time = datetime.datetime.now(datetime.UTC)
         self._locked = locked
 
     @property
@@ -542,7 +586,7 @@ def clean_default_db(*, modified_after=None, env=None, gis_env=None):
         return
     if modified_after:
         modified_time = datetime.datetime.fromtimestamp(
-            file_stat.st_mtime, tz=datetime.timezone.utc
+            file_stat.st_mtime, tz=datetime.UTC
         )
         if modified_after >= modified_time:
             return
@@ -571,9 +615,10 @@ def clean_temp(env=None):
         env = os.environ
 
     gs.verbose(_("Cleaning up temporary files..."), env=env)
-    gisbase = env["GISBASE"]
     call(
-        [os.path.join(gisbase, "etc", "clean_temp")], stdout=subprocess.DEVNULL, env=env
+        [os.path.join(env["GRASS_ETCBINDIR"], "clean_temp")],
+        stdout=subprocess.DEVNULL,
+        env=env,
     )
 
 
