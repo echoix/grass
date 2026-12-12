@@ -5,10 +5,8 @@
 
    Higher level functions for reading/writing/manipulating vectors.
 
-   (C) 2001-2010 by the GRASS Development Team
-
-   This program is free software under the GNU General Public License
-   (>=v2). Read the file COPYING that comes with GRASS for details.
+   SPDX-FileCopyrightText: 2001-2010 GRASS Development Team
+   SPDX-License-Identifier: GPL-2.0-or-later
 
    \author Original author CERL, probably Dave Gerdes or Mike Higgins.
    \author Update to GRASS 5.7 Radim Blazek and David D. Gray.
@@ -485,7 +483,7 @@ int Vect_set_zone(struct Map_info *Map, int zone)
 
    \return projection zone
  */
-int Vect_get_zone(struct Map_info *Map UNUSED)
+int Vect_get_zone(struct Map_info *Map G_UNUSED)
 {
     /* return Map->head.plani_zone; */
 
@@ -539,7 +537,6 @@ int Vect_get_proj(struct Map_info *Map)
    \return allocated string containing projection name
    \return NULL if <em>proj</em> is not a valid projection
  */
-
 const char *Vect_get_proj_name(struct Map_info *Map)
 {
     char name[256];
