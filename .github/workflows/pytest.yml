@@ -25,6 +25,7 @@ jobs:
         python-version:
           - "3.11"
           - "3.13"
+          - "3.14"
         config:
           - ubuntu-24.04
         # Build without optional features using one Python version
@@ -77,6 +78,8 @@ jobs:
           pip install --break-system-packages -r .github/workflows/optional_requirements.txt
           pip install --break-system-packages pytest pytest-timeout \
               pytest-github-actions-annotate-failures pytest-xdist pytest-cov
+        env:
+          PYO3_USE_ABI3_FORWARD_COMPATIBILITY: 1
 
       - wait-all:
 
