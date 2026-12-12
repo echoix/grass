@@ -3,10 +3,8 @@
 
    \brief GIS library - Mapset user permission routines.
 
-   (C) 1999-2014 The GRASS development team
-
-   This program is free software under the GNU General Public License
-   (>=v2). Read the file COPYING that comes with GRASS for details.
+   SPDX-FileCopyrightText: 1999-2014 GRASS Development Team
+   SPDX-License-Identifier: GPL-2.0-or-later
  */
 
 #include <grass/config.h>
@@ -324,7 +322,7 @@ int G_mapset_permissions2(const char *gisdbase, const char *location,
     char path[GPATH_MAX];
     struct stat info;
 
-    sprintf(path, "%s/%s/%s", gisdbase, location, mapset);
+    snprintf(path, sizeof(path), "%s/%s/%s", gisdbase, location, mapset);
 
     if (G_stat(path, &info) != 0)
         return -1;
