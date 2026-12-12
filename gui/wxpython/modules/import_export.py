@@ -11,10 +11,8 @@ List of classes:
  - :class:`DxfImportDialog`
  - :class:`ReprojectionDialog`
 
-(C) 2008-2016 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2008-2016 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Martin Landa <landa.martin gmail.com>
 @author Anna Kratochvilova <kratochanna gmail.com> (GroupDialog, SymbolDialog)
@@ -337,11 +335,9 @@ class ImportDialog(wx.Dialog):
         if self.importType == "gdal":
             nBands = int(userData.get("nbands", 1)) if userData else 1
 
-            if UserSettings.Get(group="rasterLayer", key="opaque", subkey="enabled"):
-                nFlag = True
-            else:
-                nFlag = False
-
+            nFlag = bool(
+                UserSettings.Get(group="rasterLayer", key="opaque", subkey="enabled")
+            )
             for i in range(1, nBands + 1):
                 nameOrig = name
                 if nBands > 1:
@@ -384,7 +380,7 @@ class ImportDialog(wx.Dialog):
         for itm in data:
             layerId = itm[-1]
 
-            # select only layers with different projetion
+            # select only layers with different projection
             if self.layersData[layerId][projMatch_idx] == 0:
                 dt = [itm[0], itm[grassName_idx]]
                 differentProjLayers.append(tuple(dt))
@@ -400,13 +396,12 @@ class ImportDialog(wx.Dialog):
 
             ret = dlg.ShowModal()
 
-            if ret == wx.ID_OK:
-                # do not import unchecked layers
-                for itm in reversed(list(dlg.GetData(checked=False))):
-                    idx = itm[-1]
-                    layers.pop(idx)
-            else:
+            if ret != wx.ID_OK:
                 return None
+            # do not import unchecked layers
+            for itm in reversed(list(dlg.GetData(checked=False))):
+                idx = itm[-1]
+                layers.pop(idx)
 
         return layers
 
@@ -497,15 +492,16 @@ class GdalImportDialog(ImportDialog):
                 idsn = dsn
                 if "PG:" in dsn:
                     idsn = f"{dsn} table={layer}"
-                elif os.path.exists(idsn):
+                elif Path(idsn).exists():
                     try:
                         from osgeo import gdal
+
+                        gdal.DontUseExceptions()
                     except ImportError:
                         GError(
                             parent=self,
                             message=_(
-                                "The Python GDAL package is missing."
-                                " Please install it."
+                                "The Python GDAL package is missing. Please install it."
                             ),
                         )
                         return
@@ -721,7 +717,7 @@ class OgrImportDialog(ImportDialog):
         return "v.import"
 
     def _getBlackListedParameters(self):
-        """Get parametrs which will not be showed in Settings page"""
+        """Get parameters which will not be showed in Settings page"""
         return ["input", "output", "layer"]
 
     def _getBlackListedFlags(self):
@@ -950,7 +946,7 @@ class DxfImportDialog(ImportDialog):
         return "v.in.dxf"
 
     def _getBlackListedParameters(self):
-        """Get parametrs which will not be showed in Settings page"""
+        """Get parameters which will not be showed in Settings page"""
         return ["input", "output", "layers"]
 
     def _getBlackListedFlags(self):

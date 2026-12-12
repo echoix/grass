@@ -32,7 +32,7 @@ class GeometryAttrsTestCase(TestCase):
             cls.vect.close()
             cls.c_mapinfo = None
 
-        """Remove the generated vector map, if exist"""
+        # Remove the generated vector map, if exists
         cls.runModule("g.remove", flags="f", type="vector", name=cls.tmpname)
 
     def test_getitem(self):
@@ -44,7 +44,7 @@ class GeometryAttrsTestCase(TestCase):
         with self.assertRaises(ValueError) as cm:
             self.attrs["not_existing_column_name"]
 
-        self.assertTrue("not_existing_column_name" in str(cm.exception))
+        self.assertIn("not_existing_column_name", str(cm.exception))
 
     def test_setitem(self):
         """Test __setitem__ magic method"""
