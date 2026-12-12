@@ -206,6 +206,7 @@ stored in the history of the output raster maps under the same keys (see
  <tr><td><code>walkers_requested</code></td><td>Number of walkers from <b>nwalkers</b>, by default twice the number of cells</td><td>count</td></tr>
  <tr><td><code>walkers_generated</code></td><td>Walkers created, at least one per cell and more where the source rate is higher</td><td>count</td></tr>
  <tr><td><code>walkers_remaining</code></td><td>Walkers still in the domain at the end of the run</td><td>count</td></tr>
+ <tr><td><code>seed</code></td><td>Seed of the random numbers, given or generated</td><td></td></tr>
  <tr><td><code>duration</code></td><td>Requested simulation length (<b>duration</b>)</td><td>s</td></tr>
  <tr><td><code>simulated_time</code></td><td>Simulated time reached at the end of the run</td><td>s</td></tr>
  <tr><td><code>time_step</code></td><td>Simulated time per iteration</td><td>s</td></tr>
@@ -231,7 +232,7 @@ Summary of a time series run with two output steps in JSON:
 
 <div class="code"><pre>
 r.sim.water elevation=elevation depth=depth discharge=discharge rain_value=50 \
-    man_value=0.05 nwalkers=100000 duration=20 output_step=10 random_seed=3 \
+    man_value=0.05 nwalkers=100000 duration=20 output_step=10 seed=3 \
     -t -p format=json
 </pre></div>
 
@@ -250,7 +251,7 @@ summary = gs.parse_command(
     nwalkers=100000,
     duration=20,
     output_step=10,
-    random_seed=3,
+    seed=3,
     flags="tp",
     format="json",
 )
@@ -272,7 +273,7 @@ summary = tools.r_sim_water(
     nwalkers=100000,
     duration=20,
     output_step=10,
-    random_seed=3,
+    seed=3,
     flags="tp",
     format="json",
 )
@@ -286,6 +287,7 @@ The printed summary:
     "walkers_requested": 100000,
     "walkers_generated": 120000,
     "walkers_remaining": 112724,
+    "seed": 3,
     "duration": 1200,
     "simulated_time": 1199.2085202681737,
     "time_step": 1.0631281208051186,
@@ -319,6 +321,43 @@ The printed summary:
     ]
 }
 </pre></div>
+
+<h3>Random numbers and parallel processing</h3>
+
+The walkers are placed and moved using pseudo-random numbers. The seed
+is given by <b>seed</b>; without it, a seed is generated and
+recorded in the history of the output maps and in the run summary as
+<code>seed</code>, so that the run can be repeated. With more than one thread, the
+results differ slightly between thread counts and between repeated runs,
+since the order in which the walkers reach a cell depends on the
+threads. Use <b>nprocs=1</b> when results must be reproducible.
+
+<h3>Performance</h3>
+
+<p>
+<em>r.sim.water</em> simulates the walkers in parallel, with each thread moving
+its share of the walkers. The run time grows with the number of walkers
+(by default twice the number of cells) and with the number of
+iterations, which is the <b>duration</b> divided by the time step. The time
+step is derived from the cell size and the mean flow velocity, which
+depends on the terrain and on Manning's n (<b>man</b> or <b>man_value</b>).
+Other study areas and parameters may therefore give other times. Peak
+memory does not depend on <b>nprocs</b>.
+
+<div align="center" style="margin: 10px">
+  <a href="r_sim_water_benchmark_threads.png"><img src="r_sim_water_benchmark_threads.png"
+  width="708" height="415"
+  alt="Run time, speedup, and memory of r.sim.water by number of threads. On 23 million cells, one thread takes 22 minutes and 64 threads take 42 seconds. 16 threads give 8.3 to 14 times the speed of one. Memory is about 205 bytes per cell (4.6 GB for 23 million cells)." border="0"></a>
+</div>
+
+<p>
+<b><em>r.sim.water</em> runs 32 times faster with 64 threads on 23 million
+cells.</b>
+<em>Run time, speedup, and peak memory of the overland flow simulation with
+default settings on the elevation of the North Carolina sample dataset
+at 12, 6, and 3 m (1.4, 5.6, and 23 million cells, interpolated from
+10 m). The gray bars show the uncompressed size of the rasters. Median
+of 3 to 5 runs on a node with 2&times; Intel Xeon Platinum 8462Y+ (64 cores).</em>
 
 <h2>EXAMPLE</h2>
 
@@ -409,7 +448,7 @@ Simulate 30 minutes of overland flow with a uniform rainfall excess of
 
 <div class="code"><pre>
 r.sim.water elevation=elevation man=mannings rain_value=20 depth=depth \
-    duration=30 random_seed=1
+    duration=30 seed=1
 </pre></div>
 
 In Python with grass.script:
@@ -422,7 +461,7 @@ gs.run_command(
     rain_value=20,
     depth="depth",
     duration=30,
-    random_seed=1,
+    seed=1,
 )
 </pre></div>
 
@@ -435,7 +474,7 @@ tools.r_sim_water(
     rain_value=20,
     depth="depth",
     duration=30,
-    random_seed=1,
+    seed=1,
 )
 </pre></div>
 
