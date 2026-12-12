@@ -73,6 +73,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           config-file: ./.github/codeql/codeql-config.yml
+          queries: security-and-quality
 
       - name: Create installation directory
         run: |
