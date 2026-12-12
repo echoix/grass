@@ -40,3 +40,18 @@ def test_large_integer_values(session_with_maps):
     tools = Tools(session=session_with_maps)
     stats = tools.r_univar(map="large_int", format="json", nprocs=1)
     assert (stats["variance"], stats["stddev"]) == (2.5e9, 50000)
+
+
+@pytest.mark.parametrize("nprocs", [1, 2, 4])
+def test_mask_gives_same_result_for_any_nprocs(large_session, nprocs):
+    """Only unmasked cells are counted, regardless of the number of processes."""
+    tools = Tools(session=large_session)
+    tools.r_mask(raster="mask_source")
+    try:
+        stats = tools.r_univar(map="values", format="json", nprocs=nprocs)
+    finally:
+        tools.r_mask(flags="r")
+    assert stats["n"] == 2000 * 2000
+    assert stats["min"] == 1
+    assert stats["max"] == 2000
+    assert stats["sum"] == 2000 * (2000 * 2001 // 2)
