@@ -9,7 +9,8 @@ import ctypes
 #
 # import GRASS modules
 #
-from grass.script import fatal, gisenv
+from grass.exceptions import GrassError, OpenError
+from grass.script import gisenv
 import grass.lib.gis as libgis
 import grass.lib.raster as libraster
 
@@ -18,7 +19,7 @@ import grass.lib.raster as libraster
 #
 from grass.pygrass import utils
 from grass.pygrass.gis.region import Region
-from grass.pygrass.errors import must_be_open, must_be_in_current_mapset
+from grass.pygrass.errors import must_be_in_current_mapset, must_be_open
 from grass.pygrass.shell.conversion import dict2html
 from grass.pygrass.shell.show import raw_figure
 
@@ -45,7 +46,7 @@ proj: {proj}
 
 class Info:
     def __init__(self, name, mapset=""):
-        """Read the information for a raster map. ::
+        """Read the information for a raster map.
 
         >>> info = Info(test_raster_name)
         >>> info.read()
@@ -393,23 +394,22 @@ class RasterAbstractBase:
         if isinstance(key, slice):
             # Get the start, stop, and step from the slice
             return (self.get_row(ii) for ii in range(*key.indices(len(self))))
-        elif isinstance(key, tuple):
+        if isinstance(key, tuple):
             x, y = key
             return self.get(x, y)
-        elif isinstance(key, int):
+        if isinstance(key, int):
             if not self.is_open():
-                raise IndexError("Can not operate on a closed map. Call open() first.")
+                msg = "Can not operate on a closed map. Call open() first."
+                raise IndexError(msg)
             if key < 0:  # Handle negative indices
                 key += self._rows
             if key >= self._rows:
-                raise IndexError(
-                    "The row index {0} is out of range [0, {1}).".format(
-                        key, self._rows
-                    )
+                msg = "The row index {0} is out of range [0, {1}).".format(
+                    key, self._rows
                 )
+                raise IndexError(msg)
             return self.get_row(key)
-        else:
-            fatal("Invalid argument type.")
+        raise TypeError("Invalid argument type: %r." % key)
 
     def __iter__(self):
         """Return a constructor of the class"""
@@ -428,14 +428,19 @@ class RasterAbstractBase:
         >>> ele.exist()
         True
         """
-        if self.name:
-            if self.mapset == "":
-                mapset = utils.get_mapset_raster(self.name, self.mapset)
-                self.mapset = mapset or ""
-                return bool(mapset)
-            return bool(utils.get_mapset_raster(self.name, self.mapset))
-        else:
+        if not self.name:
             return False
+        if self.mapset == "":
+            mapset = utils.get_mapset_raster(self.name, self.mapset)
+            self.mapset = mapset or ""
+            return bool(mapset)
+        return bool(utils.get_mapset_raster(self.name, self.mapset))
+
+    def _check_overwrite(self):
+        """Raise OpenError if the map exists and overwrite is not set."""
+        if self.exist() and not self.overwrite:
+            str_err = _("Raster map <{0}> already exists and will be not overwritten")
+            raise OpenError(str_err.format(self))
 
     def is_open(self):
         """Return True if the map is open False otherwise.
@@ -485,8 +490,7 @@ class RasterAbstractBase:
 
         if mapset and mapset != gis_env["MAPSET"]:
             return "{name}@{mapset}".format(name=name, mapset=mapset)
-        else:
-            return name
+        return name
 
     def rename(self, newname):
         """Rename the map"""
@@ -506,8 +510,8 @@ class RasterAbstractBase:
 
         """
         if self.is_open():
-            fatal("You cannot change the region if map is open")
-            raise
+            msg = "You cannot change the region if map is open"
+            raise GrassError(msg)
         region = Region()
         if rastname == "":
             rastname = self.name
@@ -525,8 +529,8 @@ class RasterAbstractBase:
         The GRASS region settings will not be modified.
         """
         if self.is_open():
-            fatal("You cannot change the region if map is open")
-            raise
+            msg = "You cannot change the region if map is open"
+            raise GrassError(msg)
         self._set_raster_window(region)
 
     def _set_raster_window(self, region):
@@ -634,7 +638,7 @@ if __name__ == "__main__":
 
     doctest.testmod()
 
-    """Remove the generated vector map, if exist"""
     mset = utils.get_mapset_raster(test_raster_name, mapset="")
     if mset:
+        # Remove the generated vector map, if exists
         Module("g.remove", flags="f", type="raster", name=test_raster_name)
