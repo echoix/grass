@@ -1000,10 +1000,7 @@ class GCPPanel(MapPanel, ColumnSorterMixin):
         self.grwiz = grwiz  # GR Wizard
         self._giface = giface
 
-        if tgt_map["raster"] == "" and tgt_map["vector"] == "":
-            self.show_target = False
-        else:
-            self.show_target = True
+        self.show_target = not (tgt_map["raster"] == "" and tgt_map["vector"] == "")
 
         # wx.Frame.__init__(self, parent, id, title, size = size, name = "GCPFrame")
         MapPanel.__init__(
@@ -1658,9 +1655,9 @@ class GCPPanel(MapPanel, ColumnSorterMixin):
         are active for the selected transformation order
         """
         if (
-            (self.GCPcount < 3 and self.gr_order == 1)
-            or (self.GCPcount < 6 and self.gr_order == 2)
-            or (self.GCPcount < 10 and self.gr_order == 3)
+            (self.GCPcount >= 3 or self.gr_order != 1)
+            and (self.GCPcount >= 6 or self.gr_order != 2)
+            and (self.GCPcount >= 10 or self.gr_order != 3)
         ):
             if msg:
                 GWarning(
@@ -2372,40 +2369,39 @@ class GCPList(ListCtrl, CheckListCtrlMixin, ListCtrlAutoWidthMixin):
         self.selectedkey = -1
 
     def _Create(self):
-        if 0:
-            # normal, simple columns
-            idx_col = 0
-            for col in (
-                _("use"),
-                _("source E"),
-                _("source N"),
-                _("target E"),
-                _("target N"),
-                _("Forward error"),
-                _("Backward error"),
-            ):
-                self.InsertColumn(idx_col, col)
-                idx_col += 1
-        else:
-            # the hard way: we want images on the column header
-            info = wx.ListItem()
-            info.SetMask(wx.LIST_MASK_TEXT | wx.LIST_MASK_IMAGE | wx.LIST_MASK_FORMAT)
-            info.SetImage(-1)
-            info.m_format = wx.LIST_FORMAT_LEFT
+        # # normal, simple columns
+        # idx_col = 0
+        # for col in (
+        #     _("use"),
+        #     _("source E"),
+        #     _("source N"),
+        #     _("target E"),
+        #     _("target N"),
+        #     _("Forward error"),
+        #     _("Backward error"),
+        # ):
+        #     self.InsertColumn(idx_col, col)
+        #     idx_col += 1
 
-            idx_col = 0
-            for lbl in (
-                _("use"),
-                _("source E"),
-                _("source N"),
-                _("target E"),
-                _("target N"),
-                _("Forward error"),
-                _("Backward error"),
-            ):
-                info.SetText(lbl)
-                self.InsertColumn(idx_col, info)
-                idx_col += 1
+        # the hard way: we want images on the column header
+        info = wx.ListItem()
+        info.SetMask(wx.LIST_MASK_TEXT | wx.LIST_MASK_IMAGE | wx.LIST_MASK_FORMAT)
+        info.SetImage(-1)
+        info.m_format = wx.LIST_FORMAT_LEFT
+
+        idx_col = 0
+        for lbl in (
+            _("use"),
+            _("source E"),
+            _("source N"),
+            _("target E"),
+            _("target N"),
+            _("Forward error"),
+            _("Backward error"),
+        ):
+            info.SetText(lbl)
+            self.InsertColumn(idx_col, info)
+            idx_col += 1
 
     def LoadData(self):
         """Load data into list"""
@@ -2699,9 +2695,7 @@ class VectGroup(wx.Dialog):
     def MakeVGroup(self):
         """Create VREF file"""
         vgrouplist = []
-        for item in range(self.listMap.GetCount()):
-            if not self.listMap.IsChecked(item):
-                continue
+        for item in filter(self.listMap.IsChecked, range(self.listMap.GetCount())):
             vgrouplist.append(self.listMap.GetString(item) + "@" + self.xymapset)
 
         dirname = os.path.dirname(self.vgrpfile)

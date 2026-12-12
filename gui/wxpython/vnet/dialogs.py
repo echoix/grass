@@ -680,10 +680,10 @@ class VNETDialog(wx.Dialog):
 
         cmd = ["d.vect", "map=" + vectorMap]
 
-        if True:
-            self.giface.GetLayerList().AddLayer(
-                ltype="vector", cmd=cmd, name=vectorMap, checked=True
-            )
+        self.giface.GetLayerList().AddLayer(
+            ltype="vector", cmd=cmd, name=vectorMap, checked=True
+        )
+
         # d.mon case is not need giface implementation should solve it for us
 
     def UseTurns(self):
@@ -838,8 +838,7 @@ class VNETDialog(wx.Dialog):
         mapValSpl = vectMapStr.strip().split("@")
         mapSet = mapValSpl[1] if len(mapValSpl) > 1 else grass.gisenv()["MAPSET"]
         mapName = mapValSpl[0]
-
-        return mapName, mapSet
+        return (mapName, mapSet)
 
     def OnCloseDialog(self, event=None):
         """Cancel dialog"""

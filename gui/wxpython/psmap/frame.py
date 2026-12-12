@@ -371,7 +371,7 @@ class PsMapFrame(wx.Frame):
 
         pdfname = filename if pdf else None
         # preview or pdf
-        if not filename or (filename and pdf):
+        if pdf or not filename:
             temp = True
             filename = gs.tempfile()
             if not pdf:  # lower resolution for preview
@@ -996,7 +996,7 @@ class PsMapFrame(wx.Frame):
         rotation = float(rotation) / 180 * pi
         H = float(w) * sin(rotation)
         W = float(w) * cos(rotation)
-        X, Y = x, y
+        X, Y = (x, y)
         if pi / 2 < rotation <= 3 * pi / 2:
             X = x + W
         if 0 < rotation < pi:
