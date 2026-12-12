@@ -66,13 +66,7 @@ void fatalError(char *errorMsg)
  */
 void setParams(void)
 {
-    param.input = G_define_option();
-    param.input->key = "input";
-    param.input->type = TYPE_STRING;
-    param.input->required = YES;
-    param.input->gisprompt = "old,grid3,3d-raster";
-    param.input->multiple = NO;
-    param.input->description = _("3D raster map to be converted to ASCII");
+    param.input = G_define_standard_option(G_OPT_R3_INPUT);
 
     param.output = G_define_standard_option(G_OPT_F_OUTPUT);
     param.output->required = NO;
@@ -304,7 +298,7 @@ int main(int argc, char *argv[])
     G_add_keyword(_("conversion"));
     G_add_keyword("ASCII");
     module->description =
-        _("Converts a 3D raster map layer into a ASCII text file.");
+        _("Converts a 3D raster map layer into a GRASS ASCII text file.");
 
     /* Get parameters from user */
     setParams();
