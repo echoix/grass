@@ -217,8 +217,10 @@ class TimelineFrame(wx.Frame):
                     unit = self.timeData[name]["unit"]
                 elif self.timeData[name]["unit"] != unit:
                     GError(
-                        self,
-                        _("Datasets have different time unit which is not allowed."),
+                        parent=self,
+                        message=_(
+                            "Datasets have different time unit which is not allowed."
+                        ),
                     )
                     return
 

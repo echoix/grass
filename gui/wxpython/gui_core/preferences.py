@@ -2104,6 +2104,7 @@ class PreferencesDialog(PreferencesBaseDialog):
             )
             winCode.SetValue("")
             win.SetValue("")
+            return
 
         try:
             code = int(event.GetString())
