@@ -30,6 +30,7 @@ jobs:
       fail-fast: false
 
     steps:
+      - run: gdr -PSProvider 'FileSystem'
       # Must be done before the checkout, so it cannot be part of the parallel group.
       - name: Set git to use LF
         run: |
