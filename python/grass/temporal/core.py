@@ -37,6 +37,7 @@ import sqlite3
 from datetime import datetime
 from importlib.util import find_spec
 from pathlib import Path
+from typing import TYPE_CHECKING, Literal
 
 import grass.script as gs
 from grass.tools import Tools
@@ -86,6 +87,9 @@ sqlite3.register_converter("date", convert_datetime)
 sqlite3.register_converter("datetime", convert_datetime)
 sqlite3.register_converter("timestamp", convert_datetime)
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
 ###############################################################################
 
 
@@ -114,7 +118,7 @@ def profile_function(func) -> None:
 # Global variable that defines the backend
 # of the temporal GIS
 # It can either be "sqlite" or "pg"
-tgis_backend = None
+tgis_backend: Literal["sqlite", "pg"] | None = None
 
 
 def get_tgis_backend() -> str | None:
@@ -124,6 +128,19 @@ def get_tgis_backend() -> str | None:
     """
     global tgis_backend
     return tgis_backend
+
+
+if TYPE_CHECKING:
+
+    def get_tgis_backend():  # noqa: F811
+        """Return the temporal GIS backend as string
+
+        :returns: either "sqlite" or "pg"
+        """
+        global tgis_backend
+        if tgis_backend is not None:
+            return tgis_backend
+        raise TypeError
 
 
 # Global variable that defines the database string
@@ -140,12 +157,12 @@ def get_tgis_database() -> str | None:
 # The version of the temporal framework
 # this value must be an integer larger than 0
 # Increase this value in case of backward incompatible changes in the TGIS API
-tgis_version = 2
+tgis_version: int = 2
 # The version of the temporal database since framework and database version
 # can differ this value must be an integer larger than 0
 # Increase this value in case of backward incompatible changes
 # temporal database SQL layout
-tgis_db_version = 3
+tgis_db_version: int = 3
 
 # We need to know the parameter style of the database backend
 tgis_dbmi_paramstyle = None
@@ -162,7 +179,7 @@ def get_tgis_dbmi_paramstyle() -> str | None:
 
 # We need to access the current mapset quite often in the framework, so we make
 # a global variable that will be initiated when init() is called
-current_mapset = None
+current_mapset: str | None = None
 current_location = None
 current_gisdbase = None
 
@@ -178,6 +195,21 @@ def get_current_mapset() -> str | None:
     """
     global current_mapset
     return current_mapset
+
+
+if TYPE_CHECKING:
+
+    def get_current_mapset():  # noqa: F811
+        """Return the current mapset
+
+        This is the fastest way to receive the current mapset.
+        The current mapset is set by init() and stored in a global variable.
+        This function provides access to this global variable.
+        """
+        global current_mapset
+        if current_mapset is not None:
+            return current_mapset
+        raise TypeError
 
 
 ###############################################################################
@@ -273,7 +305,7 @@ def get_enable_timestamp_write():
 
 # The global variable that stores the PyGRASS Messenger object that
 # provides a fast and exit safe interface to the C-library message functions
-message_interface = None
+message_interface: messages.Messenger | None = None
 
 
 def _init_tgis_message_interface(raise_on_error: bool = False) -> None:
@@ -303,10 +335,11 @@ def get_tgis_message_interface():
 # The global variable that stores the C-library interface object that
 # provides a fast and exit safe interface to the C-library libgis,
 # libraster, libraster3d and libvector functions
-c_library_interface = None
+# c_library_interface: CLibrariesInterface = None
+c_library_interface: CLibrariesInterface | None = None
 
 
-def _init_tgis_c_library_interface() -> None:
+def _init_tgis_c_library_interface() -> CLibrariesInterface:
     """Set the global C-library interface variable that
     provides a fast and exit safe interface to the C-library libgis,
     libraster, libraster3d and libvector functions
@@ -314,6 +347,7 @@ def _init_tgis_c_library_interface() -> None:
     global c_library_interface
     if c_library_interface is None:
         c_library_interface = CLibrariesInterface()
+    return c_library_interface
 
 
 def get_tgis_c_library_interface():
@@ -332,7 +366,7 @@ def get_tgis_c_library_interface():
 raise_on_error = False
 
 
-def set_raise_on_error(raise_exp: bool = True):
+def set_raise_on_error(raise_exp: bool = True) -> bool:
     """Define behavior on fatal error, invoked using the tgis messenger
     interface (msgr.fatal())
 
@@ -378,7 +412,7 @@ def set_raise_on_error(raise_exp: bool = True):
     return tmp_raise
 
 
-def get_raise_on_error():
+def get_raise_on_error() -> bool:
     """Return True if a FatalError exception is raised instead of calling
     sys.exit(1) in case a fatal error was invoked with msgr.fatal()
     """
@@ -389,7 +423,7 @@ def get_raise_on_error():
 ###############################################################################
 
 
-def get_tgis_version():
+def get_tgis_version() -> int:
     """Get the supported version of the temporal framework
 
     :returns: The version number of the temporal framework as integer
@@ -401,7 +435,7 @@ def get_tgis_version():
 ###############################################################################
 
 
-def get_tgis_db_version():
+def get_tgis_db_version() -> int:
     """Get the supported version of the temporal database
 
     :returns: The version number of the temporal database as integer
@@ -410,7 +444,7 @@ def get_tgis_db_version():
     return tgis_db_version
 
 
-def get_tgis_db_version_from_metadata(metadata=None):
+def get_tgis_db_version_from_metadata(metadata=None) -> int:
     """Get the version number of the temporal database from metadata
 
     :param list metadata: list of metadata items or None
@@ -498,7 +532,9 @@ def stop_subprocesses() -> None:
 atexit.register(stop_subprocesses)
 
 
-def get_available_temporal_mapsets(mapsets: str | None = None) -> dict:
+def get_available_temporal_mapsets(
+    mapsets: str | None = None,
+) -> Mapping[str, tuple[str, str]]:
     """Return a list of of mapset names with temporal database driver and names.
 
     :param mapsets: A string specifying target mapsets ('.' for current, '*'
@@ -509,11 +545,15 @@ def get_available_temporal_mapsets(mapsets: str | None = None) -> dict:
               database) are the values
     """
     global c_library_interface, message_interface
+    if TYPE_CHECKING:
+        if (c_library_interface is None) or (message_interface is None):
+            raise TypeError
 
     connections = tools.t_connect(flags="p", format="json", mapset=mapsets, quiet=True)
     mapsets_list = [conn for conn in connections if all(conn.values())]
 
-    tgis_mapsets = {}
+    # tgis_mapsets: dict[str, tuple[str, str]] = {}
+    tgis_mapsets: dict[str, tuple[str, str]] = {}
 
     for mapset_data in mapsets_list:
         mapset = mapset_data["mapset"]
@@ -1105,7 +1145,7 @@ def _create_tgis_metadata_table(content, dbif=None) -> None:
 class SQLDatabaseInterfaceConnection:
     def __init__(self, mapsets: str | None = None) -> None:
         self.tgis_mapsets = get_available_temporal_mapsets(mapsets)
-        self.current_mapset = get_current_mapset()
+        self.current_mapset: str | None = get_current_mapset()
         self.connections = {}
         self.connected = False
 
@@ -1554,7 +1594,7 @@ class DBConnection:
 
             return statement
 
-    def check_table(self, table_name: str):
+    def check_table(self, table_name) -> bool:
         """Check if a table exists in the temporal database
 
         :param table_name: The name of the table to be checked for existence

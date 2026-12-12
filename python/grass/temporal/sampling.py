@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 :authors: Soeren Gebbert
 """
 
+from typing import Literal
 from .core import (
     SQLDatabaseInterfaceConnection,
     get_current_mapset,
@@ -26,9 +27,9 @@ from .factory import dataset_factory
 
 def sample_stds_by_stds_topology(
     intype,
-    sampletype,
+    sampletype: Literal["strds", "str3ds", "stvds"],
     inputs,
-    sampler,
+    sampler: str,
     header,
     separator,
     method,
@@ -64,7 +65,7 @@ def sample_stds_by_stds_topology(
 
      :return: The map matrix or None if nothing found
     """
-    mapset = get_current_mapset()
+    mapset: str = get_current_mapset()
     msgr = get_tgis_message_interface()
 
     # Make a method list

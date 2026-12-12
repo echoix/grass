@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 """
 
 from datetime import datetime
+from typing import Literal
 
 import grass.script as gs
 from grass.exceptions import ScriptError
@@ -19,7 +20,11 @@ from .factory import dataset_factory
 ###############################################################################
 
 
-def tlist_grouped(type, group_type: bool = False, dbif=None):
+def tlist_grouped(
+    type: Literal["strds", "str3ds", "stvds", "stds"],
+    group_type: bool = False,
+    dbif=None,
+):
     """List of temporal elements grouped by mapsets.
 
     Returns a dictionary where the keys are mapset
