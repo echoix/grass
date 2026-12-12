@@ -1,16 +1,13 @@
 """Test t.rast.series
 
-(C) 2015 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2015 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Soeren Gebbert
 """
 
 import os
 
-import grass.pygrass.modules as pymod
 import grass.temporal as tgis
 from grass.gunittest.case import TestCase
 from grass.gunittest.gmodules import SimpleModule
@@ -61,13 +58,16 @@ class TestSnapAbsoluteSTRDS(TestCase):
             type="raster",
             maps="series_average,series_maximum,series_minimum,series_minimum_2",
         )
-        cls.runModule("g.remove", flags="f", type="raster", name="series_average")
-        cls.runModule("g.remove", flags="f", type="raster", name="series_maximum")
-        cls.runModule("g.remove", flags="f", type="raster", name="series_minimum")
-        cls.runModule("g.remove", flags="f", type="raster", name="series_minimum_2")
-        cls.runModule("g.remove", flags="f", type="raster", name="series_quantile")
+        cls.runModule(
+            "g.remove",
+            flags="f",
+            type="raster",
+            name=(
+                "series_average,series_maximum"
+                ",series_minimum,series_minimum_2,series_quantile"
+            ),
+        )
 
-    @xfail_windows
     def test_time_stamp(self):
         self.assertModule(
             "t.rast.series",
@@ -207,10 +207,12 @@ class TestSnapRelativeSTRDS(TestCase):
             type="raster",
             maps="series_average,series_maximum,series_minimum,series_minimum_2",
         )
-        cls.runModule("g.remove", flags="f", type="raster", name="series_average")
-        cls.runModule("g.remove", flags="f", type="raster", name="series_maximum")
-        cls.runModule("g.remove", flags="f", type="raster", name="series_minimum")
-        cls.runModule("g.remove", flags="f", type="raster", name="series_minimum_2")
+        cls.runModule(
+            "g.remove",
+            flags="f",
+            type="raster",
+            name="series_average,series_maximum,series_minimum,series_minimum_2",
+        )
 
     def test_average(self):
         self.assertModule(
