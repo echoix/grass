@@ -1,10 +1,10 @@
 {
-  "dependencies": [
-    "fftw3",
-    "fontconfig",
-    "libiconv",
-    "pcre",
-    "pkgconf",
-    "zlib"
-  ]
+    "dependencies": [
+        "fftw3",
+        "fontconfig",
+        "libiconv",
+        "pcre",
+        "pkgconf",
+        "zlib"
+    ]
 }
