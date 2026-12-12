@@ -10,10 +10,8 @@ Usage:
     tgis.print_temporal_relations(maps)
 
 
-(C) 2012-2013 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2012-2013 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Soeren Gebbert
 """
@@ -36,9 +34,8 @@ class SpatioTemporalTopologyBuilder:
     The abstract dataset objects must be provided as a single list, or in
     two lists.
 
-    Example:
-
-    .. code-block:: python
+    :Example:
+      .. code-block:: python
 
         # We have a space time raster dataset and build a map list
         # from all registered maps ordered by start time
@@ -74,7 +71,7 @@ class SpatioTemporalTopologyBuilder:
         # Dictionary like accessed
         map = tb["name@mapset"]
 
-    .. code-block:: pycon
+      .. code-block:: pycon
 
         >>> # Example with two lists of maps
         >>> import grass.temporal as tgis
@@ -409,8 +406,8 @@ class SpatioTemporalTopologyBuilder:
         """
         self._build_iteratable(maps, spatial)
 
-        for _map in maps:
-            self._insert(_map)
+        for map_ in maps:
+            self._insert(map_)
 
         # Detect the first map
         self._detect_first()
@@ -735,9 +732,9 @@ def print_temporal_topology_relationships(maps1, maps2=None, dbif=None) -> None:
 
     dbif, connection_state_changed = init_dbif(dbif)
 
-    for _map in tb:
-        _map.select(dbif)
-        _map.print_info()
+    for map_ in tb:
+        map_.select(dbif)
+        map_.print_info()
 
     if connection_state_changed:
         dbif.close()
@@ -768,9 +765,9 @@ def print_spatio_temporal_topology_relationships(
 
     dbif, connection_state_changed = init_dbif(dbif)
 
-    for _map in tb:
-        _map.select(dbif)
-        _map.print_info()
+    for map_ in tb:
+        map_.select(dbif)
+        map_.print_info()
 
     if connection_state_changed:
         dbif.close()
@@ -798,13 +795,13 @@ def count_temporal_topology_relationships(maps1, maps2=None, dbif=None):
 
     relations = None
 
-    for _map in tb:
+    for map_ in tb:
         if relations is not None:
-            r = _map.get_number_of_relations()
+            r = map_.get_number_of_relations()
             for k in r.keys():
                 relations[k] += r[k]
         else:
-            relations = _map.get_number_of_relations()
+            relations = map_.get_number_of_relations()
 
     if connection_state_changed:
         dbif.close()
