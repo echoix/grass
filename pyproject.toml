@@ -1,18 +1,97 @@
 [project]
 name = "grass"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 # *GRASS TODO: keep in sync with MIN_PYTHON_VERSION supported*
 
 [tool.black]
 line-length = 88
-required-version = '24'
-target-version = ['py39', 'py310', 'py311', 'py312', 'py313']
+required-version = '25'
+target-version = ['py311', 'py312', 'py313', 'py314']
 # 'extend-exclude' excludes files or directories in addition to the defaults
 extend-exclude = '''
 (
+    python/grass/temporal/ply/|
     python/libgrass_interface_generator/
 )
 '''
+
+[tool.codespell]
+ignore-words-list = [
+    "BLOC",   # Seems unused
+    "Bui",
+    "Collet",
+    "Flor",
+    "Greif",
+    "Hart",
+    "Huld",
+    "Linke",
+    "OnText",
+    "Tripel",
+    "ans",    # TODO: Replace with a word
+    "anull",
+    "datas",
+    "delt",
+    "flor",
+    "indx",
+    "inout",
+    "linz",
+    "lsat",
+    "makin",
+    "nin",
+    "parm",
+    "parms",
+    "siz",
+    "vizual",
+    "ETo",    # Evapotranspiration technical term
+    "Eto",    # Evapotranspiration technical term
+    "eto",    # Evapotranspiration technical term
+    "ist",    # Part of acronyms (IST-SUPSI, etc.)
+    "IHS",    # Color model: Intensity-Hue-Saturation
+    "ihs",    # Color model: Intensity-Hue-Saturation
+    "ALOG",   # Function name
+    "Redner", # Person's name in citation
+    "NED",    # Acronym/proper name
+    "linke",  # Linke turbidity factor parameter
+    "infex",  # Infiltration excess parameter
+    "alle",   # Italian word in references
+    "mapp",   # Keyword argument name in the public create_time_suffix() API
+    "asnd",        # Email address username in lib/cdhc/doc/index.sty
+    "APoints",     # Variable name, pairs with BPoints
+    "cnA",         # r.stats flag
+    "doubleClick", # Event argument name in wxPython code
+    "expres",      # Abbreviated option names tested in parse_mapcalc_cmd doctests
+    "expressio",   # Abbreviated option names tested in parse_mapcalc_cmd doctests
+    "loner",       # Name of a raster map that is not in any dataset in a test
+]
+quiet-level = 3
+skip = [
+    "config.guess",
+    "python/grass/temporal/ply/*",              # Vendored PLY parser
+    "python/libgrass_interface_generator/*",    # Vendored ctypesgen
+    "gui/icons/grass.desktop",
+    "gui/wxpython/xml/grass-gxw.dtd",     # TODO
+    "lib/cdhc/doc/goodness.ps",
+    "lib/datetime/README",
+    "lib/external/ccmath/C01-matrix",
+    "lib/fonts/fonts/hersh.o*",           # TODO
+    "lib/gis/FIPS.code",                  # TODO
+    "lib/gis/datumtransform.table",       # TODO
+    "lib/gis/ellipse.table",              # TODO
+    "lib/gis/renamed_options",
+    "lib/proj/*.table",                   # TODO
+    "lib/rst/interp_float/print_tre",     # TODO
+    "lib/rst/interp_float/print_tree",    # TODO
+    "locale/*.po",
+    "locale/*.pot",
+    "locale/*.tbx",
+    "mswindows/GRASS-Installer.nsi.tmpl", # TODO
+    "raster/r.walk/TODO",                 # TODO
+    "rpm/grass.spec",                     # TODO
+    "utils/fix_typos.sh",
+    "utils/release.yml",                  # TODO
+    '*.dox',                              # TODO
+    "*.svg",                              # Embedded base64 image data
+]
 
 [tool.ruff]
 required-version = ">=0.8.0"
@@ -20,23 +99,34 @@ required-version = ">=0.8.0"
 builtins = ["_"]
 
 # In addition to the standard set of exclusions, omit the following files or folders.
-extend-exclude = ["python/libgrass_interface_generator"]
+extend-exclude = [
+    "python/grass/temporal/ply",           # External code
+    "python/libgrass_interface_generator",
+]
 
 [tool.ruff.lint]
 # See https://docs.astral.sh/ruff/rules/
+external = ["C2801"]
+
 select = [
     "A",      # flake8-builtins (A)
     "AIR",    # Airflow (AIR)
     "ANN",    # flake8-annotations (ANN)
     "ARG",    # flake8-unused-arguments (ARG)
+    "ASYNC",  # flake8-async (ASYNC)
     "B",      # flake8-bugbear (B)
     "BLE",    # flake8-blind-except (BLE)
     "C4",     # flake8-comprehensions (C4)
     "COM",    # flake8-commas (COM)
     "D",      # pydocstyle (D)
+    "D202",   # pydocstyle (D) blank-line-after-function
+    "D209",   # pydocstyle (D) new-line-after-last-paragraph
+    "D211",   # pydocstyle (D) blank-line-before-class
+    "D212",   # pydocstyle (D) multi-line-summary-first-line
     "DTZ",    # flake8-datetimez (DTZ)
     "E",      # pycodestyle (E, W)
     "EM",     # flake8-errmsg (EM)
+    "EXE",    # flake8-executable (EXE)
     "F",      # Pyflakes (F)
     "FA",     # flake8-future-annotations (FA)
     "FBT",    # flake8-boolean-trap (FBT)
@@ -45,11 +135,13 @@ select = [
     "G",      # flake8-logging-format (G)
     "I",      # isort (I)
     "ICN",    # flake8-import-conventions (ICN)
+    "INP",    # flake8-no-pep420 (INP)
     "INT",    # flake8-gettext (INT)
     "ISC",    # flake8-implicit-str-concat (ISC)
     "LOG",    # flake8-logging (LOG)
     "N",      # pep8-naming (N)
     "NPY",    # NumPy-specific rules (NPY)
+    "PD",     # pandas-vet (PD)
     "PERF",   # Perflint (PERF)
     "PGH",    # pygrep-hooks (PGH)
     "PIE",    # flake8-pie (PIE)
@@ -70,7 +162,8 @@ select = [
     "SLF",    # flake8-self (SLF)
     "SLOT",   # flake8-slots (SLOT)
     "T10",    # flake8-debugger (T10)
-    "TCH",    # flake8-type-checking (TCH)
+    "TC",     # flake8-type-checking (TC)
+    "TD",     # flake8-todos (TD)
     "TID",    # flake8-tidy-imports (TID)
     "TRY",    # tryceratops (TRY)
     "UP",     # pyupgrade (UP)
@@ -83,7 +176,14 @@ ignore = [
     # *GRASS TODO: fix the issues, or use https://docs.astral.sh/ruff/settings/#lint_per-file-ignores
     "A001",    # builtin-variable-shadowing
     "A002",    # builtin-argument-shadowing
-    "ANN",     # flake8-annotations (ANN)
+    "ANN001",  # missing-type-function-argument
+    "ANN002",  # missing-type-args
+    "ANN003",  # missing-type-kwargs
+    "ANN201",  # missing-return-type-undocumented-public-function
+    "ANN202",  # missing-return-type-private-function
+    "ANN204",  # missing-return-type-special-method
+    "ANN205",  # missing-return-type-static-method
+    "ANN206",  # missing-return-type-class-method
     "ARG001",  # unused-function-argument
     "ARG002",  # unused-method-argument
     "ARG005",  # unused-lambda-argument
@@ -92,34 +192,32 @@ ignore = [
     "B007",    # unused-loop-control-variable
     "B008",    # function-call-in-default-argument
     "B015",    # useless-comparison
-    "B023",    # function-uses-loop-variable
     "B026",    # star-arg-unpacking-after-keyword-arg
-    "B028",    # no-explicit-stacklevel
-    "B034",    # re-sub-positional-args
-    "B904",    # raise-without-from-inside-except
     "B909",    # loop-iterator-mutation
     "BLE001",  # blind-except
     "C414",    # unnecessary-double-cast-or-process
     "COM812",  # missing-trailing-comma
-    "COM818",  # trailing-comma-on-bare-tuple
-    "D1",
-    "D2",
-    "D300",    # triple-single-quotes
+    "D1",      # pydocstyle (D), undocumented-*
+    "D200",    # unnecessary-multiline-docstring
+    "D202",    # blank-line-after-function (selected)
+    "D203",    # incorrect-blank-line-before-class (ignored, use D211)
+    "D205",    # missing-blank-line-after-summary
+    "D209",    # new-line-after-last-paragraph (selected)
+    "D212",    # multi-line-summary-first-line (selected)
+    "D213",    # multi-line-summary-second-line (ignored, use D212)
+    "D214",    # overindented-section
     "D301",    # escape-sequence-in-docstring
-    "D400",    # ends-in-period
+    "D400",    # missing-trailing-period
     "D401",    # non-imperative-mood
-    "D402",    # no-signature
-    "D403",    # first-line-capitalized
+    "D403",    # first-word-uncapitalized
     "D404",    # docstring-starts-with-this
-    "D405",    # capitalize-section-name
-    "D406",    # new-line-after-section-name
-    "D407",    # dashed-underline-after-section
-    "D409",    # section-underline-matches-section-length
-    "D411",    # no-blank-line-before-section
+    "D405",    # non-capitalized-section-name
+    "D407",    # missing-dashed-underline-after-section
+    "D409",    # mismatched-section-underline-length
     "D412",    # blank-lines-between-header-and-content
-    "D413",    # blank-line-after-last-section
-    "D415",    # ends-in-punctuation
-    "D416",    # section-name-ends-in-colon
+    "D413",    # missing-blank-line-after-last-section
+    "D415",    # missing-terminal-punctuation
+    "D416",    # missing-section-name-colon
     "D419",    # empty-docstring
     "DTZ001",  # call-datetime-without-tzinfo
     "DTZ002",  # call-datetime-today
@@ -127,42 +225,36 @@ ignore = [
     "DTZ006",  # call-datetime-fromtimestamp
     "DTZ007",  # call-datetime-strptime-without-zone
     "DTZ011",  # call-date-today
-    "E402",    # module-import-not-at-top-of-file
     "E501",    # line-too-long
     "E721",    # type-comparison
     "E722",    # bare-except
-    "E731",    # lambda-assignment
     "E741",    # ambiguous-variable-name
+    "EXE001",  # shebang-not-executable
+    "EXE002",  # shebang-missing-executable-file
     "F403",    # undefined-local-with-import-star
     "F405",    # undefined-local-with-import-star-usage
     "F811",    # redefined-while-unused
     "F821",    # undefined-name
     "F822",    # undefined-export
-    "F841",    # unused-variable,
     "FBT001",  # boolean-type-hint-positional-argument
     "FBT002",  # boolean-default-value-positional-argument
     "FBT003",  # boolean-positional-value-in-call
-    "I001",    # unsorted-imports
-    "ISC003",  # explicit-string-concatenation
+    "INP001",  # implicit-namespace-package
     "N801",    # invalid-class-name
     "N802",    # invalid-function-name
     "N803",    # invalid-argument-name
     "N806",    # non-lowercase-variable-in-function
     "N812",    # lowercase-imported-as-non-lowercase
-    "N814",    # camelcase-imported-as-constant
     "N815",    # mixed-case-variable-in-class-scope
     "N816",    # mixed-case-variable-in-global-scope
     "N818",    # error-suffix-on-exception-name
     "N999",    # invalid-module-name
-    "PERF203", # try-except-in-loop
     "PERF401", # manual-list-comprehension
     "PERF402", # manual-list-copy
     "PERF403", # manual-dict-comprehension
-    "PIE794",  # duplicate-class-field-definition
     "PLC0415", # import-outside-top-level
     "PLC1901", # compare-to-empty-string
     "PLC2701", # import-private-name
-    "PLE0704", # misplaced-bare-raise
     "PLR0904", # too-many-public-methods
     "PLR0911", # too-many-return-statements
     "PLR0912", # too-many-branches
@@ -170,58 +262,46 @@ ignore = [
     "PLR0914", # too-many-locals
     "PLR0915", # too-many-statements
     "PLR0916", # too-many-boolean-expressions
-    "PLR0917", # too-many-positional
+    "PLR0917", # too-many-positional-arguments
     "PLR1702", # too-many-nested-blocks
     "PLR1704", # redefined-argument-from-local
     "PLR2004", # magic-value-comparison
-    "PLR6201", # literal-membership
     "PLR6301", # no-self-use
     "PLW0602", # global-variable-not-assigned
     "PLW0603", # global-statement
     "PLW0604", # global-at-module-level
+    "PLW0717", # too-many-statements-in-try-clause
     "PLW1508", # invalid-envvar-default
     "PLW1510", # subprocess-run-without-check
-    "PLW1514", # unspecified-encoding
     "PLW1641", # eq-without-hash
     "PLW2901", # redefined-loop-name
     "PLW3201", # bad-dunder-method-name
     "PTH100",  # os-path-abspath
     "PTH101",  # os-chmod
-    "PTH102",  # os-mkdir
-    "PTH103",  # os-makedirs
-    "PTH104",  # os-rename
     "PTH106",  # os-rmdir
     "PTH107",  # os-remove
     "PTH108",  # os-unlink
-    "PTH110",  # os-path-exists
     "PTH111",  # os-path-expanduser
-    "PTH112",  # os-path-isdir
-    "PTH113",  # os-path-isfile
     "PTH117",  # os-path-isabs
     "PTH118",  # os-path-join
     "PTH119",  # os-path-basename
     "PTH120",  # os-path-dirname
     "PTH122",  # os-path-splitext
     "PTH123",  # builtin-open
-    "PTH202",  # os-path-getsize
-    "PTH204",  # os-path-getmtime
     "PTH207",  # glob
-    "RET501",  # unnecessary-return-none
-    "RET502",  # implicit-return-value
     "RET503",  # implicit-return
     "RUF003",  # ambiguous-unicode-character-comment
     "RUF005",  # collection-literal-concatenation
     "RUF012",  # mutable-class-default
     "RUF015",  # unnecessary-iterable-allocation-for-first-element
-    "RUF019",  # unnecessary-key-check
-    "RUF027",  # missing-f-string-syntax
+    "RUF050",  # unnecessary-if
+    "RUF059",  # unused-unpacked-variable
+    "RUF067",  # non-empty-init-module
     "RUF100",  # unused-noqa
     "S101",    # assert
     "S108",    # hardcoded-temp-file
     "S110",    # try-except-pass
     "S112",    # try-except-continue
-    "S113",    # request-without-timeout
-    "S202",    # tarfile-unsafe-members
     "S307",    # suspicious-eval-usage
     "S310",    # suspicious-url-open-usage
     "S311",    # suspicious-non-cryptographic-random-usage
@@ -240,167 +320,220 @@ ignore = [
     "SIM102",  # collapsible-if
     "SIM105",  # suppressible-exception
     "SIM113",  # enumerate-for-loop
-    "SIM116",  # if-else-block-instead-of-dict-lookup
     "SIM118",  # in-dict-keys
-    "SIM223",  # expr-and-false
     "SLF001",  # private-member-access
+    "TD001",   # invalid-todo-tag
+    "TD002",   # missing-todo-author
+    "TD003",   # missing-todo-link
+    "TD004",   # missing-todo-colon
+    "TD005",   # missing-todo-description
     "TRY002",  # raise-vanilla-class
-    "TRY003",  # raise-vanilla-args
     "TRY004",  # type-check-without-type-error
-    "TRY201",  # verbose-raise
     "TRY300",  # try-consider-else
     "TRY301",  # raise-within-try
     "UP030",   # format-literals
     "UP031",   # printf-string-formatting
     "UP032",   # f-string
-    "UP036",   # outdated-version-block
 ]
 
+[tool.ruff.lint.isort]
+known-first-party = ["grass"]
 
 [tool.ruff.lint.per-file-ignores]
 # See https://docs.astral.sh/ruff/settings/#lint_per-file-ignores
 # "A005", # builtin-module-shadowing
 # "PLW0108", # unnecessary-lambda
 # "SIM115", # open-file-with-context-handler
-# Ignore `E402` (import violations) in all `__init__.py` files
-"**.py" = ["PYI066"]
-"*/testsuite/**.py" = ["PT009", "PT027"]
-"__init__.py" = ["E402"]
-"display/d.mon/render_cmd.py" = ["SIM115"]
+# Ignored after reverting:
 "gui/**" = ["PLW0108"] # See https://github.com/OSGeo/grass/issues/4124
-"gui/wxpython/animation/temporal_manager.py" = ["SIM115"]
-"gui/wxpython/core/*.py" = ["SIM115"]
-"gui/wxpython/core/globalvar.py" = ["PTH208"]
-"gui/wxpython/core/settings.py" = ["PTH208"]
-"gui/wxpython/datacatalog/catalog.py" = ["PTH208"]
-"gui/wxpython/dbmgr/base.py" = ["SIM115"]
-"gui/wxpython/gcp/manager.py" = ["PTH208", "SIM115"]
-"gui/wxpython/gmodeler/*.py" = ["SIM115"]
-"gui/wxpython/gui_core/*.py" = ["SIM115"]
-"gui/wxpython/gui_core/dialogs.py" = ["PTH208"]
-"gui/wxpython/iclass/frame.py" = ["FLY002", "SIM115"]
-"gui/wxpython/iclass/statistics.py" = ["A005"]
-"gui/wxpython/icons/grass_icons.py" = ["PTH208"]
-"gui/wxpython/image2target/*.py" = ["SIM115"]
-"gui/wxpython/image2target/ii2t_manager.py" = ["PTH208"]
-"gui/wxpython/iscatt/plots.py" = ["PLW0108"]
-"gui/wxpython/lmgr/workspace.py" = ["SIM115"]
-"gui/wxpython/location_wizard/wizard.py" = ["SIM115"]
-"gui/wxpython/mapdisp/main.py" = ["SIM115"]
-"gui/wxpython/modules/colorrules.py" = ["SIM115"]
-"gui/wxpython/modules/mcalc_builder.py" = ["SIM115"]
-"gui/wxpython/photo2image/*.py" = ["SIM115"]
-"gui/wxpython/psmap/*.py" = ["SIM115"]
-"gui/wxpython/psmap/dialogs.py" = ["PTH208"]
-"gui/wxpython/psmap/utils.py" = ["PGH004"]
-"gui/wxpython/rdigit/controller.py" = ["SIM115"]
-"gui/wxpython/rlisetup/*.py" = ["SIM115"]
-"gui/wxpython/rlisetup/frame.py" = ["PTH208"]
-"gui/wxpython/timeline/frame.py" = ["FLY002"]
-"gui/wxpython/tools/update_menudata.py" = ["SIM115"]
-"gui/wxpython/tplot/frame.py" = ["FLY002"]
-"gui/wxpython/vdigit/mapwindow.py" = ["SIM115"]
-"gui/wxpython/vnet/*.py" = ["SIM115"]
-"gui/wxpython/web_services/dialogs.py" = ["SIM115"]
-"gui/wxpython/wxplot/profile.py" = ["A005", "SIM115"]
-"imagery/i.atcorr/create_iwave.py" = ["SIM115"]
-"lib/imagery/testsuite/test_imagery_signature_management.py" = ["SIM115"]
+# Other ignores:
+"**.ipynb" = ["I001"]
+"**/tests/*.py" = ["RUF069"]
+"*/testsuite/**.py" = ["PT009", "PT027", "PLW1514"]
+"display/d.mon/render_cmd.py" = ["PLW1514"]
+"display/d.text/test.py" = ["PLW1514"]
+"doc/**.py" = ["I001"]
+"general/**.py" = ["I001"]
+"gui/**.py" = ["I001"]
+"gui/wxpython/animation/temporal_manager.py" = ["PLW1514"]
+"gui/wxpython/core/gconsole.py" = ["PLW1514"]
+"gui/wxpython/core/render.py" = ["PLW1514"]
+"gui/wxpython/core/settings.py" = ["PLW1514"]
+"gui/wxpython/core/toolboxes.py" = ["PLW1514"]
+"gui/wxpython/core/utils.py" = ["PLW1514", "RUF069"]
+"gui/wxpython/core/watchdog.py" = ["PLW1514"]
+"gui/wxpython/core/workspace.py" = ["PLW1514"]
+"gui/wxpython/dbmgr/base.py" = ["PLR6201", "PLW1514"]
+"gui/wxpython/docs/wxgui_sphinx/conf.py" = ["PLW1514"]
+"gui/wxpython/gcp/manager.py" = ["PLR6201", "PLW1514"]
+"gui/wxpython/gmodeler/model.py" = ["PLW1514"]
+"gui/wxpython/gmodeler/panels.py" = ["PLW1514"]
+"gui/wxpython/gui_core/forms.py" = ["PLW1514"]
+"gui/wxpython/gui_core/ghelp.py" = ["PLW1514"]
+"gui/wxpython/gui_core/goutput.py" = ["PLW1514"]
+"gui/wxpython/gui_core/gselect.py" = ["PLW1514"]
+"gui/wxpython/gui_core/pyedit.py" = ["PLW1514"]
+"gui/wxpython/gui_core/widgets.py" = ["PLW1514"]
+"gui/wxpython/iclass/frame.py" = ["PLW1514"]
+"gui/wxpython/image2target/ii2t_gis_set.py" = ["PLW1514"]
+"gui/wxpython/image2target/ii2t_manager.py" = ["PLR6201", "PLW1514"]
+"gui/wxpython/iscatt/plots.py" = ["PLR6201", "RUF069"]
+"gui/wxpython/location_wizard/wizard.py" = ["PLW1514"]
+"gui/wxpython/mapdisp/main.py" = ["PLW1514"]
+"gui/wxpython/modules/colorrules.py" = ["PLW1514"]
+"gui/wxpython/modules/mcalc_builder.py" = ["PLW1514"]
+"gui/wxpython/photo2image/ip2i_manager.py" = ["PLR6201", "PLW1514"]
+"gui/wxpython/psmap/instructions.py" = ["PLW1514"]
+"gui/wxpython/rdigit/controller.py" = ["PLW1514"]
+"gui/wxpython/rdigit/toolbars.py" = ["PLR6201"]
+"gui/wxpython/rlisetup/frame.py" = ["PLW1514"]
+"gui/wxpython/rlisetup/wizard.py" = ["PLW1514"]
+"gui/wxpython/tools/update_menudata.py" = ["PLW1514"]
+"gui/wxpython/tplot/frame.py" = ["PLW1514"]
+"gui/wxpython/vdigit/mapwindow.py" = ["PLW1514"]
+"gui/wxpython/vnet/vnet_core.py" = ["PLW1514"]
+"gui/wxpython/vnet/vnet_data.py" = ["PLW1514"]
+"gui/wxpython/web_services/dialogs.py" = ["PLW1514"]
+"gui/wxpython/wxplot/profile.py" = ["PLW1514"]
+"imagery/**.py" = ["I001"]
+"imagery/i.atcorr/create_iwave.py" = ["PLW1514"]
 "lib/imagery/testsuite/test_imagery_sigsetfile.py" = ["FURB152"]
-"lib/init/grass.py" = ["SIM115"]
+"lib/init/grass.py" = ["PLW1514", "SIM115"]
 "lib/init/testsuite/test_grass_tmp_mapset.py" = ["PTH208"]
-"locale/grass_po_stats.py" = ["SIM115"]
-"man/build.py" = ["PTH208"]
-"man/build_class_graphical.py" = ["PTH208"]
-"man/build_manual_gallery.py" = ["PTH208"]
-"man/build_rest.py" = ["PTH208"]
-"python/grass/__init__.py" = ["PYI056"]
+"man/build.py" = ["PLW1514", "PTH208"]
+"man/build_class.py" = ["PLW1514"]
+"man/build_class_graphical.py" = ["PLW1514", "PTH208"]
+"man/build_full_index.py" = ["PLW1514"]
+"man/build_graphical_index.py" = ["PLW1514"]
+"man/build_html.py" = ["PLW1514"]
+"man/build_index.py" = ["PLW1514"]
+"man/build_index_rest.py" = ["PLW1514"]
+"man/build_keywords.py" = ["PLW1514"]
+"man/build_manual_gallery.py" = ["PLW1514", "PTH208"]
+"man/build_md.py" = ["PLW1514"]
+"man/build_rest.py" = ["PLW1514", "PTH208"]
+"man/build_topics.py" = ["PLW1514"]
+"man/parser_standard_options.py" = ["PLW1514"]
+"python/grass/**.py" = ["I001"]
+"python/grass/__init__.py" = ["PTH110", "PYI056"]
 "python/grass/exp*/tests/grass_script_mapset_session_test.py" = ["SIM117"]
 "python/grass/exp*/tests/grass_script_tmp_mapset_session_test.py" = ["SIM117"]
-"python/grass/gunittest/case.py" = ["PT009"]
-"python/grass/gunittest/loader.py" = ["PTH208", "PYI024"]
-"python/grass/gunittest/multireport.py" = ["PYI024"]
+"python/grass/gunittest/case.py" = ["PLW1514", "PT009"]
+"python/grass/gunittest/checkers.py" = ["PLW1514"]
+"python/grass/gunittest/invoker.py" = ["PLW1514"]
+"python/grass/gunittest/loader.py" = ["PTH208"]
+"python/grass/gunittest/reporters.py" = ["PLW1514"]
 "python/grass/gunittest/testsu*/d*/s*/s*/subsub*/t*/test_segfaut.py" = ["B018"]
-"python/grass/gunittest/testsuite/test_assertions_rast3d.py" = ["FLY002"]
-"python/grass/imaging/images2*.py" = ["SIM115"]
 "python/grass/imaging/images2ims.py" = ["PTH208"]
 "python/grass/jupyter/testsuite/interactivemap_test.py" = ["PGH004"]
 "python/grass/jupyter/testsuite/map_test.py" = ["PGH004"]
-"python/grass/pydispatch/signal.py" = ["A005"]
-"python/grass/pygrass/gis/__init__.py" = ["PTH208"]
-"python/grass/pygrass/modules/grid/grid.py" = ["PTH208", "SIM115"]
+"python/grass/jupyter/utils.py" = ["PLW1514"]
+"python/grass/pydispatch/dispatcher.py" = ["PLR6201"]
+"python/grass/pygrass/gis/__init__.py" = ["PLW1514", "PTH208"]
+"python/grass/pygrass/modules/grid/grid.py" = ["PLW1514", "PTH208", "SIM115"]
 "python/grass/pygrass/modules/grid/testsuite/test_*_modules_grid_doctests.py" = ["F401"]
-"python/grass/pygrass/modules/interface/env.py" = ["SIM115"]
+"python/grass/pygrass/modules/interface/env.py" = ["PLW1514"]
+"python/grass/pygrass/modules/interface/parameter.py" = ["PLR6201"]
 "python/grass/pygrass/modules/testsuite/test_pygrass_modules_doctests.py" = ["F401"]
-"python/grass/pygrass/raster/category.py" = ["FURB189"]
-"python/grass/pygrass/raster/segment.py" = ["SIM115"]
+"python/grass/pygrass/raster/category.py" = ["FURB189", "PLW1514"]
+"python/grass/pygrass/raster/segment.py" = ["PLW1514", "SIM115"]
 "python/grass/pygrass/tests/*.py" = ["SIM115"]
+"python/grass/pygrass/tests/set_mapset.py" = ["PLW1514"]
 "python/grass/pygrass/utils.py" = ["PTH208"]
 "python/grass/pygrass/vector/geometry.py" = ["PYI024"]
-"python/grass/pygrass/vector/sql.py" = ["FLY002"]
 "python/grass/pygrass/vector/testsuite/test_table.py" = ["PLW0108"]
-"python/grass/script/array.py" = ["A005"]
-"python/grass/script/core.py" = ["PTH208", "SIM115"]
-"python/grass/script/db.py" = ["SIM115"]
-"python/grass/script/raster.py" = ["SIM115"]
-"python/grass/script/utils.py" = ["FURB189", "SIM115"]
-"python/grass/temporal/aggregation.py" = ["SIM115"]
-"python/grass/temporal/register.py" = ["SIM115"]
-"python/grass/temporal/stds_export.py" = ["SIM115"]
-"python/grass/temporal/stds_import.py" = ["SIM115"]
-"python/grass/temporal/univar_statistics.py" = ["SIM115"]
-"python/grass/utils/download.py" = ["PTH208", "SIM115"]
+"python/grass/script/core.py" = ["PLW1514", "PTH208"]
+"python/grass/script/db.py" = ["PLW1514"]
+"python/grass/script/raster.py" = ["PLW1514"]
+"python/grass/script/setup.py" = ["PLW1514"]
+"python/grass/script/utils.py" = ["FURB189", "PLW1514"]
+"python/grass/semantic_label/reader.py" = ["PLW1514"]
+"python/grass/temporal/abstract_space_time_dataset.py" = ["PLW1514"]
+"python/grass/temporal/aggregation.py" = ["PLW1514"]
+"python/grass/temporal/c_libraries_interface.py" = ["PIE794"]
+"python/grass/temporal/register.py" = ["PLW1514", "SIM115"]
+"python/grass/temporal/stds_export.py" = ["PLW1514", "SIM115"]
+"python/grass/temporal/stds_import.py" = ["PLW1514"]
+"python/grass/temporal/temporal_algebra.py" = ["D300"]
+"python/grass/temporal/temporal_operator.py" = ["D300"]
+"python/grass/temporal/testsuite/test_temporal_doctests.py" = ["UP036"]
+"python/grass/temporal/univar_statistics.py" = ["PLW1514", "SIM115"]
+"python/grass/tools/support.py" = ["PLR6201"]
+"python/grass/utils/download.py" = ["PTH208"]
+"raster/**.py" = ["I001"]
 "raster/r.*/testsuite/*.py" = ["SIM115"]
+"raster/r.mfilter/benchmark/benchmark_r_mfilter_nprocs.py" = ["PLW1514"]
 "raster/r.topidx/*.py" = ["SIM115"]
-"raster3d/r3.flow/testsuite/r3flow_test.py" = ["FLY002"]
-"raster3d/r3.gradient/testsuite/r3gradient_test.py" = ["FLY002"]
-"scripts/d.correlate/d.correlate.py" = ["SIM115"]
-"scripts/d.frame/d.frame.py" = ["SIM115"]
-"scripts/d.polar/d.polar.py" = ["FURB154", "SIM115"]
-"scripts/db.in.ogr/db.in.ogr.py" = ["SIM115"]
-"scripts/db.test/db.test.py" = ["SIM115"]
-"scripts/db.univar/db.univar.py" = ["SIM115"]
+"raster/r.topidx/arc_to_gridatb.py" = ["PLW1514"]
+"raster/r.topidx/gridatb_to_arc.py" = ["PLW1514"]
+"scripts/**.py" = ["I001"]
+"scripts/d.correlate/d.correlate.py" = ["PLW1514", "SIM115"]
+"scripts/d.frame/d.frame.py" = ["PLW1514", "SIM115"]
+"scripts/d.out.file/d.out.file.py" = ["PLW1514"]
+"scripts/d.polar/d.polar.py" = ["FURB154", "PLW1514", "SIM115"]
+"scripts/d.to.rast/d.to.rast.py" = ["PLW1514"]
+"scripts/d.what.rast/d.what.rast.py" = ["PLW1514"]
+"scripts/d.what.vect/d.what.vect.py" = ["PLW1514"]
+"scripts/db.in.ogr/db.in.ogr.py" = ["PLW1514"]
+"scripts/db.test/db.test.py" = ["PLW1514", "SIM115"]
+"scripts/db.univar/db.univar.py" = ["PLW1514"]
 "scripts/g.download.project/g.download.project.py" = ["PTH208"]
-"scripts/g.extension.all/g.extension.all.py" = ["SIM115"]
-"scripts/g.extension/g.extension.py" = ["PTH208", "SIM115"]
-"scripts/g.extension/testsuite/test_addons_modules.py" = ["PTH208"]
-"scripts/g.search.modules/g.search.modules.py" = ["SIM115"]
-"scripts/i.in.spotvgt/i.in.spotvgt.py" = ["SIM115"]
+"scripts/g.extension.all/g.extension.all.py" = ["PLW1514", "SIM115"]
+"scripts/g.extension/g.extension.py" = ["PLW1514", "PTH208", "SIM115"]
+"scripts/g.search.modules/g.search.modules.py" = ["PLW1514"]
+"scripts/i.in.spotvgt/i.in.spotvgt.py" = ["PLW1514"]
+"scripts/i.oif/i.oif.py" = ["PLW1514"]
 "scripts/i.oif/i.oif*.py" = ["SIM115"]
-"scripts/i.pansharpen/i.pansharpen.py" = ["FLY002", "SIM115"]
-"scripts/i.spectral/i.spectral.py" = ["FLY002", "SIM115"]
-"scripts/m.proj/m.proj.py" = ["SIM115"]
-"scripts/r.fillnulls/r.fillnulls.py" = ["SIM115"]
-"scripts/r.in.srtm/r.in.srtm.py" = ["FLY002", "SIM115"]
+"scripts/i.pansharpen/i.pansharpen.py" = ["PLW1514"]
+"scripts/i.spectral/i.spectral.py" = ["PLW1514"]
+"scripts/m.proj/m.proj.py" = ["PLW1514", "SIM115"]
+"scripts/r.fillnulls/r.fillnulls.py" = ["PLW1514"]
+"scripts/r.in.srtm/r.in.srtm.py" = ["PLW1514"]
 "scripts/r.in.wms/wms_*.py" = ["SIM115"]
-"scripts/r.tileset/r.tileset.py" = ["SIM115"]
+"scripts/r.in.wms/wms_base.py" = ["PLW1514"]
+"scripts/r.in.wms/wms_gdal_drv.py" = ["PLW1514"]
+"scripts/r.pack/r.pack.py" = ["PLW1514"]
+"scripts/r.tileset/r.tileset.py" = ["PLW1514"]
+"scripts/r.unpack/r.unpack.py" = ["PLW1514"]
 "scripts/v.*/v.*.py" = ["SIM115"]
-"scripts/wxpyimgview/wxpyimgview_gui.py" = ["SIM115"]
-"temporal/t.list/t.list.py" = ["SIM115"]
-"temporal/t.rast.algebra/testsu*/*_algebra_arithmetic.py" = ["FLY002"]
-"temporal/t.rast.colors/t.rast.colors.py" = ["SIM115"]
-"temporal/t.rast.series/t.rast.series.py" = ["SIM115"]
-"temporal/t.rast.what/t.rast.what.py" = ["SIM115"]
-"temporal/t.register/testsu*/*_raster_different_local.py" = ["FLY002"]
-"temporal/t.register/testsu*/*_raster_mapmetadata.py" = ["FLY002"]
-"temporal/t.register/testsuite/test_t_register_raster.py" = ["FLY002"]
-"temporal/t.register/testsuite/test_t_register_raster_file.py" = ["FLY002"]
-"temporal/t.remove/t.remove.py" = ["SIM115"]
-"temporal/t.unregister/t.unregister.py" = ["SIM115"]
-"utils/**.py" = ["SIM115"]
-"utils/generate_release_notes.py" = ["PGH004"]
-"utils/thumbnails.py" = ["PTH208"]
-"vector/v.fill.holes/examples.ipynb" = ["PTH201"]
+"scripts/v.db.addcolumn/v.db.addcolumn.py" = ["PLW1514"]
+"scripts/v.db.addtable/v.db.addtable.py" = ["PLW1514"]
+"scripts/v.db.droptable/v.db.droptable.py" = ["PLW1514"]
+"scripts/v.db.reconnect.all/v.db.reconnect.all.py" = ["PLW1514"]
+"scripts/v.db.univar/v.db.univar.py" = ["PLW1514"]
+"scripts/v.import/v.import.py" = ["PLW1514"]
+"scripts/v.in.e00/v.in.e00.py" = ["PLW1514"]
+"scripts/v.in.lines/v.in.lines.py" = ["PLW1514"]
+"scripts/v.in.mapgen/v.in.mapgen.py" = ["PLW1514"]
+"scripts/v.in.wfs/v.in.wfs.py" = ["PLW1514"]
+"scripts/v.rast.stats/v.rast.stats.py" = ["PLW1514"]
+"scripts/v.report/v.report.py" = ["PLW1514"]
+"scripts/v.unpack/v.unpack.py" = ["PLW1514"]
+"temporal/t.list/t.list.py" = ["PLW1514"]
+"temporal/t.rast.colors/t.rast.colors.py" = ["PLW1514"]
+"temporal/t.rast.series/t.rast.series.py" = ["PLW1514"]
+"temporal/t.rast.what/t.rast.what.py" = ["PLW1514"]
+"temporal/t.remove/t.remove.py" = ["PLW1514"]
+"utils/*.py" = ["PLW1514"]
+"vector/**.py" = ["I001"]
 
 [tool.ruff.lint.flake8-import-conventions.extend-aliases]
 # Declare a custom aliases, checked with rule ICN001
 "grass.script" = "gs"
 "grass.temporal" = "tgis"
+# Ruff 0.17 added a default alias of dt for datetime; keep the existing import style.
+datetime = "datetime"
+
+[tool.ruff.format]
+docstring-code-format = true
 
 [tool.pytest.ini_options]
 addopts = """
+    --import-mode=importlib
     --ignore-glob='dist.*'
     --ignore-glob='bin.*'
     --ignore-glob='*/tests/data/*'
+    --ignore-glob='*/testsuite/data/**'
     --ignore-glob='*/grass/pygrass/tests/*'
     --doctest-glob='*doctest*.txt'
     --ignore='raster/r.category/test_rcategory_doctest.txt'
@@ -409,8 +542,12 @@ markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "needs_solo_run: marks tests that must be run without any other tests running in parallel",
 ]
-minversion = "6.0"
-python_files = "*/tests/*_test.py */tests/test_*.py"
+minversion = "8.2"
+python_files = """
+    */tests/*_test.py
+    */tests/test_*.py
+    **/testsuite/*test*.py
+"""
 timeout = 300
 
 
@@ -420,46 +557,14 @@ exclude_dirs = [
     "*/tests/*",
     "*/testsuite/*",
     "utils/test_generate_last_commit_file.py",
+    # Vendored code, matching the pylint ignore-paths entries below.
+    "python/grass/temporal/ply",
+    "python/libgrass_interface_generator",
 ]
 skips = ["B324", "B110", "B101", "B112", "B311", "B404", "B603"]
 
 
 [tool.pylint.main]
-# # Analyse import fallback blocks. This can be used to support both Python 2 and 3
-# # compatible code, which means that the block might have code that exists only in
-# # one or another interpreter, leading to false positives when analysed.
-# # analyse-fallback-blocks =
-
-# # Clear in-memory caches upon conclusion of linting. Useful if running pylint in
-# # a server-like mode.
-# # clear-cache-post-run =
-
-# # Always return a 0 (non-error) status code, even if lint errors are found. This
-# # is primarily useful in continuous integration scripts.
-# # exit-zero =
-
-# # A comma-separated list of package or module names from where C extensions may
-# # be loaded. Extensions are loading into the active Python interpreter and may
-# # run arbitrary code.
-# # extension-pkg-allow-list =
-
-# # A comma-separated list of package or module names from where C extensions may
-# # be loaded. Extensions are loading into the active Python interpreter and may
-# # run arbitrary code. (This is an alternative name to extension-pkg-allow-list
-# # for backward compatibility.)
-# # extension-pkg-whitelist =
-
-# # Return non-zero exit code if any of these messages/categories are detected,
-# # even if score is above --fail-under value. Syntax same as enable. Messages
-# # specified are enabled, while categories only check already-enabled messages.
-# # fail-on =
-
-# # Specify a score threshold under which the program will exit with error.
-# fail-under = 10
-
-# # Interpret the stdin as a python script, whose filename needs to be passed as
-# # the module_or_package argument.
-# # from-stdin =
 
 # Files or directories to be skipped. They should be base names, not paths.
 ignore = ["CVS", ".git", ".ruff_cache", ".pytest_cache"]
@@ -471,7 +576,8 @@ ignore = ["CVS", ".git", ".ruff_cache", ".pytest_cache"]
 ignore-paths = [
     "bin[.].*",
     "dist[.].*",
-    # "(gui/wxpython/)?menustrings.py",
+    "gui/wxpython/menustrings.py",
+    "python/grass/temporal/ply",           # External code
     "python/libgrass_interface_generator",
 ]
 
@@ -480,16 +586,6 @@ ignore-paths = [
 # file locks
 ignore-patterns = ["^\\.#", "OBJ[.].*", "Makefile"]
 
-# # List of module names for which member attributes should not be checked and will
-# # not be imported (useful for modules/projects where namespaces are manipulated
-# # during runtime and thus existing member attributes cannot be deduced by static
-# # analysis). It supports qualified module names, as well as Unix pattern
-# # matching.
-# # ignored-modules =
-
-# # Python code to execute, usually for sys.path manipulation such as
-# # pygtk.require().
-# # init-hook =
 
 # Use multiple processes to speed up Pylint. Specifying 0 will auto-detect the
 # number of processors available to use, and will cap the count on Windows to
@@ -505,195 +601,24 @@ limit-inference-results = 10
 # List of plugins (as comma separated values of python module names) to load,
 # usually to register additional checkers.
 load-plugins = [
-    # "pylint_per_file_ignores",
-    "pylint.extensions.redefined_variable_type", # *GRASS TODO: Enable later*
-    "pylint.extensions.bad_builtin",             # *GRASS TODO: Enable later*
+    "pylint.extensions.bad_builtin",
     "pylint.extensions.no_self_use",
+    "pylint.extensions.redefined_variable_type",
 ]
 
-# # Pickle collected data for later comparisons.
-# persistent = true
-
-# # Resolve imports to .pyi stubs if available. May reduce no-member messages and
-# # increase not-an-iterable messages.
-# # prefer-stubs =
 
 # Minimum Python version to use for version dependent checks. Will default to the
 # version used to run pylint.
 # *GRASS modified*
 # *GRASS TODO: keep in sync with MIN_PYTHON_VERSION supported*
-py-version = "3.9"
-
-# # Discover python modules and packages in the file system subtree.
-# # recursive =
+py-version = "3.11"
 
 # Add paths to the list of the source roots. Supports globbing patterns. The
 # source root is an absolute path or a path relative to the current working
 # directory used to determine a package namespace for modules located under the
 # source root.
-source-roots = ["python", "gui/wxpython"]
+source-roots = ["python", "gui/wxpython", "man"]
 
-# # When enabled, pylint would attempt to guess common misconfiguration and emit
-# # user-friendly hints instead of false-positive error messages.
-# suggestion-mode = true
-
-# # Allow loading of arbitrary C extensions. Extensions are imported into the
-# # active Python interpreter and may run arbitrary code.
-# # unsafe-load-any-extension =
-
-# [tool.pylint.basic]
-# # Naming style matching correct argument names.
-# argument-naming-style = "snake_case"
-
-# # Regular expression matching correct argument names. Overrides argument-naming-
-# # style. If left empty, argument names will be checked with the set naming style.
-# # argument-rgx =
-
-# # Naming style matching correct attribute names.
-# attr-naming-style = "snake_case"
-
-# # Regular expression matching correct attribute names. Overrides attr-naming-
-# # style. If left empty, attribute names will be checked with the set naming
-# # style.
-# # attr-rgx =
-
-# # Bad variable names which should always be refused, separated by a comma.
-# bad-names = ["foo", "bar", "baz", "toto", "tutu", "tata"]
-
-# # Bad variable names regexes, separated by a comma. If names match any regex,
-# # they will always be refused
-# # bad-names-rgxs =
-
-# # Naming style matching correct class attribute names.
-# class-attribute-naming-style = "any"
-
-# # Regular expression matching correct class attribute names. Overrides class-
-# # attribute-naming-style. If left empty, class attribute names will be checked
-# # with the set naming style.
-# # class-attribute-rgx =
-
-# # Naming style matching correct class constant names.
-# class-const-naming-style = "UPPER_CASE"
-
-# # Regular expression matching correct class constant names. Overrides class-
-# # const-naming-style. If left empty, class constant names will be checked with
-# # the set naming style.
-# # class-const-rgx =
-
-# # Naming style matching correct class names.
-# class-naming-style = "PascalCase"
-
-# # Regular expression matching correct class names. Overrides class-naming-style.
-# # If left empty, class names will be checked with the set naming style.
-# # class-rgx =
-
-# # Naming style matching correct constant names.
-# const-naming-style = "UPPER_CASE"
-
-# # Regular expression matching correct constant names. Overrides const-naming-
-# # style. If left empty, constant names will be checked with the set naming style.
-# # const-rgx =
-
-# # Minimum line length for functions/classes that require docstrings, shorter ones
-# # are exempt.
-# docstring-min-length = -1
-
-# # Naming style matching correct function names.
-# function-naming-style = "snake_case"
-
-# # Regular expression matching correct function names. Overrides function-naming-
-# # style. If left empty, function names will be checked with the set naming style.
-# # function-rgx =
-
-# # Good variable names which should always be accepted, separated by a comma.
-# good-names = ["i", "j", "k", "ex", "Run", "_"]
-
-# # Good variable names regexes, separated by a comma. If names match any regex,
-# # they will always be accepted
-# # good-names-rgxs =
-
-# # Include a hint for the correct naming format with invalid-name.
-# # include-naming-hint =
-
-# # Naming style matching correct inline iteration names.
-# inlinevar-naming-style = "any"
-
-# # Regular expression matching correct inline iteration names. Overrides
-# # inlinevar-naming-style. If left empty, inline iteration names will be checked
-# # with the set naming style.
-# # inlinevar-rgx =
-
-# # Naming style matching correct method names.
-# method-naming-style = "snake_case"
-
-# # Regular expression matching correct method names. Overrides method-naming-
-# # style. If left empty, method names will be checked with the set naming style.
-# # method-rgx =
-
-# # Naming style matching correct module names.
-# module-naming-style = "snake_case"
-
-# # Regular expression matching correct module names. Overrides module-naming-
-# # style. If left empty, module names will be checked with the set naming style.
-# # module-rgx =
-
-# # Colon-delimited sets of names that determine each other's naming style when the
-# # name regexes allow several styles.
-# # name-group =
-
-# # Regular expression which should only match function or class names that do not
-# # require a docstring.
-# no-docstring-rgx = "^_"
-
-# # List of decorators that produce properties, such as abc.abstractproperty. Add
-# # to this list to register other decorators that produce valid properties. These
-# # decorators are taken in consideration only for invalid-name.
-# property-classes = ["abc.abstractproperty"]
-
-# # Regular expression matching correct type alias names. If left empty, type alias
-# # names will be checked with the set naming style.
-# # typealias-rgx =
-
-# # Regular expression matching correct type variable names. If left empty, type
-# # variable names will be checked with the set naming style.
-# # typevar-rgx =
-
-# # Naming style matching correct variable names.
-# variable-naming-style = "snake_case"
-
-# # Regular expression matching correct variable names. Overrides variable-naming-
-# # style. If left empty, variable names will be checked with the set naming style.
-# # variable-rgx =
-
-# [tool.pylint.classes]
-# # Warn about protected attribute access inside special methods
-# # check-protected-access-in-special-methods =
-
-# # List of method names used to declare (i.e. assign) instance attributes.
-# defining-attr-methods = [
-#     "__init__",
-#     "__new__",
-#     "setUp",
-#     "asyncSetUp",
-#     "__post_init__",
-# ]
-
-# # List of member names, which should be excluded from the protected access
-# # warning.
-# exclude-protected = [
-#     "_asdict",
-#     "_fields",
-#     "_replace",
-#     "_source",
-#     "_make",
-#     "os._exit",
-# ]
-
-# # List of valid names for the first argument in a class method.
-# valid-classmethod-first-arg = ["cls"]
-
-# # List of valid names for the first argument in a metaclass class method.
-# valid-metaclass-classmethod-first-arg = ["mcs"]
 
 [tool.pylint.design]
 # List of regular expressions of class ancestor names to ignore when counting
@@ -736,7 +661,7 @@ max-locals = 50
 # *GRASS TODO: Try to reduce this value*
 max-positional-arguments = 7
 
-# # Maximum number of public methods for a class (see R0904).
+# Maximum number of public methods for a class (see R0904).
 # max-public-methods = 20
 
 # Maximum number of return / yield for function / method body.
@@ -754,94 +679,16 @@ max-statements = 220
 # *GRASS TODO: Try to increase this value*
 min-public-methods = 1
 
-# [tool.pylint.exceptions]
-# # Exceptions that will emit a warning when caught.
-# overgeneral-exceptions = ["builtins.BaseException", "builtins.Exception"]
 
 [tool.pylint.format]
-# # Expected format of line ending, e.g. empty (any line ending), LF or CRLF.
-# # expected-line-ending-format =
-
-# # Regexp for a line that is allowed to be longer than the limit.
-# ignore-long-lines = "^\\s*(# )?<?https?://\\S+>?$"
-
-# # Number of spaces of indent required inside a hanging or continued line.
-# indent-after-paren = 4
-
-# # String used as indentation unit. This is usually "    " (4 spaces) or "\t" (1
-# # tab).
-# indent-string = "    "
-
-# # Maximum number of characters on a single line.
-# max-line-length = 100
 
 # Maximum number of lines in a module.
 # *GRASS modified: default 1000, (see C0302)*
 # *GRASS TODO: Try to reduce this value*
 max-module-lines = 2000
 
-# # Allow the body of a class to be on the same line as the declaration if body
-# # contains single statement.
-# # single-line-class-stmt =
-
-# # Allow the body of an if to be on the same line as the test if there is no else.
-# # single-line-if-stmt =
-
-[tool.pylint.imports]
-# # List of modules that can be imported at any level, not just the top level one.
-# # allow-any-import-level =
-
-# # Allow explicit reexports by alias from a package __init__.
-# # allow-reexport-from-package =
-
-# # Allow wildcard imports from modules that define __all__.
-# # allow-wildcard-with-all =
-
-# # Deprecated modules which should not be used, separated by a comma.
-# # deprecated-modules =
-
-# # Output a graph (.gv or any supported image format) of external dependencies to
-# # the given file (report RP0402 must not be disabled).
-# # ext-import-graph =
-
-# # Output a graph (.gv or any supported image format) of all (i.e. internal and
-# # external) dependencies to the given file (report RP0402 must not be disabled).
-# # import-graph =
-
-# # Output a graph (.gv or any supported image format) of internal dependencies to
-# # the given file (report RP0402 must not be disabled).
-# # int-import-graph =
-
-# # Force import order to recognize a module as part of the standard compatibility
-# # libraries.
-# # known-standard-library =
-
-# # Force import order to recognize a module as part of a third party library.
-# known-third-party = ["enchant"]
-
-# # Couples of modules and preferred modules, separated by a comma.
-# # preferred-modules =
-
-# [tool.pylint.logging]
-# # The type of string formatting that logging methods do. `old` means using %
-# # formatting, `new` is for `{}` formatting.
-# logging-format-style = "old"
-
-# # Logging modules to check that the string format arguments are in logging
-# # function parameter format.
-# logging-modules = ["logging"]
 
 [tool.pylint."messages control"]
-# # Only show warnings with the listed confidence levels. Leave empty to show all.
-# # Valid levels: HIGH, CONTROL_FLOW, INFERENCE, INFERENCE_FAILURE, UNDEFINED.
-# confidence = [
-#     "HIGH",
-#     "CONTROL_FLOW",
-#     "INFERENCE",
-#     "INFERENCE_FAILURE",
-#     "UNDEFINED",
-# ]
-
 # Disable the message, report, category or checker with the given id(s). You can
 # either give multiple identifiers separated by comma (,) or put this option
 # multiple times (only on the command line, not in the configuration file where
@@ -871,8 +718,6 @@ disable = [
     "C0114",  # Missing module docstring (missing-module-docstring)
     "C0115",  # Missing class docstring (missing-class-docstring)
     "C0116",  # Missing function or method docstring (missing-function-docstring)
-    "C0117",  # Consider changing "not self.optype == 'boolean'" to "self.optype != 'boolean'" (unnecessary-negation)
-    "C0123",  # Use isinstance() rather than type() for a typecheck. (unidiomatic-typecheck)
     "C0200",  # Consider using enumerate instead of iterating with range and len (consider-using-enumerate)
     "C0201",  # Consider iterating the dictionary directly instead of calling .keys() (consider-iterating-dictionary)
     "C0204",  # Metaclass class method %s should have %s as first argument (bad-mcs-classmethod-argument)
@@ -910,7 +755,6 @@ disable = [
     "E1126",  # Sequence index is not an int, slice, or instance with __index__ (invalid-sequence-index)
     "E1128",  # Assigning result of a function call, where the function returns None (assignment-from-none)
     "E1133",  # Non-iterable value %s is used in an iterating context (not-an-iterable)
-    "E1135",  # Value '%s' doesn't support membership test (unsupported-membership-test)
     "E1136",  # Value '%s' is unsubscriptable (unsubscriptable-object)
     "E1137",  # %r does not support item assignment (unsupported-assignment-operation)
     "E1307",  # Argument %r does not match format type %r (bad-string-format-type)
@@ -929,17 +773,13 @@ disable = [
     "R0916",  # (too-many-boolean-expressions)
     "R0917",  # (too-many-positional-arguments)
     "R1702",  # (too-many-nested-blocks)
-    "R1703",  # The if statement can be replaced with %s (simplifiable-if-statement)
     "R1704",  # Redefining argument with the local name %r (redefined-argument-from-local)
     "R1705",  # Unnecessary "else" after "return", remove the "else" and de-indent the code inside it (no-else-return)
     "R1710",  # Either all return statements in a function should return an expression, or none of them should. (inconsistent-return-statements)
-    "R1711",  # Useless return at end of function or method (useless-return)
     "R1712",  # Consider using tuple unpacking for swapping variables (consider-swap-variables)
     "R1713",  # Consider using str.join(sequence) for concatenating strings from an iterable (consider-using-join)
     "R1714",  # Consider merging these comparisons with 'in' by using '%s %sin (%s)'. Use a set instead if elements are hashable. (consider-using-in)
     "R1715",  # Consider using dict.get for getting values from a dict if a key is present or a default if not (consider-using-get)
-    "R1716",  # Simplify chained comparison between the operands (chained-comparison)
-    "R1721",  # Unnecessary use of a comprehension, use %s instead. (unnecessary-comprehension)
     "R1724",  # Unnecessary "%s" after "continue", %s (no-else-continue)
     "R1727",  # Boolean condition '%s' will always evaluate to '%s' (condition-evals-to-constant)
     "R1732",  # Consider using 'with' for resource-allocating operations (consider-using-with)
@@ -962,9 +802,7 @@ disable = [
     "W0221",  # (arguments-differ)
     "W0222",  # Signature differs from %s %r method (signature-differs)
     "W0223",  # Method %r is abstract in class %r but is not overridden in child class %r (abstract-method)
-    "W0231",  # __init__ method from base class %r is not called (super-init-not-called)
     "W0237",  # (arguments-renamed)
-    "W0246",  # Useless parent or super() delegation in method %r (useless-parent-delegation)
     "W0401",  # Wildcard import %s (wildcard-import)
     "W0404",  # Reimport %r (imported line %s) (reimported)
     "W0511",  # (fixme)
@@ -1009,26 +847,6 @@ disable = [
 # should appear only once). See also the "--disable" option for examples.
 enable = ["deprecated-pragma"]
 
-# [tool.pylint.method_args]
-# # List of qualified names (i.e., library.method) which require a timeout
-# # parameter e.g. 'requests.api.get,requests.api.post'
-# timeout-methods = [
-#     "requests.api.delete",
-#     "requests.api.get",
-#     "requests.api.head",
-#     "requests.api.options",
-#     "requests.api.patch",
-#     "requests.api.post",
-#     "requests.api.put",
-#     "requests.api.request",
-# ]
-
-# [tool.pylint.miscellaneous]
-# # List of note tags to take in consideration, separated by a comma.
-# notes = ["FIXME", "XXX", "TODO"]
-
-# # Regular expression of note tags to take in consideration.
-# # notes-rgx =
 
 [tool.pylint.refactoring]
 # Maximum number of nested blocks for function / method body
@@ -1036,27 +854,8 @@ enable = ["deprecated-pragma"]
 # *GRASS TODO: Try to reduce this value*
 max-nested-blocks = 7
 
-# # Complete name of functions that never returns. When checking for inconsistent-
-# # return-statements if a never returning function is called then it will be
-# # considered as an explicit return statement and no message will be printed.
-# never-returning-functions = ["sys.exit", "argparse.parse_error"]
-
-# # Let 'consider-using-join' be raised when the separator to join on would be non-
-# # empty (resulting in expected fixes of the type: ``"- " + " - ".join(items)``)
-# suggest-join-with-non-empty-separator = true
 
 [tool.pylint.reports]
-# # Python expression which should return a score less than or equal to 10. You
-# # have access to the variables 'fatal', 'error', 'warning', 'refactor',
-# # 'convention', and 'info' which contain the number of messages in each category,
-# # as well as 'statement' which is the total number of statements analyzed. This
-# # score is used by the global evaluation report (RP0004).
-# evaluation = "max(0, 0 if fatal else 10.0 - ((float(5 * error + warning + refactor + convention) / statement) * 10))"
-
-# # Template used to display messages. This is a python new-style format string
-# # used to format the message information. See doc for all details.
-# # msg-template =
-
 # Set the output format. Available formats are: text, parseable, colorized, json2
 # (improved json format), json (old json format) and msvs (visual studio). You
 # can also give a reporter class, e.g. mypackage.mymodule.MyReporterClass.
@@ -1065,110 +864,12 @@ output-format = "colorized"
 # Tells whether to display a full report or only the messages.
 reports = true
 
-# # Activate the evaluation score.
-# score = true
-
 [tool.pylint.similarities]
-# # Comments are removed from the similarity computation
-# ignore-comments = true
-
-# # Docstrings are removed from the similarity computation
-# ignore-docstrings = true
-
-# # Imports are removed from the similarity computation
-# ignore-imports = true
-
-# # Signatures are removed from the similarity computation
-# ignore-signatures = true
-
 # Minimum lines number of a similarity.
 # *GRASS modified: default 4, (see R0801)*
 # *GRASS TODO: Try to reduce this value*
 # *GRASS justification: Matching only larger chunks of code, not the default 4 lines.*
 min-similarity-lines = 50
-
-# [tool.pylint.spelling]
-# # Limits count of emitted suggestions for spelling mistakes.
-# max-spelling-suggestions = 4
-
-# # Spelling dictionary name. No available dictionaries : You need to install both
-# # the python package and the system dependency for enchant to work.
-# # spelling-dict =
-
-# # List of comma separated words that should be considered directives if they
-# # appear at the beginning of a comment and should not be checked.
-# spelling-ignore-comment-directives = "fmt: on,fmt: off,noqa:,noqa,nosec,isort:skip,mypy:"
-
-# # List of comma separated words that should not be checked.
-# # spelling-ignore-words =
-
-# # A path to a file that contains the private dictionary; one word per line.
-# # spelling-private-dict-file =
-
-# # Tells whether to store unknown words to the private dictionary (see the
-# # --spelling-private-dict-file option) instead of raising a message.
-# # spelling-store-unknown-words =
-
-# [tool.pylint.typecheck]
-# # List of decorators that produce context managers, such as
-# # contextlib.contextmanager. Add to this list to register other decorators that
-# # produce valid context managers.
-# contextmanager-decorators = ["contextlib.contextmanager"]
-
-# # List of members which are set dynamically and missed by pylint inference
-# # system, and so shouldn't trigger E1101 when accessed. Python regular
-# # expressions are accepted.
-# # generated-members =
-
-# # Tells whether missing members accessed in mixin class should be ignored. A
-# # class is considered mixin if its name matches the mixin-class-rgx option.
-# # Tells whether to warn about missing members when the owner of the attribute is
-# # inferred to be None.
-# ignore-none = true
-
-# # This flag controls whether pylint should warn about no-member and similar
-# # checks whenever an opaque object is returned when inferring. The inference can
-# # return multiple potential results while evaluating a Python object, but some
-# # branches might not be evaluated, which results in partial inference. In that
-# # case, it might be useful to still emit no-member and other checks for the rest
-# # of the inferred objects.
-# ignore-on-opaque-inference = true
-
-# # List of symbolic message names to ignore for Mixin members.
-# ignored-checks-for-mixins = [
-#     "no-member",
-#     "not-async-context-manager",
-#     "not-context-manager",
-#     "attribute-defined-outside-init",
-# ]
-
-# # List of class names for which member attributes should not be checked (useful
-# # for classes with dynamically set attributes). This supports the use of
-# # qualified names.
-# ignored-classes = [
-#     "optparse.Values",
-#     "thread._local",
-#     "_thread._local",
-#     "argparse.Namespace",
-# ]
-
-# # Show a hint with possible names when a member name was not found. The aspect of
-# # finding the hint is based on edit distance.
-# missing-member-hint = true
-
-# # The minimum edit distance a name should have in order to be considered a
-# # similar match for a missing member name.
-# missing-member-hint-distance = 1
-
-# # The total number of similar names that should be taken in consideration when
-# # showing a hint for a missing member.
-# missing-member-max-choices = 1
-
-# # Regex pattern to define which classes are considered mixins.
-# mixin-class-rgx = ".*[Mm]ixin"
-
-# # List of decorators that change the signature of a decorated function.
-# # signature-mutators =
 
 [tool.pylint.variables]
 # List of additional names supposed to be defined in builtins. Remember that you
@@ -1178,49 +879,7 @@ min-similarity-lines = 50
 # *GRASS TODO: Find another pattern for translation that allows to use _ as a discard variable and other*
 additional-builtins = ["_"]
 
-# # Tells whether unused global variables should be treated as a violation.
-# allow-global-unused-variables = true
 
-# # List of names allowed to shadow builtins
-# # allowed-redefined-builtins =
-
-# # List of strings which can identify a callback function by name. A callback name
-# # must start or end with one of those strings.
-# callbacks = ["cb_", "_cb"]
-
-# # A regular expression matching the name of dummy variables (i.e. expected to not
-# # be used).
-# dummy-variables-rgx = "_+$|(_[a-zA-Z0-9_]*[a-zA-Z0-9]+?$)|dummy|^ignored_|^unused_"
-
-# # Argument names that match this expression will be ignored.
-# ignored-argument-names = "_.*|^ignored_|^unused_"
-
-# # Tells whether we should check for unused import in __init__ files.
-# # init-import =
-
-# # List of qualified module names which can have objects that can redefine
-# # builtins.
-# redefining-builtins-modules = [
-#     "six.moves",
-#     "past.builtins",
-#     "future.builtins",
-#     "builtins",
-#     "io",
-# ]
-[tool.pylint-per-file-ignores]
-# "/folder_1/"="missing-function-docstring,W0621,W0240,C0115"
-# "file.py"="C0116,E0001"
-"./python/grass/jupyter/region.py" = "R0917,too-many-positional-arguments"
-"grass/jupyter/map3d.py" = "R0917"
-# "grass/jupyter/region.py"="too-many-positional-arguments"
-# "python/grass/jupyter/.*" = "R0917"
-"python/grass/script/core.py" = "C0302,R0917"
-# per-file-ignores = """
-#     scripts/modal/:import-error,
-#     scripts/db.py:not-callable,
-#     python/grass/jupyter/*:R0917,
-#     python/grass/script/core.py:C0302,R0917
-# """
 [tool.pyright]
 exclude = ["**/__pycache__", "**/OBJ.*", "bin.*/**", "dist.*/**"]
 include = ["python"]
@@ -1229,4 +888,12 @@ include = ["python"]
 
 # *GRASS modified*
 # *GRASS TODO: keep in sync with MIN_PYTHON_VERSION supported*
-pythonVersion = "3.9"
+pythonVersion = "3.11"
+
+[tool.pyrefact]
+line_length = 88
+
+[tool.isort]
+profile = "black"
+# *GRASS TODO: keep in sync with MIN_PYTHON_VERSION supported*
+py_version = 311
