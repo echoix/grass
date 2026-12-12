@@ -8,11 +8,9 @@
 #
 # PURPOSE:      Rebuilds or removes locally installed GRASS Addons extensions
 #
-# COPYRIGHT:    (C) 2011-2013 by Martin Landa, and the GRASS Development Team
-#
-#               This program is free software under the GNU General
-#               Public License (>=v2). Read the file COPYING that
-#               comes with GRASS for details.
+# SPDX-FileCopyrightText: 2011-2013 Martin Landa
+# SPDX-FileCopyrightText: GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
 #
 #############################################################################
 
@@ -42,7 +40,7 @@ import re
 import sys
 
 import xml.etree.ElementTree as ET
-
+from pathlib import Path
 from urllib import request as urlrequest
 from urllib.error import HTTPError, URLError
 
@@ -60,19 +58,19 @@ def get_extensions():
     if not addon_base:
         gs.fatal(_("%s not defined") % "GRASS_ADDON_BASE")
     fXML = os.path.join(addon_base, "modules.xml")
-    if not os.path.exists(fXML):
+    if not Path(fXML).exists():
         return []
 
     # read XML file
-    fo = open(fXML, "r")
+    fobj = open(fXML)
     try:
-        tree = ET.fromstring(fo.read())
+        tree = ET.fromstring(fobj.read())
     except Exception as e:
         gs.error(_("Unable to parse metadata file: %s") % e)
-        fo.close()
+        fobj.close()
         return []
 
-    fo.close()
+    fobj.close()
 
     libgis_rev = gs.version()["libgis_revision"]
     ret = []
@@ -104,18 +102,16 @@ def download_modules_xml_file(url, response_format, *args, **kwargs):
     try:
         response = urlopen(url, *args, **kwargs)
 
-        if not response.code == 200:
+        if response.code != 200:
             index = HTTP_STATUS_CODES.index(response.code)
             desc = HTTP_STATUS_CODES[index].description
             gs.fatal(
                 _(
-                    "Download file from <{url}>, "
-                    "return status code {code}, "
-                    "{desc}".format(
-                        url=url,
-                        code=response.code,
-                        desc=desc,
-                    ),
+                    "Download file from <{url}>, return status code {code}, {desc}"
+                ).format(
+                    url=url,
+                    code=response.code,
+                    desc=desc,
                 ),
             )
         if response_format not in response.getheader("Content-Type"):
@@ -123,10 +119,10 @@ def download_modules_xml_file(url, response_format, *args, **kwargs):
                 _(
                     "Wrong file format downloaded. "
                     "Check url <{url}>. Allowed file format is "
-                    "{response_format}.".format(
-                        url=url,
-                        response_format=response_format,
-                    ),
+                    "{response_format}."
+                ).format(
+                    url=url,
+                    response_format=response_format,
                 ),
             )
         return response
@@ -138,8 +134,8 @@ def download_modules_xml_file(url, response_format, *args, **kwargs):
                     "The download of the modules.xml file "
                     "from the server was not successful. "
                     "File on the server <{url}> doesn't "
-                    "exists.".format(url=url),
-                ),
+                    "exists."
+                ).format(url=url),
             )
         else:
             return download_modules_xml_file(
@@ -148,11 +144,8 @@ def download_modules_xml_file(url, response_format, *args, **kwargs):
             )
     except URLError:
         gs.fatal(
-            _(
-                "Download file from <{url}>, "
-                "failed. Check internet connection.".format(
-                    url=url,
-                ),
+            _("Download file from <{url}>, failed. Check internet connection.").format(
+                url=url,
             ),
         )
 
@@ -176,7 +169,7 @@ def find_addon_name(addons):
     if grass_version != "unknown":
         major, minor, patch = grass_version.split(".")
     else:
-        gs.fatal(_("Unable to get GRASS GIS version."))
+        gs.fatal(_("Unable to get GRASS version."))
     url = "https://grass.osgeo.org/addons/grass{major}/modules.xml".format(
         major=major,
     )
@@ -199,9 +192,8 @@ def find_addon_name(addons):
             gs.warning(
                 _(
                     "The <{}> addon cannot be reinstalled. "
-                    "Addon wasn't found among the official "
-                    "addons.".format(addon)
-                ),
+                    "Addon wasn't found among the official addons."
+                ).format(addon),
             )
     return set(result)
 
