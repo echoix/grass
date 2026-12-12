@@ -3,7 +3,7 @@
 # fail on non-zero return code from a subprocess
 set -e
 
-SAMPLE_DATA_URL=${SAMPLE_DATA_URL:-"https://grass.osgeo.org/sampledata/north_carolina/nc_spm_full_v2alpha2.tar.gz"}
+SAMPLE_DATA_URL=${SAMPLE_DATA_URL:-"https://grass.osgeo.org/sampledata/north_carolina/nc_spm_full_v2beta1.tar.gz"}
 
 if [[ -z "${PYTHON}" ]]; then
   PYTHON="python3"
@@ -16,5 +16,5 @@ grass --tmp-project XY --exec \
 
 grass --tmp-project XY --exec \
     ${PYTHON} -m grass.gunittest.main \
-    --grassdata $HOME --location nc_spm_full_v2alpha2 --location-type nc \
+    --grassdata $HOME --location nc_spm_full_v2beta1 --location-type nc \
     --min-success 100 $@

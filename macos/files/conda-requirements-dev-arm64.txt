@@ -1,13 +1,16 @@
 boost
 cairo
-clangxx_osx-arm64
+clang
 clang_osx-arm64
+clangxx
+clangxx_osx-arm64
 cmake
 coverage
 expat
 fftw
 flex
 freetype
+gdal
 geos
 gettext
 ghostscript
@@ -19,6 +22,7 @@ libgdal-arrow-parquet
 libgdal-core
 libgdal-hdf4
 libgdal-hdf5
+libgdal-jp2openjpeg
 libgdal-netcdf
 libgdal-pdf
 libgdal-pg
@@ -43,7 +47,6 @@ proj
 python.app
 python<3.13
 setuptools
-six
 sqlite
-wxpython=4.2.2
+wxpython
 zstd
