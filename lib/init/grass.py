@@ -609,14 +609,13 @@ def check_gui(expected_gui):
     if os.getenv("DISPLAY") or WINDOWS or MACOS:
         # Check if python is working properly
         if expected_gui in {"wxpython", "gtext"}:
-            nul = open(os.devnull, "w")
-            p = Popen(
-                [os.environ["GRASS_PYTHON"]],
-                stdin=subprocess.PIPE,
-                stdout=nul,
-                stderr=nul,
-            )
-            nul.close()
+            with open(os.devnull, "w") as nul:
+                p = Popen(
+                    [os.environ["GRASS_PYTHON"]],
+                    stdin=subprocess.PIPE,
+                    stdout=nul,
+                    stderr=nul,
+                )
             p.stdin.write("variable=True".encode(ENCODING))
             p.stdin.close()
             p.wait()
@@ -1514,37 +1513,38 @@ def csh_startup(location, grass_env_file: StrPath):
     try_remove(cshrc)
     try_remove(tcshrc)
 
-    f = open(cshrc, "w")
-    f.write("set home = %s\n" % userhome)
-    f.write("set history = 10000000 savehist = (10000000 merge) noclobber ignoreeof\n")
-    f.write("set histfile = %s\n" % os.path.join(os.getenv("HOME"), ".history"))
+    with open(cshrc, "w") as f:
+        f.write("set home = %s\n" % userhome)
+        f.write(
+            "set history = 10000000 savehist = (10000000 merge) noclobber ignoreeof\n"
+        )
+        f.write("set histfile = %s\n" % os.path.join(os.getenv("HOME"), ".history"))
 
-    f.write("alias _location g.gisenv get=LOCATION_NAME\n")
-    f.write("alias _mapset g.gisenv get=MAPSET\n")
-    f.write("alias precmd 'echo \"Mapset <`_mapset`> in project <`_location`>\"'\n")
-    f.write('set prompt="GRASS > "\n')
+        f.write("alias _location g.gisenv get=LOCATION_NAME\n")
+        f.write("alias _mapset g.gisenv get=MAPSET\n")
+        f.write("alias precmd 'echo \"Mapset <`_mapset`> in project <`_location`>\"'\n")
+        f.write('set prompt="GRASS > "\n')
 
-    # csh shell rc file left for backward compatibility
-    path = os.path.join(userhome, ".grass.cshrc")
-    if os.access(path, os.R_OK):
-        f.write(readfile(path) + "\n")
-    if os.access(grass_env_file, os.R_OK):
-        f.write(readfile(grass_env_file) + "\n")
-
-    mail_re = re.compile(r"^ *set  *mail *= *")
-
-    for filename in [".cshrc", ".tcshrc", ".login"]:
-        path = os.path.join(userhome, filename)
+        # csh shell rc file left for backward compatibility
+        path = os.path.join(userhome, ".grass.cshrc")
         if os.access(path, os.R_OK):
-            s = readfile(path)
-            lines = s.splitlines()
-            for line in lines:
-                if mail_re.match(line):
-                    f.write(line)
+            f.write(readfile(path) + "\n")
+        if os.access(grass_env_file, os.R_OK):
+            f.write(readfile(grass_env_file) + "\n")
 
-    path = os.getenv("PATH").split(":")
-    f.write("set path = ( %s ) \n" % " ".join(path))
-    f.close()
+        mail_re = re.compile(r"^ *set  *mail *= *")
+
+        for filename in [".cshrc", ".tcshrc", ".login"]:
+            path = os.path.join(userhome, filename)
+            if os.access(path, os.R_OK):
+                s = readfile(path)
+                lines = s.splitlines()
+                for line in lines:
+                    if mail_re.match(line):
+                        f.write(line)
+
+        path = os.getenv("PATH").split(":")
+        f.write("set path = ( %s ) \n" % " ".join(path))
     writefile(tcshrc, readfile(cshrc))
 
     process = start_shell()
@@ -1590,122 +1590,122 @@ def sh_like_startup(location, location_name, grass_env_file, sh):
     shell_rc_file = os.path.join(home, shrc)
     try_remove(shell_rc_file)
 
-    f = open(shell_rc_file, "w")
+    with open(shell_rc_file, "w") as f:
+        if sh == "zsh":
+            f.write(
+                "test -r {home}/.alias && source {home}/.alias\n".format(home=userhome)
+            )
+        else:
+            f.write("test -r ~/.alias && . ~/.alias\n")
 
-    if sh == "zsh":
-        f.write("test -r {home}/.alias && source {home}/.alias\n".format(home=userhome))
-    else:
-        f.write("test -r ~/.alias && . ~/.alias\n")
+        # GRASS and ISIS blend
+        grass_name = "GRASS" if not os.getenv("ISISROOT") else "ISIS-GRASS"
 
-    # GRASS and ISIS blend
-    grass_name = "GRASS" if not os.getenv("ISISROOT") else "ISIS-GRASS"
+        if sh == "zsh":
+            f.write("setopt PROMPT_SUBST\n")
+            f.write("PS1='{name} : %1~ > '\n".format(name=grass_name))
+        else:
+            f.write(
+                "PS1='{name} {db_place}:\\W > '\n".format(
+                    name=grass_name, db_place="$_GRASS_DB_PLACE"
+                )
+            )
 
-    if sh == "zsh":
-        f.write("setopt PROMPT_SUBST\n")
-        f.write("PS1='{name} : %1~ > '\n".format(name=grass_name))
-    else:
+        mask2d_test = "r.mask.status -t"
+        # TODO: have a function and/or module to test this
+        mask3d_test = 'test -d "$MAPSET_PATH/grid3/RASTER3D_MASK"'
+
+        specific_addition = ""
+        if sh == "zsh":
+            specific_addition = """
+        local z_lo=`g.gisenv get=LOCATION_NAME`
+        local z_ms=`g.gisenv get=MAPSET`
+        ZLOC="Mapset <$z_ms> in <$z_lo>"
+        if [ "$_grass_old_mapset" != "$MAPSET_PATH" ] ; then
+            fc -A -I
+            HISTFILE="$MAPSET_PATH/{sh_history}"
+            fc -R
+            _grass_old_mapset="$MAPSET_PATH"
+        fi
+        """.format(sh_history=sh_history)
+        elif sh == "bash":
+            # Append existing history to file ("flush").
+            # Clear the (in-memory) history.
+            # Change the file.
+            # Read history from that file.
+            specific_addition = """
+        if [ "$_grass_old_mapset" != "$MAPSET_PATH" ] ; then
+            history -a
+            history -c
+            HISTFILE="$MAPSET_PATH/{sh_history}"
+            history -r
+            _grass_old_mapset="$MAPSET_PATH"
+        fi
+        """.format(sh_history=sh_history)
+            # Ubuntu sudo creates a file .sudo_as_admin_successful and bash checks
+            # for this file in the home directory from /etc/bash.bashrc and prints a
+            # message if it's not detected. This can be suppressed with either
+            # creating the file ~/.sudo_as_admin_successful (it's always empty) or
+            # by creating a file ~/.hushlogin (also an empty file)
+            # Here we create the file in the Mapset directory if it exists in the
+            # user's home directory.
+            sudo_success_file = ".sudo_as_admin_successful"
+            if Path(userhome, sudo_success_file).exists():
+                try:
+                    # Open with append so that if the file already exists there
+                    # isn't any error.
+                    fh = open(os.path.join(home, sudo_success_file), "a")
+                finally:
+                    fh.close()
+
+        # double curly brackets means single one for format function
+        # setting LOCATION for backwards compatibility
         f.write(
-            "PS1='{name} {db_place}:\\W > '\n".format(
-                name=grass_name, db_place="$_GRASS_DB_PLACE"
+            """grass_prompt() {{
+        MAPSET_PATH="`g.gisenv get=GISDBASE,LOCATION_NAME,MAPSET separator='/'`"
+        _GRASS_DB_PLACE="`g.gisenv get=LOCATION_NAME,MAPSET separator='/'`"
+        {specific_addition}
+        if {mask2d_test} && {mask3d_test} ; then
+            echo "[{both_masks}]"
+        elif {mask2d_test} ; then
+            echo "[{mask2d}]"
+        elif {mask3d_test} ; then
+            echo "[{mask3d}]"
+        fi
+    }}
+    PROMPT_COMMAND=grass_prompt\n""".format(
+                both_masks=_("2D and 3D raster masks present"),
+                mask2d=_("Raster mask present"),
+                mask3d=_("3D raster mask present"),
+                mask2d_test=mask2d_test,
+                mask3d_test=mask3d_test,
+                specific_addition=specific_addition,
             )
         )
 
-    mask2d_test = "r.mask.status -t"
-    # TODO: have a function and/or module to test this
-    mask3d_test = 'test -d "$MAPSET_PATH/grid3/RASTER3D_MASK"'
+        if sh == "zsh":
+            f.write('precmd() { eval "$PROMPT_COMMAND" }\n')
+            f.write("RPROMPT='${ZLOC}'\n")
 
-    specific_addition = ""
-    if sh == "zsh":
-        specific_addition = """
-    local z_lo=`g.gisenv get=LOCATION_NAME`
-    local z_ms=`g.gisenv get=MAPSET`
-    ZLOC="Mapset <$z_ms> in <$z_lo>"
-    if [ "$_grass_old_mapset" != "$MAPSET_PATH" ] ; then
-        fc -A -I
-        HISTFILE="$MAPSET_PATH/{sh_history}"
-        fc -R
-        _grass_old_mapset="$MAPSET_PATH"
-    fi
-    """.format(sh_history=sh_history)
-    elif sh == "bash":
-        # Append existing history to file ("flush").
-        # Clear the (in-memory) history.
-        # Change the file.
-        # Read history from that file.
-        specific_addition = """
-    if [ "$_grass_old_mapset" != "$MAPSET_PATH" ] ; then
-        history -a
-        history -c
-        HISTFILE="$MAPSET_PATH/{sh_history}"
-        history -r
-        _grass_old_mapset="$MAPSET_PATH"
-    fi
-    """.format(sh_history=sh_history)
-        # Ubuntu sudo creates a file .sudo_as_admin_successful and bash checks
-        # for this file in the home directory from /etc/bash.bashrc and prints a
-        # message if it's not detected. This can be suppressed with either
-        # creating the file ~/.sudo_as_admin_successful (it's always empty) or
-        # by creating a file ~/.hushlogin (also an empty file)
-        # Here we create the file in the Mapset directory if it exists in the
-        # user's home directory.
-        sudo_success_file = ".sudo_as_admin_successful"
-        if Path(userhome, sudo_success_file).exists():
-            try:
-                # Open with append so that if the file already exists there
-                # isn't any error.
-                fh = open(os.path.join(home, sudo_success_file), "a")
-            finally:
-                fh.close()
+        # this line was moved here from below .grass.bashrc to allow ~ and $HOME in
+        # .grass.bashrc
+        f.write('export HOME="%s"\n' % userhome)  # restore user home path
 
-    # double curly brackets means single one for format function
-    # setting LOCATION for backwards compatibility
-    f.write(
-        """grass_prompt() {{
-    MAPSET_PATH="`g.gisenv get=GISDBASE,LOCATION_NAME,MAPSET separator='/'`"
-    _GRASS_DB_PLACE="`g.gisenv get=LOCATION_NAME,MAPSET separator='/'`"
-    {specific_addition}
-    if {mask2d_test} && {mask3d_test} ; then
-        echo "[{both_masks}]"
-    elif {mask2d_test} ; then
-        echo "[{mask2d}]"
-    elif {mask3d_test} ; then
-        echo "[{mask3d}]"
-    fi
-}}
-PROMPT_COMMAND=grass_prompt\n""".format(
-            both_masks=_("2D and 3D raster masks present"),
-            mask2d=_("Raster mask present"),
-            mask3d=_("3D raster mask present"),
-            mask2d_test=mask2d_test,
-            mask3d_test=mask3d_test,
-            specific_addition=specific_addition,
-        )
-    )
+        # read other settings (aliases, ...) since environmental variables
+        # have been already set by load_env(), see #3462
+        for env_file in [os.path.join(userhome, grass_shrc), grass_env_file]:
+            if not os.access(env_file, os.R_OK):
+                continue
+            for line in readfile(env_file).splitlines():
+                # Bug related to OS X "SIP", see
+                # https://trac.osgeo.org/grass/ticket/3462#comment:13
+                if MACOS or not line.startswith("export"):
+                    f.write(line + "\n")
 
-    if sh == "zsh":
-        f.write('precmd() { eval "$PROMPT_COMMAND" }\n')
-        f.write("RPROMPT='${ZLOC}'\n")
-
-    # this line was moved here from below .grass.bashrc to allow ~ and $HOME in
-    # .grass.bashrc
-    f.write('export HOME="%s"\n' % userhome)  # restore user home path
-
-    # read other settings (aliases, ...) since environmental variables
-    # have been already set by load_env(), see #3462
-    for env_file in [os.path.join(userhome, grass_shrc), grass_env_file]:
-        if not os.access(env_file, os.R_OK):
-            continue
-        for line in readfile(env_file).splitlines():
-            # Bug related to OS X "SIP", see
-            # https://trac.osgeo.org/grass/ticket/3462#comment:13
-            if MACOS or not line.startswith("export"):
-                f.write(line + "\n")
-
-    f.write('export PATH="%s"\n' % os.getenv("PATH"))
-    # fix trac issue #3009 https://trac.osgeo.org/grass/ticket/3009
-    # re: failure to "Quit GRASS" from GUI
-    f.write('trap "exit" TERM\n')
-    f.close()
+        f.write('export PATH="%s"\n' % os.getenv("PATH"))
+        # fix trac issue #3009 https://trac.osgeo.org/grass/ticket/3009
+        # re: failure to "Quit GRASS" from GUI
+        f.write('trap "exit" TERM\n')
 
     process = start_shell()
     os.environ["HOME"] = userhome
