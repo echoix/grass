@@ -230,7 +230,7 @@ def main():
     if maps:
         if vrt_file and Path(vrt_file).exists():
             files = "\n".join(maps)
-            Path(vrt_file).write_text(files)
+            Path(vrt_file).write_text(files, encoding="utf-8")
 
     grass.message(_("Raster map <{name}> unpacked").format(name=map_name))
 
