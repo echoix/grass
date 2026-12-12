@@ -46,6 +46,8 @@ jobs:
       security-events: write
 
     steps:
+      - name: Collect Workflow Telemetry
+        uses: runforesight/workflow-telemetry-action@v1
       - name: Versions
         run: |
           echo "OS: ${MATRIX_OS}"
