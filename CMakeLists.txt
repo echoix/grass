@@ -239,6 +239,8 @@ repo_status("${CMAKE_CURRENT_LIST_DIR}")
 
 enable_testing()
 
+include(code-coverage)
+
 include(build_module)
 include(build_program)
 include(build_program_in_subdir)
@@ -444,3 +446,5 @@ install(
 )
 
 set_property(GLOBAL PROPERTY USE_FOLDERS YES)
+
+add_code_coverage()
