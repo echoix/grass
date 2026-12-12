@@ -3,9 +3,8 @@
 
    \brief Low level OGR SQL driver
 
-   (C) 2004-2009 by the GRASS Development Team
-   This program is free software under the GNU General Public License
-   (>=v2). Read the file COPYING that comes with GRASS for details.
+   SPDX-FileCopyrightText: 2004-2009 GRASS Development Team
+   SPDX-License-Identifier: GPL-2.0-or-later
 
    \author Radim Blazek
    \author Some updates by Martin Landa <landa.martin gmail.com>
@@ -143,12 +142,10 @@ int db__driver_fetch(dbCursor *cn, int position, int *more)
             value->i = OGR_F_GetFieldAsInteger(c->hFeature, i);
             break;
 
-#if GDAL_VERSION_NUM >= 2000000
         case OFTInteger64:
             /* test for integer overflow ? */
             value->i = OGR_F_GetFieldAsInteger64(c->hFeature, i);
             break;
-#endif
 
         case OFTReal:
             value->d = OGR_F_GetFieldAsDouble(c->hFeature, i);

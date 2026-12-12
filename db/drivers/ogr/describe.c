@@ -3,9 +3,8 @@
 
    \brief Low level OGR SQL driver
 
-   (C) 2004-2009 by the GRASS Development Team
-   This program is free software under the GNU General Public License
-   (>=v2). Read the file COPYING that comes with GRASS for details.
+   SPDX-FileCopyrightText: 2004-2009 GRASS Development Team
+   SPDX-License-Identifier: GPL-2.0-or-later
 
    \author Radim Blazek
    \author Some updates by Martin Landa <landa.martin gmail.com>
@@ -25,7 +24,7 @@
    \brief Describe table using driver
 
    \param table_name table name (as dbString)
-   \param table[out] pointer to dbTable
+   \param[out] table pointer to dbTable
 
    \return DB_OK on success
    \return DB_FAILED on failure
@@ -105,10 +104,7 @@ int describe_table(OGRLayerH hLayer, dbTable **table, cursor *c)
         ogrType = OGR_Fld_GetType(hFieldDefn);
         fieldName = OGR_Fld_GetNameRef(hFieldDefn);
 
-        if (ogrType != OFTInteger &&
-#if GDAL_VERSION_NUM >= 2000000
-            ogrType != OFTInteger64 &&
-#endif
+        if (ogrType != OFTInteger && ogrType != OFTInteger64 &&
             ogrType != OFTReal && ogrType != OFTString && ogrType != OFTDate &&
             ogrType != OFTTime && ogrType != OFTDateTime) {
             G_warning(
@@ -174,19 +170,15 @@ int describe_table(OGRLayerH hLayer, dbTable **table, cursor *c)
 
         switch (ogrType) {
         case OFTInteger:
-#if GDAL_VERSION_NUM >= 2000000
         case OFTInteger64:
-#endif
             sqlType = DB_SQL_TYPE_INTEGER;
             size = OGR_Fld_GetWidth(hFieldDefn); /* OK ? */
             precision = 0;
-#if GDAL_VERSION_NUM >= 2000000
             if (ogrType == OFTInteger64)
                 G_warning(_("Column '%s' : type int8 (bigint) is stored as "
                             "integer (4 bytes) "
                             "some data may be damaged"),
                           fieldName);
-#endif
             break;
 
         case OFTReal:
