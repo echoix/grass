@@ -23,6 +23,8 @@
 #include <grass/glocale.h>
 #include "local_proto.h"
 
+/* two less than lib/gis/put_title.c  Rast_put_cell_title()
+   if only one less a newline gets appended in the cats file. bug? */
 #define MAX_TITLE_LEN 1022
 
 int main(int argc, char *argv[])
@@ -55,13 +57,15 @@ int main(int argc, char *argv[])
     title_opt->key_desc = "phrase";
     title_opt->type = TYPE_STRING;
     title_opt->required = NO;
-    title_opt->description = _("Text to use for map title");
+    title_opt->guisection = _("Metadata");
+    title_opt->description = _("Title for resultant 3D raster map");
 
     history_opt = G_define_option();
     history_opt->key = "history";
     history_opt->key_desc = "phrase";
     history_opt->type = TYPE_STRING;
     history_opt->required = NO;
+    history_opt->guisection = _("Metadata");
     history_opt->description =
         _("Text to append to the next line of the map's metadata file");
 
@@ -69,12 +73,14 @@ int main(int argc, char *argv[])
     units_opt->key = "unit";
     units_opt->type = TYPE_STRING;
     units_opt->required = NO;
+    units_opt->guisection = _("Metadata");
     units_opt->description = _("The map data unit");
 
     vunits_opt = G_define_option();
     vunits_opt->key = "vunit";
     vunits_opt->type = TYPE_STRING;
     vunits_opt->required = NO;
+    vunits_opt->guisection = _("Metadata");
     vunits_opt->description = _("The vertical unit of the map");
 
     datasrc1_opt = G_define_option();
@@ -82,6 +88,7 @@ int main(int argc, char *argv[])
     datasrc1_opt->key_desc = "phrase";
     datasrc1_opt->type = TYPE_STRING;
     datasrc1_opt->required = NO;
+    datasrc1_opt->guisection = _("Metadata");
     datasrc1_opt->description = _("Text to use for data source, line 1");
 
     datasrc2_opt = G_define_option();
@@ -89,6 +96,7 @@ int main(int argc, char *argv[])
     datasrc2_opt->key_desc = "phrase";
     datasrc2_opt->type = TYPE_STRING;
     datasrc2_opt->required = NO;
+    datasrc2_opt->guisection = _("Metadata");
     datasrc2_opt->description = _("Text to use for data source, line 2");
 
     datadesc_opt = G_define_option();
@@ -96,6 +104,7 @@ int main(int argc, char *argv[])
     datadesc_opt->key_desc = "phrase";
     datadesc_opt->type = TYPE_STRING;
     datadesc_opt->required = NO;
+    datadesc_opt->guisection = _("Metadata");
     datadesc_opt->description =
         _("Text to use for data description or keyword(s)");
 
@@ -103,21 +112,25 @@ int main(int argc, char *argv[])
     map_opt->key = "raster";
     map_opt->type = TYPE_STRING;
     map_opt->required = NO;
+    map_opt->guisection = _("Import / Export");
     map_opt->gisprompt = "old,cell,raster";
     map_opt->description = _("Raster map from which to copy category table");
 
     load_opt = G_define_standard_option(G_OPT_F_INPUT);
     load_opt->key = "loadhistory";
     load_opt->required = NO;
+    load_opt->guisection = _("Import / Export");
     load_opt->description = _("Text file from which to load history");
 
     save_opt = G_define_standard_option(G_OPT_F_OUTPUT);
     save_opt->key = "savehistory";
     save_opt->required = NO;
+    save_opt->guisection = _("Import / Export");
     save_opt->description = _("Text file in which to save history");
 
     stats_flag = G_define_flag();
     stats_flag->key = 's';
+    stats_flag->guisection = _("Maintenance");
     stats_flag->description = _("Update range");
 
     /* Parse command-line options */
@@ -129,7 +142,8 @@ int main(int argc, char *argv[])
     mapset = G_find_raster3d(infile,
                              G_mapset()); /* current mapset only for editing */
     if (!mapset || strcmp(mapset, G_mapset()) != 0)
-        G_fatal_error(_("3D raster map <%s> not found"), infile);
+        G_fatal_error(_("3D raster map <%s> not found in current mapset"),
+                      infile);
 
     if (title_opt->answer) {
         strncpy(title, title_opt->answer, MAX_TITLE_LEN);
