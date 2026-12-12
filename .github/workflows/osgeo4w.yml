@@ -70,6 +70,7 @@ jobs:
                 openblas
                 pcre
                 pkgconf
+                sccache
                 toolchain
                 zlib
 
@@ -102,6 +103,35 @@ jobs:
                 sqlite3-devel
                 zstd-devel
 
+      - name: Get Date
+        id: get-date
+        run: |
+          echo "date=$(/bin/date -u "+%Y%m%d%H%M%S")" >> "${GITHUB_OUTPUT}"
+        shell: bash
+
+      - name: Caching .sccache
+        id: cache-sccache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .sccache
+          key: >-
+            sccache-${{ github.job }}-${{ matrix.os }}-${{
+            github.head_ref || github.ref_name }}-${{ steps.get-date.outputs.date }}
+          restore-keys: |
+            sccache-${{ github.job }}-${{ matrix.os }}-${{ github.head_ref }}
+            sccache-${{ github.job }}-${{ matrix.os }}-main
+
+      - name: Start sccache server
+        run: |
+          SCCACHE_DIR="$(cygpath -u "${GITHUB_WORKSPACE}")/.sccache" \
+            SCCACHE_IDLE_TIMEOUT=0 SCCACHE_CACHE_SIZE="${MAX_SIZE}" \
+            sccache --start-server
+          sccache --version
+          sccache -z
+        shell: msys2 {0}
+        env:
+          MAX_SIZE: 500M
+
       - name: Set number of cores for compilation
         run: |
           echo "MAKEFLAGS=-j$(nproc)" >> "${GITHUB_ENV}"
@@ -113,6 +143,14 @@ jobs:
           .github/workflows/build_osgeo4w.sh
         env:
           MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+          CC: sccache gcc
+          CXX: sccache g++
+
+      - name: Show sccache statistics
+        run: |
+          sccache --show-stats
+          sccache --stop-server
+        shell: msys2 {0}
 
       - name: Print installed versions
         if: always()

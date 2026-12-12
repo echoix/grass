@@ -58,7 +58,7 @@ jobs:
         background: true
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y wget git gawk findutils
+          sudo apt-get install -y wget git gawk findutils ccache
           LC_ALL=C.UTF-8 sudo add-apt-repository -y ppa:ubuntugis/ubuntugis-unstable
           sudo apt-get update -y
           xargs -a <(awk '! /^ *(#|$)/' ".github/workflows/apt.txt") -r -- \
@@ -85,6 +85,21 @@ jobs:
         timeout-minutes: 10
         run: |
           pip install --break-system-packages GDAL=="$(gdal-config --version)"
+
+      - name: Ccache for gh actions
+        uses: hendrikmuhs/ccache-action@d62db5f07c26379fc4b4e0916f098a92573c3b03 # v1.2.23
+        with:
+          verbose: 2
+          variant: ccache
+          create-symlink: true
+          append-timestamp: false
+          restore: ${{ github.ref_type != 'tag' && github.event_name != 'release' }}
+          key: >-
+            ${{ github.job }}-${{ matrix.os }}-python${{ matrix.python-version }}-${{
+            github.head_ref || github.ref_name }}
+          restore-keys: |
+            ${{ github.job }}-${{ matrix.os }}-python${{ matrix.python-version }}-${{ github.head_ref }}
+            ${{ github.job }}-${{ matrix.os }}-python${{ matrix.python-version }}-main
 
       - name: Create installation directory
         run: |
