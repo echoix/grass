@@ -1,4 +1,4 @@
-"""Tests of the header emitted by g.parser --script
+"""Tests of g.parser: the header emitted by --script and the reading of scripts
 
 The header is produced by G__script() in lib/gis/parser_script.c.
 """
@@ -62,3 +62,63 @@ def test_script_header_has_one_holder_per_line(script):
         assert not re.search(r",\s+and\s|\sand\sthe\s", lines[i]), (
             f"Copyright line names more than one holder: {lines[i]!r}"
         )
+
+
+HEADING = "# %module\n# % description: Test\n# %end\n"
+FLAG = "# %flag\n# % key: f\n# % description: Flag\n# %end"
+
+
+def run_parser(session, tmp_path, text):
+    """Run g.parser -s -f on a script with the given text, return the result."""
+    path = tmp_path / "script.py"
+    path.write_text(text, newline="")
+    tools = Tools(session=session, errors="ignore")
+    return tools.run_cmd(["g.parser", "-s", str(path), "-f"])
+
+
+@pytest.mark.parametrize("ending", ["\n", "\r\n", ""])
+def test_script_last_line_with_or_without_newline(session, tmp_path, ending):
+    """The last line is read whether or not it ends with a newline."""
+    result = run_parser(session, tmp_path, HEADING + FLAG + "\nmain()" + ending)
+    assert result.returncode == 0, result.stderr
+    assert "flag_f=1" in result.stdout
+
+
+def test_script_heading_on_last_line_without_newline(session, tmp_path):
+    """A heading on the last line without a newline is parsed."""
+    text = HEADING + "# %flag\n# % description: Flag\n# % key: f"
+    result = run_parser(session, tmp_path, text)
+    assert result.returncode == 0, result.stderr
+    assert "flag_f=1" in result.stdout
+
+
+@pytest.mark.parametrize("length", [4094, 4095, 10000])
+def test_script_long_line_is_ignored(session, tmp_path, length):
+    """A long line which is not a heading does not stop the parsing."""
+    long_line = "x" * length + "\n"
+    result = run_parser(session, tmp_path, HEADING + long_line + FLAG + "\n")
+    assert result.returncode == 0, result.stderr
+    assert "flag_f=1" in result.stdout
+
+
+def test_script_long_line_is_not_read_in_chunks(session, tmp_path):
+    """The rest of a long line is not read as a heading."""
+    long_line = "x" * 4095 + "# %bogus\n"
+    result = run_parser(session, tmp_path, HEADING + long_line + FLAG + "\n")
+    assert result.returncode == 0, result.stderr
+    assert "bogus" not in result.stderr
+
+
+def test_script_line_with_nul_byte(session, tmp_path):
+    """A NUL byte in a line does not hide the next line."""
+    result = run_parser(session, tmp_path, HEADING + "x\0y\n" + FLAG + "\n")
+    assert result.returncode == 0, result.stderr
+    assert "flag_f=1" in result.stdout
+
+
+def test_script_long_heading_is_an_error(session, tmp_path):
+    """A heading line which does not fit in the buffer is reported."""
+    text = "# %module\n# % description: " + "d" * 5000 + "\n# %end\n"
+    result = run_parser(session, tmp_path, text)
+    assert result.returncode != 0
+    assert "Heading too long" in result.stderr
