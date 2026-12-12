@@ -51,7 +51,7 @@ public:
     T value;
     AMI_STREAM<T> *run;
 
-    HeapElement() : run(NULL){};
+    HeapElement() : run(NULL) {};
 
     friend ostream &operator<<(ostream &s, const HeapElement &p)
     {
@@ -101,10 +101,10 @@ protected:
 
 public:
     // allocate array mergeHeap and the runs in runList
-    ReplacementHeap<T, Compare>(size_t arity, queue<char *> *runList);
+    ReplacementHeap(size_t arity, queue<char *> *runList);
 
     // delete array mergeHeap
-    ~ReplacementHeap<T, Compare>();
+    ~ReplacementHeap();
 
     // is heap empty?
     int empty() const { return (size == 0); }
@@ -124,7 +124,7 @@ public:
             mergeHeap[i].run->name(&runname);
             runlen = mergeHeap[i].run->stream_len();
             s << ", " << runname << ", len=" << runlen;
-            delete runname; // this should be safe
+            delete[] runname;
         }
         s << endl;
         return s;
@@ -151,7 +151,7 @@ ReplacementHeap<T, Compare>::ReplacementHeap(size_t g_arity,
         runList->dequeue(&name);
         AMI_STREAM<T> *str = new AMI_STREAM<T>(name);
         assert(str);
-        delete name; // str makes its own copy
+        delete[] name; // The stream makes its own copy.
         addRun(str);
     }
     init();
@@ -159,7 +159,7 @@ ReplacementHeap<T, Compare>::ReplacementHeap(size_t g_arity,
 
 /*****************************************************************/
 template <class T, class Compare>
-ReplacementHeap<T, Compare>::~ReplacementHeap<T, Compare>()
+ReplacementHeap<T, Compare>::~ReplacementHeap()
 {
 
     if (!empty()) {
