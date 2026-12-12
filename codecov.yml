@@ -1,9 +1,7 @@
-codecov:
-    notify:
-        # do not notify until at least 7 builds have been uploaded from the CI pipeline
-        # Change when more or less uploads are made, to not receive a GitHub
-        # comment notification too early after only pytest has uploaded coverage
-        after_n_builds: 7
+---
+# When modifying this file, please validate using
+# curl -X POST --data-binary @codecov.yml https://codecov.io/validate
+
 coverage:
   status:
     project:
@@ -13,6 +11,13 @@ coverage:
     patch:
       default:
         informational: true
+
+# Disable PR comments initially, until it is possible to have the information as a job summary
+comment: false
+
+github_checks:
+  # Until more tests are added, disable GitHub checks annotation when added lines aren't covered by tests
+  annotations: false
 
 component_management:
   individual_components:
@@ -107,6 +112,3 @@ component_management:
       name: python library
       paths:
         - python/grass/**
-
-# When modifying this file, please validate using
-# curl -X POST --data-binary @codecov.yml https://codecov.io/validate
