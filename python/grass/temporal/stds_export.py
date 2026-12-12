@@ -7,20 +7,18 @@ Usage:
 
     import grass.temporal as tgis
 
-    input="temp_1950_2012@PERMANENT"
-    output="/tmp/temp_1950_2012.tar.gz"
-    compression="gzip"
-    directory="/tmp"
-    where=None
-    format_="GTiff"
-    type_="strds"
+    input = "temp_1950_2012@PERMANENT"
+    output = "/tmp/temp_1950_2012.tar.gz"
+    compression = "gzip"
+    directory = "/tmp"
+    where = None
+    format_ = "GTiff"
+    type_ = "strds"
     tgis.export_stds(input, output, compression, directory, where, format_, type_)
 
 
-(C) 2012-2021 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2012-2021 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Soeren Gebbert
 """
@@ -53,7 +51,7 @@ exported_maps = {}
 
 def _export_raster_maps_as_gdal(
     rows, tar, list_file, new_cwd, fs, format_, type_, **kwargs
-):
+) -> None:
     kwargs = {key: value for key, value in kwargs.items() if value is not None}
     for row in rows:
         name = row["name"]
@@ -127,7 +125,7 @@ def _export_raster_maps_as_gdal(
         except CalledModuleError:
             shutil.rmtree(new_cwd)
             tar.close()
-            gs.fatal(_("Unable to export raster map <%s>" % name))
+            gs.fatal(_("Unable to export raster map <%s>") % name)
 
         tar.add(out_name)
 
@@ -139,10 +137,7 @@ def _export_raster_maps_as_gdal(
             shutil.rmtree(new_cwd)
             tar.close()
             gs.fatal(
-                _(
-                    "Unable to export color rules for raster "
-                    "map <%s> r.out.gdal" % name
-                )
+                _("Unable to export color rules for raster map <%s> r.out.gdal") % name
             )
 
         tar.add(out_name)
@@ -151,7 +146,7 @@ def _export_raster_maps_as_gdal(
 ############################################################################
 
 
-def _export_raster_maps(rows, tar, list_file, new_cwd, fs):
+def _export_raster_maps(rows, tar, list_file, new_cwd, fs) -> None:
     for row in rows:
         name = row["name"]
         start = row["start_time"]
@@ -168,7 +163,7 @@ def _export_raster_maps(rows, tar, list_file, new_cwd, fs):
         except CalledModuleError:
             shutil.rmtree(new_cwd)
             tar.close()
-            gs.fatal(_("Unable to export raster map <%s> with r.pack" % name))
+            gs.fatal(_("Unable to export raster map <%s> with r.pack") % name)
 
         tar.add(name + ".pack")
 
@@ -176,7 +171,7 @@ def _export_raster_maps(rows, tar, list_file, new_cwd, fs):
 ############################################################################
 
 
-def _export_vector_maps_as_gml(rows, tar, list_file, new_cwd, fs):
+def _export_vector_maps_as_gml(rows, tar, list_file, new_cwd, fs) -> None:
     for row in rows:
         name = row["name"]
         start = row["start_time"]
@@ -201,7 +196,7 @@ def _export_vector_maps_as_gml(rows, tar, list_file, new_cwd, fs):
         except CalledModuleError:
             shutil.rmtree(new_cwd)
             tar.close()
-            gs.fatal(_("Unable to export vector map <%s> as GML with v.out.ogr" % name))
+            gs.fatal(_("Unable to export vector map <%s> as GML with v.out.ogr") % name)
 
         tar.add(name + ".xml")
         tar.add(name + ".xsd")
@@ -210,7 +205,7 @@ def _export_vector_maps_as_gml(rows, tar, list_file, new_cwd, fs):
 ############################################################################
 
 
-def _export_vector_maps_as_gpkg(rows, tar, list_file, new_cwd, fs):
+def _export_vector_maps_as_gpkg(rows, tar, list_file, new_cwd, fs) -> None:
     for row in rows:
         name = row["name"]
         start = row["start_time"]
@@ -236,7 +231,7 @@ def _export_vector_maps_as_gpkg(rows, tar, list_file, new_cwd, fs):
             shutil.rmtree(new_cwd)
             tar.close()
             gs.fatal(
-                _("Unable to export vector map <%s> as GPKG with v.out.ogr" % name)
+                _("Unable to export vector map <%s> as GPKG with v.out.ogr") % name
             )
 
         tar.add(name + ".gpkg")
@@ -245,7 +240,7 @@ def _export_vector_maps_as_gpkg(rows, tar, list_file, new_cwd, fs):
 ############################################################################
 
 
-def _export_vector_maps(rows, tar, list_file, new_cwd, fs):
+def _export_vector_maps(rows, tar, list_file, new_cwd, fs) -> None:
     for row in rows:
         name = row["name"]
         start = row["start_time"]
@@ -269,7 +264,7 @@ def _export_vector_maps(rows, tar, list_file, new_cwd, fs):
         except CalledModuleError:
             shutil.rmtree(new_cwd)
             tar.close()
-            gs.fatal(_("Unable to export vector map <%s> with v.pack" % name))
+            gs.fatal(_("Unable to export vector map <%s> with v.pack") % name)
 
         tar.add(name + ".pack")
 
@@ -279,7 +274,7 @@ def _export_vector_maps(rows, tar, list_file, new_cwd, fs):
 ############################################################################
 
 
-def _export_raster3d_maps(rows, tar, list_file, new_cwd, fs):
+def _export_raster3d_maps(rows, tar, list_file, new_cwd, fs) -> None:
     for row in rows:
         name = row["name"]
         start = row["start_time"]
@@ -295,7 +290,7 @@ def _export_raster3d_maps(rows, tar, list_file, new_cwd, fs):
         except CalledModuleError:
             shutil.rmtree(new_cwd)
             tar.close()
-            gs.fatal(_("Unable to export raster map <%s> with r3.pack" % name))
+            gs.fatal(_("Unable to export raster map <%s> with r3.pack") % name)
 
         tar.add(name + ".pack")
 
@@ -313,7 +308,7 @@ def export_stds(
     type_="strds",
     datatype=None,
     **kwargs,
-):
+) -> None:
     """Export space time datasets as tar archive with optional compression
 
     This method should be used to export space time datasets
@@ -331,7 +326,7 @@ def export_stds(
     :param directory: The working directory used for extraction and packing
     :param where: The temporal WHERE SQL statement to select a subset
                   of maps from the space time dataset
-    :param format_: The export format:
+    :param format\\_: The export format:
 
           - "GTiff" Geotiff format, only for raster maps
           - "AAIGrid" Arc/Info ASCII Grid format, only for raster maps
@@ -342,7 +337,7 @@ def export_stds(
           - "GPKG" GPKG file export format, only for vector maps,
                   v.out.ogr export option
 
-    :param type_: The space time dataset type
+    :param type\\_: The space time dataset type
 
           - "strds" Space time raster dataset
           - "str3ds" Space time 3D raster dataset
@@ -351,7 +346,7 @@ def export_stds(
     """
 
     # Save current working directory path
-    old_cwd = os.getcwd()
+    old_cwd = Path.cwd()
 
     # Create the temporary directory and jump into it
     new_cwd = tempfile.mkdtemp(dir=directory)
@@ -375,24 +370,14 @@ def export_stds(
         flag = "w:"
 
     # Open the tar archive to add the files
+    tar = tarfile.open(tmp_tar_file_name, flag)
     fs = "|"
-    with (
-        tarfile.open(tmp_tar_file_name, flag) as tar,
-        open(list_file_name, "w") as list_file,
-    ):
-
+    with open(list_file_name, "w") as list_file:
         if rows:
             if type_ == "strds":
                 if format_ in {"GTiff", "AAIGrid"}:
                     _export_raster_maps_as_gdal(
-                        rows,
-                        tar,
-                        list_file,
-                        new_cwd,
-                        fs,
-                        format_,
-                        datatype,
-                        **kwargs,
+                        rows, tar, list_file, new_cwd, fs, format_, datatype, **kwargs
                     )
                 else:
                     _export_raster_maps(rows, tar, list_file, new_cwd, fs)
@@ -406,97 +391,99 @@ def export_stds(
             elif type_ == "str3ds":
                 _export_raster3d_maps(rows, tar, list_file, new_cwd, fs)
 
-        # Write projection and metadata
-        proj = gs.read_command("g.proj", flags="j")
-        Path(proj_file_name).write_text(proj)
+    # Write projection and metadata
+    proj = gs.read_command("g.proj", flags="p", format="proj4")
 
-        # Create the init string
-        string = ""
-        # This is optional, if not present strds will be assumed for backward
-        # compatibility
-        string += "%s=%s\n" % ("stds_type", sp.get_type())
-        # This is optional, if not present gtiff will be assumed for
-        # backward compatibility
-        string += "%s=%s\n" % ("format", format_)
-        string += "%s=%s\n" % ("temporal_type", sp.get_temporal_type())
-        string += "%s=%s\n" % ("semantic_type", sp.get_semantic_type())
-        if sp.is_time_relative():
-            string += "%s=%s\n" % ("relative_time_unit", sp.get_relative_time_unit())
-        # replace sp.metadata.get_number_of_maps() with len(rows)
-        # sp.metadata.get_number_of_maps() doesn't  work with where option
-        string += "%s=%s\n" % ("number_of_maps", len(rows))
-        north, south, east, west, top, bottom = sp.get_spatial_extent_as_tuple()
-        string += "%s=%s\n" % ("north", north)
-        string += "%s=%s\n" % ("south", south)
-        string += "%s=%s\n" % ("east", east)
-        string += "%s=%s\n" % ("west", west)
-        Path(init_file_name).write_text(string)
+    Path(proj_file_name).write_text(proj)
 
-        metadata = gs.read_command("t.info", type=type_, input=sp.get_id())
-        Path(metadata_file_name).write_text(metadata)
+    # Create the init string
+    string = ""
+    # This is optional, if not present strds will be assumed for backward
+    # compatibility
+    string += "%s=%s\n" % ("stds_type", sp.get_type())
+    # This is optional, if not present gtiff will be assumed for
+    # backward compatibility
+    string += "%s=%s\n" % ("format", format_)
+    string += "%s=%s\n" % ("temporal_type", sp.get_temporal_type())
+    string += "%s=%s\n" % ("semantic_type", sp.get_semantic_type())
+    if sp.is_time_relative():
+        string += "%s=%s\n" % ("relative_time_unit", sp.get_relative_time_unit())
+    # replace sp.metadata.get_number_of_maps() with len(rows)
+    # sp.metadata.get_number_of_maps() doesn't  work with where option
+    string += "%s=%s\n" % ("number_of_maps", len(rows))
+    north, south, east, west, top, bottom = sp.get_spatial_extent_as_tuple()
+    string += "%s=%s\n" % ("north", north)
+    string += "%s=%s\n" % ("south", south)
+    string += "%s=%s\n" % ("east", east)
+    string += "%s=%s\n" % ("west", west)
+    Path(init_file_name).write_text(string)
 
-        with open(read_file_name, "w") as read_file:
-            if type_ == "strds":
-                read_file.write(
-                    "This space time raster dataset was exported with "
-                    "t.rast.export of GRASS GIS 8\n"
-                )
-            elif type_ == "stvds":
-                read_file.write(
-                    "This space time vector dataset was exported with "
-                    "t.vect.export of GRASS GIS 8\n"
-                )
-            elif type_ == "str3ds":
-                read_file.write(
-                    "This space time 3D raster dataset was exported "
-                    "with t.rast3d.export of GRASS GIS 8\n"
-                )
-            read_file.write("\n")
-            read_file.write("Files:\n")
-            if type_ == "strds":
-                if format_ == "GTiff":
-                    # 123456789012345678901234567890
-                    read_file.write("       *.tif  -- GeoTIFF raster files\n")
-                    read_file.write("     *.color  -- GRASS GIS raster color rules\n")
-                elif format_ == "pack":
-                    read_file.write(
-                        "      *.pack  -- GRASS raster files packed with r.pack\n"
-                    )
-            elif type_ == "stvds":
+    metadata = gs.read_command("t.info", type=type_, input=sp.get_id())
+    Path(metadata_file_name).write_text(metadata)
+
+    with open(read_file_name, "w") as read_file:
+        if type_ == "strds":
+            read_file.write(
+                "This space time raster dataset was exported with "
+                "t.rast.export of GRASS 8\n"
+            )
+        elif type_ == "stvds":
+            read_file.write(
+                "This space time vector dataset was exported with "
+                "t.vect.export of GRASS 8\n"
+            )
+        elif type_ == "str3ds":
+            read_file.write(
+                "This space time 3D raster dataset was exported "
+                "with t.rast3d.export of GRASS 8\n"
+            )
+        read_file.write("\n")
+        read_file.write("Files:\n")
+        if type_ == "strds":
+            if format_ == "GTiff":
                 # 123456789012345678901234567890
-                if format_ == "GML":
-                    read_file.write("       *.xml  -- Vector GML files\n")
-                else:
-                    read_file.write(
-                        "      *.pack  -- GRASS vector files packed with v.pack\n"
-                    )
-            elif type_ == "str3ds":
+                read_file.write("       *.tif  -- GeoTIFF raster files\n")
+                read_file.write("     *.color  -- GRASS raster color rules\n")
+            elif format_ == "pack":
                 read_file.write(
-                    "      *.pack  -- GRASS 3D raster files packed with r3.pack\n"
+                    "      *.pack  -- GRASS raster files packed with r.pack\n"
                 )
+        elif type_ == "stvds":
+            # 123456789012345678901234567890
+            if format_ == "GML":
+                read_file.write("       *.xml  -- Vector GML files\n")
+            else:
+                read_file.write(
+                    "      *.pack  -- GRASS vector files packed with v.pack\n"
+                )
+        elif type_ == "str3ds":
             read_file.write(
-                "%13s -- Projection information in PROJ.4 format\n" % (proj_file_name)
+                "      *.pack  -- GRASS 3D raster files packed with r3.pack\n"
             )
-            read_file.write(
-                "%13s -- GRASS GIS space time %s dataset information\n"
-                % (init_file_name, sp.get_new_map_instance(None).get_type())
-            )
-            read_file.write(
-                "%13s -- Time series file, lists all maps by name "
-                "with interval\n" % (list_file_name)
-            )
-            read_file.write(
-                "                 time stamps in ISO-Format. Field separator is |\n"
-            )
-            read_file.write("%13s -- The output of t.info\n" % (metadata_file_name))
-            read_file.write("%13s -- This file\n" % (read_file_name))
+        read_file.write(
+            "%13s -- Projection information in PROJ.4 format\n" % (proj_file_name)
+        )
+        read_file.write(
+            "%13s -- GRASS space time %s dataset information\n"
+            % (init_file_name, sp.get_new_map_instance(None).get_type())
+        )
+        read_file.write(
+            "%13s -- Time series file, lists all maps by name "
+            "with interval\n" % (list_file_name)
+        )
+        read_file.write(
+            "                 time stamps in ISO-Format. Field separator is |\n"
+        )
+        read_file.write("%13s -- The output of t.info\n" % (metadata_file_name))
+        read_file.write("%13s -- This file\n" % (read_file_name))
 
-            # Append the file list
-            tar.add(list_file_name)
-            tar.add(proj_file_name)
-            tar.add(init_file_name)
-            tar.add(read_file_name)
-            tar.add(metadata_file_name)
+    # Append the file list
+    tar.add(list_file_name)
+    tar.add(proj_file_name)
+    tar.add(init_file_name)
+    tar.add(read_file_name)
+    tar.add(metadata_file_name)
+    tar.close()
 
     os.chdir(old_cwd)
 
