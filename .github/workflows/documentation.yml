@@ -289,9 +289,11 @@ jobs:
           cd ..
           export SITE_NAME="GRASS ${MAJOR}.${MINOR} Documentation"
           export COPYRIGHT="&copy; 2003-$YEAR GRASS Development Team, GRASS $VERSION Documentation"
+          GRASS_PYTHON_DIR="$(grass --config python_path)"
+          export GRASS_PYTHON_DIR
           cd "${MKDOCS_DIR}" || exit
           export PYTHONPATH="scripts${PYTHONPATH:+:$PYTHONPATH}"
-          zensical build
+          grass --tmp-project XY --exec zensical build
 
       - name: Build Sphinx documentation
         background: true
