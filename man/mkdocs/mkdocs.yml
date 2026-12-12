@@ -7,7 +7,6 @@ site_url: https://grass.osgeo.org/grass-stable/manuals/
 # Repository information
 repo_name: OSGeo/grass
 repo_url: https://github.com/OSGeo # Set to OSGeo so we can added grass and grass-addons
-edit_uri_template: edit/main/{path!q}
 
 # Project Configuration
 docs_dir: source
@@ -19,6 +18,7 @@ copyright: !ENV [COPYRIGHT, '&copy; 2003-$YEAR GRASS Development Team, GRASS $VE
 # Theme configuration
 theme:
   name: material
+  variant: classic
   custom_dir: overrides
   language: en
   logo: grass_logo.svg
@@ -45,11 +45,15 @@ theme:
     repo: fontawesome/brands/github
     edit: material/pencil
     view: material/eye
-    logo: material/library
 
 # Customization
 extra:
   homepage: index.html
+  # Development builds set GRASS_DOCS_NOINDEX=true so dev pages emit robots
+  # noindex and do not compete with grass-stable in search (see #5935). !ENV
+  # YAML-parses the value, so "true"/"false" become booleans; keep the default
+  # an unquoted boolean and test it as truthy in overrides/main.html.
+  noindex: !ENV [GRASS_DOCS_NOINDEX, false]
   social:
     - icon: simple/opencollective
       link: https://opencollective.com/grass
@@ -70,18 +74,21 @@ extra:
       grass: grass
       grass_addons: grass-addons
 
-# Hooks
-hooks:
-  - scripts/hook_list_scripts.py
-
 # Custom CSS
 extra_css:
   - grassdocs.css
 
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js
+
 # Plugins
 plugins:
   - search
-  - glightbox
+  - glightbox:
+      # Images in the graphical indexes are links to the tool pages.
+      skip_classes:
+        - linkimg
+        - default-img
   # - autorefs
   - api-autonav:
       exclude:
@@ -119,23 +126,10 @@ plugins:
               - "!^unit_tests"
           # load_external_modules: true
           # docstring_style: sphinx
-          paths: 
+          paths:
             - !ENV [GRASS_PYTHON_DIR, '.']
             - '.'
             - !ENV [LD_LIBRARY_PATH, '.']
-
-          # paths: [/home/vscode/grass/dist.x86_64-pc-linux-gnu/lib, /home/vscode/grass/dist.x86_64-pc-linux-gnu/etc/python, /home/vscode/grass/dist.x86_64-pc-linux-gnu/docs/mkdocs]
-          # paths: [/home/vscode/grass/dist.x86_64-pc-linux-gnu/etc/python, .]
-          # paths: [/home/vscode/grass/dist.x86_64-pc-linux-gnu/etc/python/grass]
-
-      # modules: [../../etc/python/grass, ., ]
-  # - mkdocs-autoapi
-  # # - mkdocs-autoapi:
-  # #     autoapi_dir: /home/vscode/grass/dist.x86_64-pc-linux-gnu/etc/python/grass
-  # - mkdocstrings:
-  #     handlers:
-  #       python:
-  #         paths: [/home/vscode/grass/dist.x86_64-pc-linux-gnu/etc/python]
 
   - tags:
       tags_name_property: keywords
@@ -161,8 +155,10 @@ markdown_extensions:
   - attr_list
   - md_in_html
   - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+      emoji_index: !!python/name:zensical.extensions.emoji.twemoji
+      emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -170,6 +166,8 @@ markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tabbed:
       alternate_style: true
+  # From scripts/grass_markdown.py, needs scripts on PYTHONPATH
+  - grass_markdown
 
 # Navigation
 nav:
@@ -183,7 +181,7 @@ nav:
       - Command line:
           - Command line introduction: command_line_intro.md
           - The grass command: grass.md
-          - Environmental variables: variables.md
+          - Environment variables: variables.md
       - Python: python_intro.md
       - Jupyter notebooks: jupyter_intro.md
       - Graphical user interface:
@@ -196,6 +194,7 @@ nav:
           - Vector digitizer: wxGUI.vdigit.md
           - Raster digitizer: wxGUI.rdigit.md
           - Graphical modeler: wxGUI.gmodeler.md
+          - Jupyter notebooks: wxGUI.jupyter.md
           - Ground control points manager: wxGUI.gcp.md
           - Network analysis: wxGUI.vnet.md
           - Visualization:
@@ -208,7 +207,7 @@ nav:
           - List of components: wxGUI.components.md
 
   - Key concepts:
-      - GRASS projects: grass_database.md
+      - GRASS projects: grass_projects.md
       - Raster overview: rasterintro.md
       - 3D raster overview: raster3dintro.md
       - Vector overview: vectorintro.md
@@ -218,6 +217,7 @@ nav:
       - Temporal overview: temporalintro.md
       - Display drivers: displaydrivers.md
       - Projections and transformations: projectionintro.md
+      - Performance and large data: performance_large_data.md
 
   - Tools:
       - Tools: full_index.md
@@ -256,3 +256,4 @@ not_in_nav: |
   grass-sqlite.md
   wxpyimgview.md
   ximgview.md
+  grass_database.md
