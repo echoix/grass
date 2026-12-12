@@ -19,7 +19,7 @@ _Note: Some later steps in this text are to be done by the development coordinat
 Update your remotes and switch to branch:
 
 ```bash
-git fetch --prune upstream && git checkout releasebranch_8_4
+git fetch --prune upstream && git checkout releasebranch_8_5
 ```
 
 Confirm that you are on the right branch and have no local changes
@@ -32,7 +32,7 @@ git status
 git diff
 git diff --staged
 # Should give no output:
-git log upstream/releasebranch_8_4..HEAD
+git log upstream/releasebranch_8_5..HEAD
 # There should be no commits which are not visible on GitHub:
 git log --max-count=5
 ```
@@ -42,15 +42,15 @@ Above, you confirmed you have no local commits, so this should happen
 without rebasing any local commits, i.e., it should just add the new commits:
 
 ```bash
-git rebase upstream/releasebranch_8_4
+git rebase upstream/releasebranch_8_5
 ```
 
 Verify the result:
 
 ```bash
 # Should give no output:
-git log upstream/releasebranch_8_4..HEAD
-git log HEAD..upstream/releasebranch_8_4
+git log upstream/releasebranch_8_5..HEAD
+git log HEAD..upstream/releasebranch_8_5
 # Should give exactly the same as last commits visible on GitHub:
 git log --max-count=5
 ```
@@ -137,7 +137,7 @@ Check on [GitHub Actions](https://github.com/OSGeo/grass/actions)
 or use GitHub CLI:
 
 ```bash
-gh run list --branch releasebranch_8_4
+gh run list --branch releasebranch_8_5
 ```
 
 Some time was needed to run the checks, so before getting back to creating the tag,
@@ -186,7 +186,7 @@ good results for the first release candidate because it contains contributor han
 and can identify new contributors, so use with the _api_ backend, e.g.:
 
 ```bash
-python ./utils/generate_release_notes.py api releasebranch_8_4 8.3.0 $VERSION
+python ./utils/generate_release_notes.py api releasebranch_8_5 8.4.0 $VERSION
 ```
 
 #### Micro releases
@@ -196,7 +196,7 @@ PRs while the backports are usually direct commits without PRs.
 The _git log_ command operates on commits, so use use the _log_ backend:
 
 ```bash
-python ./utils/generate_release_notes.py log releasebranch_8_4 8.4.0 $VERSION
+python ./utils/generate_release_notes.py log releasebranch_8_5 8.5.0 $VERSION
 ```
 
 #### Between RCs and from last RC to final release
@@ -205,7 +205,7 @@ In between RCs and between last RC and final release, the _log_ backend is usefu
 for showing updates since the last RC:
 
 ```bash
-python ./utils/generate_release_notes.py log releasebranch_8_4 8.4.0RC1 $VERSION
+python ./utils/generate_release_notes.py log releasebranch_8_5 8.5.0RC1 $VERSION
 ```
 
 #### Finalizing the release notes
@@ -228,6 +228,12 @@ GitHub and further modify as needed.
 
 Older release description may or may not be a good inspiration:
 <https://github.com/OSGeo/grass/releases>.
+
+To see a list of new add-ons since the last release, filter the merged pull
+requests in the
+[GRASS addons repository](https://github.com/OSGeo/grass-addons/pulls?q=sort%3Aupdated-desc+is%3Apr+is%3Aopen+sort%3Aupdated-desc+is%3Apr+is%3Aclosed+label%3A%22new+addon%22+).
+To filter the list by date, enter the release date of the previous release in
+the search field (e.g., `closed:>2025-11-21`).
 
 If RC, mark it as a pre-release, check:
 
@@ -302,7 +308,7 @@ git fetch upstream
 Get the tagged source code, e.g. (modify the tag as needed):
 
 ```bash
-git checkout 8.4.0RC1
+git checkout 8.5.0RC1
 ```
 
 Create the Bash variables for version numbers:
@@ -343,13 +349,13 @@ md5sum grass-${VERSION}.tar.gz > grass-${VERSION}.md5sum
 
 ### Upload source code tarball to OSGeo servers
 
-Note: servers 'osgeo8-grass' and 'osgeo7-download' only reachable via
+Note: servers 'osgeo10-grass' and 'osgeo7-download' only reachable via
 jumphost (managed by OSGeo-SAC) - see <https://wiki.osgeo.org/wiki/SAC_Service_Status#grass>
 
 ```bash
 # Store the source tarball (twice) in (use scp -p FILES grass:):
 USER=neteler
-SERVER1=osgeo8-grass
+SERVER1=osgeo10-grass
 SERVER1DIR=/var/www/code_and_data/grass$MAJOR$MINOR/source/
 SERVER2=osgeo7-download
 SERVER2DIR=/osgeo/download/grass/grass$MAJOR$MINOR/source/
@@ -380,7 +386,7 @@ echo "https://grass.osgeo.org/grass$MAJOR$MINOR/source/"
 ### Update redirects
 
 For final minor and major releases (not release candidates and micro releases),
-update `grass-stable` redirect at `osgeo7-grass`:
+update `grass-stable` redirect at `osgeo10-grass`:
 
 ```bash
 sudo vim /etc/apache2/sites-enabled/000-default.conf
@@ -497,20 +503,20 @@ For new branches and final releases (see additional instructions in the repo):
 
 ```bash
      set MAJOR=8
-     set MINOR=4
+     set MINOR=5
      set PATCH=0RC1
 ```
 
 - Update addons (grass_addons.sh) rules, eg.
 
 ```bash
-     compile $GIT_PATH/grass8 $GISBASE_PATH/grass840RC1  $ADDON_PATH/grass840RC1/addons
+     compile $GIT_PATH/grass8 $GISBASE_PATH/grass850RC1  $ADDON_PATH/grass850RC1/addons
 ```
 
 - Modify grass_copy_wwwroot.sh accordingly, eg.
 
 ```bash
-     copy_addon 840RC1 8.4.0RC1
+     copy_addon 850RC1 8.5.0RC1
 ```
 
 ### Update grass.osgeo.org
