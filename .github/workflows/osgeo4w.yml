@@ -84,6 +84,7 @@ jobs:
                 freetype-devel
                 gdal-devel
                 geos-devel
+                grass-dev
                 libjpeg-turbo-devel
                 liblas-devel
                 libpng-devel
@@ -106,13 +107,6 @@ jobs:
         run: |
           echo "MAKEFLAGS=-j$(nproc)" >> "${GITHUB_ENV}"
         shell: msys2 {0}
-
-      - name: Compile GRASS
-        shell: msys2 {0}
-        run: |
-          .github/workflows/build_osgeo4w.sh
-        env:
-          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
 
       - name: Print installed versions
         if: always()
