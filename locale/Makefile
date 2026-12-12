@@ -31,7 +31,7 @@ MODDOMAIN = grassmods
 WXPYDOMAIN = grasswxpy
 DOMAINS = $(LIBDOMAIN) $(MODDOMAIN) $(WXPYDOMAIN)
 
-LIB_POTFILES = find ../lib \( -name "*.c" -o -name "*.py" \) | LC_ALL=C sort | xargs grep -l "_(\"\|n_(\""
+LIB_POTFILES = find ../lib ../python/grass \( -name "*.c" -o -name "*.py" \) | LC_ALL=C sort | xargs grep -l "_(\"\|n_(\""
 MOD_POTFILES = find ../ \( -name "*.c" -o -name "*.cpp" \) | grep -v '../lib' | LC_ALL=C sort | xargs grep -l "_(\"\|n_(\""
 WXPY_POTFILES = find ../gui/wxpython -name '*.py' | LC_ALL=C sort | xargs grep -l "_(\"\|n_(\""
 #wxGUI menu definitions, extracted with the ITS rules in ./its
@@ -39,14 +39,14 @@ WXPY_XMLFILES = ../gui/wxpython/xml/toolboxes.xml ../gui/wxpython/xml/wxgui_item
 	../gui/wxpython/xml/menudata_modeler.xml ../gui/wxpython/xml/menudata_psmap.xml \
 	../gui/wxpython/xml/menudata_pyedit.xml
 #For Python script module messages
-MOD_PYFILES = find ../scripts -name '*.py' | LC_ALL=C sort | xargs grep -l "_(\"\|n_(\""
+MOD_PYFILES = find ../scripts ../temporal -name '*.py' | LC_ALL=C sort | xargs grep -l "_(\"\|n_(\""
 
 XGETTEXT_ARGS = --no-wrap --sort-by-file
 MSGMERGE_ARGS = --no-wrap --sort-by-file --previous
 MSGUNIQ_ARGS = --no-wrap --sort-by-file
 
 define po_stats
-GISBASE="$(RUN_GISBASE)" $(PYTHON) ./grass_po_stats.py
+GISBASE="$(RUN_GISBASE)" GRASS_MISCDIR="$(RUN_GISBASE)" $(PYTHON) ./grass_po_stats.py
 endef
 
 #The xgettext utility is used to automate the creation of
