@@ -3,7 +3,7 @@ Temporal extent classes
 
 Usage:
 
-.. code-block:: python
+.. code-block:: pycon
 
     >>> import grass.temporal as tgis
     >>> from datetime import datetime
@@ -12,21 +12,18 @@ Usage:
     >>> t = tgis.RasterAbsoluteTime()
 
 
-(C) 2012-2013 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2012-2013 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Soeren Gebbert
 """
 
 from __future__ import annotations
 
-from typing import Generic, TypeVar, reveal_type
+from typing import Generic, TypeVar
 
 from ._typing import (
     STT,
-    STT3,
     AnyTTST4,
     Raster3DT,
     RasterT,
@@ -66,7 +63,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> A = TemporalExtent(
@@ -115,7 +112,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
         ident=None,
         start_time: TimeT_co | None = None,
         end_time: TimeT_co | None = None,
-    ):
+    ) -> None:
         SQLDatabaseInterface.__init__(self, table, ident)
 
         self.set_id(ident)
@@ -132,7 +129,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=6)
             >>> inter = A.intersect(A)
@@ -250,7 +247,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=6)
             >>> inter = A.intersect(A)
@@ -439,7 +436,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
                  or None in case the temporal extents are unrelated
                  (before or after)
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=8)
             >>> B = TemporalExtent(start_time=3, end_time=4)
@@ -476,7 +473,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=6)
             >>> B = TemporalExtent(start_time=5, end_time=7)
@@ -507,7 +504,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=7)
             >>> B = TemporalExtent(start_time=5, end_time=6)
@@ -538,7 +535,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=6, end_time=7)
             >>> B = TemporalExtent(start_time=5, end_time=7)
@@ -569,7 +566,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=7)
             >>> B = TemporalExtent(start_time=6, end_time=7)
@@ -600,7 +597,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=8, end_time=9)
             >>> B = TemporalExtent(start_time=6, end_time=7)
@@ -628,7 +625,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=6, end_time=7)
             >>> B = TemporalExtent(start_time=8, end_time=9)
@@ -658,7 +655,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=7)
             >>> B = TemporalExtent(start_time=7, end_time=9)
@@ -699,7 +696,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=7)
             >>> B = TemporalExtent(start_time=3, end_time=5)
@@ -728,7 +725,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=7)
             >>> B = TemporalExtent(start_time=7, end_time=9)
@@ -756,7 +753,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=7)
             >>> B = TemporalExtent(start_time=4, end_time=9)
@@ -773,8 +770,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
         # Check single point of time in interval
         if self.D["end_time"] is None:
             return bool(
-                self.D["start_time"] >= extent.D["start_time"]
-                and self.D["start_time"] < extent.D["end_time"]
+                extent.D["start_time"] <= self.D["start_time"] < extent.D["end_time"]
             )
 
         return bool(
@@ -795,7 +791,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=4, end_time=9)
             >>> B = TemporalExtent(start_time=5, end_time=8)
@@ -812,8 +808,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
         # Check single point of time in interval
         if extent.D["end_time"] is None:
             return bool(
-                self.D["start_time"] <= extent.D["start_time"]
-                and self.D["end_time"] > extent.D["start_time"]
+                self.D["start_time"] <= extent.D["start_time"] < self.D["end_time"]
             )
 
         return bool(
@@ -834,7 +829,7 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=6)
             >>> B = TemporalExtent(start_time=5, end_time=6)
@@ -856,19 +851,19 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
         )
 
     def overlaps(self, extent) -> bool:
-        """Return True if this temporal extent (A) overlapped the provided
+        """Return True if this temporal extent (A) overlaps the provided
         temporal extent (B)
         ::
 
             A  |---------|
             B    |---------|
 
-        :param extent: The temporal extent object that is overlaps
+        :param extent: The temporal extent object that is overlapped by
                        this extent
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=5, end_time=7)
             >>> B = TemporalExtent(start_time=6, end_time=8)
@@ -889,26 +884,27 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
         return bool(
             self.D["end_time"] is not None
             and extent.D["end_time"] is not None
-            and self.D["start_time"] < extent.D["start_time"]
-            and self.D["end_time"] < extent.D["end_time"]
-            and self.D["end_time"] > extent.D["start_time"]
+            and self.D["start_time"]
+            < extent.D["start_time"]
+            < self.D["end_time"]
+            < extent.D["end_time"]
         )
 
     def overlapped(self, extent) -> bool:
-        """Return True if this temporal extent (A) overlapps the provided
-        temporal extent (B)
+        """Return True if this temporal extent (A) is overlapped by the
+        provided temporal extent (B)
         ::
 
             A    |---------|
             B  |---------|
 
 
-        :param extent: The temporal extent object that is overlapped
+        :param extent: The temporal extent object that overlaps
                        this extent
 
         Usage:
 
-        .. code-block:: python
+        .. code-block:: pycon
 
             >>> A = TemporalExtent(start_time=6, end_time=8)
             >>> B = TemporalExtent(start_time=5, end_time=7)
@@ -929,9 +925,10 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
         return bool(
             self.D["end_time"] is not None
             and extent.D["end_time"] is not None
-            and self.D["start_time"] > extent.D["start_time"]
-            and self.D["end_time"] > extent.D["end_time"]
-            and self.D["start_time"] < extent.D["end_time"]
+            and extent.D["start_time"]
+            < self.D["start_time"]
+            < extent.D["end_time"]
+            < self.D["end_time"]
         )
 
     def temporal_relation(self, extent):
@@ -1001,21 +998,22 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
             return "precedes"
         return None
 
-    def set_id(self, ident):
+    def set_id(self, ident) -> None:
         """Convenient method to set the unique identifier (primary key)"""
         self.ident = ident
         self.D["id"] = ident
 
-    def set_start_time(self, start_time: TimeT_co | None):
+    def set_start_time(self, start_time: TimeT_co | None) -> None:
         """Set the valid start time of the extent"""
         self.D["start_time"] = start_time
 
-    def set_end_time(self, end_time: TimeT_co | None):
+    def set_end_time(self, end_time: TimeT_co | None) -> None:
         """Set the valid end time of the extent"""
         self.D["end_time"] = end_time
 
     def get_id(self):
         """Convenient method to get the unique identifier (primary key)
+
         :return: None if not found
         """
         if "id" in self.D:
@@ -1024,14 +1022,18 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
 
     def get_start_time(self) -> TimeT_co | None:
         """Get the valid start time of the extent
-        :return: None if not found"""
+
+        :return: None if not found
+        """
         if "start_time" in self.D:
             return self.D["start_time"]
         return None
 
     def get_end_time(self) -> TimeT_co | None:
         """Get the valid end time of the extent
-        :return: None if not found"""
+
+        :return: None if not found
+        """
         if "end_time" in self.D:
             return self.D["end_time"]
         return None
@@ -1041,13 +1043,13 @@ class TemporalExtent(SQLDatabaseInterface, Generic[TimeT_co]):
     start_time = property(fget=get_start_time, fset=set_start_time)
     end_time = property(fget=get_end_time, fset=set_end_time)
 
-    def print_info(self):
+    def print_info(self) -> None:
         """Print information about this class in human readable style"""
         #      0123456789012345678901234567890
         print(" | Start time:................. " + str(self.get_start_time()))
         print(" | End time:................... " + str(self.get_end_time()))
 
-    def print_shell_info(self):
+    def print_shell_info(self) -> None:
         """Print information about this class in shell style"""
         print("start_time='{}'".format(str(self.get_start_time())))
         print("end_time='{}'".format(str(self.get_end_time())))
@@ -1072,11 +1074,10 @@ class AbsoluteTemporalExtent(TemporalExtent[datetime], Generic[AnyTTST4]):
         ident=None,
         start_time: datetime | None = None,
         end_time: datetime | None = None,
-    ):
-        # super().__init__(table, ident, start_time, end_time)
+    ) -> None:
         TemporalExtent.__init__(self, table, ident, start_time, end_time)
 
-    def print_info(self):
+    def print_info(self) -> None:
         """Print information about this class in human readable style"""
         #      0123456789012345678901234567890
         print(
@@ -1084,7 +1085,7 @@ class AbsoluteTemporalExtent(TemporalExtent[datetime], Generic[AnyTTST4]):
         )
         TemporalExtent.print_info(self)
 
-    def print_shell_info(self):
+    def print_shell_info(self) -> None:
         """Print information about this class in shell style"""
         TemporalExtent.print_shell_info(self)
 
@@ -1092,14 +1093,13 @@ class AbsoluteTemporalExtent(TemporalExtent[datetime], Generic[AnyTTST4]):
 ###############################################################################
 
 
-# class RasterAbsoluteTime(AbsoluteTemporalExtent[RasterDataset]):
 class RasterAbsoluteTime(AbsoluteTemporalExtent[RasterT]):
     def __init__(
         self,
         ident=None,
         start_time: datetime | None = None,
         end_time: datetime | None = None,
-    ):
+    ) -> None:
         AbsoluteTemporalExtent.__init__(
             self, "raster_absolute_time", ident, start_time, end_time
         )
@@ -1111,7 +1111,7 @@ class Raster3DAbsoluteTime(AbsoluteTemporalExtent[Raster3DT]):
         ident=None,
         start_time: datetime | None = None,
         end_time: datetime | None = None,
-    ):
+    ) -> None:
         AbsoluteTemporalExtent.__init__(
             self, "raster3d_absolute_time", ident, start_time, end_time
         )
@@ -1123,7 +1123,7 @@ class VectorAbsoluteTime(AbsoluteTemporalExtent[VectorT]):
         ident=None,
         start_time: datetime | None = None,
         end_time: datetime | None = None,
-    ):
+    ) -> None:
         AbsoluteTemporalExtent.__init__(
             self, "vector_absolute_time", ident, start_time, end_time
         )
@@ -1148,7 +1148,7 @@ class STDSAbsoluteTime(AbsoluteTemporalExtent[STT], Generic[STT]):
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> A = STDSAbsoluteTime(
@@ -1192,21 +1192,16 @@ class STDSAbsoluteTime(AbsoluteTemporalExtent[STT], Generic[STT]):
         granularity=None,
         map_time=None,
     ):
-        # reveal_type(self)
-        reveal_type(STT3)
-        # get_type_hints(self)
-        # get_type_hints(STDSAbsoluteTime)
         super().__init__(table, ident, start_time, end_time)
-        # AbsoluteTemporalExtent.__init__(self, table, ident, start_time, end_time)
 
         self.set_granularity(granularity)
         self.set_map_time(map_time)
 
-    def set_granularity(self, granularity):
+    def set_granularity(self, granularity) -> None:
         """Set the granularity of the space time dataset"""
         self.D["granularity"] = granularity
 
-    def set_map_time(self, map_time):
+    def set_map_time(self, map_time) -> None:
         """Set the type of the map time
 
         Registered maps may have different types of time:
@@ -1221,7 +1216,9 @@ class STDSAbsoluteTime(AbsoluteTemporalExtent[STT], Generic[STT]):
 
     def get_granularity(self):
         """Get the granularity of the space time dataset
-        :return: None if not found"""
+
+        :return: None if not found
+        """
         if "granularity" in self.D:
             return self.D["granularity"]
         return None
@@ -1245,14 +1242,14 @@ class STDSAbsoluteTime(AbsoluteTemporalExtent[STT], Generic[STT]):
     granularity = property(fget=get_granularity, fset=set_granularity)
     map_time = property(fget=get_map_time, fset=set_map_time)
 
-    def print_info(self):
+    def print_info(self) -> None:
         """Print information about this class in human readable style"""
         AbsoluteTemporalExtent.print_info(self)
         #      0123456789012345678901234567890
         print(" | Granularity:................ " + str(self.get_granularity()))
         print(" | Temporal type of maps:...... " + str(self.get_map_time()))
 
-    def print_shell_info(self):
+    def print_shell_info(self) -> None:
         """Print information about this class in shell style"""
         AbsoluteTemporalExtent.print_shell_info(self)
         print("granularity='{}'".format(str(self.get_granularity())))
@@ -1262,7 +1259,6 @@ class STDSAbsoluteTime(AbsoluteTemporalExtent[STT], Generic[STT]):
 ###############################################################################
 
 
-# class STRDSAbsoluteTime(STDSAbsoluteTime[RasterT]):
 class STRDSAbsoluteTime(STDSAbsoluteTime[SpaceTimeT[RasterT]]):
     def __init__(
         self,
@@ -1270,35 +1266,33 @@ class STRDSAbsoluteTime(STDSAbsoluteTime[SpaceTimeT[RasterT]]):
         start_time: datetime | None = None,
         end_time: datetime | None = None,
         granularity=None,
-    ):
+    ) -> None:
         STDSAbsoluteTime.__init__(
             self, "strds_absolute_time", ident, start_time, end_time, granularity
         )
 
 
 class STR3DSAbsoluteTime(STDSAbsoluteTime[SpaceTimeT[Raster3DT]]):
-    # class STR3DSAbsoluteTime(STDSAbsoluteTime[Raster3DT]):
     def __init__(
         self,
         ident=None,
         start_time: datetime | None = None,
         end_time: datetime | None = None,
         granularity=None,
-    ):
+    ) -> None:
         STDSAbsoluteTime.__init__(
             self, "str3ds_absolute_time", ident, start_time, end_time, granularity
         )
 
 
 class STVDSAbsoluteTime(STDSAbsoluteTime[SpaceTimeT[VectorT]]):
-    # class STVDSAbsoluteTime(STDSAbsoluteTime[VectorT]):
     def __init__(
         self,
         ident=None,
         start_time: datetime | None = None,
         end_time: datetime | None = None,
         granularity=None,
-    ):
+    ) -> None:
         STDSAbsoluteTime.__init__(
             self, "stvds_absolute_time", ident, start_time, end_time, granularity
         )
@@ -1318,7 +1312,7 @@ class RelativeTemporalExtent(TemporalExtent[int], Generic[AnyTTST4]):
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> A = RelativeTemporalExtent(
@@ -1355,9 +1349,8 @@ class RelativeTemporalExtent(TemporalExtent[int], Generic[AnyTTST4]):
         start_time: int | None = None,
         end_time: int | None = None,
         unit=None,
-    ):
+    ) -> None:
         super().__init__(table, ident, start_time, end_time)
-        # TemporalExtent.__init__(self, table, ident, start_time, end_time)
         self.set_unit(unit)
 
     def set_unit(self, unit) -> None:
@@ -1374,7 +1367,9 @@ class RelativeTemporalExtent(TemporalExtent[int], Generic[AnyTTST4]):
 
     def get_unit(self):
         """Get the unit of the relative time
-        :return: None if not found"""
+
+        :return: None if not found
+        """
         if "unit" in self.D:
             return self.D["unit"]
         return None
@@ -1400,7 +1395,7 @@ class RelativeTemporalExtent(TemporalExtent[int], Generic[AnyTTST4]):
     # Properties
     unit = property(fget=get_unit, fset=set_unit)
 
-    def print_info(self):
+    def print_info(self) -> None:
         """Print information about this class in human readable style"""
         #      0123456789012345678901234567890
         print(
@@ -1409,7 +1404,7 @@ class RelativeTemporalExtent(TemporalExtent[int], Generic[AnyTTST4]):
         TemporalExtent.print_info(self)
         print(" | Relative time unit:......... " + str(self.get_unit()))
 
-    def print_shell_info(self):
+    def print_shell_info(self) -> None:
         """Print information about this class in shell style"""
         TemporalExtent.print_shell_info(self)
         print("unit=" + str(self.get_unit()))
@@ -1434,7 +1429,6 @@ class RasterRelativeTime(RelativeTemporalExtent[RasterT]):
         )
 
 
-# class Raster3DRelativeTime(RelativeTemporalExtent[Raster3DDataset]):
 class Raster3DRelativeTime(RelativeTemporalExtent[Raster3DT]):
     def __init__(
         self,
@@ -1448,7 +1442,6 @@ class Raster3DRelativeTime(RelativeTemporalExtent[Raster3DT]):
         )
 
 
-# class VectorRelativeTime(RelativeTemporalExtent[VectorDataset]):
 class VectorRelativeTime(RelativeTemporalExtent[VectorT]):
     def __init__(
         self,
@@ -1456,7 +1449,7 @@ class VectorRelativeTime(RelativeTemporalExtent[VectorT]):
         start_time: int | None = None,
         end_time: int | None = None,
         unit=None,
-    ):
+    ) -> None:
         RelativeTemporalExtent.__init__(
             self, "vector_relative_time", ident, start_time, end_time, unit
         )
@@ -1476,7 +1469,7 @@ class STDSRelativeTime(RelativeTemporalExtent[STT], Generic[STT]):
 
     Usage:
 
-    .. code-block:: python
+    .. code-block:: pycon
 
         >>> init()
         >>> A = STDSRelativeTime(
@@ -1527,16 +1520,15 @@ class STDSRelativeTime(RelativeTemporalExtent[STT], Generic[STT]):
         map_time=None,
     ):
         super().__init__(table, ident, start_time, end_time, unit)
-        # RelativeTemporalExtent.__init__(self, table, ident, start_time, end_time,unit)
 
         self.set_granularity(granularity)
         self.set_map_time(map_time)
 
-    def set_granularity(self, granularity):
+    def set_granularity(self, granularity) -> None:
         """Set the granularity of the space time dataset"""
         self.D["granularity"] = granularity
 
-    def set_map_time(self, map_time):
+    def set_map_time(self, map_time) -> None:
         """Set the type of the map time
 
         Registered maps may have different types of time:
@@ -1551,7 +1543,9 @@ class STDSRelativeTime(RelativeTemporalExtent[STT], Generic[STT]):
 
     def get_granularity(self):
         """Get the granularity of the space time dataset
-        :return: None if not found"""
+
+        :return: None if not found
+        """
         if "granularity" in self.D:
             return self.D["granularity"]
         return None
@@ -1575,14 +1569,14 @@ class STDSRelativeTime(RelativeTemporalExtent[STT], Generic[STT]):
     granularity = property(fget=get_granularity, fset=set_granularity)
     map_time = property(fget=get_map_time, fset=set_map_time)
 
-    def print_info(self):
+    def print_info(self) -> None:
         """Print information about this class in human readable style"""
         RelativeTemporalExtent.print_info(self)
         #      0123456789012345678901234567890
         print(" | Granularity:................ " + str(self.get_granularity()))
         print(" | Temporal type of maps:...... " + str(self.get_map_time()))
 
-    def print_shell_info(self):
+    def print_shell_info(self) -> None:
         """Print information about this class in shell style"""
         RelativeTemporalExtent.print_shell_info(self)
         print("granularity=" + str(self.get_granularity()))
@@ -1603,7 +1597,7 @@ class STRDSRelativeTime(STDSRelativeTime[SpaceTimeT[RasterT]]):
         unit=None,
         granularity=None,
         map_time=None,
-    ):
+    ) -> None:
         STDSRelativeTime.__init__(
             self,
             "strds_relative_time",

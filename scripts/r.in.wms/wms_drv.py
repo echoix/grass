@@ -9,10 +9,8 @@ List of classes:
  - wms_drv::WMTSRequestMgr
  - wms_drv::OnEarthRequestMgr
 
-(C) 2012 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2012 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Stepan Turek <stepan.turek seznam.cz> (Mentor: Martin Landa)
 """
@@ -24,6 +22,8 @@ import grass.script as gs
 
 try:
     from osgeo import gdal
+
+    gdal.DontUseExceptions()
 except ImportError:
     gs.fatal(
         _(
@@ -242,7 +242,7 @@ class WMSDrv(WMSBase):
             return temp_map
         # georeferencing and setting projection of temp_map
         projection = gs.read_command(
-            "g.proj", flags="wf", epsg=GetEpsg(self.params["srs"])
+            "g.proj", flags="fp", format="wkt", epsg=GetEpsg(self.params["srs"])
         )
         projection = projection.rstrip("\n")
         temp_map_dataset.SetProjection(projection)
@@ -280,7 +280,7 @@ class WMSDrv(WMSBase):
         # open source file
         src_ds = gdal.Open(src_filename)
         if src_ds is None:
-            gs.fatal(_("Unable to open %s ") % src_filename)
+            gs.fatal(_("Unable to open {filename}").format(filename=src_filename))
 
         src_band = src_ds.GetRasterBand(band_number)
 
@@ -329,18 +329,18 @@ class BaseRequestMgr:
         # request data bbox specified in row and col number
         self.t_num_bbox = {}
 
-        self.t_num_bbox["min_col"] = int(
-            floor((bbox["minx"] - tl_corner["minx"]) / tile_span["x"] + epsilon)
+        self.t_num_bbox["min_col"] = floor(
+            (bbox["minx"] - tl_corner["minx"]) / tile_span["x"] + epsilon
         )
-        self.t_num_bbox["max_col"] = int(
-            floor((bbox["maxx"] - tl_corner["minx"]) / tile_span["x"] - epsilon)
+        self.t_num_bbox["max_col"] = floor(
+            (bbox["maxx"] - tl_corner["minx"]) / tile_span["x"] - epsilon
         )
 
-        self.t_num_bbox["min_row"] = int(
-            floor((tl_corner["maxy"] - bbox["maxy"]) / tile_span["y"] + epsilon)
+        self.t_num_bbox["min_row"] = floor(
+            (tl_corner["maxy"] - bbox["maxy"]) / tile_span["y"] + epsilon
         )
-        self.t_num_bbox["max_row"] = int(
-            floor((tl_corner["maxy"] - bbox["miny"]) / tile_span["y"] - epsilon)
+        self.t_num_bbox["max_row"] = floor(
+            (tl_corner["maxy"] - bbox["miny"]) / tile_span["y"] - epsilon
         )
 
         # Does required bbox intersects bbox of data available on server?
@@ -348,11 +348,13 @@ class BaseRequestMgr:
         for col in ["min_col", "max_col"]:
             for row in ["min_row", "max_row"]:
                 if (
-                    self.t_num_bbox["min_row"] <= self.t_num_bbox[row]
-                    and self.t_num_bbox[row] <= mat_num_bbox["max_row"]
+                    self.t_num_bbox["min_row"]
+                    <= self.t_num_bbox[row]
+                    <= mat_num_bbox["max_row"]
                 ) and (
-                    self.t_num_bbox["min_col"] <= self.t_num_bbox[col]
-                    and self.t_num_bbox[col] <= mat_num_bbox["max_col"]
+                    self.t_num_bbox["min_col"]
+                    <= self.t_num_bbox[col]
+                    <= mat_num_bbox["max_col"]
                 ):
                     self.intersects = True
 
