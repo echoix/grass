@@ -20,6 +20,7 @@ EXTRA_INC = $(OPENMP_INCPATH)
 default: multi
 
 $(BIN)/$(PGM2)$(EXE): LIBES = $(LIBES2)
+$(BIN)/$(PGM3)$(EXE): $(BIN)/$(PGM2)$(EXE)
 $(BIN)/$(PGM3)$(EXE): LIBES = $(LIBES3)
 
 $(OBJDIR)/*.o $(OBJDIR)/mapcalc.yy.o: mapcalc.tab.h mapcalc.tab.c
