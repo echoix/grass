@@ -1,0 +1,4 @@
+--doctest-modules
+--timeout=45
+--ignore-glob=**/tests/**
+--ignore-glob=**/testsuite/**
