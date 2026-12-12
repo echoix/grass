@@ -1,11 +1,13 @@
-from coverage import CoverageData
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
+
+from coverage import CoverageData
 
 
 def convert_slipcover_json_to_coverage(input_path, output_path):
-    input_json = json.load(Path(input_path).open("r"))
+    with Path(input_path).open() as input_file:
+        input_json = json.load(input_file)
     data_file = CoverageData(output_path)
     data_file.read()
 
