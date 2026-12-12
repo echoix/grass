@@ -2,10 +2,8 @@
 
 Temporal algebra parser class
 
-(C) 2014 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2014 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Thomas Leppelt and Soeren Gebbert
 
@@ -1298,7 +1296,7 @@ class TemporalAlgebraParser:
                 if ("condition_value" not in dir(map_i)) or clear:
                     map_i.condition_value = []
         else:
-            self.msgr.fatal(_("Wrong type of input " + str(input)))
+            self.msgr.fatal(_("Wrong type of input {input}").format(input=input))
 
         # We generate a unique map id that will be used
         # in the topology analysis, since the maplist can
