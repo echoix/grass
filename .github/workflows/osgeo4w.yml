@@ -8,12 +8,15 @@ on:
       - releasebranch_*
   pull_request:
 
+permissions: {}
+
 jobs:
   build:
     name: ${{ matrix.os }} build and tests
 
     concurrency:
-      group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}-${{
+      group: >-
+        ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}-${{
         matrix.os }}
       cancel-in-progress: true
 
@@ -23,97 +26,125 @@ jobs:
     strategy:
       matrix:
         os:
-          - windows-2019
+          - windows-2022
       fail-fast: false
 
     steps:
+      # Must be done before the checkout, so it cannot be part of the parallel group.
       - name: Set git to use LF
         run: |
           git config --global core.autocrlf false
           git config --global core.eol lf
-      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
-      - uses: msys2/setup-msys2@ddf331adaebd714795f1042345e6ca57bd66cea8 # v2.24.1
-        with:
-          path-type: inherit
-          location: D:\
-          update: true
-          msystem: MINGW64
-          install: >-
-            tar libintl make bison flex diffutils git dos2unix zip mingw-w64-x86_64-toolchain
-            mingw-w64-x86_64-fftw mingw-w64-x86_64-lapack mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-gcc mingw-w64-x86_64-ccache mingw-w64-x86_64-zlib mingw-w64-x86_64-libiconv
-            mingw-w64-x86_64-bzip2 mingw-w64-x86_64-gettext mingw-w64-x86_64-libsystre
-            mingw-w64-x86_64-libtre-git mingw-w64-x86_64-libwinpthread-git mingw-w64-x86_64-libpng
-            mingw-w64-x86_64-pcre mingw-w64-x86_64-openmp mingw-w64-x86_64-readline
+      - parallel:
+          - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            with:
+              persist-credentials: false
+          - uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
+            timeout-minutes: 30
+            id: msys2
+            with:
+              path-type: inherit
+              location: D:\
+              update: true
+              msystem: MINGW64
+              install: >-
+                bison
+                diffutils
+                dos2unix
+                flex
+                git
+                libintl
+                make
+                tar
+                zip
+              pacboy: >-
+                bzip2
+                ccache
+                fftw
+                gcc
+                gettext
+                libiconv
+                libsystre
+                libtre
+                libwinpthread-git
+                openblas
+                pcre
+                pkgconf
+                toolchain
+                zlib
 
-      - name: Setup OSGeo4W environment
-        uses: echoix/setup-OSGeo4W@17deecd39e077a80bf1081443998ea8edd6f15bf  # v0.1.0
-        with:
-          package-dir: "D:/OSGeo4W_pkg"
-          packages: |
-            cairo-devel
-            freetype-devel
-            gdal-devel
-            geos-devel
-            libjpeg-turbo-devel
-            liblas-devel
-            libpng-devel
-            libpq-devel
-            libtiff-devel
-            netcdf-devel
-            proj-devel
-            python3-core
-            python3-numpy
-            python3-ply
-            python3-pytest
-            python3-pywin32
-            python3-six
-            python3-wxpython
-            sqlite3-devel
-            zstd-devel
+          - name: Setup OSGeo4W environment
+            timeout-minutes: 30
+            uses: echoix/setup-OSGeo4W@1e711832882e03603e9013181a87885b10af8a98 # v0.3.0
+            id: osgeo4w
+            with:
+              package-dir: "D:/OSGeo4W_pkg"
+              packages: |
+                cairo-devel
+                freetype-devel
+                gdal-devel
+                geos-devel
+                libjpeg-turbo-devel
+                liblas-devel
+                libpng-devel
+                libpq-devel
+                libtiff-devel
+                netcdf-devel
+                proj-devel
+                python3-core
+                python3-gdal
+                python3-jupyter
+                python3-matplotlib
+                python3-numpy
+                python3-pip
+                python3-pywin32
+                python3-wxpython
+                sqlite3-devel
+                zstd-devel
+
+      - name: Set number of cores for compilation
+        run: |
+          echo "MAKEFLAGS=-j$(nproc)" >> "${GITHUB_ENV}"
+        shell: msys2 {0}
+
       - name: Prepare ccache timestamp
         id: ccache_cache_timestamp
         shell: cmake -P {0}
         run: |
           string(TIMESTAMP current_date "%Y-%m-%d-%H-%M-%S" UTC)
           file(APPEND "$ENV{GITHUB_OUTPUT}" "timestamp=${current_date}")
+
       - name: ccache cache files
-        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9  # v4.0.2
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .ccache
           key: ${{ matrix.os }}-ccache-${{ steps.ccache_cache_timestamp.outputs.timestamp }}
           restore-keys: |
             ${{ matrix.os }}-ccache-
-          save-always: true
+
       - name: Configure ccache
         run: |
           echo "CCACHE_BASEDIR=${GITHUB_WORKSPACE}" >> "${GITHUB_ENV}"
           echo "CCACHE_DIR=${GITHUB_WORKSPACE}/.ccache" >> "${GITHUB_ENV}"
           echo "CCACHE_MAXSIZE=400M" >> "${GITHUB_ENV}"
         shell: msys2 {0}
-      - name: Set number of cores for compilation
-        run: |
-          echo "MAKEFLAGS=-j$(nproc)" >> $GITHUB_ENV
-        shell: msys2 {0}
 
-      - name: Compile GRASS GIS
+      - name: Compile and package GRASS
         shell: msys2 {0}
         run: |
-          ccache --show-stats
-          MSYSPATH=$(cygpath -a msys64/usr/bin):$OSGEO4W_ROOT_MSYS/bin:$(cygpath --sysdir)
-          MSYSPATH=${MSYSPATH//\/cygdrive/}
-          ccache --show-config
           ccache --zero-stats
-          PATH=$MSYSPATH:$PATH mswindows/osgeo4w/package.sh
-          ccache --show-stats --verbose --verbose
+          mswindows/osgeo4w/package.sh
+          ccache --show-stats --verbose
         env:
           PACKAGE_POSTFIX: "-dev"
           OSGEO4W_ROOT: "C:\\OSGeo4W"
           OSGEO4W_ROOT_MSYS: "/c/OSGeo4W"
           PACKAGE_PATCH: ${{ github.sha }}-1
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+
       - name: Upload OSGeo4W grass package artifact
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: grass-osgeo4w-package-${{ matrix.os }}
           path: mswindows/osgeo4w/package
@@ -123,38 +154,96 @@ jobs:
       - name: Print installed versions
         if: always()
         shell: msys2 {0}
-        run: |
-          export ARCH=x86_64-w64-mingw32
-          PWD="$(pwd)"
-          SRC="${PWD}"
-          # export PATH="${OSGEO4W_ROOT_MSYS}/bin:/usr/bin:/mingw64/bin:/dist./bin:/dist./"
-          # export PATH="${OSGEO4W_ROOT_MSYS}/bin:/usr/bin:/mingw64/bin:${SRC}/dist.${ARCH}/bin:${SRC}/dist.${ARCH}/bash_bin"
-          export PATH="${OSGEO4W_ROOT_MSYS}/bin:/usr/bin:/mingw64/bin:${SRC}/dist.${ARCH}/bin:${PATH}"
-          export PYTHONHOME=${OSGEO4W_ROOT_MSYS}/apps/Python312
-          cp ${OSGEO4W_ROOT_MSYS}/bin/${GRASS_EXECUTABLE}.bat ${OSGEO4W_ROOT_MSYS}/bin/grass.bat
-          .github/workflows/print_versions.sh
-          rm ${OSGEO4W_ROOT_MSYS}/bin/grass.bat
-        env:
-          OSGEO4W_ROOT_MSYS: "/c/OSGeo4W"
-          GRASS_EXECUTABLE: grass85
-        continue-on-error: true
+        run: .github/workflows/print_versions.sh
 
       - name: Test executing of the grass command
-        run: .github/workflows/test_simple.bat 'C:\OSGeo4W\bin\grass85.bat'
-        continue-on-error: true
+        run: .github/workflows/test_simple.bat '%O4WROOT%\opt\grass\grass86.bat'
+        env:
+          O4WROOT: ${{ steps.osgeo4w.outputs.root }}
 
       - name: Test executing of the grass command in bash
         shell: msys2 {0}
         run: .github/workflows/test_simple.sh
-        continue-on-error: true
+
+      - name: Install additional python packages
+        timeout-minutes: 10
+        run: |
+          python -m pip install ^
+            pytest ^
+            pytest-timeout ^
+            pytest-xdist ^
+            pytest-randomly
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+      - name: Run pytest with multiple workers in parallel
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%
+          pytest ^
+            @.github/workflows/pytest_args_ci.txt ^
+            @.github/workflows/pytest_args_parallel.txt ^
+            --junitxml=pytest.xdist.junit.xml ^
+            -k "not testsuite"
+        env:
+          OMP_NUM_THREADS: 1
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+      - name: Run pytest with a single worker (for tests marked with needs_solo_run)
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%
+          pytest ^
+            @.github/workflows/pytest_args_ci.txt ^
+            @.github/workflows/pytest_args_not_parallel.txt ^
+            --junitxml=pytest.needs_solo_run.junit.xml ^
+            -k "not testsuite"
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+      - name: Run pytest with a single worker (for gunittest-based tests)
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          pytest ^
+            @.github/workflows/pytest_args_ci.txt ^
+            @.github/workflows/pytest_args_deselect.txt ^
+            @.github/workflows/pytest_args_gunittest.txt ^
+            --junitxml=pytest.gunittest.junit.xml
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+      - name: Run pytest for the grass.lib loading tests standalone
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          REM The library directory is deliberately not added to PATH here:
+          REM the tests provide their own environment, so this pins what
+          REM works without the setup done by the other steps.
+          pytest ^
+            python/grass/script/tests/grass_script_setup_lib_loading_test.py ^
+            python/grass/app/tests/grass_app_runtime_lib_loading_test.py ^
+            --junitxml=pytest.lib_loading.junit.xml
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          exclude: gui
+          flags: ${{ matrix.os }}-pytest-python
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
 
       - name: Run tests
-        run: .github/workflows/test_thorough.bat 'C:\OSGeo4W\bin\grass85.bat' 'C:\OSGeo4W\bin\python3'
-        continue-on-error: true
+        run: .github/workflows/test_thorough.bat '%O4WROOT%\opt\grass\grass86.bat' '%O4WROOT%\bin\python3'
+        env:
+          O4WROOT: ${{ steps.osgeo4w.outputs.root }}
 
       - name: Make HTML test report available
         if: ${{ always() }}
-        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: testreport-${{ matrix.os }}
           path: testreport

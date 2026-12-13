@@ -1,4 +1,5 @@
 /* init.c                                                               */
+#include <stdint.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/types.h>
@@ -17,6 +18,7 @@ void Init(void)
     struct Cell_head Region;
     int Count;
     int FD, row, col;
+    int64_t seed;
 
     /* double MinRes; */
 
@@ -42,8 +44,10 @@ void Init(void)
 
     Cells = FlagCreate(Rs, Cs);
     CellCount = 0;
-    if (G_find_raster2("MASK", G_mapset())) {
-        FD = Rast_open_old("MASK", G_mapset());
+    char mask_name[GNAME_MAX];
+    char mask_mapset[GMAPSET_MAX];
+    if (Rast_mask_status(mask_name, mask_mapset, NULL, NULL, NULL)) {
+        FD = Rast_open_old(mask_name, mask_mapset);
         {
             for (row = 0; row < Rs; row++) {
                 Rast_get_c_row_nomask(FD, CellBuffer, row);
@@ -80,17 +84,11 @@ void Init(void)
 
     G_debug(3, "(MaxDist):%.12lf", MaxDist);
     MaxDistSq = MaxDist * MaxDist;
-    if (!SeedStuff->answer) {
-        Seed = -1;
-    }
-    else {
-        sscanf(SeedStuff->answer, "%d", &(Seed));
-    }
-
-    if (Seed < 0)
-        G_srand48_auto();
+    if (SeedStuff->answer)
+        seed = G_random_seed_from_option(SeedStuff);
     else
-        G_srand48(Seed);
+        seed = G_random_generate_seed();
+    G_random_state_from_seed(&RandomState, seed);
 
     G_message(_("Generating raster map <%s>..."), Output->answer);
 
