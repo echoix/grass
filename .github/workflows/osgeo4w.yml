@@ -31,10 +31,10 @@ jobs:
 
     steps:
       # Must be done before the checkout, so it cannot be part of the parallel group.
-      - name: Set git to use LF
-        run: |
-          git config --global core.autocrlf false
-          git config --global core.eol lf
+      # - name: Set git to use LF
+      #   run: |
+      #     git config --global core.autocrlf false
+      #     git config --global core.eol lf
       - parallel:
           - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             with:
