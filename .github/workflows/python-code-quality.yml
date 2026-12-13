@@ -150,7 +150,7 @@ jobs:
 
       - name: Set number of cores for compilation
         run: |
-          echo "MAKEFLAGS=-j$(nproc)" >> "${GITHUB_ENV}"
+          echo "MAKEFLAGS=-j$(nproc) --shuffle" >> "${GITHUB_ENV}"
 
       - uses: rui314/setup-mold@339e96b4ff1f3bd865856ba4cbbe8818a7acb038 # v1
       - name: Build

@@ -532,6 +532,7 @@ addopts = """
     --import-mode=importlib
     --ignore-glob='dist.*'
     --ignore-glob='bin.*'
+    --ignore-glob='*/testreport/*'
     --ignore-glob='*/tests/data/*'
     --ignore-glob='*/testsuite/data/**'
     --ignore-glob='*/grass/pygrass/tests/*'
