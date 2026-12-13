@@ -46,6 +46,7 @@ jobs:
           # Using folded YAML multiline string block chomping (>-) to replace
           # newlines with spaces, and strip newline at end.
           # See https://yaml-multiline.info/
+          - db
           - temporal
           - >-
             db display doc docker general gui
@@ -153,8 +154,8 @@ jobs:
           pip install -r .github/workflows/python_requirements.txt
           pip install -r .github/workflows/optional_requirements.txt
 
-      - name: Install python coverage tool
-        run: python3 -m pip install --break-system-packages coverage
+      - name: Install python coverage tools
+        run: python3 -m pip install --break-system-packages coverage slipcover
 
       - name: Create installation directory
         run: |
@@ -222,27 +223,25 @@ jobs:
           path: sample-data/nc_spm_full_v2beta1.tar.gz
           key: nc_spm_full_v2beta1.tar.gz
 
-      - name: Place a usercustomize.py file enabling subprocess code coverage
-        run: |
-          mkdir -p "$(python3 -m site --user-site)"
-          printf "import coverage\ncoverage.process_startup()" \
-            > "$(python3 -m site --user-site)/usercustomize.py"
-
       - name: Run tests
         run: |
-          COVERAGE_PROCESS_START="${PWD}/.coveragerc"
-          COVERAGE_RCFILE="${PWD}/.coveragerc"
           INITIAL_GISBASE="$(grass --config path)"
           INITIAL_PWD="${PWD}"
-          export COVERAGE_PROCESS_START
-          export COVERAGE_RCFILE
           export INITIAL_GISBASE
           export INITIAL_PWD
+          PYTHON="${PYTHON} --source .,${INITIAL_PWD}/,${INITIAL_GISBASE}/,${INITIAL_GISBASE}/scripts"
+          export PYTHON
           .github/workflows/test_thorough.sh --config .gunittest.extra.cfg
         env:
-          PYTHON: coverage run
+          PYTHON: >-
+            python3 -m slipcover
+            --json
+            --out slipcover.json
           SAMPLE_DATA_URL: "file://${{ github.workspace }}/sample-data/\
             nc_spm_full_v2beta1.tar.gz"
+
+      - name: Convert slipcover's output to coverage.py data file
+        run: python3 utils/slipcover_to_coverage.py slipcover.json .coverage.slipcover
 
       - name: Combine, map paths and report python code coverage
         if: ${{ !cancelled() }}
