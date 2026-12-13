@@ -53,6 +53,9 @@ jobs:
           cache: pip # zizmor: ignore[cache-poisoning] This pytest workflow not used for release artifacts
           allow-prereleases: true
 
+      - run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install make
       - name: Install non-Python dependencies
         timeout-minutes: 15
         background: true
@@ -96,6 +99,7 @@ jobs:
 
       - name: Build
         run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           ".github/workflows/build_${MATRIX_CONFIG}.sh" "${HOME}/install"
         env:
           MATRIX_CONFIG: ${{ matrix.config }}

@@ -24,6 +24,7 @@ jobs:
     env:
       PYTHONWARNINGS: always
     steps:
+      - run: brew install make
       - name: Info
         run: |
           echo "macOS version $(sw_vers -productVersion)"
@@ -86,6 +87,8 @@ jobs:
       - name: Build and install
         shell: micromamba-shell {0}
         run: source ./.github/workflows/macos_install.sh "${HOME}/install"
+        env:
+          MAKEFLAGS: -j --shuffle
       - name: Add the bin directory to PATH
         run: echo "${HOME}/install/bin" >> "${GITHUB_PATH}"
       - name: Check installed version
