@@ -13,8 +13,8 @@ from grass.exceptions import CalledModuleError
 from grass.tools import Tools
 
 # Two areas: cat 1 is a 10x10 square (100 m2) and cat 2 is a 20x10
-# rectangle (200 m2). They are listed larger first to make the sort tests
-# meaningful.
+# rectangle (200 m2). The smaller one is listed first, so the descending
+# sort test has to reorder the rows.
 AREAS_ASCII = """\
 ORGANIZATION: GRASS Test
 DIGIT DATE: today
@@ -118,9 +118,19 @@ def test_map_without_table(session):
     """Without a table, the category is the only leading column"""
     lines = report(session, map="areas_no_table", option="area", units="hectares")
     assert lines[0] == "cat|area"
-    assert [float(line.split("|")[1]) for line in lines[1:]] == pytest.approx(
-        [0.01, 0.02]
+    rows = [line.split("|") for line in lines[1:]]
+    assert [row[0] for row in rows] == ["1", "2"]
+    assert [float(row[1]) for row in rows] == pytest.approx([0.01, 0.02])
+
+
+def test_percent_without_table(session):
+    """Percent also works when the map has no table"""
+    lines = report(
+        session, map="areas_no_table", option="area", units="percent", flags="c"
     )
+    rows = [line.split("|") for line in lines]
+    assert [row[0] for row in rows] == ["1", "2"]
+    assert [float(row[1]) for row in rows] == pytest.approx([100 / 3, 200 / 3])
 
 
 def test_separator(session):
@@ -129,6 +139,7 @@ def test_separator(session):
         session, map="areas", option="area", units="hectares", separator="comma"
     )
     assert lines[0] == "cat,name,area"
+    assert lines[1].startswith("1,small,")
 
 
 def test_missing_map(session):
