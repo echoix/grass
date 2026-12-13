@@ -58,6 +58,7 @@ jobs:
         env:
           test_dependencies: |
             ipython
+            make>=4.4
             pytest
             pytest-github-actions-annotate-failures
             pytest-timeout
@@ -85,6 +86,9 @@ jobs:
         run: mkdir "${HOME}/install"
       - name: Build and install
         shell: micromamba-shell {0}
+        env:
+          # --shuffle needs GNU make 4.4 or later, which the system make is not.
+          MAKEFLAGS: --shuffle
         run: source ./.github/workflows/macos_install.sh "${HOME}/install"
       - name: Add the bin directory to PATH
         run: echo "${HOME}/install/bin" >> "${GITHUB_PATH}"

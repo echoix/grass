@@ -44,6 +44,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install GNU make 4.4 or later from Homebrew, for --shuffle
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install make
       - name: Set up Python
         id: setup_python
         background: true
@@ -92,10 +96,11 @@ jobs:
 
       - name: Set number of cores for compilation
         run: |
-          echo "MAKEFLAGS=-j$(nproc)" >> "${GITHUB_ENV}"
+          echo "MAKEFLAGS=-j$(nproc) --shuffle" >> "${GITHUB_ENV}"
 
       - name: Build
         run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           ".github/workflows/build_${MATRIX_CONFIG}.sh" "${HOME}/install"
         env:
           MATRIX_CONFIG: ${{ matrix.config }}
