@@ -1,6 +1,7 @@
 """Tests of the pytest plugin which runs grass.gunittest tests"""
 
 import os
+import site
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,12 @@ import grass.script as gs
 pytest_plugins = ["pytester"]
 
 UTILS = Path(__file__).parents[1]
+
+
+@pytest.fixture(autouse=True)
+def keep_user_site(monkeypatch):
+    # Pytester changes HOME, which would hide pytest installed with pip --user.
+    monkeypatch.setenv("PYTHONUSERBASE", site.getuserbase())
 
 
 @pytest.fixture
