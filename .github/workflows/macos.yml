@@ -196,11 +196,43 @@ jobs:
           key: nc_spm_full_v2beta1.tar.gz
 
       - name: Run gunittest tests
+        id: gunittest
         shell: micromamba-shell {0}
         run: .github/workflows/test_thorough.sh --config .github/workflows/macos_gunittest.cfg
         env:
           SAMPLE_DATA_URL: "file://${{ github.workspace }}/sample-data/\
             nc_spm_full_v2beta1.tar.gz"
+
+      # Experiment: run the gunittest tests of some categories with pytest too,
+      # with the sample project downloaded by the step above.
+      - name: Run gunittest tests of some categories with pytest
+        if: ${{ !cancelled() && steps.gunittest.outcome != 'skipped' }}
+        continue-on-error: true
+        shell: micromamba-shell {0}
+        run: |
+          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          export PYTHONPATH
+          export LD_LIBRARY_PATH
+          GRASS_TEST_PROJECT="${HOME}/nc_spm_full_v2beta1"
+          export GRASS_TEST_PROJECT
+          python3 .github/workflows/gunittest_cfg_to_pytest_args.py \
+              .github/workflows/macos_gunittest.cfg > pytest_args_ignore.txt
+          pytest \
+            @.github/workflows/pytest_args_ci.txt \
+            @.github/workflows/pytest_args_gunittest_sample_data.txt \
+            @pytest_args_ignore.txt \
+            --junitxml=pytest.gunittest_sample_data.junit.xml
+      - name: Compare the time of pytest and of the gunittest runner on the same tests
+        if: ${{ !cancelled() && steps.gunittest.outcome != 'skipped' }}
+        continue-on-error: true
+        shell: micromamba-shell {0}
+        run: |
+          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          export PYTHONPATH
+          export LD_LIBRARY_PATH
+          .github/workflows/compare_pytest_gunittest_time.sh .github/workflows/macos_gunittest.cfg
 
       - name: Make HTML test report available
         if: ${{ !cancelled() }}
