@@ -46,7 +46,7 @@ jobs:
               path-type: inherit
               location: D:\
               update: true
-              msystem: UCRT64
+              msystem: MINGW64
               install: >-
                 bison
                 diffutils
@@ -68,6 +68,7 @@ jobs:
                 libtre
                 libwinpthread-git
                 openblas
+                pcre
                 pkgconf
                 toolchain
                 zlib
