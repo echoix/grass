@@ -216,3 +216,31 @@ jobs:
             python/grass/script/tests/grass_script_setup_lib_loading_test.py `
             python/grass/app/tests/grass_app_runtime_lib_loading_test.py `
             --junitxml=pytest.lib_loading.junit.xml
+      # Experiment: run the gunittest tests of some categories with pytest, as
+      # in the OSGeo4W job. There is no gunittest runner job here to compare
+      # with.
+      - name: Download GRASS Sample Dataset
+        if: ${{ !cancelled() }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if (-not (Test-Path "$env:USERPROFILE\nc_spm_full_v2beta1")) {
+            grass --tmp-project XY --exec g.download.project `
+              url=https://grass.osgeo.org/sampledata/north_carolina/nc_spm_full_v2beta1.tar.gz `
+              path=$env:USERPROFILE
+          }
+      - name: Run gunittest tests of some categories with pytest
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          $gisbase = grass --config path
+          $env:PATH = "$gisbase\lib;$gisbase\bin;$env:PATH"
+          $env:GRASS_TEST_PROJECT = "$env:USERPROFILE\nc_spm_full_v2beta1"
+          python .github/workflows/gunittest_cfg_to_pytest_args.py `
+            .github/workflows/osgeo4w_gunittest.cfg > pytest_args_ignore.txt
+          python -m pytest `
+            '@.github/workflows/pytest_args_ci.txt' `
+            '@.github/workflows/pytest_args_deselect.txt' `
+            '@.github/workflows/pytest_args_gunittest_sample_data.txt' `
+            '@.github/workflows/pytest_args_msvc_deselect.txt' `
+            '@pytest_args_ignore.txt' `
+            --junitxml=pytest.gunittest_sample_data.junit.xml
