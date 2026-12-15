@@ -198,16 +198,15 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
 
-      - name: Run tests
-        id: gunittest
-        run: .github/workflows/test_thorough.bat '%O4WROOT%\opt\grass\grass86.bat' '%O4WROOT%\bin\python3'
+      - name: Download GRASS Sample Dataset
+        run: .github/workflows/download_sample_project.bat '%O4WROOT%\opt\grass\grass86.bat'
         env:
           O4WROOT: ${{ steps.osgeo4w.outputs.root }}
 
       # Experiment: run the gunittest tests of some categories with pytest too,
-      # with the sample project downloaded by the step above.
+      # with the sample project extracted by the step before.
       - name: Run gunittest tests of some categories with pytest
-        if: ${{ !cancelled() && steps.gunittest.outcome != 'skipped' }}
+        if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
           call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
@@ -224,6 +223,12 @@ jobs:
             --junitxml=pytest.gunittest_sample_data.junit.xml
         # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
         shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+
+      - name: Run tests
+        id: gunittest
+        run: .github/workflows/test_thorough.bat '%O4WROOT%\opt\grass\grass86.bat' '%O4WROOT%\bin\python3'
+        env:
+          O4WROOT: ${{ steps.osgeo4w.outputs.root }}
 
       - name: Make HTML test report available
         if: ${{ always() }}

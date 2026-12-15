@@ -155,21 +155,10 @@ jobs:
           pytest \
             @.github/workflows/pytest_args_gunittest.txt \
             --junitxml=pytest.gunittest.junit.xml
-      - name: Exclude the gunittest tests run with pytest from the gunittest config
-        run: |
-          # The categories run with pytest are the plain lines of the pytest arguments file.
-          # Same selection as the python_files patterns of the pytest configuration.
-          categories=$(grep -E '^[a-z0-9]+$' .github/workflows/pytest_args_gunittest_sample_data.txt)
-          # shellcheck disable=SC2086
-          sed "s:exclude =:exclude = $(printf './%s/*/testsuite/*test*.py ' ${categories}):g" \
-              .gunittest.cfg > .gunittest.extra.cfg
-          cat .gunittest.extra.cfg
-      - name: Run tests
-        id: gunittest
-        run: .github/workflows/test_thorough.sh --config .gunittest.extra.cfg --min-success 100
+      - name: Download GRASS Sample Dataset
+        run: .github/workflows/download_sample_project.sh
       - name: Run gunittest tests of the excluded categories with pytest
-        # The runner step downloads the sample project, so skip this step if it was skipped.
-        if: ${{ !cancelled() && steps.gunittest.outcome != 'skipped' }}
+        if: ${{ !cancelled() }}
         run: |
           PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
           LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
@@ -184,6 +173,20 @@ jobs:
             @.github/workflows/pytest_args_gunittest_sample_data.txt \
             @pytest_args_ignore.txt \
             --junitxml=pytest.gunittest_sample_data.junit.xml
+      - name: Exclude the gunittest tests run with pytest from the gunittest config
+        if: ${{ !cancelled() }}
+        run: |
+          # The categories run with pytest are the plain lines of the pytest arguments file.
+          # Same selection as the python_files patterns of the pytest configuration.
+          categories=$(grep -E '^[a-z0-9]+$' .github/workflows/pytest_args_gunittest_sample_data.txt)
+          # shellcheck disable=SC2086
+          sed "s:exclude =:exclude = $(printf './%s/*/testsuite/*test*.py ' ${categories}):g" \
+              .gunittest.cfg > .gunittest.extra.cfg
+          cat .gunittest.extra.cfg
+      - name: Run tests
+        id: gunittest
+        if: ${{ !cancelled() }}
+        run: .github/workflows/test_thorough.sh --config .gunittest.extra.cfg --min-success 100
       - name: Compare the time of pytest and of the gunittest runner on the same tests
         if: ${{ !cancelled() && steps.gunittest.outcome != 'skipped' }}
         continue-on-error: true
