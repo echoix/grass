@@ -37,7 +37,7 @@ def pytest_addoption(parser):
         default=[],
         metavar="FILE",
         help="Mark the tests whose node id starts with a line of FILE as "
-        "xfail (not strict), without changing the test files",
+        "xfail (strict), without changing the test files",
     )
 
 
@@ -50,7 +50,9 @@ def pytest_collection_modifyitems(config, items):
     )
     if not prefixes:
         return
-    marker = pytest.mark.xfail(reason="Known failure listed with --xfail-from")
+    marker = pytest.mark.xfail(
+        reason="Known failure listed with --xfail-from", strict=True
+    )
     for item in items:
         if item.nodeid.startswith(prefixes):
             item.add_marker(marker)

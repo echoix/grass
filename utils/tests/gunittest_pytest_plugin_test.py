@@ -81,8 +81,10 @@ def test_xfail_from_marks_listed_tests(pytester, monkeypatch):
     )
     pytester.makepyfile(test_a="def test_a():\n    assert False\n")
     pytester.makepyfile(test_b="def test_b():\n    assert False\n")
-    pytester.makefile(".txt", xfail="# A comment.\ntest_a.py\n")
+    pytester.makepyfile(test_c="def test_c():\n    pass\n")
+    pytester.makefile(".txt", xfail="# A comment.\ntest_a.py\ntest_c.py::test_c\n")
     result = pytester.runpytest_subprocess(
         "-p", "gunittest_pytest_plugin", "--xfail-from=xfail.txt"
     )
-    result.assert_outcomes(xfailed=1, failed=1)
+    # A listed test that passes fails, as the marker is strict.
+    result.assert_outcomes(xfailed=1, failed=2)
