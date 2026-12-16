@@ -28,8 +28,6 @@ def project(tmp_path):
 
 def test_files_get_own_mapset_and_environment(pytester, project, monkeypatch):
     monkeypatch.setenv("GRASS_TEST_PROJECT", str(project))
-    # As in the OSGeo4W environment, where GISRC is set to a dummy value.
-    monkeypatch.setenv("GISRC", "dummy")
     monkeypatch.setenv(
         "PYTHONPATH", f"{UTILS}{os.pathsep}{os.environ.get('PYTHONPATH', '')}"
     )
