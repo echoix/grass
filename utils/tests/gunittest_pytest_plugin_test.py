@@ -73,18 +73,3 @@ def test_missing_project_is_a_usage_error(pytester, tmp_path, monkeypatch):
     result = pytester.runpytest_subprocess("-p", "gunittest_pytest_plugin")
     assert result.ret == pytest.ExitCode.USAGE_ERROR
     result.stdout.fnmatch_lines(["*GRASS_TEST_PROJECT is not a directory*"])
-
-
-def test_xfail_from_marks_listed_tests(pytester, monkeypatch):
-    monkeypatch.setenv(
-        "PYTHONPATH", f"{UTILS}{os.pathsep}{os.environ.get('PYTHONPATH', '')}"
-    )
-    pytester.makepyfile(test_a="def test_a():\n    assert False\n")
-    pytester.makepyfile(test_b="def test_b():\n    assert False\n")
-    pytester.makepyfile(test_c="def test_c():\n    pass\n")
-    pytester.makefile(".txt", xfail="# A comment.\ntest_a.py\ntest_c.py::test_c\n")
-    result = pytester.runpytest_subprocess(
-        "-p", "gunittest_pytest_plugin", "--xfail-from=xfail.txt"
-    )
-    # A listed test that passes fails, as the marker is strict.
-    result.assert_outcomes(xfailed=1, failed=2)

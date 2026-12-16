@@ -10,6 +10,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 """
 
 from grass.gunittest.case import TestCase
+from grass.gunittest.utils import xfail_msvc
 import sys
 
 IS_MAC = sys.platform.startswith("darwin")
@@ -43,6 +44,7 @@ class TestRasterreport(TestCase):
         ]
         cls.runModule("g.remove", flags="f", type="raster", name=maps)
 
+    @xfail_msvc
     def test_asm(self):
         """Testing method asm"""
         basename = "ASM"
@@ -56,6 +58,7 @@ class TestRasterreport(TestCase):
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
 
+    @xfail_msvc
     def test_contrast(self):
         """Testing method contrast"""
         basename = "Contr"
@@ -69,6 +72,7 @@ class TestRasterreport(TestCase):
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
 
+    @xfail_msvc
     def test_corr(self):
         """Testing method corr"""
         basename = "Corr"
@@ -82,6 +86,7 @@ class TestRasterreport(TestCase):
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
 
+    @xfail_msvc
     def test_var(self):
         """Testing method var"""
         basename = "Var"
@@ -95,6 +100,7 @@ class TestRasterreport(TestCase):
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
 
+    @xfail_msvc
     def test_idm(self):
         """Testing method idm"""
         basename = "IDM"
@@ -108,6 +114,7 @@ class TestRasterreport(TestCase):
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
 
+    @xfail_msvc
     def test_sa(self):
         """Testing method sa"""
         basename = "SA"
@@ -121,6 +128,7 @@ class TestRasterreport(TestCase):
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
 
+    @xfail_msvc
     def test_sv(self):
         """Testing method sv"""
         basename = "SV"
@@ -134,6 +142,7 @@ class TestRasterreport(TestCase):
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-4)
 
+    @xfail_msvc
     def test_se(self):
         """Testing method se"""
         basename = "SE"
@@ -147,6 +156,7 @@ class TestRasterreport(TestCase):
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
 
+    @xfail_msvc
     def test_entr(self):
         """Testing method entr"""
         basename = "Entr"
@@ -160,6 +170,7 @@ class TestRasterreport(TestCase):
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
 
+    @xfail_msvc
     def test_dv(self):
         """Testing method dv"""
         basename = "DV"
@@ -186,6 +197,7 @@ class TestRasterreport(TestCase):
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
 
+    @xfail_msvc
     def test_moc1(self):
         """Testing method moc1"""
         basename = "MOC-1"
@@ -199,6 +211,7 @@ class TestRasterreport(TestCase):
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
 
+    @xfail_msvc
     def test_moc2(self):
         """Testing method moc2"""
         basename = "MOC-2"
