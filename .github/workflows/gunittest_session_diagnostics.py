@@ -21,6 +21,14 @@ from grass.experimental.create import create_temporary_mapset
 
 for name in ("GISRC", "GISBASE", "GRASS_ETCDIR", "GRASS_TEST_PROJECT"):
     print(f"{name}={os.environ.get(name)}")
+# Directories where an earlier step may have left settings of a session.
+for directory in (
+    os.environ.get("GRASS_CONFIG_DIR"),
+    Path.home() / ".grass8",
+    Path(os.environ.get("APPDATA", "")) / "GRASS8",
+):
+    if directory and Path(directory).is_dir():
+        print(f"{directory}: {sorted(p.name for p in Path(directory).iterdir())}")
 project = Path(sys.argv[1])
 print(f"{project} is a directory: {project.is_dir()}")
 if not project.is_dir():
