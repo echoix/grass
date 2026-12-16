@@ -262,5 +262,4 @@ jobs:
             '@.github/workflows/pytest_args_gunittest_sample_data.txt' `
             '@.github/workflows/pytest_args_msvc_deselect.txt' `
             '@pytest_args_ignore.txt' `
-            --xfail-from=.github/workflows/pytest_xfail_msvc.txt `
             --junitxml=pytest.gunittest_sample_data.junit.xml
