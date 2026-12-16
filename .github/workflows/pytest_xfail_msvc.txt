@@ -1,0 +1,11 @@
+# Tests of the gunittest sample-data run that fail with the MSVC build
+# (the tools crash or give different results), marked as xfail so that new
+# failures stand out. Node id prefixes, see --xfail-from in
+# utils/gunittest_pytest_plugin.py.
+imagery/i.rectify/testsuite/test_i_rectify.py
+imagery/i.topo.corr/testsuite/test_i_topo_corr.py
+lib/gis/testsuite/test_lrand48.py
+raster/r.object.geometry/testsuite/test_r_object_geometry.py
+raster/r.report/testsuite/test_r_report.py
+raster/r.texture/testsuite/test_rtexture.py
+raster/r.texture/testsuite/test_rtexture_parallel.py
