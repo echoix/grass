@@ -4,6 +4,8 @@
 
 Usage: python gunittest_session_diagnostics.py PROJECT
 
+Only the variables are printed if the project is not there yet.
+
 Temporary step to find out why the session of the plugin does not work in a
 job. Does what the plugin does: creates a temporary mapset in the project,
 initializes a session, and runs a module in it.
@@ -21,6 +23,8 @@ for name in ("GISRC", "GISBASE", "GRASS_ETCDIR", "GRASS_TEST_PROJECT"):
     print(f"{name}={os.environ.get(name)}")
 project = Path(sys.argv[1])
 print(f"{project} is a directory: {project.is_dir()}")
+if not project.is_dir():
+    sys.exit(0)
 mapset = create_temporary_mapset(project.parent, location=project.name)
 print(f"mapset: {mapset.path}")
 session = gs.setup.init(mapset.path)
