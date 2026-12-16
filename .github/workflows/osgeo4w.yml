@@ -68,7 +68,6 @@ jobs:
                 libtre
                 libwinpthread-git
                 openblas
-                pcre
                 pkgconf
                 toolchain
                 zlib
@@ -138,6 +137,19 @@ jobs:
             pytest-randomly
         # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
         shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+      # Temporary diagnostics for the session of the pytest plugin, before any
+      # test step, before the pytest step and after the gunittest runner.
+      - name: Show the session before any test
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          python .github\workflows\gunittest_session_diagnostics.py ^
+            %USERPROFILE%\nc_spm_full_v2beta1
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
       - name: Run pytest with multiple workers in parallel
         run: |
           call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
@@ -199,10 +211,62 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
 
+      - name: Download GRASS Sample Dataset
+        run: .github/workflows/download_sample_project.bat '%O4WROOT%\opt\grass\grass86.bat'
+        env:
+          O4WROOT: ${{ steps.osgeo4w.outputs.root }}
+
+      # Temporary diagnostics for the session of the pytest plugin.
+      - name: Show the session before the gunittest tests with pytest
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          python .github\workflows\gunittest_session_diagnostics.py ^
+            %USERPROFILE%\nc_spm_full_v2beta1
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+
+      # Experiment: run the gunittest tests of some categories with pytest too,
+      # with the sample project extracted by the step before.
+      - name: Run gunittest tests of some categories with pytest
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          set GRASS_TEST_PROJECT=%USERPROFILE%\nc_spm_full_v2beta1
+          python .github\workflows\gunittest_cfg_to_pytest_args.py ^
+            .github\workflows\osgeo4w_gunittest.cfg > pytest_args_ignore.txt
+          pytest ^
+            @.github/workflows/pytest_args_ci.txt ^
+            @.github/workflows/pytest_args_deselect.txt ^
+            @.github/workflows/pytest_args_gunittest_sample_data.txt ^
+            @pytest_args_ignore.txt ^
+            --junitxml=pytest.gunittest_sample_data.junit.xml
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
+
       - name: Run tests
+        id: gunittest
         run: .github/workflows/test_thorough.bat '%O4WROOT%\opt\grass\grass86.bat' '%O4WROOT%\bin\python3'
         env:
           O4WROOT: ${{ steps.osgeo4w.outputs.root }}
+
+      - name: Show the session after the gunittest runner
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
+          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          python .github\workflows\gunittest_session_diagnostics.py ^
+            %USERPROFILE%\nc_spm_full_v2beta1
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
 
       - name: Make HTML test report available
         if: ${{ always() }}
