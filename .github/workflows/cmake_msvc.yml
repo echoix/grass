@@ -171,6 +171,16 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           grass --tmp-project EPSG:4326 --exec g.region res=0.1 -p
           grass --tmp-project EPSG:4326 --exec t.create --help
+      # Temporary diagnostics for the session of the pytest plugin, before any
+      # pytest step and before the one for the gunittest tests.
+      - name: Show the session before any test
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          $gisbase = grass --config path
+          $env:PATH = "$gisbase\lib;$gisbase\bin;$env:PATH"
+          python .github/workflows/gunittest_session_diagnostics.py `
+            "$env:USERPROFILE\nc_spm_full_v2beta1"
       - name: Run pytest with multiple workers in parallel
         run: |
           $gisbase = grass --config path
@@ -228,8 +238,7 @@ jobs:
               url=https://grass.osgeo.org/sampledata/north_carolina/nc_spm_full_v2beta1.tar.gz `
               path=$env:USERPROFILE
           }
-      # Temporary diagnostics for the session of the pytest plugin.
-      - name: Show the session for the gunittest tests with pytest
+      - name: Show the session before the gunittest tests with pytest
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
