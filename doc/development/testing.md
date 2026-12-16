@@ -63,9 +63,9 @@ a copy of its `data` directory:
 GRASS_TEST_PROJECT=~/grassdata/nc_spm_08_grass7 pytest raster/r.slope.aspect/testsuite
 ```
 
-Inside an existing GRASS session, such as the one started by `grass --exec`,
-`GRASS_TEST_PROJECT` is ignored and the current session is used, so the files
-share one mapset and cannot be run in parallel.
+Without `GRASS_TEST_PROJECT`, the current GRASS session is used, such as the
+one started by `grass --exec`, so the files share one mapset and cannot be run
+in parallel.
 
 Unlike the _grass.gunittest_ runner, `pytest` runs the test files of a process
 one after another in that process. Tests of code which keeps state in the
