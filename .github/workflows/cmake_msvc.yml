@@ -107,6 +107,7 @@ jobs:
             pkg-config
             proj
             pytest
+            pytest-randomly
             pytest-timeout
             pytest-xdist
             python=3.14
