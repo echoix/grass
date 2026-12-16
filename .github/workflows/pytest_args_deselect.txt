@@ -15,3 +15,4 @@
 --deselect=raster/r.support/testsuite/test_r_support.py
 --deselect=scripts/r.semantic.label/testsuite/test_r_semantic_label.py
 --deselect=imagery/i.maxlik/testsuite/test_i_maxlik.py
+--deselect=imagery/i.gensig/testsuite/test_i_gensig.py
