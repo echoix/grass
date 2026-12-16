@@ -228,6 +228,15 @@ jobs:
               url=https://grass.osgeo.org/sampledata/north_carolina/nc_spm_full_v2beta1.tar.gz `
               path=$env:USERPROFILE
           }
+      # Temporary diagnostics for the session of the pytest plugin.
+      - name: Show the session for the gunittest tests with pytest
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          $gisbase = grass --config path
+          $env:PATH = "$gisbase\lib;$gisbase\bin;$env:PATH"
+          python .github/workflows/gunittest_session_diagnostics.py `
+            "$env:USERPROFILE\nc_spm_full_v2beta1"
       - name: Run gunittest tests of some categories with pytest
         if: ${{ !cancelled() }}
         continue-on-error: true
