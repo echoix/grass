@@ -30,6 +30,32 @@ def _is_gunittest(path):
     return path.parent.name == "testsuite"
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--xfail-from",
+        action="append",
+        default=[],
+        metavar="FILE",
+        help="Mark the tests whose node id starts with a line of FILE as "
+        "xfail (not strict), without changing the test files",
+    )
+
+
+def pytest_collection_modifyitems(config, items):
+    prefixes = tuple(
+        line.strip()
+        for name in config.getoption("--xfail-from")
+        for line in Path(name).read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    )
+    if not prefixes:
+        return
+    marker = pytest.mark.xfail(reason="Known failure listed with --xfail-from")
+    for item in items:
+        if item.nodeid.startswith(prefixes):
+            item.add_marker(marker)
+
+
 def pytest_collection_finish(session):
     project = os.environ.get("GRASS_TEST_PROJECT")
     # The OSGeo4W environment sets GISRC to a dummy value which is not a file.
