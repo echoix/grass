@@ -32,7 +32,9 @@ def _is_gunittest(path):
 
 def pytest_collection_finish(session):
     project = os.environ.get("GRASS_TEST_PROJECT")
-    if not project or os.environ.get("GISRC"):
+    # The OSGeo4W environment sets GISRC to a dummy value which is not a file.
+    gisrc = os.environ.get("GISRC")
+    if not project or (gisrc and Path(gisrc).is_file()):
         return
     if not any(_is_gunittest(item.path) for item in session.items):
         return
