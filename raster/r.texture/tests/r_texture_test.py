@@ -42,3 +42,16 @@ def test_difference_variance_with_wide_value_range(xy_dataset_session):
     expected = (255**2 - 1) / (255**2) ** 2
     assert stats["min"] == pytest.approx(expected, rel=1e-3)
     assert stats["max"] == pytest.approx(expected, rel=1e-3)
+
+
+@pytest.mark.parametrize("nprocs", [2, 4])
+def test_threads_give_same_result(xy_dataset_session, nprocs):
+    """The result must not depend on the number of threads"""
+    tools = Tools(session=xy_dataset_session, consistent_return_value=True)
+    values = np.random.default_rng(0).integers(0, 256, size=(30, 30)).astype(np.int32)
+    tools.r_texture(input=values, output="serial", method="contrast", nprocs=1)
+    tools.r_texture(input=values, output="parallel", method="contrast", nprocs=nprocs)
+    tools.r_mapcalc(expression="diff = serial_Contr - parallel_Contr")
+    stats = tools.r_univar(map="diff", format="json")
+    assert stats["min"] == 0
+    assert stats["max"] == 0
