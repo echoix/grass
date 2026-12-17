@@ -76,7 +76,7 @@ void set_params(void)
     param.rgbmaps->description = _("Three (R,G,B) 3D raster maps to create RGB "
                                    "values [redmap,greenmap,bluemap]");
 
-    param.vectormaps = G_define_standard_option(G_OPT_V_OUTPUT);
+    param.vectormaps = G_define_standard_option(G_OPT_R3_INPUT);
     param.vectormaps->key = "vectormaps";
     param.vectormaps->required = NO;
     param.vectormaps->multiple = YES;
