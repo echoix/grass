@@ -1,22 +1,18 @@
 """Temporary experiment: print the parts of the r.report JSON that the test checks."""
 
 import json
-import subprocess
 
-subprocess.run(["g.region", "raster=elevation"], check=True)
-out = subprocess.run(
-    [
-        "r.report",
-        "map=towns,elevation",
-        "format=json",
-        "nsteps=2",
-        "units=miles,meters,kilometers,acres,hectares,cells,percent",
-    ],
-    capture_output=True,
-    text=True,
+import grass.script as gs
+
+gs.run_command("g.region", raster="elevation")
+out = gs.read_command(
+    "r.report",
+    map="towns,elevation",
+    format="json",
+    nsteps=2,
+    units="miles,meters,kilometers,acres,hectares,cells,percent",
 )
-print("returncode", out.returncode, out.stderr)
-data = json.loads(out.stdout)
+data = json.loads(out)
 print("created:", data["created"])
 print("project:", data["project"])
 print("region:", data["region"])

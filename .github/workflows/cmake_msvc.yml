@@ -193,6 +193,6 @@ jobs:
           $env:PATH = "$gisbase\lib;$gisbase\bin;$env:PATH"
           $env:GRASS_TEST_PROJECT = "$env:USERPROFILE\nc_spm_full_v2beta1"
           python -m pytest '@.github/workflows/pytest_args_ci.txt' `
-            --runxfail -rA raster/r.report/testsuite/test_r_report.py
+            -rA raster/r.report/testsuite/test_r_report.py
           grass --tmp-mapset $env:GRASS_TEST_PROJECT --exec `
             python .github/workflows/rreport_json_dump.py
