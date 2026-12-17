@@ -38,6 +38,7 @@ int execute_texture(CELL **data, struct dimensions *dim,
     int offset = size / 2;
     int i, j, row, col, first_row, first_col, last_row, last_col;
     int trow;
+    int variant = getenv("RTEX_VARIANT") ? atoi(getenv("RTEX_VARIANT")) : 0;
     int have_px, have_py, have_pxpys, have_pxpyd;
 
     FCELL ***fbuf_threads; /* Buffer for each thread */
@@ -108,8 +109,9 @@ int execute_texture(CELL **data, struct dimensions *dim,
     {
 #pragma omp for schedule(static, 1) ordered
         for (row = first_row; row < last_row; row++) {
-            trow = row % threads; /* Obtain thread row id */
-            G_percent(row, nrows, 2);
+            trow = (variant & 1) ? omp_get_thread_num() : row % threads;
+            if (!(variant & 4) && (!(variant & 2) || omp_get_thread_num() == 0))
+                G_percent(row, nrows, 2);
 
             /* initialize the output row */
             for (i = 0; i < n_outputs; i++)
