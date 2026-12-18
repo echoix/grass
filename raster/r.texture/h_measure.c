@@ -260,23 +260,13 @@ float f5_idm(struct matvec *mv)
 /* Sum Average */
 float f6_savg(struct matvec *mv)
 {
-    int i, j, k;
-    float savg = 0;
+    int k;
+    double savg = 0;
     float *P = mv->Pxpys;
-    int Ng = mv->Ng;
     int *tone = mv->tone;
 
-    /*
-       for (i = 0; i < 2 * Ng - 1; i++)
-       savg += (i + 2) * Pxpys[i];
-     */
-
-    for (i = 0; i < Ng; i++) {
-        for (j = 0; j < Ng; j++) {
-            k = i + j;
-            savg += (tone[i] + tone[j]) * P[k];
-        }
-    }
+    for (k = 2 * tone[0]; k <= 2 * tone[mv->Ng - 1]; k++)
+        savg += k * P[k];
 
     return savg;
 }
@@ -284,26 +274,14 @@ float f6_savg(struct matvec *mv)
 /* Sum Variance */
 float f7_svar(struct matvec *mv)
 {
-    int i, j, k;
-    float var = 0;
+    int k;
+    double var = 0;
     float *P = mv->Pxpys;
-    int Ng = mv->Ng;
     int *tone = mv->tone;
-    float savg = f6_savg(mv);
-    float tmp;
+    double savg = f6_savg(mv);
 
-    /*
-       for (i = 0; i < 2 * Ng - 1; i++)
-       var += (i + 2 - savg) * (i + 2 - savg) * Pxpys[i];
-     */
-
-    for (i = 0; i < Ng; i++) {
-        for (j = 0; j < Ng; j++) {
-            k = i + j;
-            tmp = tone[i] + tone[j] - savg;
-            var += tmp * tmp * P[k];
-        }
-    }
+    for (k = 2 * tone[0]; k <= 2 * tone[mv->Ng - 1]; k++)
+        var += (k - savg) * (k - savg) * P[k];
 
     return var;
 }
@@ -311,14 +289,14 @@ float f7_svar(struct matvec *mv)
 /* Sum Entropy */
 float f8_sentropy(struct matvec *mv)
 {
-    int i;
+    int k;
     float sentr = 0;
     float *P = mv->Pxpys;
-    int Ng = mv->Ng;
+    int *tone = mv->tone;
 
-    for (i = 0; i < 2 * Ng - 1; i++) {
-        if (P[i] > 0)
-            sentr -= P[i] * log2(P[i]);
+    for (k = 2 * tone[0]; k <= 2 * tone[mv->Ng - 1]; k++) {
+        if (P[k] > 0)
+            sentr -= P[k] * log2(P[k]);
     }
 
     return sentr;
@@ -356,23 +334,15 @@ float f9_entropy(struct matvec *mv)
 /* Difference Variance */
 float f10_dvar(struct matvec *mv)
 {
-    int i;
-    double tmp;
-    float sum = 0, sum_sqr = 0, var = 0;
+    int k;
+    double mean = 0, var = 0;
     float *P = mv->Pxpyd;
-    int Ng = mv->Ng;
-    int *tone = mv->tone;
+    int range = mv->tone[mv->Ng - 1] - mv->tone[0];
 
-    /* Now calculate the variance of Pxpy (Px-y) */
-    for (i = 0; i < Ng; i++) {
-        sum += P[i];
-        sum_sqr += P[i] * P[i];
-    }
-    /* tmp = Ng * Ng; */
-    if (Ng > 1) {
-        tmp = (tone[Ng - 1] - tone[0]) * (tone[Ng - 1] - tone[0]);
-        var = ((tmp * sum_sqr) - (sum * sum)) / (tmp * tmp);
-    }
+    for (k = 0; k <= range; k++)
+        mean += k * P[k];
+    for (k = 0; k <= range; k++)
+        var += (k - mean) * (k - mean) * P[k];
 
     return var;
 }
@@ -380,14 +350,14 @@ float f10_dvar(struct matvec *mv)
 /* Difference Entropy */
 float f11_dentropy(struct matvec *mv)
 {
-    int i;
+    int k;
     float sum = 0;
     float *P = mv->Pxpyd;
-    int Ng = mv->Ng;
+    int range = mv->tone[mv->Ng - 1] - mv->tone[0];
 
-    for (i = 0; i < Ng; i++) {
-        if (P[i] > 0)
-            sum += P[i] * log2(P[i]);
+    for (k = 0; k <= range; k++) {
+        if (P[k] > 0)
+            sum += P[k] * log2(P[k]);
     }
 
     return -sum;
