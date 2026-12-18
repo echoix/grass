@@ -1,0 +1,10 @@
+--ignore-glob=**/tests/**
+--ignore=gui/
+-ktestsuite
+db
+general
+imagery
+lib
+misc
+raster
+raster3d
