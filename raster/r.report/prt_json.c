@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include "global.h"
@@ -142,11 +143,24 @@ void print_json(void)
 
     char date[64];
     time_t now;
-    struct tm *tm_info;
+    struct tm local, utc;
+    int day, offset;
 
     time(&now);
-    tm_info = localtime(&now);
-    strftime(date, 64, "%Y-%m-%dT%H:%M:%S%z", tm_info);
+    local = *localtime(&now);
+    utc = *gmtime(&now);
+    /* The %z of strftime() gives a time zone name instead of the offset with
+     * the C runtime used by the MinGW build, so compute the offset. */
+    day = local.tm_yday - utc.tm_yday;
+    if (day > 1) /* local day is in the previous year */
+        day = -1;
+    else if (day < -1) /* local day is in the next year */
+        day = 1;
+    offset = day * 24 * 60 + (local.tm_hour - utc.tm_hour) * 60 +
+             (local.tm_min - utc.tm_min);
+    strftime(date, sizeof(date), "%Y-%m-%dT%H:%M:%S", &local);
+    snprintf(date + strlen(date), sizeof(date) - strlen(date), "%c%02d%02d",
+             offset < 0 ? '-' : '+', abs(offset) / 60, abs(offset) % 60);
     G_json_object_set_string(root_object, "created", date);
 
     G_JSON_Value *region_value = G_json_value_init_object();
