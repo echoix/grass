@@ -165,7 +165,7 @@ class TestRasterreport(TestCase):
         basename = "DV"
         method = "dv"
         output = f"{method}_{basename}"
-        values = """min=-4.33281384175643e-05
+        values = """min=0
         max=0.115451395511627
         mean=0.00110390526476111
         variance=2.37568891441793e-06

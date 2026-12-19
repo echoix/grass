@@ -356,7 +356,8 @@ float f9_entropy(struct matvec *mv)
 /* Difference Variance */
 float f10_dvar(struct matvec *mv)
 {
-    int i, tmp;
+    int i;
+    double tmp;
     float sum = 0, sum_sqr = 0, var = 0;
     float *P = mv->Pxpyd;
     int Ng = mv->Ng;
