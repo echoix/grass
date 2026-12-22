@@ -30,6 +30,22 @@ jobs:
       fail-fast: false
 
     steps:
+      - name: Download WPT
+        # Windows Performance Toolkit, to trace where the build time is spent.
+        run: |
+          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/?linkid=2243390" -OutFile "C:\adksetup.exe"
+      - name: Install WPT
+        run: |
+          C:\adksetup.exe /q /norestart /features OptionId.WindowsPerformanceToolkit
+      - name: Start ETW Session
+        run: |
+          xperf -on DiagEasy
+      - name: Disable Cortana
+        run: |
+          git clone https://github.com/balsamleti/speedup-windows10.git
+          cd speedup-windows10
+          & '.\Win 10 Disable Cortana Completely.bat'
+        working-directory: ${{ runner.temp }}
       # Must be done before the checkout, so it cannot be part of the parallel group.
       - name: Set git to use LF
         run: |
@@ -212,4 +228,18 @@ jobs:
         with:
           name: testreport-${{ matrix.os }}
           path: testreport
+          retention-days: 3
+
+      - name: Stop ETW Session
+        if: always()
+        run: |
+          xperf -d C:\perf.etl
+
+      - name: Make ETW trace available
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ETW
+          path: C:\perf.etl
+          compression-level: 2
           retention-days: 3
