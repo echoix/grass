@@ -651,14 +651,16 @@ class RegionManagerEnv:
     >>> with gs.RegionManagerEnv() as manager:
     ...     manager.set_region(n=226000, s=222000, w=634000, e=638000)
     ...     gs.parse_command("r.univar", map="elevation", format="json")["cells"]
-    64
+    160000
 
     This is identical to:
 
     >>> with gs.RegionManagerEnv() as manager:
-    ...     manager.env["GRASS_REGION"] = gs.region_env()
+    ...     manager.env["GRASS_REGION"] = gs.region_env(
+    ...         n=226000, s=222000, w=634000, e=638000
+    ...     )
     ...     gs.parse_command("r.univar", map="elevation", format="json")["cells"]
-    1010600
+    160000
 
     Example using :py:meth:`.save`: to store the temporarily modified region under
     a persistent name so it can be reused after the context exits:
