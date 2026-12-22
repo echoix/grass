@@ -112,7 +112,7 @@ int gethead(FILE *fd, struct Cell_head *cellhd, RASTER_MAP_TYPE *d_type,
         if (NULL == strstr(buf, ":"))
             break;
         ret = sscanf(buf, "%99[^:]:%99s", label, value);
-        /* A field filling its buffer was cut, so reject it instead of
+        /* A field filling its buffer may have been cut, so reject it instead of
            importing a changed value or reporting a bogus label. */
         if (strlen(label) == sizeof(label) - 1 ||
             strlen(value) == sizeof(value) - 1)
