@@ -38,9 +38,7 @@ class TemporalExtent(SQLDatabaseInterface):
 
     .. code-block:: pycon
 
-        >>> import grass.temporal as tgis
-        >>> tgis.init()
-        >>> from datetime import datetime
+        >>> init()
         >>> A = TemporalExtent(
         ...     table="raster_absolute_time",
         ...     ident="soil@PERMANENT",
@@ -1086,9 +1084,7 @@ class STDSAbsoluteTime(AbsoluteTemporalExtent):
 
     .. code-block:: pycon
 
-        >>> import grass.temporal as tgis
-        >>> tgis.init()
-        >>> from datetime import datetime
+        >>> init()
         >>> A = STDSAbsoluteTime(
         ...     table="strds_absolute_time",
         ...     ident="strds@PERMANENT",
@@ -1236,8 +1232,7 @@ class RelativeTemporalExtent(TemporalExtent):
 
     .. code-block:: pycon
 
-        >>> import grass.temporal as tgis
-        >>> tgis.init()
+        >>> init()
         >>> A = RelativeTemporalExtent(
         ...     table="raster_relative_time",
         ...     ident="soil@PERMANENT",
@@ -1364,8 +1359,7 @@ class STDSRelativeTime(RelativeTemporalExtent):
 
     .. code-block:: pycon
 
-        >>> import grass.temporal as tgis
-        >>> tgis.init()
+        >>> init()
         >>> A = STDSRelativeTime(
         ...     table="strds_relative_time",
         ...     ident="strds@PERMANENT",

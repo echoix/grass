@@ -83,8 +83,7 @@ class SpatialExtent(SQLDatabaseInterface):
 
     .. code-block:: pycon
 
-        >>> import grass.temporal as tgis
-        >>> tgis.init()
+        >>> init()
         >>> extent = SpatialExtent(
         ...     table="raster_spatial_extent",
         ...     ident="soil@PERMANENT",
