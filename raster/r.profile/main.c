@@ -239,7 +239,7 @@ int main(int argc, char *argv[])
         out.fp = stdout;
     }
     else if (NULL == (out.fp = fopen(outfile, "w")))
-        G_fatal_error(_("Unable to open file <%s>"), outfile);
+        G_fatal_error(_("Unable to open file '%s'."), outfile);
 
     /* Get Raster Type */
     out.data_type = Rast_get_map_type(out.fd);
