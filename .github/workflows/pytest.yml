@@ -160,6 +160,28 @@ jobs:
             @.github/workflows/pytest_args_cov.txt \
             @.github/workflows/pytest_args_gunittest.txt \
             --junitxml=pytest.gunittest.junit.xml
+      # Experiment: doctests need a GRASS session and the installed package.
+      # Running them on the source tree fails at collection (no grass.lib,
+      # and python/grass/docs/conf.py needs GRASS_PYDIR), and the
+      # grass.pygrass doctests hang, so only these packages are collected.
+      # Many collected doctests still fail, hence continue-on-error.
+      - name: Run pytest doctests in a temporary project (experimental)
+        continue-on-error: true
+        run: |
+          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          export PYTHONPATH
+          export LD_LIBRARY_PATH
+          cd "$(mktemp -d)"
+          grass --tmp-project XY --exec pytest \
+            -c /dev/null \
+            @"${GITHUB_WORKSPACE}/.github/workflows/pytest_args_ci.txt" \
+            @"${GITHUB_WORKSPACE}/.github/workflows/pytest_args_doctest.txt" \
+            --junitxml=pytest.doctest.junit.xml \
+            "$(grass --config python_path)/grass/script" \
+            "$(grass --config python_path)/grass/temporal"
+        env:
+          OMP_NUM_THREADS: 1
       - name: Run pytest for the grass.lib loading tests standalone
         run: |
           # No library search path variable is exported here: the tests
