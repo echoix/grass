@@ -32,5 +32,5 @@ paths:
   .github/workflows/osgeo4w.yml:
     ignore:
       # Remove these ignored errors when actionlint supports `parallel:`, `background:`, `wait:` and `wait-all:`
-      - 'property "msys2" is not defined in object type {}' # [expression]
-      - 'property "osgeo4w" is not defined in object type {}' # [expression]
+      - 'property "msys2" is not defined in object type \{.*\}' # [expression]
+      - 'property "osgeo4w" is not defined in object type \{.*\}' # [expression]
