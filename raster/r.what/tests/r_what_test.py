@@ -38,7 +38,9 @@ def test_json_value_outside_integer_range(session_tools):
 
 
 def test_json_infinite_value_is_null(session_tools):
-    """JSON has no infinity, so the value is null instead of missing"""
+    """JSON has no infinity, so the cell is reported as null"""
     session_tools.r_mapcalc(expression="infinite = exp(1000.0)")
-    result = session_tools.r_what(map="infinite", coordinates=(0.5, 0.5), format="json")
-    assert result[0]["infinite"]["value"] is None
+    result = session_tools.r_what(
+        map="infinite", coordinates=(0.5, 0.5), format="json", flags="fr"
+    )
+    assert result[0]["infinite"] == {"value": None, "label": None, "color": None}

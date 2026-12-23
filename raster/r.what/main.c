@@ -568,7 +568,8 @@ int main(int argc, char *argv[])
 
                     if (out_type[i] == CELL_TYPE
                             ? Rast_is_c_null_value(&cache[point].value[i])
-                            : Rast_is_d_null_value(&cache[point].dvalue[i])) {
+                            /* NULL is NaN, and JSON has no infinity. */
+                            : !isfinite(cache[point].dvalue[i])) {
                         G_json_object_set_null(layer_object, "value");
                         if (flg.label->answer)
                             G_json_object_set_null(layer_object, "label");
@@ -583,13 +584,8 @@ int main(int argc, char *argv[])
                             cache[point].dvalue[i] = cache[point].value[i];
                         }
                         else { /* FCELL or DCELL */
-                            /* JSON has no infinity. */
-                            if (isfinite(cache[point].dvalue[i]))
-                                G_json_object_set_number(
-                                    layer_object, "value",
-                                    cache[point].dvalue[i]);
-                            else
-                                G_json_object_set_null(layer_object, "value");
+                            G_json_object_set_number(layer_object, "value",
+                                                     cache[point].dvalue[i]);
                         }
                         if (flg.label->answer)
                             G_json_object_set_string(
