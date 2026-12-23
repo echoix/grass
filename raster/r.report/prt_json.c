@@ -150,7 +150,7 @@ void print_json(void)
     local = *localtime(&now);
     utc = *gmtime(&now);
     /* The %z of strftime() gives a time zone name instead of the offset with
-     * the C runtime used by the MinGW build, so compute the offset. */
+     * the older Windows C runtime (MSVCRT), so compute the offset. */
     day = local.tm_yday - utc.tm_yday;
     if (day > 1) /* local day is in the previous year */
         day = -1;
