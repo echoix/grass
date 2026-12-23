@@ -100,7 +100,7 @@ int main(int argc, char *argv[])
     const char *projstr;
     struct Cell_head cellhd = {0}, loc_wind = {0};
 
-    unsigned int n_filtered;
+    unsigned int n_filtered = 0;
 
     G_gisinit(argv[0]);
 
@@ -643,7 +643,7 @@ int main(int argc, char *argv[])
             G_debug(2, "filling base raster array");
             for (row = 0; row < rows; row++) {
                 Rast_get_row(base_raster,
-                             base_array +
+                             (char *)base_array +
                                  ((size_t)row * cols *
                                   Rast_cell_size(base_raster_data_type)),
                              row, base_raster_data_type);
