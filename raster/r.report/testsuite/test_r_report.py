@@ -297,7 +297,7 @@ class TestRasterreport(TestCase):
         """Test JSON format with more options"""
         reference = {
             "project": "nc_spm_full_v2beta1",
-            "created": "2024-07-24T14:59:09+0530",
+            "created": "2024-07-24T14:59:09+05:30",
             "region": {
                 "north": 228500,
                 "south": 215000,
@@ -668,7 +668,7 @@ class TestRasterreport(TestCase):
             created = datetime.strptime(data["created"], "%Y-%m-%dT%H:%M:%S%z")
         except ValueError:
             self.fail("created field is not in isoformat: %s" % (data["created"],))
-        self.assertTrue(data["created"].endswith("+0530"), data["created"])
+        self.assertTrue(data["created"].endswith("+05:30"), data["created"])
         self.assertTrue(before <= created <= after, data["created"])
 
         self._assert_report_equal(reference, data)
