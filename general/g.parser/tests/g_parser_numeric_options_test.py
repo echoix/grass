@@ -40,6 +40,13 @@ SCRIPT = """\
 # % type: double
 # % description: Double without a range
 # %end
+# %option
+# % key: ipair
+# % type: integer
+# % key_desc: min,max
+# % options: 0-100
+# % description: Pair of integers with a range
+# %end
 """
 
 
@@ -144,3 +151,20 @@ def test_white_space_around_numbers_is_accepted(session, script, option):
     """White space around a number, such as a newline from a command, is allowed"""
     result = parse(session, script, option)
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("option", ["pair=,", "pair=-,5"])
+def test_tuple_without_a_first_value_is_rejected(session, script, option):
+    """Only commas, or a "-" as the first item, is not a tuple of numbers"""
+    result = parse(session, script, option)
+    assert result.returncode != 0
+    assert f"Invalid value <{option.partition('=')[2]}>" in result.stderr
+
+
+def test_range_applies_to_every_value_of_a_tuple(session, script):
+    """A later item of a tuple is compared with the range too"""
+    result = parse(session, script, "ipair=0,100")
+    assert result.returncode == 0, result.stderr
+    result = parse(session, script, "ipair=50,150")
+    assert result.returncode != 0
+    assert "Value <150> out of range" in result.stderr
