@@ -34,5 +34,8 @@ def test_threads_give_same_result(xy_dataset_session, nprocs):
     tools.r_texture(input=values, output="parallel", method="contrast", nprocs=nprocs)
     tools.r_mapcalc(expression="diff = serial_Contr - parallel_Contr")
     stats = tools.r_univar(map="diff", format="json")
+    # A cell which is NULL in only one of the two results would be skipped by
+    # the statistics, so also check that all cells inside the margin are there.
+    assert stats["n"] == 28 * 28
     assert stats["min"] == 0
     assert stats["max"] == 0
