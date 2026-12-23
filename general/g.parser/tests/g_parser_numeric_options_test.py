@@ -25,6 +25,12 @@ SCRIPT = """\
 # % options: 0-100
 # % description: Pair of integers with a range
 # %end
+# %option
+# % key: nums
+# % type: integer
+# % multiple: yes
+# % description: List of integers
+# %end
 """
 
 
@@ -71,12 +77,20 @@ def test_valid_tuple_is_accepted(session, script):
     assert "opt_pair=1.5,-2e1\n" in result.stdout
 
 
-@pytest.mark.parametrize("option", ["pair=,", "pair=-,5"])
-def test_tuple_without_a_first_value_is_rejected(session, script, option):
-    """Only commas, or a "-" as the first item, is not a tuple of numbers"""
+@pytest.mark.parametrize("option", ["pair=,", "nums=,", "nums=,,"])
+def test_list_without_values_is_rejected(session, script, option):
+    """A list or tuple of only commas has no values"""
+    key = option.partition("=")[0]
     result = parse(session, script, option)
     assert result.returncode != 0
-    assert f"Invalid value <{option.partition('=')[2]}>" in result.stderr
+    assert f"Missing value for parameter <{key}>" in result.stderr
+
+
+def test_dash_as_first_value_of_a_tuple_is_rejected(session, script):
+    """A "-" stands for standard input only as a whole answer"""
+    result = parse(session, script, "pair=-,5")
+    assert result.returncode != 0
+    assert "Invalid value <-,5>" in result.stderr
 
 
 def test_range_applies_to_every_value_of_a_tuple(session, script):

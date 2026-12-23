@@ -1321,12 +1321,23 @@ void check_opts(void)
         /* Check answer against options if any */
 
         if (opt->answer) {
+            int is_tuple = opt->key_desc && strchr(opt->key_desc, ',');
+
+            /* A list of only commas has no values, so a tool would read a
+             * NULL first value. */
+            if ((opt->multiple || is_tuple) && *opt->answer &&
+                !opt->answers[0]) {
+                char *err;
+
+                G_asprintf(&err, _("Missing value for parameter <%s>"),
+                           opt->key);
+                append_error(err);
+            }
             /* A key_desc with commas describes a tuple of values. It is
              * still checked whole if it has no values (",") or starts with
              * "-", which stands for standard input only on its own. */
-            if (opt->multiple == 0 &&
-                (!(opt->key_desc && strchr(opt->key_desc, ',')) ||
-                 !opt->answers[0] || strcmp(opt->answers[0], "-") == 0))
+            else if (opt->multiple == 0 && (!is_tuple || !opt->answers[0] ||
+                                            strcmp(opt->answers[0], "-") == 0))
                 check_an_opt(opt->key, opt->type, opt->options, opt->opts,
                              &opt->answer);
             else {
