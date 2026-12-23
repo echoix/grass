@@ -37,6 +37,7 @@ void ppupdate(int fe, int fb, int nl, int nbasins, struct band3 *elev,
     void *barrier_height;
     void *this_elev = NULL;
     void *that_elev = NULL;
+    void *change_i, *change_n, *tmp;
 
     struct links *list;
 
@@ -158,6 +159,9 @@ void ppupdate(int fe, int fb, int nl, int nbasins, struct band3 *elev,
     if (!this_elev || !that_elev)
         G_fatal_error(_("Unexpected NULL pointer in %s"), __func__);
 
+    change_i = G_malloc(bpe());
+    change_n = G_malloc(bpe());
+
     /* Look for pairs of basins that drain to each other */
     for (i = 1; i <= nbasins; i += 1) {
         if (list[i].next <= 0)
@@ -168,35 +172,38 @@ void ppupdate(int fe, int fb, int nl, int nbasins, struct band3 *elev,
             /* we have a pair */
             /* find out how large the elevation difference would be for a change
              * in each basin */
-            memcpy(that_elev, list[n].pp_alt, bpe());
-            diff(that_elev, list[n].pp);
+            memcpy(change_n, list[n].pp_alt, bpe());
+            diff(change_n, list[n].pp);
 
-            memcpy(this_elev, list[i].pp_alt, bpe());
-            diff(this_elev, list[i].pp);
+            memcpy(change_i, list[i].pp_alt, bpe());
+            diff(change_i, list[i].pp);
 
             /* switch pour points in the basin where it makes the smallest
              * change */
-            if (get_min(this_elev, that_elev) == this_elev) {
+            if (get_min(change_i, change_n) == change_i) {
                 list[i].next = list[i].next_alt;
                 list[i].next_alt = n;
 
-                this_elev = list[i].pp;
+                tmp = list[i].pp;
                 list[i].pp = list[i].pp_alt;
-                list[i].pp_alt = this_elev;
+                list[i].pp_alt = tmp;
             }
             else {
                 ii = list[n].next;
                 list[n].next = list[n].next_alt;
                 list[n].next_alt = ii;
 
-                this_elev = list[n].pp;
+                tmp = list[n].pp;
                 list[n].pp = list[n].pp_alt;
-                list[n].pp_alt = this_elev;
+                list[n].pp_alt = tmp;
             } /* end fix */
 
         } /* end problem */
 
     } /* end loop */
+
+    G_free(change_i);
+    G_free(change_n);
 
     /* backtrace drainages from the bottom and adjust pour points */
     for (i = 1; i <= nbasins; i += 1) {
