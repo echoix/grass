@@ -47,6 +47,10 @@ In all cases, NULL (no data) values are used for cells where direction
 cannot be determined.
 
 <p>
+Water can leave the map through NULL cells, as it can through the edge of
+the region, so cells next to NULL cells are not filled.
+
+<p>
 In case of local problems, those unfilled areas can be stored optionally.
 Each unfilled area in this maps is numbered. The <b>-f</b> flag
 instructs the program to fill single-cell pits but otherwise to just find
