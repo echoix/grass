@@ -184,10 +184,8 @@ void wtrshed(int fm, int fd, int nl, int ns, int mxbuf)
             }
             /* After the buffer reaches the bottom of the file, stop reading
              * file, just advance the pointers */
-            else {
-                nline -= 1;
+            else
                 sline += 1;
-            }
         }
 
         /* fill the buffer */
