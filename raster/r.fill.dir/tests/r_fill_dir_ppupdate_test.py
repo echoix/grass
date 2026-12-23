@@ -7,8 +7,8 @@ import heapq
 
 import numpy as np
 
-# Has several pairs of basins which drain into each other, so more than one
-# pour point has to be swapped.
+# Has pairs of basins which drain into each other, with one basin whose pour
+# point is swapped being part of a later pair too.
 DEM = [
     [9, 9, 3, 0, 8, 7, 7, 8, 8, 9, 5, 5, 2, 0],
     [9, 4, 4, 9, 9, 7, 9, 1, 9, 6, 5, 9, 3, 1],
