@@ -10,7 +10,6 @@ import grass.script as gs
 
 MODULE = "# %module\n# % description: T\n# %end\n"
 OPTION_A = "# %option\n# % key: a\n# % type: string\n# % description: A\n# %end\n"
-FLAG_F = "# %flag\n# % key: f\n# % description: F\n# %end\n"
 
 
 @pytest.fixture(scope="module")
@@ -51,5 +50,7 @@ def test_long_rule_token(run_parser):
     long_key = "x" * 300
     option = OPTION_A.replace("key: a", f"key: {long_key}")
     rules = f"# %rules\n# % requires_all: a,{long_key}\n# %end\n"
-    result = run_parser(MODULE + OPTION_A + option + rules)
-    assert result.returncode == 0, result.stderr
+    # Trigger the rule, so that the error shows which option the token resolved to.
+    result = run_parser(MODULE + OPTION_A + option + rules, "a=1")
+    assert result.returncode == 1
+    assert f"<{long_key}>" in result.stderr

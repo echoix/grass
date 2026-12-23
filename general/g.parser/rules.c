@@ -1,4 +1,3 @@
-#include <string.h>
 #include "proto.h"
 
 #include <grass/glocale.h>
