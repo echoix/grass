@@ -339,7 +339,7 @@ map units). Modify only lines with category 1:
 
 ```sh
 v.edit tool=vertexdel map=roads coord=593191.608,4925684.849 \
-  threshold=1-e1 cats=1
+  threshold=1e-1 cats=1
 ```
 
 ### Move vertices

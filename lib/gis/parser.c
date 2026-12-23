@@ -1424,11 +1424,13 @@ int check_int(const char *ans, const char **opts)
 
     errno = 0;
     d = strtoll(ans, &end, 10);
+    if (end == ans || errno == ERANGE)
+        return INVALID_VALUE;
     /* Trailing white space is allowed, such as the newline of a command
      * output, like the leading white space which strtoll() skips. */
     while (isspace((unsigned char)*end))
         end++;
-    if (end == ans || *end != '\0' || errno == ERANGE)
+    if (*end != '\0')
         return INVALID_VALUE;
 
     if (!opts)
@@ -1481,10 +1483,21 @@ int check_double(const char *ans, const char **opts)
         return MISSING_VALUE;
 
     d = strtod(ans, &end);
+    if (end == ans)
+        return INVALID_VALUE;
     while (isspace((unsigned char)*end))
         end++;
-    if (end == ans || *end != '\0')
+    if (*end != '\0') {
+        double ll;
+
+        /* Coordinates and resolutions, such as 55:58W or 0:02, are double
+         * options too. The parser does not know which ones, so accept them
+         * for any option without a range. */
+        if (!opts && (G_lat_scan(ans, &ll) || G_lon_scan(ans, &ll) ||
+                      G_llres_scan(ans, &ll)))
+            return 0;
         return INVALID_VALUE;
+    }
 
     if (!opts)
         return 0;

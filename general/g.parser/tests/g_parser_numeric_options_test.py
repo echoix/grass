@@ -96,6 +96,8 @@ def parse(session, script, option):
         "free_dbl=-1.5e-3",
         "free_dbl=.5",
         "pair=1.5,-2e1",
+        "pair=55:58W,33:18:30.5S",
+        "free_dbl=0:02",
     ],
 )
 def test_valid_numbers_are_accepted(session, script, option):
@@ -118,6 +120,10 @@ def test_valid_numbers_are_accepted(session, script, option):
         "dbl=0.5.5",
         "dbl=0.5x",
         "free_dbl=1,5",
+        "free_dbl=5:x",
+        "dbl=0:02",
+        "free_num= ",
+        "free_dbl= ",
     ],
 )
 def test_malformed_numbers_are_rejected(session, script, option):
