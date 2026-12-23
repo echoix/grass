@@ -1,6 +1,7 @@
 """Tests of the validation of integer and double options by g.parser"""
 
 import os
+import shutil
 import subprocess
 
 import pytest
@@ -63,7 +64,7 @@ def script(tmp_path_factory):
 def parse(session, script, option):
     """Run g.parser on the script with one option and return the process"""
     return subprocess.run(
-        ["g.parser", "-s", str(script), option],
+        [shutil.which("g.parser", path=session.env["PATH"]), "-s", str(script), option],
         env=session.env,
         capture_output=True,
         text=True,
