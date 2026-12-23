@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 import os
-import subprocess
 from io import StringIO
 
 import pytest
@@ -32,18 +31,13 @@ def test_points_site_name_is_empty(tmp_path, cache):
 
 
 @pytest.mark.parametrize("from_stdin", [False, True])
-def test_long_coordinate(session_in_mapset, from_stdin):
+def test_long_coordinate(session_tools, from_stdin):
     """A coordinate longer than 256 characters is not cut or overflowed"""
     east = "0.5" + "0" * 300
-    command = ["r.what", "map=rows_raster"]
-    if not from_stdin:
-        command.append(f"coordinates={east},4.5")
-    result = subprocess.run(
-        command,
-        input=f"{east} 4.5\n" if from_stdin else None,
-        env=session_in_mapset.env,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert result.stdout == f"{east}|4.5||1\n"
+    if from_stdin:
+        result = session_tools.run_cmd(
+            ["r.what", "map=rows_raster"], input=f"{east} 4.5\n"
+        )
+    else:
+        result = session_tools.r_what(map="rows_raster", coordinates=(east, 4.5))
+    assert result.text == f"{east}|4.5||1"
