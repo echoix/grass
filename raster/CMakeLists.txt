@@ -468,7 +468,10 @@ build_program_in_subdir(
     DEPENDS ${LIBM} grass_gis grass_parson grass_raster
 )
 
-build_program_in_subdir(r.report DEPENDS grass_gis grass_raster grass_parson)
+build_program_in_subdir(
+    r.report
+    DEPENDS grass_datetime grass_gis grass_parson grass_raster
+)
 
 build_program_in_subdir(
     r.resamp.bspline
