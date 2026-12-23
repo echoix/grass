@@ -51,14 +51,15 @@ const char *G__home(void)
 {
     static int initialized;
     static const char *home = 0;
+#ifdef _WIN32
+    char buf[GPATH_MAX];
+#endif
 
     if (G_is_initialized(&initialized))
         return home;
 
 #ifdef _WIN32
     {
-        char buf[GPATH_MAX];
-
         /* TODO: we should probably check if the dir exists */
         home = getenv("USERPROFILE");
 
@@ -68,7 +69,7 @@ const char *G__home(void)
 
             if (drive && path) {
                 snprintf(buf, sizeof(buf), "%s%s", drive, path);
-                home = G_store(buf);
+                home = buf;
             }
         }
 

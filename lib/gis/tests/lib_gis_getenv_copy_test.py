@@ -30,16 +30,10 @@ def test_cached_values_are_copied(tmp_path):
     second_log.touch()
     code = f"""
         import ctypes
-        import os
-        from pathlib import Path
         import grass.lib.gis as libgis
         from grass.script.utils import decode
 
         libc = ctypes.CDLL(None)
-        # G__home() is private, so grass.lib.gis does not provide it.
-        library = next(Path(os.environ["GISBASE"], "lib").glob("*grass_gis.*"))
-        g_home = ctypes.CDLL(str(library)).G__home
-        g_home.restype = ctypes.c_char_p
 
         def put(variable):
             # Must stay alive because putenv() does not copy it.
@@ -51,14 +45,14 @@ def test_cached_values_are_copied(tmp_path):
         home = put("HOME=/first_home")
         log = put(r"GIS_ERROR_LOG={first_log}")
         libgis.G_whoami()
-        g_home()
+        libgis.G_home()
         libgis.G_warning(b"first warning")
 
         user.value = b"LOGNAME=second_user"
         home.value = b"HOME=/second_home"
         log.value = rb"GIS_ERROR_LOG={second_log}"
         libgis.G_warning(b"second warning")
-        print(decode(libgis.G_whoami()), decode(g_home()))
+        print(decode(libgis.G_whoami()), decode(libgis.G_home()))
         """
     project = tmp_path / "project"
     gs.create_project(project)
