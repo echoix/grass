@@ -1,6 +1,7 @@
 """Tests of the key=value argument handling of the option parser"""
 
 import os
+import shutil
 import subprocess
 
 import pytest
@@ -30,7 +31,12 @@ def run_parser(session, tmp_path):
         path = tmp_path / "t.py"
         path.write_text(script)
         return subprocess.run(
-            ["g.parser", "-s", str(path), *args],
+            [
+                shutil.which("g.parser", path=session.env["PATH"]),
+                "-s",
+                str(path),
+                *args,
+            ],
             env=session.env,
             capture_output=True,
             text=True,
