@@ -266,7 +266,10 @@ void set_max_d(void *v)
 /* get the difference between two values, returned in the first pointer */
 void diff_c(void *v1, void *v2)
 {
-    *(CELL *)v1 -= *(CELL *)v2;
+    /* Saturate, v1 may be INT_MAX (no pour point) and v2 negative. */
+    long long d = (long long)*(CELL *)v1 - *(CELL *)v2;
+
+    *(CELL *)v1 = d > INT_MAX ? INT_MAX : (CELL)d;
 }
 
 void diff_f(void *v1, void *v2)
