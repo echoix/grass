@@ -47,6 +47,7 @@ static int by_row(const void *, const void *);
 static int by_point(const void *, const void *);
 
 static int tty = 0;
+static int show_input = 0; /* in warnings, unless the user just typed it */
 
 enum OutputFormat { PLAIN, JSON };
 
@@ -192,6 +193,7 @@ int main(int argc, char *argv[])
     }
 
     tty = isatty(0);
+    show_input = !tty || opt.coords->answers;
 
     fs = G_option_to_separator(opt.fs);
 
@@ -648,7 +650,7 @@ static int oops(int line, const char *buf, const char *msg)
 {
     static int first = 1;
 
-    if (!tty) {
+    if (show_input) {
         if (first) {
             G_warning("Input errors:");
             first = 0;
