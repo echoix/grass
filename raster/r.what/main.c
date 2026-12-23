@@ -374,6 +374,10 @@ int main(int argc, char *argv[])
                                        opt.coords->answers[j++]);
                                 strcpy(cache[point_cnt].north_buf,
                                        opt.coords->answers[j++]);
+                                /* The input shown in warnings. */
+                                snprintf(buffer, sizeof(buffer), "%s %s",
+                                         cache[point_cnt].east_buf,
+                                         cache[point_cnt].north_buf);
                             }
                             if (*(cache[point_cnt].east_buf) == 0)
                                 continue; /* skip blank lines */

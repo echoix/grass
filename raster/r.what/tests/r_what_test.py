@@ -28,3 +28,10 @@ def test_points_site_name_is_empty(tmp_path, cache):
     # The third column is site_name.
     assert plain.text == "0.5|0.5||1\n0.25|0.25||1"
     assert [point["site_name"] for point in json] == ["", ""]
+
+
+def test_invalid_coordinates_are_shown_in_warning(session_in_mapset):
+    """The warning about invalid coordinates= shows the input"""
+    tools = Tools(session=session_in_mapset, consistent_return_value=True)
+    result = tools.r_what(map="rows_raster", coordinates="10x,20")
+    assert "line 1: 10x 20" in result.stderr
