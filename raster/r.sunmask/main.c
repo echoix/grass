@@ -195,7 +195,7 @@ int main(int argc, char *argv[])
 
     parm.timezone = G_define_option();
     parm.timezone->key = "timezone";
-    parm.timezone->type = TYPE_INTEGER;
+    parm.timezone->type = TYPE_DOUBLE;
     parm.timezone->required = NO;
     parm.timezone->label = _("Timezone");
     parm.timezone->description = _(

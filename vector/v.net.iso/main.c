@@ -100,7 +100,7 @@ int main(int argc, char **argv)
 
     cost_opt = G_define_option();
     cost_opt->key = "costs";
-    cost_opt->type = TYPE_INTEGER;
+    cost_opt->type = TYPE_DOUBLE;
     cost_opt->multiple = YES;
     cost_opt->required = YES;
     cost_opt->description = _("Costs for isolines");
