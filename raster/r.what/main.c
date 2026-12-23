@@ -18,6 +18,7 @@
 #define NFILES 400
 #define BUFSZ  256
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -582,8 +583,13 @@ int main(int argc, char *argv[])
                             cache[point].dvalue[i] = cache[point].value[i];
                         }
                         else { /* FCELL or DCELL */
-                            G_json_object_set_number(layer_object, "value",
-                                                     cache[point].dvalue[i]);
+                            /* JSON has no infinity. */
+                            if (isfinite(cache[point].dvalue[i]))
+                                G_json_object_set_number(
+                                    layer_object, "value",
+                                    cache[point].dvalue[i]);
+                            else
+                                G_json_object_set_null(layer_object, "value");
                         }
                         if (flg.label->answer)
                             G_json_object_set_string(

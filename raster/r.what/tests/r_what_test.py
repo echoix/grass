@@ -35,3 +35,10 @@ def test_json_value_outside_integer_range(session_tools):
     session_tools.r_mapcalc(expression="big = 10000000000.0")
     result = session_tools.r_what(map="big", coordinates=(0.5, 0.5), format="json")
     assert result[0]["big"]["value"] == 10000000000
+
+
+def test_json_infinite_value_is_null(session_tools):
+    """JSON has no infinity, so the value is null instead of missing"""
+    session_tools.r_mapcalc(expression="infinite = exp(1000.0)")
+    result = session_tools.r_what(map="infinite", coordinates=(0.5, 0.5), format="json")
+    assert result[0]["infinite"]["value"] is None
