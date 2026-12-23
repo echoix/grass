@@ -21,7 +21,7 @@ class TestRasterRegisterFunctions(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         """Initiate the temporal GIS and set the region"""
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         # Use always the current mapset as temporal database
         cls.runModule("g.gisenv", set="TGIS_USE_CURRENT_MAPSET=1")
         cls.dbif = tgis.init()
@@ -548,7 +548,7 @@ class TestVectorRegisterFunctions(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         """Initiate the temporal GIS and set the region"""
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         # Use always the current mapset as temporal database
         cls.runModule("g.gisenv", set="TGIS_USE_CURRENT_MAPSET=1")
         tgis.init()
@@ -886,7 +886,7 @@ class TestRegisterMapsetAccess(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         """Initiate the temporal GIS and set the region"""
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         tgis.init()
         cls.use_temp_region()
         cls.runModule("g.region", n=80.0, s=0.0, e=120.0, w=0.0, t=1.0, b=0.0, res=10.0)

@@ -18,7 +18,7 @@ class TestTRast3dAlgebra(TestCase):
     @classmethod
     def setUpClass(cls):
         """Initiate the temporal GIS and set the region"""
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         tgis.init(True)  # Raise on error instead of exit(1)
         cls.use_temp_region()
         gs.run_command(

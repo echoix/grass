@@ -17,7 +17,7 @@ class TestSnapAbsoluteSTRDS(TestCase):
     @classmethod
     def setUpClass(cls):
         """Initiate the temporal GIS and set the region"""
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         tgis.init()
         cls.use_temp_region()
         cls.runModule("g.region", s=0, n=80, w=0, e=120, b=0, t=50, res=10, res3=10)
@@ -122,7 +122,7 @@ class TestSnapRelativeSTRDS(TestCase):
     @classmethod
     def setUpClass(cls):
         """Initiate the temporal GIS and set the region"""
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         tgis.init()
         cls.use_temp_region()
         cls.runModule("g.region", s=0, n=80, w=0, e=120, b=0, t=50, res=10, res3=10)
@@ -175,7 +175,7 @@ class TestSnapAbsoluteSTR3DS(TestCase):
     @classmethod
     def setUpClass(cls):
         """Initiate the temporal GIS and set the region"""
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         tgis.init()
         cls.use_temp_region()
         cls.runModule("g.region", s=0, n=80, w=0, e=120, b=0, t=50, res=10, res3=10)
@@ -227,7 +227,7 @@ class TestSnapRelativeSTR3DS(TestCase):
     @classmethod
     def setUpClass(cls):
         """Initiate the temporal GIS and set the region"""
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         tgis.init()
         cls.use_temp_region()
         cls.runModule("g.region", s=0, n=80, w=0, e=120, b=0, t=50, res=10, res3=10)
@@ -280,7 +280,7 @@ class TestSnapAbsoluteSTVDS(TestCase):
     @classmethod
     def setUpClass(cls):
         """Initiate the temporal GIS and set the region"""
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         tgis.init()
         cls.use_temp_region()
         cls.runModule("g.region", s=0, n=80, w=0, e=120, b=0, t=50, res=10, res3=10)
@@ -332,7 +332,7 @@ class TestSnapRelativeSTVDS(TestCase):
     @classmethod
     def setUpClass(cls):
         """Initiate the temporal GIS and set the region"""
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         tgis.init()
         cls.use_temp_region()
         cls.runModule("g.region", s=0, n=80, w=0, e=120, b=0, t=50, res=10, res3=10)
