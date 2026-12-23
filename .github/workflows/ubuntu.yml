@@ -292,12 +292,3 @@ jobs:
             '' }}${{ steps.get-exclude.outputs.extra-include-tag-trunc }}
           name: gunittest-${{ matrix.config }}-${{ steps.get-exclude.outputs.extra-include-tag-trunc }}
           token: ${{ secrets.CODECOV_TOKEN }}
-
-  build-and-test-success:
-    name: Build & Test Result
-    needs:
-      - ubuntu
-    if: ${{ always() }}
-    uses: $/.github/workflows/verify-success.yml
-    with:
-      needs_context: ${{ toJson(needs) }}
