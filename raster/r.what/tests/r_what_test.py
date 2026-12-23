@@ -2,13 +2,12 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 import os
-import subprocess
 from io import StringIO
 
 import pytest
 
 import grass.script as gs
-from grass.tools import Tools
+from grass.tools import Tools, ToolError
 
 
 @pytest.mark.parametrize("cache", [1, 500])
@@ -31,13 +30,7 @@ def test_points_site_name_is_empty(tmp_path, cache):
     assert [point["site_name"] for point in json] == ["", ""]
 
 
-def test_single_coordinate_is_an_error(session_in_mapset):
+def test_single_coordinate_is_an_error(session_tools):
     """coordinates=- is reported as an error instead of crashing"""
-    result = subprocess.run(
-        ["r.what", "map=rows_raster", "coordinates=-"],
-        env=session_in_mapset.env,
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 1
-    assert "Two coordinates" in result.stderr
+    with pytest.raises(ToolError, match="Two coordinates"):
+        session_tools.r_what(map="rows_raster", coordinates="-")
