@@ -124,8 +124,6 @@ repos:
     hooks:
       - id: reuse-lint-file
         files: (^|/)(tests|testsuite)/.*\.(py|sh)$
-        # The upstream hook sets always_run, which would call it without files.
-        always_run: false
   - repo: local
     hooks:
       - id: forbid-hidden-unicode
