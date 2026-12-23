@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 import os
+import subprocess
+import sys
 from io import StringIO
 
 import pytest
@@ -33,5 +35,24 @@ def test_points_site_name_is_empty(tmp_path, cache):
 def test_invalid_coordinates_are_shown_in_warning(session_in_mapset):
     """The warning about invalid coordinates= shows the input"""
     tools = Tools(session=session_in_mapset, consistent_return_value=True)
-    result = tools.r_what(map="rows_raster", coordinates="10x,20")
-    assert "line 1: 10x 20" in result.stderr
+    result = tools.r_what(map="rows_raster", coordinates="nan,20")
+    assert "line 1: nan 20" in result.stderr
+
+
+@pytest.mark.skipif(sys.platform.startswith("win"), reason="No pseudo-terminal")
+def test_invalid_coordinates_are_shown_from_terminal(session_in_mapset):
+    """The warning shows the input also when the standard input is a terminal"""
+    leader, follower = os.openpty()
+    try:
+        result = subprocess.run(
+            ["r.what", "map=rows_raster", "coordinates=nan,20"],
+            stdin=follower,
+            env=session_in_mapset.env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    finally:
+        os.close(leader)
+        os.close(follower)
+    assert "line 1: nan 20" in result.stderr
