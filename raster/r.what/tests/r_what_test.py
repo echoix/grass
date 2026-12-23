@@ -28,3 +28,14 @@ def test_points_site_name_is_empty(tmp_path, cache):
     # The third column is site_name.
     assert plain.text == "0.5|0.5||1\n0.25|0.25||1"
     assert [point["site_name"] for point in json] == ["", ""]
+
+
+def test_points_without_category(session_tools):
+    """A point without a category is reported with -1, not another category"""
+    # Three points where only the second one has a category.
+    points = "P 1 0\n0.5 4.5\nP 1 1\n1.5 3.5\n1 7\nP 1 0\n2.5 2.5\n"
+    session_tools.v_in_ascii(
+        input=StringIO(points), output="points", format="standard", flags="n"
+    )
+    result = session_tools.r_what(map="rows_raster", points="points", flags="v")
+    assert result.text == "-1|0.5|4.5||1\n7|1.5|3.5||2\n-1|2.5|2.5||3"

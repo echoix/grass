@@ -353,7 +353,7 @@ int main(int argc, char *argv[])
                             else {
                                 east = Points->x[0];
                                 north = Points->y[0];
-                                cat = Cats->cat[0];
+                                cat = Cats->n_cats > 0 ? Cats->cat[0] : -1;
                                 cache[point_cnt].cat = cat;
                                 snprintf(cache[point_cnt].east_buf, BUFSZ,
                                          "%.15g", east);
