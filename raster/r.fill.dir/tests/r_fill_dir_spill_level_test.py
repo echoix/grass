@@ -75,6 +75,25 @@ def test_connected_basins(session_tools, dem):
     np.testing.assert_array_equal(filled, minimum_fill(elevation))
 
 
+def test_many_basins(session_tools):
+    """Over 2000 basins, enough to fill and enlarge the buffer of barriers"""
+    size = 160
+    rng = np.random.default_rng(0)
+    elevation = rng.permutation(size * size).reshape(size, size) + 10.0
+    # Pits of two cells, as single-cell pits are filled in an earlier step.
+    elevation[1:-6:3, 1:-1:4] = 0
+    elevation[1:-6:3, 2:-1:4] = 0
+    # Drain the last rows to the south to keep them free of depressions.
+    elevation[-4:] = np.array([[3], [2], [1], [0]])
+    session_tools.g_region(n=size, s=0, w=0, e=size, res=1)
+
+    filled, _direction = session_tools.r_fill_dir(
+        input=elevation, output=np.array, direction=np.array
+    )
+
+    np.testing.assert_array_equal(filled, minimum_fill(elevation))
+
+
 def test_nested_pit_with_negative_elevation(session_tools):
     """A nested pit below zero must be filled to the wall, not to INT_MAX"""
     session_tools.g_region(n=13, s=0, w=0, e=13, res=1)

@@ -14,12 +14,11 @@ struct edge {
 
 static int cmp_height(const void *v1, const void *v2)
 {
-    struct edge *e1 = (struct edge *)v1, *e2 = (struct edge *)v2;
+    void *h1 = &((struct edge *)v1)->height;
+    void *h2 = &((struct edge *)v2)->height;
 
     /* get_min() returns its second argument for equal values */
-    if (get_min(&e1->height, &e2->height) == &e1->height)
-        return -1;
-    return get_min(&e2->height, &e1->height) == &e2->height;
+    return (get_min(h2, h1) == h2) - (get_min(h1, h2) == h1);
 }
 
 static int cmp_basins(const void *v1, const void *v2)
