@@ -42,16 +42,16 @@ east and values increasing in the counter-clockwise direction at 45
 degree increments. In all cases, NULL (no data) values are used for
 cells where direction cannot be determined.
 
-In case of local problems, those unfilled areas can be stored
-optionally. Each unfilled area in this maps is numbered. The **-f** flag
-instructs the program to fill single-cell pits but otherwise to just
-find the undrained areas and exit. With the **-f** flag set the program
-writes an elevation map with just single-cell pits filled, a direction
-map with unresolved problems and a map of the undrained areas that were
-found but not filled. This option was included because filling DEMs was
-often not the best way to solve a drainage problem. These options let
-the user get a partially-fixed elevation map, identify the remaining
-problems and fix the problems appropriately.
+In case of local problems, those unfilled areas can be stored optionally.
+Each unfilled area in this maps is numbered, and all other cells have the
+value -1. The **-f** flag instructs the program to fill single-cell pits but
+otherwise to just find the undrained areas and exit. With the **-f** flag
+set the program writes an elevation map with just single-cell pits filled, a
+direction map with unresolved problems and a map of the undrained areas that
+were found but not filled. This option was included because filling DEMs was
+often not the best way to solve a drainage problem. These options let the
+user get a partially-fixed elevation map, identify the remaining problems
+and fix the problems appropriately.
 
 In some cases it may be necessary to run *r.fill.dir* repeatedly (using
 output from one run as input to the next run) before all of problem
