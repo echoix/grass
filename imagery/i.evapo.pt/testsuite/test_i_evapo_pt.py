@@ -117,6 +117,7 @@ class TestEvapotranspirationPT(TestCase):
         )
         self.tmp_rasters.extend([scaled_netrad, scaled_soilheat, scaled_output])
 
+        self.run_evapo_pt(output=self.output_map)
         self.run_evapo_pt(
             output=scaled_output, netrad=scaled_netrad, soilheat=scaled_soilheat
         )
