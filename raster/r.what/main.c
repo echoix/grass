@@ -15,8 +15,10 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  *****************************************************************************/
-#define NFILES 400
-#define BUFSZ  256
+#define NFILES    400
+#define BUFSZ     256
+/* Coordinates and labels come from lines of standard input of this size. */
+#define LINE_SIZE 1024
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,9 +36,9 @@ struct order {
     int row;
     int col;
     int cat;
-    char north_buf[BUFSZ];
-    char east_buf[BUFSZ];
-    char lab_buf[BUFSZ];
+    char north_buf[LINE_SIZE];
+    char east_buf[LINE_SIZE];
+    char lab_buf[LINE_SIZE];
     char clr_buf[NFILES][BUFSZ];
     CELL value[NFILES];
     DCELL dvalue[NFILES];
@@ -72,7 +74,7 @@ int main(int argc, char *argv[])
     int row_in_window, in_window, cat;
     double east, north;
     int line, ltype;
-    char buffer[1024];
+    char buffer[LINE_SIZE];
     char **ptr;
     struct _opt {
         struct Option *input, *cache, *null, *coords, *fs, *points, *output,
@@ -370,10 +372,13 @@ int main(int argc, char *argv[])
                                        cache[point_cnt].north_buf,
                                        cache[point_cnt].lab_buf);
                             else {
-                                strcpy(cache[point_cnt].east_buf,
-                                       opt.coords->answers[j++]);
-                                strcpy(cache[point_cnt].north_buf,
-                                       opt.coords->answers[j++]);
+                                if (G_strlcpy(cache[point_cnt].east_buf,
+                                              opt.coords->answers[j++],
+                                              LINE_SIZE) >= LINE_SIZE ||
+                                    G_strlcpy(cache[point_cnt].north_buf,
+                                              opt.coords->answers[j++],
+                                              LINE_SIZE) >= LINE_SIZE)
+                                    G_fatal_error(_("Coordinate is too long"));
                             }
                             if (*(cache[point_cnt].east_buf) == 0)
                                 continue; /* skip blank lines */

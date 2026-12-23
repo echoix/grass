@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 import os
+import subprocess
 from io import StringIO
 
 import pytest
@@ -28,3 +29,21 @@ def test_points_site_name_is_empty(tmp_path, cache):
     # The third column is site_name.
     assert plain.text == "0.5|0.5||1\n0.25|0.25||1"
     assert [point["site_name"] for point in json] == ["", ""]
+
+
+@pytest.mark.parametrize("from_stdin", [False, True])
+def test_long_coordinate(session_in_mapset, from_stdin):
+    """A coordinate longer than 256 characters is not cut or overflowed"""
+    east = "0.5" + "0" * 300
+    command = ["r.what", "map=rows_raster"]
+    if not from_stdin:
+        command.append(f"coordinates={east},4.5")
+    result = subprocess.run(
+        command,
+        input=f"{east} 4.5\n" if from_stdin else None,
+        env=session_in_mapset.env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout == f"{east}|4.5||1\n"
