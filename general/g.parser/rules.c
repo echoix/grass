@@ -102,4 +102,5 @@ void parse_rule(struct context *ctx, const char *cmd, const char *arg)
     }
 
     fprintf(stderr, _("Unknown rule type \"%s\" at line %d\n"), cmd, ctx->line);
+    exit(EXIT_FAILURE);
 }

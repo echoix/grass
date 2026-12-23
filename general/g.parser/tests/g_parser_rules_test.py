@@ -66,6 +66,7 @@ def test_long_rule_token(run_parser):
         ("requires: -f", ["-f"], 'Too few options in "requires" rule at line 14'),
         ("requires_all: a", [], 'Too few options in "requires_all" rule at line 14'),
         ("excludes: a", [], 'Too few options in "excludes" rule at line 14'),
+        ("require: a,-f", [], 'Unknown rule type "require" at line 14'),
     ],
 )
 def test_bad_rule_is_rejected_whatever_the_arguments(run_parser, rule, args, message):
