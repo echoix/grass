@@ -664,8 +664,7 @@ class TestRasterreport(TestCase):
         # cannot be tested. We only check that it is present and in the ISO8601 datetime format
         self.assertIn("created", data)
         try:
-            # on Python 3.11 and below, datetime.fromisoformat doesn't support zone info with offset
-            created = datetime.strptime(data["created"], "%Y-%m-%dT%H:%M:%S%z")
+            created = datetime.fromisoformat(data["created"])
         except ValueError:
             self.fail("created field is not in isoformat: %s" % (data["created"],))
         self.assertTrue(data["created"].endswith("+05:30"), data["created"])
