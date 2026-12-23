@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 import os
+import subprocess
 from io import StringIO
 
 import pytest
@@ -28,3 +29,15 @@ def test_points_site_name_is_empty(tmp_path, cache):
     # The third column is site_name.
     assert plain.text == "0.5|0.5||1\n0.25|0.25||1"
     assert [point["site_name"] for point in json] == ["", ""]
+
+
+def test_single_coordinate_is_an_error(session_in_mapset):
+    """coordinates=- is reported as an error instead of crashing"""
+    result = subprocess.run(
+        ["r.what", "map=rows_raster", "coordinates=-"],
+        env=session_in_mapset.env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1
+    assert "Two coordinates" in result.stderr

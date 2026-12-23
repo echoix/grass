@@ -370,6 +370,11 @@ int main(int argc, char *argv[])
                                        cache[point_cnt].north_buf,
                                        cache[point_cnt].lab_buf);
                             else {
+                                /* The parser accepts a lone "-". */
+                                if (!opt.coords->answers[j + 1])
+                                    G_fatal_error(
+                                        _("Two coordinates (east north) "
+                                          "are required"));
                                 strcpy(cache[point_cnt].east_buf,
                                        opt.coords->answers[j++]);
                                 strcpy(cache[point_cnt].north_buf,
