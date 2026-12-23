@@ -146,10 +146,10 @@ weights. As separator between the map name and the weight the character
 
 ### Performance
 
-To enable parallel processing, the user can specify the number of
-threads to be used with the **nprocs** parameter (default 1). The
-**memory** parameter (default 300 MB) can also be provided to determine
-the size of the buffer in MB for computation.
+To enable parallel processing, the user can specify the number of threads to
+be used with the **nprocs** parameter (default 0, the OpenMP default). The
+**memory** parameter (default 300 MB) can also be provided to determine the
+size of the buffer in MB for computation.
 
 ![benchmark for number of cells](r_series_benchmark_size.png)
 ![benchmark for memory size](r_series_benchmark_memory.png)  

@@ -430,9 +430,9 @@ otherwise float: sum.</li>
 
 <h3>Performance</h3>
 To enable parallel processing, the user can specify the number of threads to be
-used with the <b>nprocs</b> parameter (default 1). The <b>memory</b> parameter
-(default 300) can also be provided to determine the size of the buffer for
-computation.
+used with the <b>nprocs</b> parameter (default 0, the OpenMP default). The
+<b>memory</b> parameter (default 300) can also be provided to determine the size
+of the buffer for computation.
 
 <div align="center" style="margin: 10px">
      <img src="r_neighbors_benchmark_nprocs.png" alt="benchmark for number of cells" border="0">

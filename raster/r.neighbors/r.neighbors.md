@@ -386,8 +386,8 @@ With the current aggregates, there are 5 cases:
 
 ### Performance
 
-To enable parallel processing, the user can specify the number of
-threads to be used with the **nprocs** parameter (default 1). The
+To enable parallel processing, the user can specify the number of threads to
+be used with the **nprocs** parameter (default 0, the OpenMP default). The
 **memory** parameter (default 300) can also be provided to determine the
 size of the buffer for computation.
 
