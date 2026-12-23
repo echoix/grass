@@ -51,18 +51,21 @@ def test_long_rule_token(run_parser):
     long_key = "x" * 300
     option = OPTION_A.replace("key: a", f"key: {long_key}")
     rules = f"# %rules\n# % requires_all: a,{long_key}\n# %end\n"
-    result = run_parser(MODULE + OPTION_A + option + rules)
-    assert result.returncode == 0, result.stderr
+    # Trigger the rule, so that the error shows which option the token resolved to.
+    result = run_parser(MODULE + OPTION_A + option + rules, "a=1")
+    assert result.returncode == 1
+    assert f"<{long_key}>" in result.stderr
 
 
 @pytest.mark.parametrize(
     ("rule", "args", "message"),
     [
-        ("requires: a,nosuch", [], "in rule at line"),
-        ("requires: a,nosuch", ["a=1"], "in rule at line"),
-        ("exclusive:", ["a=1"], "in rule at line"),
-        ("requires: -f", ["-f"], "Too few options in rule"),
-        ("excludes: a", [], "Too few options in rule"),
+        ("requires: a,nosuch", [], 'flag "nosuch" in rule at line 14'),
+        ("requires: a,nosuch", ["a=1"], 'flag "nosuch" in rule at line 14'),
+        ("exclusive:", ["a=1"], 'flag "" in rule at line 14'),
+        ("requires: -f", ["-f"], 'Too few options in "requires" rule at line 14'),
+        ("requires_all: a", [], 'Too few options in "requires_all" rule at line 14'),
+        ("excludes: a", [], 'Too few options in "excludes" rule at line 14'),
     ],
 )
 def test_bad_rule_is_rejected_whatever_the_arguments(run_parser, rule, args, message):
