@@ -18,3 +18,20 @@ def test_large_flat_area(session_tools):
     )
 
     assert np.all(areas[1:-1, 1:-1] == 1)
+
+
+def test_diagonal_cells_form_one_area(session_tools):
+    """Cells touching only at a corner are one area, separated cells are not"""
+    elevation = np.full((4, 7), 5.0)
+    elevation[1, 1] = elevation[2, 2] = 1
+    elevation[1, 5] = elevation[2, 5] = 1
+    session_tools.g_region(n=4, s=0, w=0, e=7, res=1)
+
+    _filled, _direction, areas = session_tools.r_fill_dir(
+        flags="f", input=elevation, output=np.array, direction=np.array, areas=np.array
+    )
+
+    expected = np.full((4, 7), -1)
+    expected[1, 1] = expected[2, 2] = 1
+    expected[1, 5] = expected[2, 5] = 2
+    np.testing.assert_array_equal(areas, expected)
