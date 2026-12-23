@@ -62,6 +62,16 @@ a copy of its `data` directory:
 GRASS_TEST_PROJECT=~/grassdata/nc_spm_08_grass7 pytest raster/r.slope.aspect/testsuite
 ```
 
+To run them in parallel with _pytest-xdist_, add `--dist loadfile`, because the
+tests of some files depend on running in order in one process:
+
+```bash
+GRASS_TEST_PROJECT=~/grassdata/nc_spm_08_grass7 pytest -n auto --dist loadfile raster/r.slope.aspect/testsuite
+```
+
+Run them separately from the tests in `tests` directories, because the session
+stays active until the end of the run.
+
 Without `GRASS_TEST_PROJECT`, the current GRASS session is used, such as the
 one started by `grass --exec`, so the files share one mapset and cannot be run
 in parallel.

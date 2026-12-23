@@ -34,9 +34,9 @@ def _gunittest_mapset():
         yield None
         return
     project = Path(project)
-    if not project.is_dir():
+    if not (project / "PERMANENT" / "DEFAULT_WIND").is_file():
         pytest.exit(
-            f"GRASS_TEST_PROJECT is not a directory: {project}",
+            f"GRASS_TEST_PROJECT is not a GRASS project: {project}",
             returncode=pytest.ExitCode.USAGE_ERROR,
         )
     import grass.script as gs
@@ -56,10 +56,10 @@ def _gunittest_file(request, tmp_path_factory):
 
     Tests load data by relative path and may write files to the current
     directory, which must not be the source tree. After the file, the mapset is
-    emptied and the environment restored, standing in for the new process and
-    mapset per file of the runner. The mapset is emptied rather than replaced
-    because libraries loaded in this process (e.g., through grass.lib) keep the
-    name of the mapset they started with.
+    emptied and the environment and session variables restored, standing in for
+    the new process and mapset per file of the runner. The mapset is emptied
+    rather than replaced because libraries loaded in this process (e.g.,
+    through grass.lib) keep the name of the mapset they started with.
     """
     if not _is_gunittest(request.path):
         yield
@@ -70,12 +70,15 @@ def _gunittest_file(request, tmp_path_factory):
     if data.is_dir():
         shutil.copytree(data, directory / "data")
     saved_environ = os.environ.copy()
+    # The current mapset and the g.gisenv variables are in the GISRC file.
+    saved_gisrc = Path(os.environ["GISRC"]).read_text() if mapset else None
     with pytest.MonkeyPatch.context() as mp:
         mp.chdir(directory)
         yield
     os.environ.clear()
     os.environ.update(saved_environ)
     if mapset:
+        Path(os.environ["GISRC"]).write_text(saved_gisrc)
         for entry in mapset.iterdir():
             if entry.is_dir():
                 shutil.rmtree(entry, ignore_errors=True)

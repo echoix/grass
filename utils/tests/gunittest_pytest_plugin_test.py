@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests of the pytest plugin which runs grass.gunittest tests"""
 
 import os
@@ -42,6 +45,7 @@ def test_files_get_own_mapset_and_environment(pytester, project, monkeypatch):
         "    def test_a(self):\n"
         "        os.environ['LEAK'] = '1'\n"
         "        gs.run_command('r.mapcalc', expression='leak = 1')\n"
+        "        gs.run_command('g.gisenv', set='LEAK=1')\n"
     )
     (suite / "test_b.py").write_text(
         "import os\n"
@@ -50,6 +54,7 @@ def test_files_get_own_mapset_and_environment(pytester, project, monkeypatch):
         "class B(TestCase):\n"
         "    def test_b(self):\n"
         "        assert 'LEAK' not in os.environ\n"
+        "        assert 'LEAK' not in gs.gisenv()\n"
         "        assert not gs.find_file('leak', element='cell')['name']\n"
         "        assert os.getcwd() != os.path.dirname(__file__)\n"
         "        assert open('data/input.txt').read() == 'x'\n"
@@ -60,8 +65,9 @@ def test_files_get_own_mapset_and_environment(pytester, project, monkeypatch):
     assert sorted(path.name for path in project.iterdir()) == before
 
 
-def test_missing_project_is_a_usage_error(pytester, tmp_path, monkeypatch):
-    monkeypatch.setenv("GRASS_TEST_PROJECT", str(tmp_path / "missing"))
+@pytest.mark.parametrize("name", ["missing", "."])
+def test_invalid_project_is_a_usage_error(pytester, tmp_path, monkeypatch, name):
+    monkeypatch.setenv("GRASS_TEST_PROJECT", str(tmp_path / name))
     monkeypatch.delenv("GISRC", raising=False)
     monkeypatch.setenv(
         "PYTHONPATH", f"{UTILS}{os.pathsep}{os.environ.get('PYTHONPATH', '')}"
@@ -70,4 +76,4 @@ def test_missing_project_is_a_usage_error(pytester, tmp_path, monkeypatch):
     (suite / "test_a.py").write_text("def test_a():\n    pass\n")
     result = pytester.runpytest_subprocess("-p", "gunittest_pytest_plugin")
     assert result.ret == pytest.ExitCode.USAGE_ERROR
-    result.stdout.fnmatch_lines(["*GRASS_TEST_PROJECT is not a directory*"])
+    result.stdout.fnmatch_lines(["*GRASS_TEST_PROJECT is not a GRASS project*"])
