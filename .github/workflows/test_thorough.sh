@@ -12,4 +12,4 @@ grass --tmp-project XY --exec \
 grass --tmp-project XY --exec \
     ${PYTHON} -m grass.gunittest.main \
     --grassdata $HOME --location nc_spm_full_v2beta1 --location-type nc \
-    --min-success 100 $@
+    --min-success 100 --random-order $@
