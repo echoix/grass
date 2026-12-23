@@ -222,7 +222,7 @@ available rule types are:
   given
 
 The rules section must come after the definitions of the options and flags
-it uses. A rule with an unknown name is an error, and so is a `requires`,
+it uses. An unknown rule type or name is an error, and so is a `requires`,
 `requires_all` or `excludes` rule with fewer than two names.
 
 ## AUTOMATED SCRIPT CREATION
