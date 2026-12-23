@@ -177,10 +177,9 @@ of aspect categories is very uneven, with peaks at 0, 45,..., 360 categories.
 When working with floating point elevation models, no such aspect bias occurs.
 
 <h3>PERFORMANCE</h3>
-To enable parallel processing, the user can specify the number of threads to be
-used with the <b>nprocs</b> parameter (default 0, the OpenMP default). The
-<b>memory</b> parameter (default 300) can also be provided to determine the size
-of the buffer for computation.
+The number of threads for parallel processing can be set with the <b>nprocs</b>
+parameter (default 0, the OpenMP default). The <b>memory</b> parameter (default
+300) can also be provided to determine the size of the buffer for computation.
 
 <div align="center" style="margin: 10px">
      <img src="r_slope_aspect_benchmark_size.png" alt="benchmark for number of cells" border="0">

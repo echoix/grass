@@ -157,10 +157,10 @@ Importantly, the input raster map cannot have more than 255 categories.
 
 ### Performance
 
-To enable parallel processing, the user can specify the number of threads to
-be used with the **nprocs** parameter (default 0, the OpenMP default).
-Figures below show benchmark results running on Intel® Core™ i9-10940X CPU @
-3.30GHz. See benchmark scripts in the source code for more details.
+The number of threads for parallel processing can be set with the **nprocs**
+parameter (default 0, the OpenMP default). Figures below show benchmark
+results running on Intel® Core™ i9-10940X CPU @ 3.30GHz. See benchmark
+scripts in the source code for more details.
 
 ![time benchmark for r.texture with different map sizes](r_texture_mapsize_time.png)  
 *Figure 1: Benchmark shows execution time for different number of cells

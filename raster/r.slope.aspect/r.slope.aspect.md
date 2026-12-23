@@ -137,10 +137,10 @@ aspect bias occurs.
 
 ### PERFORMANCE
 
-To enable parallel processing, the user can specify the number of threads to
-be used with the **nprocs** parameter (default 0, the OpenMP default). The
-**memory** parameter (default 300) can also be provided to determine the
-size of the buffer for computation.
+The number of threads for parallel processing can be set with the **nprocs**
+parameter (default 0, the OpenMP default). The **memory** parameter (default
+300) can also be provided to determine the size of the buffer for
+computation.
 
 ![benchmark for number of cells](r_slope_aspect_benchmark_size.png)
 ![benchmark for memory size](r_slope_aspect_benchmark_memory.png)  

@@ -25,12 +25,12 @@ for more information.
 
 ## Performance
 
-To enable parallel processing, the user can specify the number of threads to
-be used with the **nprocs** parameter (default 0, the OpenMP default). The
-**memory** parameter (default 300 MB) can also be provided to determine the
-size of the buffer in MB for computation. Both parameters are passed to
-[r.series](r.series.md). To take advantage of the parallelization, GRASS
-needs to be compiled with OpenMP enabled.
+The number of threads for parallel processing can be set with the **nprocs**
+parameter (default 0, the OpenMP default). The **memory** parameter (default
+300 MB) can also be provided to determine the size of the buffer in MB for
+computation. Both parameters are passed to [r.series](r.series.md). To take
+advantage of the parallelization, GRASS needs to be compiled with OpenMP
+enabled.
 
 ## EXAMPLES
 
