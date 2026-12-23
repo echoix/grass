@@ -28,3 +28,16 @@ def test_points_site_name_is_empty(tmp_path, cache):
     # The third column is site_name.
     assert plain.text == "0.5|0.5||1\n0.25|0.25||1"
     assert [point["site_name"] for point in json] == ["", ""]
+
+
+@pytest.mark.parametrize("from_stdin", [False, True])
+def test_long_coordinate(session_tools, from_stdin):
+    """A coordinate longer than 256 characters is not cut or overflowed"""
+    east = "0.5" + "0" * 300
+    if from_stdin:
+        result = session_tools.run_cmd(
+            ["r.what", "map=rows_raster"], input=f"{east} 4.5\n"
+        )
+    else:
+        result = session_tools.r_what(map="rows_raster", coordinates=(east, 4.5))
+    assert result.text == f"{east}|4.5||1"
