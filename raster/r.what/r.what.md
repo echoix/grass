@@ -25,6 +25,10 @@ and, for each user-named raster map layer, the category value, and (if
 the **-f** label flag is specified) the category label associated with
 the cell(s) at this geographic location.
 
+With the **-v** flag, the output also has the category of each point of
+the vector map. It is the first category of the point, from any layer.
+A point without a category has -1 (`null` in the JSON output).
+
 ## EXAMPLES
 
 ### Input coordinates given as an option

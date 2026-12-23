@@ -353,7 +353,7 @@ int main(int argc, char *argv[])
                             else {
                                 east = Points->x[0];
                                 north = Points->y[0];
-                                cat = Cats->cat[0];
+                                cat = Cats->n_cats > 0 ? Cats->cat[0] : -1;
                                 cache[point_cnt].cat = cat;
                                 snprintf(cache[point_cnt].east_buf, BUFSZ,
                                          "%.15g", east);
@@ -550,8 +550,11 @@ int main(int argc, char *argv[])
                 point_object = G_json_object(point_value);
 
                 if (flg.cat->answer) {
-                    G_json_object_set_number(point_object, "cat",
-                                             cache[point].cat);
+                    if (cache[point].cat == -1)
+                        G_json_object_set_null(point_object, "cat");
+                    else
+                        G_json_object_set_number(point_object, "cat",
+                                                 cache[point].cat);
                 }
 
                 G_json_object_set_number(point_object, "easting",
