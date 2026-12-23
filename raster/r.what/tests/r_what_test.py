@@ -28,3 +28,10 @@ def test_points_site_name_is_empty(tmp_path, cache):
     # The third column is site_name.
     assert plain.text == "0.5|0.5||1\n0.25|0.25||1"
     assert [point["site_name"] for point in json] == ["", ""]
+
+
+def test_json_value_outside_integer_range(session_tools):
+    """A floating point value too large for an integer is not reported as null"""
+    session_tools.r_mapcalc(expression="big = 10000000000.0")
+    result = session_tools.r_what(map="big", coordinates=(0.5, 0.5), format="json")
+    assert result[0]["big"]["value"] == 10000000000

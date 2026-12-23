@@ -565,8 +565,9 @@ int main(int argc, char *argv[])
                     layer_value = G_json_value_init_object();
                     layer_object = G_json_object(layer_value);
 
-                    if (Rast_is_c_null_value(&cache[point].value[i]) ||
-                        Rast_is_d_null_value(&cache[point].dvalue[i])) {
+                    if (out_type[i] == CELL_TYPE
+                            ? Rast_is_c_null_value(&cache[point].value[i])
+                            : Rast_is_d_null_value(&cache[point].dvalue[i])) {
                         G_json_object_set_null(layer_object, "value");
                         if (flg.label->answer)
                             G_json_object_set_null(layer_object, "label");
