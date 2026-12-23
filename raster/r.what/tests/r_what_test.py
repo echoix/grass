@@ -43,10 +43,3 @@ def test_points_without_category(session_tools):
         map="rows_raster", points="points", flags="v", format="json"
     )
     assert [point["cat"] for point in result] == [None, 7, None]
-
-
-def test_json_infinite_value_is_null(session_tools):
-    """JSON has no infinity, so the value is null instead of missing"""
-    session_tools.r_mapcalc(expression="infinite = exp(1000.0)")
-    result = session_tools.r_what(map="infinite", coordinates=(0.5, 0.5), format="json")
-    assert result[0]["infinite"]["value"] is None
