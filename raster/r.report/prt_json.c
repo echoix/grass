@@ -153,7 +153,7 @@ void print_json(void)
     /* The %z of strftime() gives a time zone name instead of the offset with
      * the older Windows C runtime (MSVCRT), so compute the offset. */
     datetime_get_local_timezone(&offset);
-    snprintf(date + strlen(date), sizeof(date) - strlen(date), "%c%02d%02d",
+    snprintf(date + strlen(date), sizeof(date) - strlen(date), "%c%02d:%02d",
              offset < 0 ? '-' : '+', abs(offset) / 60, abs(offset) % 60);
     G_json_object_set_string(root_object, "created", date);
 

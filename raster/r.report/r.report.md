@@ -101,7 +101,7 @@ are not reported (see **-n** flag).
     ```json
     {
         "project": "nc_spm_08_grass7",
-        "created": "2025-06-24T13:33:05-0400",
+        "created": "2025-06-24T13:33:05-04:00",
         "region": {
             "north": 228500,
             "south": 215000,
@@ -235,7 +235,7 @@ only part of the table):
     ```json
     {
         "project": "nc_spm_08_grass7",
-        "created": "2025-06-24T13:58:07-0400",
+        "created": "2025-06-24T13:58:07-04:00",
         "region": {
             "north": 228500,
             "south": 215000,
