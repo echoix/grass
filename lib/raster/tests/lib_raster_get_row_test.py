@@ -31,7 +31,7 @@ def make_raster(session, name):
 def test_row_with_invalid_byte_count(session):
     """A byte count larger than the cell size is an error, not a crash"""
     # Progress output would get mixed into the error message being matched.
-    tools = Tools(session=session, quiet=True)
+    tools = Tools(session=session, superquiet=True)
     path, data, _width, offsets = make_raster(session, "bad_byte_count")
     data[offsets[0]] = 255
     path.write_bytes(data)
@@ -42,7 +42,7 @@ def test_row_with_invalid_byte_count(session):
 def test_row_larger_than_expected(session):
     """A row longer than the uncompressed row is an error, not a buffer overflow"""
     # Progress output would get mixed into the error message being matched.
-    tools = Tools(session=session, quiet=True)
+    tools = Tools(session=session, superquiet=True)
     path, data, width, _offsets = make_raster(session, "long_row")
     # Make the first row extend to the end of the file, over all other rows.
     data[1 + width : 1 + 2 * width] = len(data).to_bytes(width, "big")
