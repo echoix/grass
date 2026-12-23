@@ -6,31 +6,39 @@
 #include <grass/raster.h>
 #include <grass/glocale.h>
 
-void recurse_list(int flag, int *cells, int sz, int start)
+/* order cells by row, then column */
+static int compare_cells(const void *a, const void *b)
 {
-    int cnt, i, j, ii, jj;
+    const int *x = a, *y = b;
 
-    i = cells[start];
-    j = cells[start + 1];
+    return x[0] != y[0] ? x[0] - y[0] : x[1] - y[1];
+}
+
+/* assign flag to the cell at start and to all cells connected to it, using
+ * an explicit stack because areas can be too large for recursion */
+static void label_area(int flag, int *cells, int sz, int start, int *stack)
+{
+    int di, dj, top;
+    int key[2];
+    int *cell, *next;
+
     cells[start + 2] = flag;
+    stack[0] = start;
+    top = 1;
 
-    for (cnt = 0; cnt < sz; cnt += 3) {
-        ii = cells[cnt];
-        jj = cells[cnt + 1];
-
-        if (ii == i - 1 && (jj == j - 1 || jj == j || jj == j + 1)) {
-            if (cells[cnt + 2] == 0)
-                recurse_list(flag, cells, sz, cnt);
-        }
-
-        else if (ii == i && (jj == j - 1 || jj == j + 1)) {
-            if (cells[cnt + 2] == 0)
-                recurse_list(flag, cells, sz, cnt);
-        }
-
-        else if (ii == i + 1 && (jj == j - 1 || jj == j || jj == j + 1)) {
-            if (cells[cnt + 2] == 0)
-                recurse_list(flag, cells, sz, cnt);
+    while (top > 0) {
+        cell = cells + stack[--top];
+        for (di = -1; di <= 1; di++) {
+            for (dj = -1; dj <= 1; dj++) {
+                key[0] = cell[0] + di;
+                key[1] = cell[1] + dj;
+                next =
+                    bsearch(key, cells, sz / 3, 3 * sizeof(int), compare_cells);
+                if (next && next[2] == 0) {
+                    next[2] = flag;
+                    stack[top++] = next - cells;
+                }
+            }
         }
     }
 }
@@ -45,6 +53,7 @@ int dopolys(int fd, int fm, int nl, int ns)
     int bufsz, cellsz;
     int *cells;
     int *dir;
+    int *stack;
 
     bufsz = ns * sizeof(int);
     dir = (int *)G_calloc(ns, sizeof(int));
@@ -81,16 +90,17 @@ int dopolys(int fd, int fm, int nl, int ns)
         return 0;
     }
     /* Loop through the list, assigning polygon numbers to unassigned entries
-       and carrying the same assignment over to adjacent cells.  Repeat
-       recursively */
+       and carrying the same assignment over to all connected cells */
 
     flag = 0;
+    stack = G_malloc(found / 3 * sizeof(int));
     for (i = 0; i < found; i += 3) {
         if (cells[i + 2] == 0) {
             flag += 1;
-            recurse_list(flag, cells, found, i);
+            label_area(flag, cells, found, i, stack);
         }
     }
+    G_free(stack);
     G_message(n_("Found %d unresolved area", "Found %d unresolved areas", flag),
               flag);
 
