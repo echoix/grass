@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# SPDX-FileCopyrightText: 2017-2024 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Tests for r3.null
 
 set -e

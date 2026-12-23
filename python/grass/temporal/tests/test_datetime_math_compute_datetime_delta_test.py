@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 from datetime import datetime
 from grass.temporal.datetime_math import compute_datetime_delta, datetime_delta
 

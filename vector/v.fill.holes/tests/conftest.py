@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2023-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Fixture for v.fill.holes test"""
 
 import os

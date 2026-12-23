@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Tests for closing temporal database connections in grass.temporal.core"""
 

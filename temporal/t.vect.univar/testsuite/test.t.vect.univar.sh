@@ -1,4 +1,8 @@
 #!/bin/sh
+
+# SPDX-FileCopyrightText: 2012-2014 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Test the univar statistics of space time vector datasets
 
 # We need to set a specific region in the

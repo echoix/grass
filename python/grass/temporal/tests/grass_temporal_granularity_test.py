@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests for the absolute time granularity computation
 
 The granularity of a map list is the largest unit in which the start and end

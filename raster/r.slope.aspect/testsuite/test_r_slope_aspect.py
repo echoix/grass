@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2014-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 from grass.gunittest.case import TestCase
 from grass.gunittest.main import test
 from grass.gunittest.gmodules import call_module

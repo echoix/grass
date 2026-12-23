@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2022-2024 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test of v.in.ogr
 
 @author Markus Neteler

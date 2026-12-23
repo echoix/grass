@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2011-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 #1/bin/sh
 # This is a test to sample a space time raster dataset with a space time vector dataset
 

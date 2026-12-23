@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Test that registering a map from another mapset does not
 write file-based metadata (timestamps, semantic labels) to

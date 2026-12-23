@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# SPDX-FileCopyrightText: 2020 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Test parallel calls of r.import in Bash.
 # To test the reprojection, it needs to run in a location other than
 # WGS84 (that's the CRS of imported file used) or r.import may (should)

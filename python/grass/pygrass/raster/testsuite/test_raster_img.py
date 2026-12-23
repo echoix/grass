@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2015-2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 import numpy as np
 import unittest
 

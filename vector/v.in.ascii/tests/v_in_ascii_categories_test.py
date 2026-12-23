@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests for category values read from the standard format
 
 Vect_cat_set() has its range check commented out, so a category read from an

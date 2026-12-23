@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2023-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests of v.dissolve with layer other than 1"""
 
 import json

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2015-2024 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test of r.in.gdal
 
 @author Soeren Gebbert

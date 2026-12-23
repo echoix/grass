@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests for the point-collection ctypes bindings
 
 I_cluster_begin(), I_cluster_point() and the point-set variants only

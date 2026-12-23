@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2015 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Tests generating toolboxes XML
 
 # run make in gui/wxpython before the test

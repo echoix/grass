@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests for the temporal topology builder and the map list sorting keys
 
 The relations follow Allen and Ferguson 1994, as cited by

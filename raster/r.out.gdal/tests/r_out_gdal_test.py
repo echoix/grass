@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+
 def test_cog(tmp_path, session_tools):
     """Check that COG is generated"""
     output_file = tmp_path / "test_raster.tif"

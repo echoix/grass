@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test finding the precompiled addons for MS-Windows on an alternative server
 
 The functions under test only build and check URLs, so the test runs on

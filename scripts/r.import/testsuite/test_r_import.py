@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# SPDX-FileCopyrightText: 2015-2024 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 from grass.gunittest.case import TestCase
 from grass.gunittest.main import test
 

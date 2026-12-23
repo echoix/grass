@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# SPDX-FileCopyrightText: 2017 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Tests for r3.null, Trac ticket #2992 II
 # replacing (non-existing) NULLs by values creates NULLs
 

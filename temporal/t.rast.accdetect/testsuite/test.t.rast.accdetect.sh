@@ -1,4 +1,8 @@
 #!/bin/sh -e
+
+# SPDX-FileCopyrightText: 2014-2016 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Space time raster dataset neighborhood operations
 # We need to set a specific region in the
 # @preprocess step of this test.

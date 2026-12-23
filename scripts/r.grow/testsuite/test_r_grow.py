@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2019-2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """
 Created on Sun Jun 07 22:09:41 2018
 

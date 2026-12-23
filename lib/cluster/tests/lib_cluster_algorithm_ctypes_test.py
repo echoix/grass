@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests for the clustering algorithm step ctypes bindings
 
 Most of these functions call G_debug() internally, which needs an

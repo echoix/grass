@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """These are the reference value tests for r.proj across the interpolation methods.
 
 Each method reprojects input_mid into EPSG:3857. The method's r.univar stats
