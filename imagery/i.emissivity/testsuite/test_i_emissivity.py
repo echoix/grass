@@ -24,11 +24,6 @@ class TestIEmissivity(TestCase):
             "extreme_values": "if(col() == 1, -1, if(col() == 2, 1, 0.5))",
         }
 
-        cls.runModule(
-            "r.mapcalc",
-            expression=f"{cls.input_raster} = {cls.ndvi_cases['default']}",
-            overwrite=True,
-        )
         cls.temp_rasters.append(cls.input_raster)
 
         cls.runModule(

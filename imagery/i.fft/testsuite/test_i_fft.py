@@ -13,12 +13,8 @@ class TestIFFT(TestCase):
 
     @classmethod
     def setUpClass(cls):
-        """Set up an input raster and configure test environment."""
+        """Use a temporary region."""
         cls.use_temp_region()
-        cls.runModule("g.region", n=10, s=0, e=10, w=0, rows=10, cols=10)
-        cls.runModule(
-            "r.mapcalc", expression=f"{cls.input_raster} = col()", overwrite=True
-        )
 
     @classmethod
     def tearDownClass(cls):
@@ -47,7 +43,8 @@ class TestIFFT(TestCase):
         cls.del_temp_region()
 
     def setUp(self):
-        """Restore the input, which some tests replace, before each test"""
+        """Restore the region and input, which some tests replace"""
+        self.runModule("g.region", n=10, s=0, e=10, w=0, rows=10, cols=10)
         self.runModule(
             "r.mapcalc",
             expression=f"{self.input_raster} = col()",
