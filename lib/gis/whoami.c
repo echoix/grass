@@ -51,12 +51,15 @@ const char *G_whoami(void)
         struct passwd *p = getpwuid(getuid());
 
         if (p && p->pw_name && *p->pw_name)
-            name = G_store(p->pw_name);
+            name = p->pw_name;
     }
 #endif
 
     if (!name || !*name)
         name = "anonymous";
+
+    /* Changing the environment may invalidate the pointer from getenv(). */
+    name = G_store(name);
 
     G_initialize_done(&initialized);
 

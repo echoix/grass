@@ -78,6 +78,9 @@ const char *G__home(void)
 #else
     home = getenv("HOME");
 #endif
+    /* Changing the environment may invalidate the pointer from getenv(). */
+    if (home)
+        home = G_store(home);
     G_initialize_done(&initialized);
     return home;
 }
