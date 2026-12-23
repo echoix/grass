@@ -24,12 +24,12 @@ user-specific limit on open files set by your operating system. See the
 for more information.
 
 <h2>Performance</h2>
-To enable parallel processing, the user can specify the number of threads to be
-used with the <b>nprocs</b> parameter (default 1). The <b>memory</b> parameter
-(default 300 MB) can also be provided to determine the size of the buffer in MB for
+The number of threads for parallel processing can be set with the <b>nprocs</b>
+parameter (default 0, the OpenMP default). The <b>memory</b> parameter (default
+300 MB) can also be provided to determine the size of the buffer in MB for
 computation. Both parameters are passed to <a href="r.series.html">r.series</a>.
-To take advantage of the parallelization, GRASS
-needs to be compiled with OpenMP enabled.
+To take advantage of the parallelization, GRASS needs to be compiled with OpenMP
+enabled.
 
 
 <h2>EXAMPLES</h2>
