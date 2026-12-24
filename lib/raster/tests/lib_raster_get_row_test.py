@@ -47,5 +47,7 @@ def test_row_larger_than_expected(session):
     # Make the first row extend to the end of the file, over all other rows.
     data[1 + width : 1 + 2 * width] = len(data).to_bytes(width, "big")
     path.write_bytes(data)
+    # With one thread, row 0 is read first. Row 1 now has an invalid offset,
+    # which a thread reading it first would report instead.
     with pytest.raises(CalledModuleError, match="larger than expected"):
-        tools.r_univar(map="long_row")
+        tools.r_univar(map="long_row", nprocs=1)
