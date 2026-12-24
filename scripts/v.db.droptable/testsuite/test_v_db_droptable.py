@@ -15,13 +15,11 @@ from grass.script.utils import decode
 class TestVDbDropTable(TestCase):
     """Test v.db.droptable script"""
 
-    @classmethod
-    def setUpClass(cls):
-        """Copy vector."""
+    def setUp(self):
+        """Copy vector for each test, since a test may drop its table."""
         run_command("g.copy", vector="roadsmajor,myroads")
 
-    @classmethod
-    def tearDownClass(cls):
+    def tearDown(self):
         """Remove copied vector"""
         run_command("g.remove", type="vector", name="myroads", flags="f")
 
