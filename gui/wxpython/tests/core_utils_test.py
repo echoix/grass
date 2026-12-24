@@ -3,9 +3,18 @@
 
 """Tests of helper functions in core.utils which do not need a wx.App"""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
 from grass.tools import Tools
+
+if TYPE_CHECKING:
+    from types import ModuleType
+
+    from grass.script.setup import SessionHandle
 
 pytest.importorskip("wx")
 
@@ -13,7 +22,7 @@ pytestmark = pytest.mark.needs_solo_run
 
 
 @pytest.fixture(scope="module")
-def utils(gui_session):
+def utils(gui_session: SessionHandle) -> ModuleType:
     """The core.utils module with rasters in the current mapset"""
     tools = Tools(session=gui_session)
     tools.g_region(rows=1, cols=1)
@@ -55,7 +64,12 @@ def utils(gui_session):
         ),
     ],
 )
-def test_layer_name_is_fully_qualified(utils, command, expected_name, expected_command):
+def test_layer_name_is_fully_qualified(
+    utils: ModuleType,
+    command: list[str],
+    expected_name: str,
+    expected_command: list[str],
+) -> None:
     """Map names are returned and written back to the command with the mapset"""
     name, found = utils.GetLayerNameFromCmd(
         command, fullyQualified=True, layerType="raster"
@@ -66,7 +80,7 @@ def test_layer_name_is_fully_qualified(utils, command, expected_name, expected_c
     assert command == expected_command
 
 
-def test_layer_name_of_missing_map(utils):
+def test_layer_name_of_missing_map(utils: ModuleType) -> None:
     """A map which does not exist is reported as not found"""
     command = ["d.rast", "map=missing"]
 
@@ -79,7 +93,7 @@ def test_layer_name_of_missing_map(utils):
     assert command == ["d.rast", "map=missing"]
 
 
-def test_layer_name_from_requested_parameter(utils):
+def test_layer_name_from_requested_parameter(utils: ModuleType) -> None:
     """Only the requested parameter is used when one is given"""
     command = ["d.his", "hue=elevation", "intensity=slope"]
 
@@ -87,6 +101,23 @@ def test_layer_name_from_requested_parameter(utils):
 
     assert found
     assert name == "slope"
+
+
+@pytest.mark.parametrize(
+    ("command", "expected_command"),
+    [
+        # The layer number is not a map name.
+        (["d.vect", "map=roads", "layer=1"], ["d.vect", "map=roads", "layer=1"]),
+        # Flags are skipped when looking for the first parameter.
+        (["d.vect", "-c", "roads"], ["d.vect", "-c", "map=roads"]),
+    ],
+)
+def test_layer_name_of_vector_command(
+    utils: ModuleType, command: list[str], expected_command: list[str]
+) -> None:
+    """Only the map name is returned, without the mapset by default"""
+    assert utils.GetLayerNameFromCmd(command) == ("roads", True)
+    assert command == expected_command
 
 
 @pytest.mark.parametrize(
@@ -99,12 +130,18 @@ def test_layer_name_from_requested_parameter(utils):
         ([1, 2, 3, 7, 9, 10, 11, 12], "1-3,7,9-12"),
         # Categories of selected features come as strings and in any order.
         (["8", "1", "2", "3"], "8,1-3"),
-        (["1", "a"], ""),
     ],
 )
-def test_list_of_categories_to_range(utils, categories, expected):
+def test_list_of_categories_to_range(
+    utils: ModuleType, categories: list[int | str], expected: str
+) -> None:
     """Every given category, and no other, is in the range string"""
     assert utils.ListOfCatsToRange(categories) == expected
+
+
+def test_list_of_categories_with_non_number(utils: ModuleType) -> None:
+    """An empty string is returned for a category which is not a number"""
+    assert utils.ListOfCatsToRange(["1", "a"]) == ""
 
 
 @pytest.mark.parametrize(
@@ -117,7 +154,9 @@ def test_list_of_categories_to_range(utils, categories, expected):
         (-190, 10, "170:00:00.000E; 10:00:00.000N"),
     ],
 )
-def test_degrees_to_dms(utils, longitude, latitude, expected):
+def test_degrees_to_dms(
+    utils: ModuleType, longitude: float, latitude: float, expected: str
+) -> None:
     """Coordinates are formatted as degrees, minutes and seconds"""
     assert utils.Deg2DMS(longitude, latitude) == expected
 
@@ -130,7 +169,9 @@ def test_degrees_to_dms(utils, longitude, latitude, expected):
         ("14E", "50S", (14, -50)),
     ],
 )
-def test_dms_to_degrees(utils, longitude, latitude, expected):
+def test_dms_to_degrees(
+    utils: ModuleType, longitude: str, latitude: str, expected: tuple[float, float]
+) -> None:
     """Degrees with optional minutes and seconds are converted"""
     assert utils.DMS2Deg(longitude, latitude) == pytest.approx(expected)
 
@@ -139,7 +180,9 @@ def test_dms_to_degrees(utils, longitude, latitude, expected):
     ("longitude", "latitude"),
     [("14:30:00", "50:15:00N"), ("14:30:00E", "north")],
 )
-def test_dms_without_hemisphere_is_rejected(utils, longitude, latitude):
+def test_invalid_dms_is_rejected(
+    utils: ModuleType, longitude: str, latitude: str
+) -> None:
     """The status bar relies on ValueError to report a wrong coordinate"""
     with pytest.raises(ValueError):  # noqa: PT011, the error has no message
         utils.DMS2Deg(longitude, latitude)
