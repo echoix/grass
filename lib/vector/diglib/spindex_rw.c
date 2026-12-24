@@ -504,11 +504,14 @@ int dig_Rd_spidx_head(struct gvfile *fp, struct Plus_head *ptr)
         return (-1);
     G_debug(2, "  coor size %lu", (long unsigned)ptr->coor_size);
 
-    /* The node arrays hold MAXCARD branches and the traversal stacks MAXLEVEL
-     * nodes. The cardinalities are shared by all four trees. */
+    /* The rectangles are allocated for the 2 or 3 dimensions set by
+     * dig_spidx_init(), the node arrays hold MAXCARD branches and the traversal
+     * stacks MAXLEVEL nodes. The number of dimensions and the cardinalities are
+     * shared by all four trees. */
     t = ptr->Node_spidx;
-    if (t->nodecard < 2 || t->nodecard > MAXCARD || t->leafcard < 2 ||
-        t->leafcard > MAXCARD || !valid_rootlevel(ptr->Node_spidx) ||
+    if (t->ndims < 2 || t->ndims > 3 || t->nodecard < 2 ||
+        t->nodecard > MAXCARD || t->leafcard < 2 || t->leafcard > MAXCARD ||
+        !valid_rootlevel(ptr->Node_spidx) ||
         !valid_rootlevel(ptr->Line_spidx) ||
         !valid_rootlevel(ptr->Area_spidx) ||
         !valid_rootlevel(ptr->Isle_spidx)) {

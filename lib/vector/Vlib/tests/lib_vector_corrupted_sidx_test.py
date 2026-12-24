@@ -16,6 +16,7 @@ from grass.exceptions import CalledModuleError
 from grass.tools import Tools
 
 # Positions in the spatial index header, see dig_Wr_spidx_head().
+SIDX_NDIMS_OFFSET = 11
 SIDX_NODECARD_OFFSET = 17
 SIDX_LEAFCARD_OFFSET = 21
 SIDX_NODE_ROOTLEVEL_OFFSET = 41
@@ -61,5 +62,13 @@ def test_sidx_with_invalid_tree_size_is_refused(tools, position, value):
     """The node capacities and the tree depth must fit the reader's arrays"""
     # A file written by GRASS uses the byte order of the machine.
     overwrite_sidx(tools, position, value.to_bytes(4, sys.byteorder, signed=True))
+    with pytest.raises(CalledModuleError, match="Invalid tree size"):
+        tools.v_edit(map="region", tool="select", cats=1)
+
+
+@pytest.mark.parametrize("ndims", [0, 1, 4, 255])
+def test_sidx_with_invalid_dimensions_is_refused(tools, ndims):
+    """The trees are only allocated for 2 or 3 dimensions"""
+    overwrite_sidx(tools, SIDX_NDIMS_OFFSET, bytes([ndims]))
     with pytest.raises(CalledModuleError, match="Invalid tree size"):
         tools.v_edit(map="region", tool="select", cats=1)
