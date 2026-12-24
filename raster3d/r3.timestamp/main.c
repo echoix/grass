@@ -18,8 +18,8 @@
  *
  */
 
-#include <stdio.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include <grass/gis.h>
 #include <grass/raster3d.h>
@@ -27,12 +27,12 @@
 
 int main(int argc, char *argv[])
 {
+    struct GModule *module;
     struct Option *map, *date;
     struct TimeStamp ts;
     char *name;
     const char *mapset;
     int modify;
-    struct GModule *module;
 
     G_gisinit(argv[0]);
 
@@ -53,7 +53,9 @@ int main(int argc, char *argv[])
     date->key_desc = "timestamp";
     date->required = NO;
     date->type = TYPE_STRING;
-    date->description = _("Datetime, datetime1/datetime2, or none");
+    date->label = _("Datetime, datetime1/datetime2, or 'none' to remove");
+    date->description =
+        _("Format: '15 jan 1994' (absolute) or '2 years' (relative)");
 
     if (G_parser(argc, argv))
         exit(EXIT_FAILURE);
@@ -89,5 +91,6 @@ int main(int argc, char *argv[])
         G_fatal_error(_("Timestamp format is invalid"));
 
     G_write_raster3d_timestamp(name, &ts);
+
     exit(EXIT_SUCCESS);
 }

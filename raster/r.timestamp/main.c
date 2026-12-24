@@ -81,7 +81,7 @@ int main(int argc, char *argv[])
     }
 
     if (G_scan_timestamp(&ts, date->answer) != 1)
-        G_fatal_error("Timestamp format is invalid");
+        G_fatal_error(_("Timestamp format is invalid"));
 
     G_write_raster_timestamp(name, &ts);
 
