@@ -20,19 +20,17 @@ jobs:
 
     strategy:
       matrix:
-        os:
-          - ubuntu-24.04
-        python-version:
-          - "3.11"
-        config:
-          - ubuntu-24.04
-        # Build without optional features using one Python version
         include:
           - os: ubuntu-24.04
             python-version: "3.11"
+            config: ubuntu-24.04
+            compiler: gcc
+          # Build without optional features
+          - os: ubuntu-24.04
+            python-version: "3.11"
             config: ubuntu-24.04_without_x
-          # Built with Clang to also collect C and C++ coverage, using the
-          # other Python version
+            compiler: gcc
+          # The Clang build also collects C and C++ coverage.
           - os: ubuntu-24.04
             python-version: "3.13"
             config: ubuntu-24.04
@@ -73,7 +71,10 @@ jobs:
               sudo apt-get install -y --no-install-recommends --no-install-suggests
           if [[ "${LLVM_COVERAGE}" == "true" ]]; then
               sudo apt-get install -y --no-install-recommends --no-install-suggests \
-                  clang libclang-rt-dev libomp-dev llvm
+                  clang \
+                  libclang-rt-dev \
+                  libomp-dev \
+                  llvm
           fi
 
       - uses: rui314/setup-mold@339e96b4ff1f3bd865856ba4cbbe8818a7acb038 # v1
@@ -120,6 +121,8 @@ jobs:
         run: |
           if [[ "${LLVM_COVERAGE}" == "true" ]]; then
               flags="-fprofile-instr-generate -fcoverage-mapping"
+              # Without atomic counters, threads of OpenMP loops lose counts.
+              flags="${flags} -fprofile-update=atomic"
               export CC=clang CXX=clang++
               # Ubuntu's GCC enables _FORTIFY_SOURCE by default, Clang does not.
               export CFLAGS="-O2 -D_FORTIFY_SOURCE=3 ${flags}"
