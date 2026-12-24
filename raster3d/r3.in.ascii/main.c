@@ -302,8 +302,7 @@ void asciiToG3d(FILE *fp, RASTER3D_Region *region, int convertNull,
                 }
 
                 /* Check for null value */
-                if (convertNull &&
-                    strncmp(buff, nullValue, strlen(nullValue)) == 0) {
+                if (convertNull && strcmp(buff, nullValue) == 0) {
                     Rast3d_set_null_value(&value, 1, DCELL_TYPE);
                 }
                 else {
