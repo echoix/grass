@@ -109,6 +109,8 @@ class NvizTask:
                     mapname = surface["attribute"][attr]["value"]
                 else:
                     const = surface["attribute"][attr]["value"]
+                    if attr in {"shine", "transp"}:
+                        const = int(const)
             elif attr == "transp":
                 const = 0
             elif attr == "color":
