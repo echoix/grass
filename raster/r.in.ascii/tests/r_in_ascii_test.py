@@ -88,7 +88,7 @@ def test_overlong_data_token_is_rejected(session):
     tools = Tools(session=session, errors="ignore", consistent_return_value=True)
     tools.g_region(n=3, s=0, e=3, w=0, rows=3, cols=3)
     text = "north: 3\nsouth: 0\neast: 3\nwest: 0\nrows: 3\ncols: 3\n"
-    text += "1 " + "9" * 500 + " 3\n" + "1 2 3\n" * 2
+    text += "1 " + "9" * 2000 + " 3\n" + "1 2 3\n" * 2
 
     result = tools.r_in_ascii(input=io.StringIO(text), output="ascii", type="CELL")
 

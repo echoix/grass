@@ -48,7 +48,7 @@ int main(int argc, char *argv[])
     int row, col;
     int nrows, ncols;
     double x;
-    char y[128];
+    char y[1024];
     struct GModule *module;
     struct {
         struct Option *input, *output, *title, *mult, *nv, *type;
@@ -193,7 +193,7 @@ int main(int argc, char *argv[])
     for (row = 0; row < nrows; row++) {
         G_percent(row, nrows, 2);
         for (col = 0; col < ncols; col++) {
-            if (fscanf(fd, "%127s", y) != 1) {
+            if (fscanf(fd, "%1023s", y) != 1) {
                 Rast_unopen(cf);
                 G_fatal_error(_("Data conversion failed at row %d, col %d"),
                               row + 1, col + 1);
