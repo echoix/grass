@@ -215,7 +215,7 @@ def main():
                 gs.run_command(
                     "r.rescale",
                     input=ms1_orig,
-                    from_="0,%f" % maxval,
+                    from_="0,%d" % maxval,
                     output=ms1,
                     to="0,255",
                     quiet=True,
@@ -224,7 +224,7 @@ def main():
                 gs.run_command(
                     "r.rescale",
                     input=ms2_orig,
-                    from_="0,%f" % maxval,
+                    from_="0,%d" % maxval,
                     output=ms2,
                     to="0,255",
                     quiet=True,
@@ -233,7 +233,7 @@ def main():
                 gs.run_command(
                     "r.rescale",
                     input=ms3_orig,
-                    from_="0,%f" % maxval,
+                    from_="0,%d" % maxval,
                     output=ms3,
                     to="0,255",
                     quiet=True,
@@ -242,7 +242,7 @@ def main():
                 gs.run_command(
                     "r.rescale",
                     input=pan_orig,
-                    from_="0,%f" % maxval,
+                    from_="0,%d" % maxval,
                     output=pan,
                     to="0,255",
                     quiet=True,
@@ -254,7 +254,7 @@ def main():
                 pb = gs.start_command(
                     "r.rescale",
                     input=ms1_orig,
-                    from_="0,%f" % maxval,
+                    from_="0,%d" % maxval,
                     output=ms1,
                     to="0,255",
                     quiet=True,
@@ -263,7 +263,7 @@ def main():
                 pg = gs.start_command(
                     "r.rescale",
                     input=ms2_orig,
-                    from_="0,%f" % maxval,
+                    from_="0,%d" % maxval,
                     output=ms2,
                     to="0,255",
                     quiet=True,
@@ -272,7 +272,7 @@ def main():
                 pr = gs.start_command(
                     "r.rescale",
                     input=ms3_orig,
-                    from_="0,%f" % maxval,
+                    from_="0,%d" % maxval,
                     output=ms3,
                     to="0,255",
                     quiet=True,
@@ -281,7 +281,7 @@ def main():
                 pp = gs.start_command(
                     "r.rescale",
                     input=pan_orig,
-                    from_="0,%f" % maxval,
+                    from_="0,%d" % maxval,
                     output=pan,
                     to="0,255",
                     quiet=True,
@@ -311,7 +311,7 @@ def main():
             gs.run_command(
                 "r.rescale",
                 input=ms1_orig,
-                from_="%f,%f" % (min_ms1, max_ms1),
+                from_="%d,%d" % (min_ms1, max_ms1),
                 output=ms1,
                 to="0,255",
                 quiet=True,
@@ -320,7 +320,7 @@ def main():
             gs.run_command(
                 "r.rescale",
                 input=ms2_orig,
-                from_="%f,%f" % (min_ms2, max_ms2),
+                from_="%d,%d" % (min_ms2, max_ms2),
                 output=ms2,
                 to="0,255",
                 quiet=True,
@@ -329,7 +329,7 @@ def main():
             gs.run_command(
                 "r.rescale",
                 input=ms3_orig,
-                from_="%f,%f" % (min_ms3, max_ms3),
+                from_="%d,%d" % (min_ms3, max_ms3),
                 output=ms3,
                 to="0,255",
                 quiet=True,
@@ -338,7 +338,7 @@ def main():
             gs.run_command(
                 "r.rescale",
                 input=pan_orig,
-                from_="%f,%f" % (min_pan, max_pan),
+                from_="%d,%d" % (min_pan, max_pan),
                 output=pan,
                 to="0,255",
                 quiet=True,
@@ -350,7 +350,7 @@ def main():
             pb = gs.start_command(
                 "r.rescale",
                 input=ms1_orig,
-                from_="%f,%f" % (min_ms1, max_ms1),
+                from_="%d,%d" % (min_ms1, max_ms1),
                 output=ms1,
                 to="0,255",
                 quiet=True,
@@ -359,7 +359,7 @@ def main():
             pg = gs.start_command(
                 "r.rescale",
                 input=ms2_orig,
-                from_="%f,%f" % (min_ms2, max_ms2),
+                from_="%d,%d" % (min_ms2, max_ms2),
                 output=ms2,
                 to="0,255",
                 quiet=True,
@@ -368,7 +368,7 @@ def main():
             pr = gs.start_command(
                 "r.rescale",
                 input=ms3_orig,
-                from_="%f,%f" % (min_ms3, max_ms3),
+                from_="%d,%d" % (min_ms3, max_ms3),
                 output=ms3,
                 to="0,255",
                 quiet=True,
@@ -377,7 +377,7 @@ def main():
             pp = gs.start_command(
                 "r.rescale",
                 input=pan_orig,
-                from_="%f,%f" % (min_pan, max_pan),
+                from_="%d,%d" % (min_pan, max_pan),
                 output=pan,
                 to="0,255",
                 quiet=True,

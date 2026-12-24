@@ -70,7 +70,7 @@ int main(int argc, char *argv[])
 
     width = G_define_option();
     width->key = "width";
-    width->type = TYPE_INTEGER;
+    width->type = TYPE_DOUBLE;
     width->required = NO;
     width->multiple = NO;
     width->description = _("x-y extent of the Gaussian filter");

@@ -189,6 +189,8 @@ class NvizTask:
                             mapname = isosurface[attr]["value"]
                         else:
                             const = float(isosurface[attr]["value"])
+                            if attr in {"shine", "transp"}:
+                                const = int(const)
                     elif attr == "transp":
                         const = 0
                     elif attr == "color":

@@ -113,8 +113,8 @@ int main(int argc, char **argv)
 
     length_opt = G_define_option();
     length_opt->key = "length";
-    length_opt->key_desc = "integer";
-    length_opt->type = TYPE_INTEGER;
+    length_opt->key_desc = "value";
+    length_opt->type = TYPE_DOUBLE;
     length_opt->answer = "0";
     length_opt->options = "0-";
     length_opt->label =
