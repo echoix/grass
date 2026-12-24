@@ -405,7 +405,7 @@ int retreat_band3(int fh, struct band3 *bnd)
         rc = read(fh, bnd->b[0], bnd->sz);
         pos = lseek(fh, 0, SEEK_CUR);
         /* After reading row 0, there is no previous row to move back to. */
-        if (pos != -1 && pos >= (off_t)2 * bnd->sz)
+        if (pos != -1 && pos >= 2 * (off_t)bnd->sz)
             pos = lseek(fh, (off_t)-2 * bnd->sz, SEEK_CUR);
         if (pos == -1) {
             int err = errno;
