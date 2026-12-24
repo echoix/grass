@@ -152,7 +152,9 @@ jobs:
           LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
           export PYTHONPATH
           export LD_LIBRARY_PATH
-          xvfb-run -a pytest \
+          # Without -noreset, the X server resets when its last client disconnects,
+          # and the wx.App can fail to connect during the reset.
+          xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" pytest \
             @.github/workflows/pytest_args_ci.txt \
             -m needs_wx_app \
             --junitxml=pytest.needs_wx_app.junit.xml \

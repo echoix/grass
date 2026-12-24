@@ -206,7 +206,7 @@ CI, where they fail. To run them on Linux without showing the windows, use
 a virtual display:
 
 ```sh
-xvfb-run -a pytest -m needs_wx_app gui/wxpython
+xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" pytest -m needs_wx_app gui/wxpython
 ```
 
 The `wx.App` and some global settings changed by the GUI modules, such as
