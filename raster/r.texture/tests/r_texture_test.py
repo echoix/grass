@@ -25,45 +25,39 @@ def xy_dataset_session(tmp_path):
         yield session
 
 
-def test_difference_variance_with_wide_value_range(xy_dataset_session):
-    """Difference variance must not overflow with a wide range of values
+def test_measures_with_wide_value_range(xy_dataset_session):
+    """Sum and difference measures use the values, not their indices
 
-    The square of the difference between the largest and the smallest value
-    in the window is squared again, which does not fit into a 32-bit integer
-    when the difference is above 215.
+    Every 3 by 3 window of a checkerboard of 0 and 255 spans 255. At each
+    angle, all pairs have the same sum (255 at 0 and 90 degrees, 0 or 510
+    in equal parts at 45 and 135 degrees) and the same difference.
     """
     tools = Tools(session=xy_dataset_session, consistent_return_value=True)
-    # Neighboring cells differ by 0 or 255, so every 3 by 3 window spans 255.
     values = np.indices((30, 30)).sum(axis=0) % 2 * 255
-    tools.r_texture(input=values.astype(np.int32), output="tex", method="dv")
-    stats = tools.r_univar(map="tex_DV", format="json")
-    # At each angle, one of the two differences (0 or 255) has all the
-    # probability, which gives (255**2 * 1 - 1**2) / (255**2)**2.
-    expected = (255**2 - 1) / (255**2) ** 2
-    assert stats["min"] == pytest.approx(expected, rel=1e-3)
-    assert stats["max"] == pytest.approx(expected, rel=1e-3)
+    tools.r_texture(input=values.astype(np.int32), output="tex", method="sa,sv,dv")
+    # The sum variance is 0 at 0 and 90 degrees and 255 ** 2 at the diagonals.
+    for name, expected in (("SA", 255), ("SV", 255**2 / 2), ("DV", 0)):
+        stats = tools.r_univar(map=f"tex_{name}", format="json")
+        assert stats["min"] == pytest.approx(expected, rel=1e-6), name
+        assert stats["max"] == pytest.approx(expected, rel=1e-6), name
 
 
 def test_difference_variance_with_three_values(xy_dataset_session):
-    """Difference variance with a wide range and mixed differences
-
-    With (sum p**2) below 1, the result depends on the window and the angle.
-    """
+    """Difference variance is the variance of the distribution of differences"""
     tools = Tools(session=xy_dataset_session, consistent_return_value=True)
     # Columns repeat 0, 100, 255, so every 3 by 3 window spans 255.
     values = np.tile([0, 100, 255], (30, 10))
     tools.r_texture(input=values.astype(np.int32), output="tex", method="dv")
     stats = tools.r_univar(map="tex_DV", format="json")
-    # The result is (255**2 * sum p**2 - 1) / 255**4 averaged over the angles,
-    # with p the distribution of the differences of the value indices 0, 1, 2.
-    # In 10 of the 28 inner columns, the window holds the values in ascending
-    # order, so all pairs differ by 1 at 0, 45, and 135 degrees and by 0 at
-    # 90 degrees: sum p**2 is 1. In the other 18 columns, the order is
-    # rotated, so the pairs differ by 1 or 2 with equal probability except at
-    # 90 degrees: sum p**2 is (3 * 1 / 2 + 1) / 4, which is 5 / 8.
-    ordered = (255**2 - 1) / 255**4
-    rotated = (255**2 * 5 / 8 - 1) / 255**4
+    # At 0, 45, and 135 degrees, the pairs join adjacent columns, and half of
+    # them have each of two differences: 100 and 155, 155 and 255, or 255 and
+    # 100, depending on the column at the center of the window. The variance is
+    # then the square of half the gap. At 90 degrees, all differences are 0.
+    # The result is the mean over the four angles.
+    variances = [3 / 4 * (gap / 2) ** 2 for gap in (55, 100, 155)]
     assert stats["n"] == 28 * 28
-    assert stats["min"] == pytest.approx(rotated, rel=1e-5)
-    assert stats["max"] == pytest.approx(ordered, rel=1e-5)
-    assert stats["mean"] == pytest.approx((10 * ordered + 18 * rotated) / 28, rel=1e-5)
+    assert stats["min"] == pytest.approx(variances[0], rel=1e-6)
+    assert stats["max"] == pytest.approx(variances[2], rel=1e-6)
+    # Of the 28 inner columns, 10 have the first pair of differences.
+    mean = np.dot([10, 9, 9], variances) / 28
+    assert stats["mean"] == pytest.approx(mean, rel=1e-6)

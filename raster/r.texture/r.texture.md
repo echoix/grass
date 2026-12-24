@@ -108,6 +108,12 @@ texture measures (after Jensen 1996).
   contributing to an understanding of texture brightness or intensity
   variation.
 
+Sum Average, Sum Variance, Sum Entropy, Difference Variance, and
+Difference Entropy are computed from the gray levels of the pixel pairs,
+so the scale of most of them depends on the range of the input values.
+GRASS versions before 8.7 gave other values for these measures, so
+classifications trained on them need to be trained again.
+
 Note that measures "mean", "kurtosis", "range", "skewness", and
 "standard deviation" are available in *r.neighbors*.
 

@@ -79,8 +79,9 @@ void alloc_vars(int size, struct matvec *mv)
 
     mv->px = vector(msize2 + 1);
     mv->py = vector(msize2 + 1);
-    mv->Pxpys = vector(2 * msize2 + 2);
-    mv->Pxpyd = vector(2 * msize2 + 2);
+    /* Indexed by the sum and the difference of two gray levels */
+    mv->Pxpys = vector(2 * PGM_MAXMAXVAL + 1);
+    mv->Pxpyd = vector(PGM_MAXMAXVAL + 1);
 
     mv->tone = (int *)G_malloc((PGM_MAXMAXVAL + 1) * sizeof(int));
     mv->Ng = 0;
@@ -275,14 +276,15 @@ int set_angle_vars(struct matvec *mv, int angle, int have_px, int have_py,
             if (have_px || have_py) {
                 mv->px[i] = mv->py[i] = 0;
             }
-            if (have_pxpys || have_pxpyd) {
-                mv->Pxpys[i] = mv->Pxpyd[i] = 0;
-            }
         }
+        /* The measures read the whole range of sums and differences. */
         if (have_pxpys) {
-            for (j = mv->Ng; j < 2 * mv->Ng; j++) {
-                mv->Pxpys[j] = 0;
-            }
+            for (i = 2 * mv->tone[0]; i <= 2 * mv->tone[mv->Ng - 1]; i++)
+                mv->Pxpys[i] = 0;
+        }
+        if (have_pxpyd) {
+            for (i = 0; i <= mv->tone[mv->Ng - 1] - mv->tone[0]; i++)
+                mv->Pxpyd[i] = 0;
         }
     }
 
@@ -294,10 +296,10 @@ int set_angle_vars(struct matvec *mv, int angle, int have_px, int have_py,
                     mv->py[j] += P[i][j];
                 }
                 if (have_pxpys) {
-                    mv->Pxpys[i + j] += P[i][j];
+                    mv->Pxpys[mv->tone[i] + mv->tone[j]] += P[i][j];
                 }
                 if (have_pxpyd) {
-                    mv->Pxpyd[abs(i - j)] += P[i][j];
+                    mv->Pxpyd[abs(mv->tone[i] - mv->tone[j])] += P[i][j];
                 }
             }
         }

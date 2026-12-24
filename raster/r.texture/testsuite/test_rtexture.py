@@ -113,10 +113,10 @@ class TestRasterreport(TestCase):
         basename = "SA"
         method = "sa"
         output = f"{method}_{basename}"
-        values = """min=95.9583358764648
-        max=2942.79150390625
-        mean=742.367934271396
-        variance=31616.3527726298
+        values = """min=38.2916679382324
+        max=510
+        mean=141.96246370617
+        variance=719.653846515194
         n=996244"""
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
@@ -127,9 +127,9 @@ class TestRasterreport(TestCase):
         method = "sv"
         output = f"{method}_{basename}"
         values = """min=0
-        max=45368492
-        mean=2248724.35829364
-        variance=2332049431759.92
+        max=20537.56640625
+        mean=184.7181180447
+        variance=299472.949369125
         n=996244"""
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-4)
@@ -141,8 +141,8 @@ class TestRasterreport(TestCase):
         output = f"{method}_{basename}"
         values = """min=0
         max=2.29248142242432
-        mean=1.99162619886133
-        variance=0.0255830167563798
+        mean=2.18618850617503
+        variance=0.0126986050141696
         n=996244"""
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
@@ -166,9 +166,9 @@ class TestRasterreport(TestCase):
         method = "dv"
         output = f"{method}_{basename}"
         values = """min=0
-        max=0.115451395511627
-        mean=0.00110390526476111
-        variance=2.37568891441793e-06
+        max=5926.267578125
+        mean=48.8290177804293
+        variance=16791.2184795372
         n=996244"""
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
@@ -178,10 +178,10 @@ class TestRasterreport(TestCase):
         basename = "DE"
         method = "de"
         output = f"{method}_{basename}"
-        values = """min=-0
+        values = """min=0
         max=2.29248142242432
-        mean=1.6115293021953
-        variance=0.055056566141371
+        mean=2.07314994893451
+        variance=0.0307696893719401
         n=996244"""
         self.assertModule("r.texture", input=self.input, output=method, method=method)
         self.assertRasterFitsUnivar(output, reference=values, precision=1e-2)
