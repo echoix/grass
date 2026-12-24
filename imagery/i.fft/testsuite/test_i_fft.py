@@ -13,8 +13,12 @@ class TestIFFT(TestCase):
 
     @classmethod
     def setUpClass(cls):
-        """Use a temporary region."""
+        """Set up an input raster and configure test environment."""
         cls.use_temp_region()
+        cls.runModule("g.region", n=10, s=0, e=10, w=0, rows=10, cols=10)
+        cls.runModule(
+            "r.mapcalc", expression=f"{cls.input_raster} = col()", overwrite=True
+        )
 
     @classmethod
     def tearDownClass(cls):
@@ -25,6 +29,9 @@ class TestIFFT(TestCase):
             cls.imag_output,
             "reconstructed",
             "input_2",
+            "zero_input",
+            "one_input",
+            "large_input",
             "combined",
             "real_1",
             "imag_1",
@@ -43,13 +50,8 @@ class TestIFFT(TestCase):
         cls.del_temp_region()
 
     def setUp(self):
-        """Restore the region and input, which some tests replace"""
+        """Restore the region, which the large raster test changes"""
         self.runModule("g.region", n=10, s=0, e=10, w=0, rows=10, cols=10)
-        self.runModule(
-            "r.mapcalc",
-            expression=f"{self.input_raster} = col()",
-            overwrite=True,
-        )
 
     def test_linearity_property(self):
         """Test linearity of the FFT by combining two rasters."""
@@ -157,12 +159,10 @@ class TestIFFT(TestCase):
 
     def test_all_zero_raster(self):
         """Test FFT behavior with an all-zero raster."""
-        self.runModule(
-            "r.mapcalc", expression=f"{self.input_raster} = 0", overwrite=True
-        )
+        self.runModule("r.mapcalc", expression="zero_input = 0", overwrite=True)
         self.assertModule(
             "i.fft",
-            input=self.input_raster,
+            input="zero_input",
             real=self.real_output,
             imaginary=self.imag_output,
             overwrite=True,
@@ -181,12 +181,10 @@ class TestIFFT(TestCase):
 
     def test_all_one_raster(self):
         """Test FFT behavior with an all-one raster."""
-        self.runModule(
-            "r.mapcalc", expression=f"{self.input_raster} = 1", overwrite=True
-        )
+        self.runModule("r.mapcalc", expression="one_input = 1", overwrite=True)
         self.assertModule(
             "i.fft",
-            input=self.input_raster,
+            input="one_input",
             real=self.real_output,
             imaginary=self.imag_output,
             overwrite=True,
@@ -207,13 +205,11 @@ class TestIFFT(TestCase):
     def test_large_raster_performance(self):
         """Assess performance with a larger raster."""
         self.runModule("g.region", n=90, s=-90, e=180, w=-180, rows=1000, cols=1000)
-        self.runModule(
-            "r.mapcalc", expression=f"{self.input_raster} = col()", overwrite=True
-        )
+        self.runModule("r.mapcalc", expression="large_input = col()", overwrite=True)
 
         self.assertModule(
             "i.fft",
-            input=self.input_raster,
+            input="large_input",
             real=self.real_output,
             imaginary=self.imag_output,
             overwrite=True,
