@@ -117,7 +117,9 @@ jobs:
           if [[ "${LLVM_COVERAGE}" == "true" ]]; then
               flags="-fprofile-instr-generate -fcoverage-mapping"
               export CC=clang CXX=clang++
-              export CFLAGS="-O2 ${flags}" CXXFLAGS="-O2 ${flags}"
+              # Ubuntu's GCC enables _FORTIFY_SOURCE by default, Clang does not.
+              export CFLAGS="-O2 -D_FORTIFY_SOURCE=3 ${flags}"
+              export CXXFLAGS="${CFLAGS}"
               # Without -L, configure does not find libomp and picks libgomp.
               LDFLAGS="${flags} -L$(llvm-config --libdir)"
               export LDFLAGS
