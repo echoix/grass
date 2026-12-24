@@ -17,7 +17,7 @@ class TestTRastAlgebraGranularity(TestCase):
     @classmethod
     def setUpClass(cls):
         """Initiate the temporal GIS and set the region"""
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         tgis.init(True)  # Raise on error instead of exit(1)
         cls.use_temp_region()
         cls.runModule("g.region", n=80.0, s=0.0, e=120.0, w=0.0, t=1.0, b=0.0, res=10.0)

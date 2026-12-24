@@ -23,7 +23,7 @@ class TestRasterExtraction(TestCase):
         gisenv = SimpleModule("g.gisenv", get="MAPSET")
         TestCase.runModule(gisenv, expecting_stdout=True)
         cls.old_mapset = gisenv.outputs.stdout.strip()
-        os.putenv("GRASS_OVERWRITE", "1")
+        os.environ["GRASS_OVERWRITE"] = "1"
         for i in range(1, 7):
             mapset_name = "test%i" % i
             cls.runModule("g.mapset", flags="c", mapset=mapset_name)
