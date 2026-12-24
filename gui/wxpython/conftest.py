@@ -9,6 +9,7 @@ The tests need a display, which xvfb-run provides on Linux in CI.
 
 import os
 import sys
+import traceback
 
 import pytest
 
@@ -70,3 +71,45 @@ def wx_app():
     # The destroyed windows are deleted by the wx cleanup at exit.
     for window in wx.GetTopLevelWindows():
         window.Destroy()
+
+
+@pytest.fixture(autouse=True)
+def gui_errors(request, monkeypatch):
+    """Errors reported by the GUI in a test using wx_app, which fail the test
+
+    wxPython only prints exceptions raised in event handlers, and a modal dialog,
+    such as the one shown by GError, would wait for a user. Dialogs are cancelled
+    instead. A test which expects an error removes it from the list.
+    """
+    errors = []
+    if "wx_app" not in request.fixturenames:
+        yield errors
+        return
+    wx = pytest.importorskip("wx")
+
+    def message_box(message, *args, **kwargs):
+        errors.append(RuntimeError(f"Modal message box: {message}"))
+        return wx.CANCEL
+
+    def show_modal(dialog):
+        errors.append(RuntimeError(f"Modal dialog: {dialog.GetTitle()}"))
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(
+        sys, "excepthook", lambda _type, value, _traceback: errors.append(value)
+    )
+    monkeypatch.setattr(wx, "MessageBox", message_box)
+    # Some dialog classes, such as wx.MessageDialog, have their own ShowModal.
+    for cls in list(vars(wx).values()):
+        if (
+            isinstance(cls, type)
+            and issubclass(cls, wx.Dialog)
+            and "ShowModal" in vars(cls)
+        ):
+            monkeypatch.setattr(cls, "ShowModal", show_modal)
+    yield errors
+    if errors:
+        pytest.fail(
+            "".join("".join(traceback.format_exception(error)) for error in errors),
+            pytrace=False,
+        )
