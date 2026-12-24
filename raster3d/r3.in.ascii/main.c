@@ -248,7 +248,7 @@ void asciiToG3d(FILE *fp, RASTER3D_Region *region, int convertNull,
     int x, y, z;
     int col, row, depth;
     double value;
-    /* Large enough for any double written without an exponent. */
+    /* Large enough for any value written by r3.out.ascii. */
     char buff[1024];
     int tileX, tileY, tileZ;
 
