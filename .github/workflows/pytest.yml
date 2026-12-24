@@ -24,7 +24,6 @@ jobs:
           - ubuntu-24.04
         python-version:
           - "3.11"
-          - "3.13"
         config:
           - ubuntu-24.04
         # Build without optional features using one Python version
@@ -32,6 +31,12 @@ jobs:
           - os: ubuntu-24.04
             python-version: "3.11"
             config: ubuntu-24.04_without_x
+          # Built with Clang to also collect C and C++ coverage, using the
+          # other Python version
+          - os: ubuntu-24.04
+            python-version: "3.13"
+            config: ubuntu-24.04
+            compiler: clang
       fail-fast: true
 
     runs-on: ${{ matrix.os }}
@@ -41,8 +46,7 @@ jobs:
       PYTHONWARNINGS: always
       # renovate: datasource=pypi depName=wxPython
       WXPYTHON_VERSION: "4.3.2"
-      # One job is built with Clang to also collect C and C++ coverage.
-      LLVM_COVERAGE: ${{ matrix.python-version == '3.13' }}
+      LLVM_COVERAGE: ${{ matrix.compiler == 'clang' }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
