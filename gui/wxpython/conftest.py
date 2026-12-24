@@ -10,6 +10,8 @@ The tests need a display, which xvfb-run provides on Linux in CI.
 import os
 import sys
 import traceback
+from collections.abc import Iterator
+from types import TracebackType
 
 import pytest
 
@@ -74,40 +76,67 @@ def wx_app():
 
 
 @pytest.fixture(autouse=True)
-def gui_errors(request, monkeypatch):
+def gui_errors(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[list[BaseException]]:
     """Errors reported by the GUI in a test using wx_app, which fail the test
 
     wxPython only prints exceptions raised in event handlers, and a modal dialog,
     such as the one shown by GError, would wait for a user. Dialogs are cancelled
     instead. A test which expects an error removes it from the list.
     """
-    errors = []
+    errors: list[BaseException] = []
     if "wx_app" not in request.fixturenames:
         yield errors
         return
-    wx = pytest.importorskip("wx")
+    pytest.importorskip("wx.adv")
+    # Imported this way, type checkers know the types of the annotations.
+    import wx  # noqa: PLC0415
+    import wx.adv  # noqa: PLC0415
 
-    def message_box(message, *args, **kwargs):
-        errors.append(RuntimeError(f"Modal message box: {message}"))
+    def report(message: str) -> None:
+        error = RuntimeError(message)
+        # Not raised, so it has no traceback showing what opened the dialog.
+        error.add_note("".join(traceback.format_stack(limit=8)[:-2]))
+        errors.append(error)
+
+    def message_box(message: str, *args: object, **kwargs: object) -> int:
+        report(f"Modal message box: {message}")
         return wx.CANCEL
 
-    def show_modal(dialog):
-        errors.append(RuntimeError(f"Modal dialog: {dialog.GetTitle()}"))
+    def show_modal(dialog: object) -> int:
+        # The print dialogs are not windows and have no title.
+        title = dialog.GetTitle() if isinstance(dialog, wx.Dialog) else ""
+        report(f"Modal dialog: {title or type(dialog).__name__}")
         return wx.ID_CANCEL
 
-    monkeypatch.setattr(
-        sys, "excepthook", lambda _type, value, _traceback: errors.append(value)
-    )
+    def run_wizard(wizard: wx.adv.Wizard, first_page: object) -> bool:
+        report(f"Modal wizard: {wizard.GetTitle()}")
+        return False
+
+    def popup_menu(window: wx.Window, *args: object, **kwargs: object) -> bool:
+        report(f"Popup menu: {type(window).__name__}")
+        return False
+
+    def excepthook(
+        _type: type[BaseException], value: BaseException, _tb: TracebackType | None
+    ) -> None:
+        errors.append(value)
+
+    monkeypatch.setattr(sys, "excepthook", excepthook)
     monkeypatch.setattr(wx, "MessageBox", message_box)
     # Some dialog classes, such as wx.MessageDialog, have their own ShowModal.
     for cls in list(vars(wx).values()):
-        if (
-            isinstance(cls, type)
-            and issubclass(cls, wx.Dialog)
-            and "ShowModal" in vars(cls)
-        ):
+        if isinstance(cls, type) and "ShowModal" in vars(cls):
             monkeypatch.setattr(cls, "ShowModal", show_modal)
+    monkeypatch.setattr(wx.adv.Wizard, "RunWizard", run_wizard)
+    monkeypatch.setattr(wx.Window, "PopupMenu", popup_menu)
+    # Like the GUI, don't show the wxWidgets log messages, which use a dialog.
+    log_null = wx.LogNull()
     yield errors
+    # Run the wx.CallAfter calls left by the test, not in the next test.
+    wx.GetApp().ProcessPendingEvents()
+    del log_null
     if errors:
         pytest.fail(
             "".join("".join(traceback.format_exception(error)) for error in errors),

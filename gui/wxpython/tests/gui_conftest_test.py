@@ -3,15 +3,21 @@
 
 """Tests of the fixtures which report GUI errors"""
 
+from collections.abc import Iterator
+
 import pytest
 
-wx = pytest.importorskip("wx")
+pytest.importorskip("wx")
+
+import wx  # noqa: E402
 
 
-def test_event_handler_exception_is_reported(wx_app, gui_errors):
+def test_event_handler_exception_is_reported(
+    wx_app: wx.App, gui_errors: list[BaseException]
+) -> None:
     """An exception in an event handler, which wxPython only prints, is kept"""
 
-    def fail(event):
+    def fail(event: wx.CommandEvent) -> None:
         msg = "handler failed"
         raise ValueError(msg)
 
@@ -24,7 +30,9 @@ def test_event_handler_exception_is_reported(wx_app, gui_errors):
     gui_errors.clear()
 
 
-def test_modal_dialogs_are_cancelled_and_reported(wx_app, gui_errors):
+def test_modal_dialogs_are_cancelled_and_reported(
+    wx_app: wx.App, gui_errors: list[BaseException]
+) -> None:
     """Modal dialogs don't wait for a user"""
     assert wx.MessageBox("first") == wx.CANCEL
     dialog = wx.MessageDialog(None, "text", caption="second")
@@ -36,3 +44,32 @@ def test_modal_dialogs_are_cancelled_and_reported(wx_app, gui_errors):
         "Modal dialog: second",
     ]
     gui_errors.clear()
+
+
+def test_popup_menu_is_not_shown_and_reported(
+    wx_app: wx.App, gui_errors: list[BaseException]
+) -> None:
+    """A popup menu, which would wait for a click, is not shown"""
+    frame = wx.Frame(None)
+    assert not frame.PopupMenu(wx.Menu())
+    frame.Destroy()
+
+    assert [str(error) for error in gui_errors] == ["Popup menu: Frame"]
+    gui_errors.clear()
+
+
+@pytest.fixture(scope="class")
+def calls() -> Iterator[list[str]]:
+    calls: list[str] = []
+    yield calls
+    assert calls == ["run"]
+
+
+class TestPendingCalls:
+    """A class, so that calls is checked right after the teardown of its only test"""
+
+    def test_call_after_runs_in_its_own_test(
+        self, wx_app: wx.App, calls: list[str]
+    ) -> None:
+        """A wx.CallAfter left by a test runs before the next test"""
+        wx.CallAfter(calls.append, "run")
