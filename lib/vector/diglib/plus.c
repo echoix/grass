@@ -236,6 +236,35 @@ int dig_load_plus(struct Plus_head *Plus, struct gvfile *plus, int head_only)
             G_fatal_error(_("Unable to read topology for line %d"), i);
     }
 
+    /* The counts in the header can differ from the lines: deleting a line
+     * does not update them. */
+    Plus->n_plines = Plus->n_llines = Plus->n_blines = Plus->n_clines = 0;
+    Plus->n_flines = Plus->n_klines = 0;
+    for (i = 1; i <= Plus->n_lines; i++) {
+        if (!Plus->Line[i])
+            continue;
+        switch (Plus->Line[i]->type) {
+        case GV_POINT:
+            Plus->n_plines++;
+            break;
+        case GV_LINE:
+            Plus->n_llines++;
+            break;
+        case GV_BOUNDARY:
+            Plus->n_blines++;
+            break;
+        case GV_CENTROID:
+            Plus->n_clines++;
+            break;
+        case GV_FACE:
+            Plus->n_flines++;
+            break;
+        case GV_KERNEL:
+            Plus->n_klines++;
+            break;
+        }
+    }
+
     /* Areas */
     if (dig_fseek(plus, Plus->Area_offset, 0) == -1)
         G_fatal_error(_("Unable to read topo for areas"));
