@@ -229,6 +229,7 @@ jobs:
             > "$(python3 -m site --user-site)/usercustomize.py"
 
       - name: Run tests
+        id: run-tests
         run: |
           COVERAGE_PROCESS_START="${PWD}/.coveragerc"
           COVERAGE_RCFILE="${PWD}/.coveragerc"
@@ -245,7 +246,7 @@ jobs:
             nc_spm_full_v2beta1.tar.gz"
 
       - name: Combine, map paths and report python code coverage
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.run-tests.outcome != 'skipped' }}
         run: |
           PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
           LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
@@ -267,14 +268,13 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: >-
-            testreport-${{ matrix.os }}-${{ matrix.config }}-${{
-            '' }}${{ steps.get-exclude.outputs.extra-include-tag }}
+            testreport-${{ matrix.os }}-${{ matrix.config }}-${{ steps.get-exclude.outputs.extra-include-tag }}
           path: testreport
           retention-days: 3
 
       - name: Make python-only code coverage test report available
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.run-tests.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: >-
             python-codecoverage-report-${{ matrix.os }}-${{ matrix.config }}-${{
@@ -283,12 +283,11 @@ jobs:
           retention-days: 1
 
       - name: Upload coverage reports to Codecov
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.run-tests.outcome != 'skipped' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           verbose: true
           flags: >-
-            gunittest,gunittest-${{ matrix.config }},gunittest-${{ matrix.config }}-${{
-            '' }}${{ steps.get-exclude.outputs.extra-include-tag-trunc }}
+            gunittest,gunittest-${{ matrix.config }},gunittest-${{ matrix.config }}-${{ steps.get-exclude.outputs.extra-include-tag-trunc }}
           name: gunittest-${{ matrix.config }}-${{ steps.get-exclude.outputs.extra-include-tag-trunc }}
           token: ${{ secrets.CODECOV_TOKEN }}
