@@ -49,8 +49,11 @@ static void add_rule(struct context *ctx, int type, const char *cmd,
     for (i = 0; i < ntokens; i++) {
         char *name = G_chop(tokens[i]);
 
-        opts[i] =
-            (name[0] == '-') ? find_flag(ctx, name[1]) : find_option(ctx, name);
+        if (name[0] != '-')
+            opts[i] = find_option(ctx, name);
+        else
+            /* A flag is exactly one character after the dash. */
+            opts[i] = name[1] && !name[2] ? find_flag(ctx, name[1]) : NULL;
         if (!opts[i]) {
             fprintf(stderr,
                     _("Unknown option or flag \"%s\" in rule at line %d\n"),
