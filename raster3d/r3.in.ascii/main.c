@@ -66,6 +66,8 @@ void fatalError(char *errorMsg)
         RASTER3D_Map *new_map = map;
         char path[GPATH_MAX];
 
+        /* Windows cannot delete an open file. */
+        close(new_map->data_fd);
         unlink(new_map->tempName);
         G_file_name(path, RASTER3D_DIRECTORY, new_map->fileName, G_mapset());
         rmdir(path);
