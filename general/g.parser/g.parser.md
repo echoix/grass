@@ -221,10 +221,11 @@ available rule types are:
 - `collective`: all or nothing; if any option is given, all must be
   given
 
-The rules section must come after the definitions of the options and flags
-it uses. A rule with an unknown name is an error, and so is a `requires`,
-`requires_all` or `excludes` rule with fewer than two names. A flag in a rule is one letter after the
-dash, so flags are listed separately, e.g., `-f,-g`, not `-fg`.
+The rules section must come after the definitions of the options and
+flags it uses. A rule with an unknown name is an error, and so is a
+`requires`, `requires_all` or `excludes` rule with fewer than two names.
+A flag in a rule is one letter after the dash, so flags are listed
+separately, e.g., `-f,-g`, not `-fg`.
 
 ## AUTOMATED SCRIPT CREATION
 
