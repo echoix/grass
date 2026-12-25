@@ -12,7 +12,6 @@
  */
 
 #include <grass/glocale.h>
-#include <grass/gis.h>
 
 #include "cairodriver.h"
 
@@ -52,5 +51,6 @@ void Cairo_Bitmap(int ncols, int nrows, int threshold, const unsigned char *buf)
     cairo_mask_surface(cairo, surf, cur_x, cur_y);
 
     cairo_surface_destroy(surf);
+    G_free(data);
     ca.modified = 1;
 }
