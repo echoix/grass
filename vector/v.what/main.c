@@ -285,8 +285,8 @@ int main(int argc, char **argv)
 
     if (strcmp(opt.coords->answer, "-") == 0) {
         /* read them from stdin */
-        setvbuf(stdin, NULL, _IOLBF, BUFSIZ);
-        setvbuf(stdout, NULL, _IOLBF, BUFSIZ);
+        setvbuf(stdin, NULL, _IOLBF, 0);
+        setvbuf(stdout, NULL, _IOLBF, 0);
         while (fgets(buf, sizeof(buf), stdin) != NULL) {
             ret = sscanf(buf, "%lf%c%lf", &xval, &ch, &yval);
             if (ret == 3 && (ch == ',' || ch == ' ' || ch == '\t')) {
