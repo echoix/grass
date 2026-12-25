@@ -169,6 +169,14 @@ added to an <b>input</b> option would create the usage summary
 <code>[input=filename]</code>.
 
 <p>
+If <b>key_desc</b> contains several comma-separated names, the value must have
+the same number of parts, and a lone <code>-</code> is rejected. A script which
+reads the values from standard input when given <code>-</code> needs to add:
+<div class="code"><pre>
+# % stdin_allowed: yes
+</pre></div>
+
+<p>
 If a script is run with <b>--o</b>, the parser will
 set <code>GRASS_OVERWRITE=1</code>, which has the same effect as passing
 <b>--o</b> to every module which is run from the script. Similarly, passing
