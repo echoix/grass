@@ -123,8 +123,8 @@ def test_flag_after_long_program_name(xy_session_for_module, flag):
 
     The program name is long enough that adding the flag reallocates the
     buffer. A stale pointer to the old buffer goes unnoticed when realloc grows
-    the buffer in place, fortified builds abort on it, and AddressSanitizer
-    reports it.
+    the buffer in place, builds with _FORTIFY_SOURCE=3 abort on it, and
+    AddressSanitizer reports it.
     """
     program = "m" * 1016
     result = recreate(xy_session_for_module, "text=abc", flag, program=program)
