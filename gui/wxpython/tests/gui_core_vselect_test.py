@@ -29,7 +29,9 @@ def test_failed_query_selects_nothing(
 
     error = Mock()
     monkeypatch.setattr(vselect, "GError", error)
-    monkeypatch.setattr(vselect.gs, "vector_what", Mock(side_effect=ScriptError))
+    monkeypatch.setattr(
+        vselect.gs, "vector_what", Mock(side_effect=ScriptError("failed"))
+    )
     select = Mock()
     select.GetSelectedMap.return_value = "roads"
     select.mapWin.GetMap.return_value = SimpleNamespace(
