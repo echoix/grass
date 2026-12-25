@@ -250,7 +250,7 @@ msgid "For SELECT statements use 'db.select'."
 msgstr ""
 
 msgid "SQL statement"
-msgstr ""
+msgstr "SQL ifadesi"
 
 msgid "Example: update rybniky set kapri = 'hodne' where kapri = 'malo'"
 msgstr ""
@@ -4100,7 +4100,7 @@ msgid "resolution"
 msgstr ""
 
 msgid "Manages the boundary definitions for the geographic region."
-msgstr ""
+msgstr "Coğrafi bölgenin sınır tanımlarını yönetir"
 
 msgid "Set from default region"
 msgstr "Varsayılan bölgeden ayarla"
@@ -7144,7 +7144,7 @@ msgid "For no rescaling use 0,0"
 msgstr ""
 
 msgid "Rescale"
-msgstr ""
+msgstr "Yeniden ölçekle"
 
 msgid "Cumulative percent importance for filtering"
 msgstr ""
@@ -8505,7 +8505,7 @@ msgid "Name of table to drop"
 msgstr ""
 
 msgid "Imports attribute tables in various formats."
-msgstr ""
+msgstr "Değişik biçimlerdeki öznitelik tablolarını içe aktar."
 
 msgid "import"
 msgstr ""
@@ -8797,7 +8797,7 @@ msgid "mosaicking"
 msgstr ""
 
 msgid "Imports SPOT VGT NDVI data into a raster map."
-msgstr ""
+msgstr "Raster haritaya SPOT VGT NDVI verisini aktar."
 
 msgid "SPOT"
 msgstr ""
@@ -8944,7 +8944,7 @@ msgid "Include column names in output file"
 msgstr ""
 
 msgid "Blends color components of two raster maps by a given ratio."
-msgstr ""
+msgstr "İki raster haritaya ait renk bileşenlerini verilen oranlarda karıştırır."
 
 msgid "composite"
 msgstr ""
@@ -12025,7 +12025,7 @@ msgid "category"
 msgstr ""
 
 msgid "Manages category values and labels associated with user-specified raster map layers."
-msgstr ""
+msgstr "Kullanıcı tanımlı raster harita katmanlarının kategori değerleri ve etiketleri yönetir."
 
 msgid "Comma separated value list"
 msgstr "Virgül ile ayrılmış değerler listesi"
@@ -12100,7 +12100,7 @@ msgid "circle"
 msgstr ""
 
 msgid "Creates a raster map containing concentric rings around a given point."
-msgstr ""
+msgstr "Verilen bir nokta etrafında eş merkezli halkalar içeren raster harita oluşturur."
 
 msgid "The coordinate of the center (east,north)"
 msgstr "Merkezin koordinatı (doğu,kuzey)"
@@ -12909,7 +12909,7 @@ msgid "Reading map %s ..."
 msgstr "%s haritası okunuyor ..."
 
 msgid "Locates the closest points between objects in two raster maps."
-msgstr ""
+msgstr "İki raster haritaki objelere en yakın noktaları yerleştirir."
 
 msgid "Name of two input raster maps for computing inter-class distances"
 msgstr ""
@@ -15492,13 +15492,13 @@ msgid "Calculates richness index on a raster map"
 msgstr ""
 
 msgid "Calculates Shannon's diversity index on a raster map"
-msgstr ""
+msgstr "Raster haritada Shannon'un çeşitlilik indeksini hesaplar."
 
 msgid "Calculates shape index on a raster map"
 msgstr "Raster haritanın şekil indeksini hesaplar"
 
 msgid "Calculates Simpson's diversity index on a raster map"
-msgstr ""
+msgstr "Raster haritada Simpson'un çeşitlilik indeksini hesaplar."
 
 #, c-format
 msgid "Unknown type: %d"
@@ -15869,7 +15869,7 @@ msgid "Error reading weights file %s"
 msgstr "%s ağırlıklandırma dosyasını okumada hata"
 
 msgid "Manages NULL-values of given raster map."
-msgstr ""
+msgstr "Raster haritanın BOŞ değerlerini yönetir."
 
 msgid "Name of raster map for which to edit null values"
 msgstr ""
@@ -16576,7 +16576,7 @@ msgid "VRML"
 msgstr ""
 
 msgid "Exports a raster map to the Virtual Reality Modeling Language (VRML)."
-msgstr ""
+msgstr "Raster haritayı Virtual Reality Modeling Language (VRML) e ver.  ???????????????????????"
 
 msgid "Name of input color map"
 msgstr ""
@@ -17180,7 +17180,7 @@ msgid "quantization"
 msgstr ""
 
 msgid "Produces the quantization file for a floating-point map."
-msgstr ""
+msgstr "Kayan noktalı harita için kuantumlama dosyası üretir."
 
 msgid "Raster map(s) to be quantized"
 msgstr ""
@@ -18240,7 +18240,7 @@ msgid "Weight according to area (slower)"
 msgstr ""
 
 msgid "GRASS raster map layer data resampling capability."
-msgstr ""
+msgstr "GRASS raster harita katmanı yeniden örnekleme yeteneği"
 
 msgid "Name of an input layer"
 msgstr "Girdi katmanı adı"
@@ -20705,7 +20705,7 @@ msgid "Use 3D raster mask (if exists) with output map"
 msgstr ""
 
 msgid "Converts 2D raster map slices to one 3D raster volume map."
-msgstr ""
+msgstr "2B raster harita dilimlerini 3B raster hacim haritasına dönüştürür."
 
 msgid "No output map"
 msgstr "Çıktı harita yok"
@@ -20751,7 +20751,7 @@ msgid "Error writing 3D raster double data"
 msgstr ""
 
 msgid "Creates a 3D volume map based on 2D elevation and value raster maps."
-msgstr ""
+msgstr "2B yükselti ve raster haritalardan 3B hacim haritası oluşturur."
 
 msgid "The upper value is not valid"
 msgstr "Üst değer geçerli değil"
@@ -21470,7 +21470,7 @@ msgid "stream power index"
 msgstr ""
 
 msgid "Calculates hydrological parameters and RUSLE factors."
-msgstr ""
+msgstr "Hidrolojik parametreleri ve RUSLE etmenlerini hesaplar."
 
 msgid "Name of input depressions raster map"
 msgstr ""
@@ -22562,7 +22562,7 @@ msgid "Name of V5D raster file to be imported"
 msgstr ""
 
 msgid "Import 3-dimensional Vis5D files."
-msgstr ""
+msgstr "3 boyutlu Vis5D dosyalarını içe aktar."
 
 msgid "Error: Unexpected end of file, file may be corrupted."
 msgstr ""
@@ -26667,7 +26667,7 @@ msgid "Unable to update RGB values"
 msgstr ""
 
 msgid "Prints/sets DB connection for a vector map to attribute table."
-msgstr ""
+msgstr "Vektör haritanın veritabanı bağlantısını öznitelik tablosuna yazdırır/ayarlar."
 
 msgid "Format: layer number[/layer name]"
 msgstr ""
@@ -26905,7 +26905,7 @@ msgid "triangulation"
 msgstr ""
 
 msgid "Creates a Delaunay triangulation from an input vector map containing points or centroids."
-msgstr ""
+msgstr "Nokta veya ağırlık merkezlerini içeren girdi vektör haritadan Delaunay üçgenlemesi oluşturur.           "
 
 msgid "Use only points in current region"
 msgstr "Geçerli bölgedeki sadece noktaları kullan"
@@ -29535,7 +29535,7 @@ msgid "Border width (only for ps.map output)"
 msgstr ""
 
 msgid "Creates paint labels for a vector map from attached attributes."
-msgstr ""
+msgstr "Bağlı özniteliklerden vektör harita için etiketler oluşturur.                      "
 
 msgid "If not given the name of the input map is used"
 msgstr ""
@@ -29691,7 +29691,7 @@ msgid "Impossible to write to aux table"
 msgstr ""
 
 msgid "Detects the object's edges from a LIDAR data set."
-msgstr ""
+msgstr "LIDAR veri takımından obje kenarlarını belirler."
 
 msgid "Default: 4 * east-west resolution"
 msgstr ""
@@ -30595,7 +30595,7 @@ msgid "Generating isolines..."
 msgstr ""
 
 msgid "Finds shortest path on vector network."
-msgstr ""
+msgstr "Vektör ağ üzerinde en kısa yolu bulur."
 
 msgid "Name of file containing start and end points. If not given, read from stdin"
 msgstr ""
@@ -31749,7 +31749,7 @@ msgid "Column (%s) already exists in the table. Please specify different geometr
 msgstr ""
 
 msgid "Converts GRASS x,y,z points to POV-Ray x,z,y format."
-msgstr ""
+msgstr "GRASS x,y,z noktalarını POV-Ray x,z,y formatına dönüştür."
 
 msgid "Name for output POV file"
 msgstr ""
@@ -32623,7 +32623,7 @@ msgid "attributes"
 msgstr ""
 
 msgid "Changes vector category values for an existing vector map according to results of SQL queries or a value in attribute table column."
-msgstr ""
+msgstr "Varolan vektör haritanın vektör kategori değerlerini SQL sorgularına veya öznitelik tablosundaki bir değere göre değiştirir."
 
 msgid "The name of the column whose values are to be used as new categories"
 msgstr "Değerleri yeni kategoriler olarak kullanılacak sütunun adı"
@@ -33342,7 +33342,7 @@ msgid "Can be used for reverse transformation, to store height of points"
 msgstr ""
 
 msgid "Performs transformation of 2D vector features to 3D."
-msgstr ""
+msgstr "2B vektör elemanları 3B ye dönüştürür."
 
 #, c-format
 msgid "Either '%s' or '%s' parameter have to be used"

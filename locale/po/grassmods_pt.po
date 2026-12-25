@@ -65,7 +65,7 @@ msgid "attribute table"
 msgstr ""
 
 msgid "List all columns for a given table."
-msgstr ""
+msgstr "Mostrar todas as colunas para uma dada tabela."
 
 #, fuzzy
 msgid "Separator is part of the format."
@@ -217,7 +217,7 @@ msgid "json"
 msgstr ""
 
 msgid "Describes a table in detail."
-msgstr ""
+msgstr "Descrever uma tabela em detalhe."
 
 msgid "Unable to read dbmscap file"
 msgstr ""
@@ -249,7 +249,7 @@ msgid "For SELECT statements use 'db.select'."
 msgstr ""
 
 msgid "SQL statement"
-msgstr ""
+msgstr "Declaração SQL"
 
 msgid "Example: update rybniky set kapri = 'hodne' where kapri = 'malo'"
 msgstr ""
@@ -5847,7 +5847,7 @@ msgid "Name for output raster map (blue)"
 msgstr ""
 
 msgid "Inverse Fast Fourier Transform (IFFT) for image processing."
-msgstr ""
+msgstr "Inverse Fast Fourier Transform (IFFT) para processamento de imagem."
 
 msgid "Name of input raster map (image fft, real part)"
 msgstr ""
@@ -8962,7 +8962,7 @@ msgid "Direction in degrees CCW from east"
 msgstr ""
 
 msgid "Cost surface"
-msgstr ""
+msgstr "Superficies de custo"
 
 msgid "Name for output drain vector map"
 msgstr ""
@@ -20086,7 +20086,7 @@ msgid "Updating the number of categories for [%s]..."
 msgstr ""
 
 msgid "Update raster map statistics"
-msgstr ""
+msgstr "Actualizar estatísticas de mapa raster"
 
 #, c-format
 msgid "Statistics for <%s> updated"
@@ -25774,7 +25774,7 @@ msgid "vertex"
 msgstr ""
 
 msgid "Builds polylines from lines or boundaries."
-msgstr ""
+msgstr "Construir polilinhas a partir de linhas de contorno/fronteira."
 
 msgid "Category number mode"
 msgstr ""
@@ -26038,7 +26038,7 @@ msgid ""
 msgstr ""
 
 msgid "Toolset for cleaning topology of vector map."
-msgstr ""
+msgstr "Ferramentas para limpar a topologia de mapas vectoriais."
 
 msgid "Name of output map where errors are written"
 msgstr "Mapa de saída no qual os erros serão gravados"
@@ -26601,7 +26601,7 @@ msgid "For defining a new connection you have to specify these parameters: drive
 msgstr "Para definir uma nova conexão, você tem que especificar os parâmetros: driver, banco de dados, tabela [, chave [, camada]]"
 
 msgid "Prints vector map attributes."
-msgstr ""
+msgstr "Imprime atributos de mapa vectorial."
 
 msgid "GROUP BY conditions of SQL statement without 'group by' keyword"
 msgstr ""
@@ -30450,7 +30450,7 @@ msgid "Generating isolines..."
 msgstr ""
 
 msgid "Finds shortest path on vector network."
-msgstr ""
+msgstr "Encontrar o caminho/rota mais curto numa rede de vectorial."
 
 msgid "Name of file containing start and end points. If not given, read from stdin"
 msgstr ""
@@ -31737,7 +31737,7 @@ msgid "Error reading value of attribute '%s'"
 msgstr ""
 
 msgid "Removes outliers from vector point data."
-msgstr ""
+msgstr "Remover outiliers de dados de pontos"
 
 msgid "Estimate point density and distance"
 msgstr ""

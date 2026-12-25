@@ -3417,7 +3417,7 @@ msgid "search"
 msgstr "検索"
 
 msgid "Lists available GRASS data base files of the user-specified data type optionally using the search pattern."
-msgstr ""
+msgstr "ユーザーが検索オプションを使って指定したデータ型の、現在使用できるGRASSデータベースファイルの一覧を表示 "
 
 msgid "Map name search pattern (default: all)"
 msgstr "マップ名検索パターン (デフォルト: 全て)"
@@ -5872,7 +5872,7 @@ msgid "group <%s> references the following subgroups\n"
 msgstr ""
 
 msgid "Transforms raster maps from HIS (Hue-Intensity-Saturation) color space to RGB (Red-Green-Blue) color space."
-msgstr ""
+msgstr "カラーの定義をHIS（色相/照度/彩度）をRGB(赤/緑/青）に変換する"
 
 msgid "Name of input raster map (hue)"
 msgstr "入力するラスターマップ名（色相）"
@@ -7245,7 +7245,7 @@ msgid "rectify"
 msgstr ""
 
 msgid "Rectifies an image by computing a coordinate transformation for each pixel in the image based on the control points."
-msgstr ""
+msgstr "コントロールポイントに基づいて、各ピクセルの座標変換を計算することによって画像を補正する"
 
 msgid "Rectification polynomial order (1-3)"
 msgstr ""
@@ -7285,7 +7285,7 @@ msgid "Mapset <%s> in target location <%s> - "
 msgstr "マップセット <%s> （ターゲットロケーション <%s> ）- "
 
 msgid "Transforms raster maps from RGB (Red-Green-Blue) color space to HIS (Hue-Intensity-Saturation) color space."
-msgstr ""
+msgstr "カラーの定義をRGB(赤/緑/青）をHIS（色相/照度/彩度）に変換する"
 
 msgid "Name of input raster map (red)"
 msgstr "入力するラスターマップ名（赤）"
@@ -7722,7 +7722,7 @@ msgid "Invalid parameter values"
 msgstr "無効なパラメータ値"
 
 msgid "Performs contextual image classification using sequential maximum a posteriori (SMAP) estimation."
-msgstr ""
+msgstr "逐次最大事後確率推定法によりコンテキスト画像を分類します"
 
 #, c-format
 msgid "Nonsymetric covariance for class %d subclass %d"
@@ -8874,7 +8874,7 @@ msgid "Rescale (stretch) the range of pixel values in each channel to the entire
 msgstr ""
 
 msgid "Displays spectral response at user specified locations in group or images."
-msgstr ""
+msgstr "画像あるいはグループでユーザーが指定したロケーションのスペクトル応答を表示"
 
 msgid "Name for output image is valid for -g (or text file for -t flag)"
 msgstr ""
@@ -9021,7 +9021,7 @@ msgid "Direction in degrees CCW from east"
 msgstr ""
 
 msgid "Cost surface"
-msgstr ""
+msgstr "表層断面図 "
 
 msgid "Name for output drain vector map"
 msgstr ""
@@ -9437,7 +9437,7 @@ msgid "Elevation coordinate of a point on the plane"
 msgstr ""
 
 msgid "Reclasses a raster map greater or less than user specified area size (in hectares)."
-msgstr ""
+msgstr "定義されたサイズ（ヘクタール）をしきい値としてラスターマップを再分類"
 
 msgid "aggregation"
 msgstr ""
@@ -9515,7 +9515,7 @@ msgid "Use colors from color tables for NULL values"
 msgstr ""
 
 msgid "Produces tilings of the source projection for use in the destination region and projection."
-msgstr ""
+msgstr "使用中の領域と投影法でタイルを作成する "
 
 msgid "tiling"
 msgstr "タイル"
@@ -10523,7 +10523,7 @@ msgid "Region"
 msgstr ""
 
 msgid "Adds one or more columns to the attribute table connected to a given vector map."
-msgstr ""
+msgstr "ベクトルマップに関連付けられている属性テーブルに列を追加する"
 
 msgid "Layer number where to add column(s)"
 msgstr "列を追加するレイヤー"
@@ -10535,7 +10535,7 @@ msgid "Types depend on database backend, but all support VARCHAR(), INT, DOUBLE 
 msgstr ""
 
 msgid "Creates and connects a new attribute table to a given layer of an existing vector map."
-msgstr ""
+msgstr "ベクトルマップの指定されたレイヤーに新しい属性テーブルを作成・追加"
 
 msgid "Name of new attribute table (default: vector map name)"
 msgstr "新しい属性テーブル名（デフォルト:ベクトルマップ名）"
@@ -10547,7 +10547,7 @@ msgid "Layer number where to add new attribute table"
 msgstr ""
 
 msgid "Drops a column from the attribute table connected to a given vector map."
-msgstr ""
+msgstr "ベクトルマップに接続された属性テーブルの列名を変更します"
 
 msgid "Name of attribute column(s) to drop"
 msgstr ""
@@ -10630,13 +10630,13 @@ msgid "Name for target database schema"
 msgstr ""
 
 msgid "Renames a column in the attribute table connected to a given vector map."
-msgstr ""
+msgstr "ベクトルマップに接続された属性テーブルの列名を変更します"
 
 msgid "Old and new name of the column (old,new)"
 msgstr "新旧の列名（旧、新）"
 
 msgid "Calculates univariate statistics on selected table column for a GRASS vector map."
-msgstr ""
+msgstr "ベクトルマップの選択されたテーブルの列で単変量統計解析を行う"
 
 msgid "Updates a column in the attribute table connected to a vector map."
 msgstr ""
@@ -12043,7 +12043,7 @@ msgid "category"
 msgstr "カテゴリー"
 
 msgid "Manages category values and labels associated with user-specified raster map layers."
-msgstr ""
+msgstr "ユーザー定義ラスターマップレイヤーに関連付けられたカテゴリー情報とラベルの管理"
 
 msgid "Comma separated value list"
 msgstr "値リストを区切るカンマ"
@@ -12175,7 +12175,7 @@ msgid "clumps"
 msgstr ""
 
 msgid "Recategorizes data in a raster map by grouping cells that form physically discrete areas into unique categories."
-msgstr ""
+msgstr "物理的離散領域をグルーピングすることによってデータを再分類する "
 
 msgid "Title for output raster map"
 msgstr ""
@@ -12235,7 +12235,7 @@ msgid "Renumbering remaining %d clumps..."
 msgstr ""
 
 msgid "Tabulates the mutual occurrence (coincidence) of categories for two raster map layers."
-msgstr ""
+msgstr "２つのラスターマップのカテゴリー関係（一致）表を作成します "
 
 msgid "Name of first input raster map"
 msgstr ""
@@ -12451,7 +12451,7 @@ msgid "(%i/%i) Reading map <%s>..."
 msgstr ""
 
 msgid "Combines red, green and blue raster maps into a single composite raster map."
-msgstr ""
+msgstr "コンポジットラスターマップに R,G,Bラスターマップを合成する "
 
 msgid "Number of levels to be used for each component"
 msgstr ""
@@ -12480,7 +12480,7 @@ msgid "compression"
 msgstr ""
 
 msgid "Compresses and decompresses raster maps."
-msgstr ""
+msgstr "ラスターマップの圧縮/解凍 "
 
 msgid "Name of existing raster map(s)"
 msgstr ""
@@ -12668,7 +12668,7 @@ msgid "cost allocation"
 msgstr ""
 
 msgid "Creates a raster map showing the cumulative cost of moving between different geographic locations on an input raster map whose cell category values represent cost."
-msgstr ""
+msgstr "異なるロケーションの移動コストを各セルの情報として表現したラスターマップを作成する "
 
 msgid "Name of input raster map containing grid cell cost information"
 msgstr ""
@@ -12845,7 +12845,7 @@ msgid "Warning, ignoring point outside window: %g, %g"
 msgstr ""
 
 msgid "Outputs a covariance/correlation matrix for user-specified raster map layer(s)."
-msgstr ""
+msgstr "ラスターマップの共分散と相関を求めます "
 
 msgid "Print correlation matrix"
 msgstr "相関行列を出力 "
@@ -12859,7 +12859,7 @@ msgid "%s: STEP 1 ... "
 msgstr "%s: ステップ 1 ...   "
 
 msgid "Creates a cross product of the category values from multiple raster map layers."
-msgstr ""
+msgstr "カテゴリー値を掛け合わせて新たなラスターマップを作成します "
 
 #, c-format
 msgid "Names of 2-%d input raster maps"
@@ -13269,7 +13269,7 @@ msgid "depressions"
 msgstr ""
 
 msgid "Filters and generates a depressionless elevation map and a flow direction map from a given elevation raster map."
-msgstr ""
+msgstr "標高レイヤーから 凹地のない標高マップと流方向マップを作成 "
 
 msgid "Name for output depressionless elevation raster map"
 msgstr ""
@@ -13820,7 +13820,7 @@ msgid "groundwater flow"
 msgstr ""
 
 msgid "Numerical calculation program for transient, confined and unconfined groundwater flow in two dimensions."
-msgstr ""
+msgstr "２層による非定常流 被圧/負圧地下水流の数値解析"
 
 msgid "Please provide river_head, river_leak and river_bed maps"
 msgstr ""
@@ -14126,7 +14126,7 @@ msgid "Error reading data"
 msgstr "色相データ読み込み中のエラー"
 
 msgid "Import a binary raster file into a GRASS raster map layer."
-msgstr ""
+msgstr "バイナリーファイルをラスターマップとしてインポート "
 
 msgid "Import as floating-point data (default: integer)"
 msgstr "浮動小数点データをインポート "
@@ -14278,7 +14278,7 @@ msgid "Input seems to be NOAA/AVHRR data which needs to be georeferenced with th
 msgstr ""
 
 msgid "Imports raster data into a GRASS raster map using GDAL library."
-msgstr ""
+msgstr "GDALでGRASSマップレイヤーにラスターデータをインポート "
 
 msgid "Name of raster file to be imported"
 msgstr ""
@@ -15481,7 +15481,7 @@ msgid "diversity index"
 msgstr ""
 
 msgid "Calculates edge density index on a raster map, using a 4 neighbour algorithm"
-msgstr ""
+msgstr "4近傍法を使用してラスターマップの周辺密度指標を解析"
 
 msgid "The value of the patch type"
 msgstr ""
@@ -15496,7 +15496,7 @@ msgid "Calculates mean pixel attribute index on a raster map"
 msgstr "ラスターマップ上の，ピクセル属性インデックス平均を計算"
 
 msgid "Calculates mean patch size index on a raster map, using a 4 neighbour algorithm"
-msgstr ""
+msgstr "4近傍法を使用して、ラスターマップ上で平均パッチサイズ指標を解析"
 
 msgid "Calculates coefficient of variation of patch area on a raster map"
 msgstr "ラスターマップ上でパッチ領域の変動係数を解析"
@@ -15508,10 +15508,10 @@ msgid "Calculates standard deviation of patch area a raster map"
 msgstr "ラスターマップのパッチ領域の標準偏差を解析"
 
 msgid "Calculates patch density index on a raster map, using a 4 neighbour algorithm"
-msgstr ""
+msgstr "4近傍法を使用して、ラスターマップ上でパッチ密度指標を解析"
 
 msgid "Calculates patch number index on a raster map, using a 4 neighbour algorithm."
-msgstr ""
+msgstr "4近傍法を使用して、ラスターマップ上でパッチ数指標を解析"
 
 msgid "Calculates Pielou's diversity index on a raster map"
 msgstr "ラスターマップ上の Simpson 密度インデックスを計算"
@@ -15842,7 +15842,7 @@ msgid "focal statistics"
 msgstr ""
 
 msgid "Makes each cell category value a function of the category values assigned to the cells around it, and stores new cell values in an output raster map layer."
-msgstr ""
+msgstr "各セルのカテゴリーで近傍点解析を行い，ラスターマップに新しいセルを作成します "
 
 msgid "Neighborhood operation"
 msgstr "近傍操作"
@@ -16071,7 +16071,7 @@ msgid "World File = %s"
 msgstr "ワールド ファイル = %s "
 
 msgid "Exports a GRASS raster to a binary array."
-msgstr ""
+msgstr "バイナリアレイとしてエクスポート "
 
 msgid "Name for output binary map (use output=- for stdout)"
 msgstr "出力するバイナリマップファイル名"
@@ -16216,7 +16216,7 @@ msgid "Supported formats:\n"
 msgstr ""
 
 msgid "Exports GRASS raster maps into GDAL supported formats."
-msgstr ""
+msgstr "GDAL用フォーマットへのラスターマップのエクスポート "
 
 msgid "List supported output formats"
 msgstr ""
@@ -16400,7 +16400,7 @@ msgid "Exports GRASS raster map to GRIDATB.FOR map file (TOPMODEL)."
 msgstr ""
 
 msgid "Exports a GRASS raster to a binary MAT-File."
-msgstr ""
+msgstr "MAT-Fileへエクスポート "
 
 msgid "Name for output binary MAT file"
 msgstr ""
@@ -16780,7 +16780,7 @@ msgid "patching"
 msgstr ""
 
 msgid "Creates a composite raster map layer by using known category values from one (or more) map layer(s) to fill in areas of \"no data\" in another map layer."
-msgstr ""
+msgstr "別のレイヤーによってデータが存在しないエリアのカテゴリー情報を挿入し、合成ラスターマップレイヤーを作成する "
 
 msgid "Name of raster maps to be patched together"
 msgstr ""
@@ -17336,7 +17336,7 @@ msgid "quantile"
 msgstr ""
 
 msgid "Compute quantiles using two passes."
-msgstr ""
+msgstr "２つのパスを使用した分位数の計算"
 
 msgid "Number of quantiles"
 msgstr ""
@@ -17664,7 +17664,7 @@ msgid "When finished type \"end\"."
 msgstr "終了したら \"end\"と打ち込みます.  "
 
 msgid "Sets the boundary definitions for a raster map."
-msgstr ""
+msgstr "ラスターマップの境界を定義 "
 
 msgid "Set from current region"
 msgstr ""
@@ -18118,7 +18118,7 @@ msgid "RST"
 msgstr "RST"
 
 msgid "Reinterpolates and optionally computes topographic analysis from input raster map to a new raster map (possibly with different resolution) using regularized spline with tension and smoothing."
-msgstr ""
+msgstr "再補間およびオプションで入力ラスターマップから新しいラスターマップに異なる解像度の（おそらく）張力と平滑化でスプライン正則化を使って地形解析します "
 
 msgid "Desired east-west resolution"
 msgstr "東西の格子間隔 "
@@ -18263,7 +18263,7 @@ msgid "Using %d thread(s), %d buffered output rows"
 msgstr ""
 
 msgid "Resamples raster map layers to a coarser grid using aggregation."
-msgstr ""
+msgstr "疎グリッドの集成使用したラスターレイヤーの再サンプリング "
 
 msgid "Aggregation method"
 msgstr ""
@@ -18272,7 +18272,7 @@ msgid "Weight according to area (slower)"
 msgstr ""
 
 msgid "GRASS raster map layer data resampling capability."
-msgstr ""
+msgstr "ラスターマップレイヤーの再サンプリング機能 "
 
 msgid "Name of an input layer"
 msgstr ""
@@ -18291,7 +18291,7 @@ msgid "rescale"
 msgstr ""
 
 msgid "Rescales histogram equalized the range of category values in a raster map layer."
-msgstr ""
+msgstr "ラスターマップのカテゴリー値の範囲によりヒストグラムの再スケール"
 
 msgid "The name of the raster map to be rescaled"
 msgstr ""
@@ -18313,7 +18313,7 @@ msgid "Rescale %s[%d,%d] to %s[%d,%d]"
 msgstr "%s[%d,%d] から %s[%d,%d] へ縮尺を変更"
 
 msgid "Rescales the range of category values in a raster map layer."
-msgstr ""
+msgstr "ラスターマップのカテゴリー値の範囲を変更します "
 
 #, c-format
 msgid "Rescale %s[%ld,%ld] to %s[%ld,%ld]"
@@ -18554,7 +18554,7 @@ msgid "Interpolate map <%s> at position %g in interval (%g;%g)"
 msgstr ""
 
 msgid "Makes each output cell value a function of the values assigned to the corresponding cells in the input raster map layers."
-msgstr ""
+msgstr "各出力のセルの値の値を入力ラスターマップレイヤーに対応するセルに割り当てられた関数を作成 "
 
 msgid "Input file with one raster map name and optional one weight per line, field separator between name and weight is | (pipe)"
 msgstr ""
@@ -18599,7 +18599,7 @@ msgid "deposition"
 msgstr ""
 
 msgid "Sediment transport and erosion/deposition simulation using path sampling method (SIMWE)."
-msgstr ""
+msgstr "経路サンプリング法(SIMWE)を使用した土砂流送 侵食/沈着 シミュレーション"
 
 msgid "Name of water depth raster map [m]"
 msgstr ""
@@ -18701,7 +18701,7 @@ msgid "overland flow"
 msgstr ""
 
 msgid "Overland flow hydrologic simulation using path sampling method (SIMWE)."
-msgstr ""
+msgstr "経路サンプリング法(SIMWE)を使用した流水門シミュレーション"
 
 msgid "Name of rainfall excess rate (rain-infilt) raster map [mm/hr]"
 msgstr ""
@@ -19294,7 +19294,7 @@ msgid "Reading %s..."
 msgstr ""
 
 msgid "Recursively traces the least cost path backwards to cells from which the cumulative cost was determined."
-msgstr ""
+msgstr "累積コストで計算されたセルから最小コストのパスで再帰的にトレース"
 
 msgid "Name of raster map containing back-path easting information"
 msgstr "東-西のバックパスを含むラスターマップ名"
@@ -20208,7 +20208,7 @@ msgid "Updating the number of categories for [%s]..."
 msgstr ""
 
 msgid "Update raster map statistics"
-msgstr ""
+msgstr "ラスターマップ統計の更新 "
 
 #, c-format
 msgid "Statistics for <%s> updated"
@@ -20227,7 +20227,7 @@ msgid ""
 msgstr ""
 
 msgid "Allows creation and/or modification of raster map layer support files."
-msgstr ""
+msgstr "ラスターマップサポートファイルの作成・更新 "
 
 msgid "Text to append to the next line of the map's metadata file"
 msgstr "マップのメタデータファイルに追加する次のラインのテキスト "
@@ -20565,7 +20565,7 @@ msgid "texture"
 msgstr ""
 
 msgid "Generate images with textural features from a raster map."
-msgstr ""
+msgstr "ラスターマップからテキストフィーチャを作成"
 
 msgid "The size of moving window (odd and >= 3)"
 msgstr ""
@@ -21004,7 +21004,7 @@ msgid "End coordinate: %.15g, %.15g"
 msgstr "終了座標: %.15g, %.15g "
 
 msgid "Outputs raster map layer values lying along user defined transect line(s)."
-msgstr ""
+msgstr "指定した横断面でラスターマップの値を出力"
 
 msgid "Raster map to be queried"
 msgstr "対象ラスターマップ "
@@ -25999,7 +25999,7 @@ msgid "vertex"
 msgstr "頂点"
 
 msgid "Builds polylines from lines or boundaries."
-msgstr ""
+msgstr "線分や境界線からポリラインを作成"
 
 msgid "Category number mode"
 msgstr ""
@@ -26202,7 +26202,7 @@ msgid_plural "%d features modified."
 msgstr[0] ""
 
 msgid "Classifies attribute data, e.g. for thematic mapping"
-msgstr ""
+msgstr "主題図作成等の属性データの分類"
 
 msgid "Column name or expression"
 msgstr ""
@@ -26260,7 +26260,7 @@ msgid ""
 msgstr ""
 
 msgid "Toolset for cleaning topology of vector map."
-msgstr ""
+msgstr "ベクトルマップのトポロジーの編集ツールキット"
 
 msgid "Name of output map where errors are written"
 msgstr ""
@@ -26823,7 +26823,7 @@ msgid "For defining a new connection you have to specify these parameters: drive
 msgstr ""
 
 msgid "Prints vector map attributes."
-msgstr ""
+msgstr "ベクトルマップの属性を出力"
 
 msgid "GROUP BY conditions of SQL statement without 'group by' keyword"
 msgstr ""
@@ -26985,7 +26985,7 @@ msgid "triangulation"
 msgstr ""
 
 msgid "Creates a Delaunay triangulation from an input vector map containing points or centroids."
-msgstr ""
+msgstr "ポイントやセントロイドを含むベクトルマップからするドローネ三角形を作成"
 
 msgid "Use only points in current region"
 msgstr "現在の領域中のポイントのみを使用"
@@ -27019,7 +27019,7 @@ msgid "At least one point is really inside the area!"
 msgstr ""
 
 msgid "Finds the nearest element in vector map 'to' for elements in vector map 'from'."
-msgstr ""
+msgstr "ベクトルマップの２点に一番近いエレメントを探す"
 
 msgid "Name of existing vector map (from)"
 msgstr "存在するベクトルマップ名 (from)"
@@ -27399,7 +27399,7 @@ msgid "Unable to rewrite line %d"
 msgstr "ライン %d を書き込めません"
 
 msgid "Edits a vector map, allows adding, deleting and modifying selected vector features."
-msgstr ""
+msgstr "選択したベクトルフィーチャの修正、追加、削除"
 
 #, c-format
 msgid "Unable to get category list <%s>"
@@ -28358,7 +28358,7 @@ msgid "Unable to insert new record: %s"
 msgstr "新しい記録を挿入できません: %s"
 
 msgid "Creates new vector (points) map from database table containing coordinates."
-msgstr ""
+msgstr "座標を含むデータベースから新しいベクトルマップを作成"
 
 msgid "Input table name"
 msgstr ""
@@ -29592,7 +29592,7 @@ msgid "Border width (only for ps.map output)"
 msgstr ""
 
 msgid "Creates paint labels for a vector map from attached attributes."
-msgstr ""
+msgstr "属性からベクトルマップのラベルを作成"
 
 msgid "If not given the name of the input map is used"
 msgstr ""
@@ -29798,7 +29798,7 @@ msgid "...now exiting to system..."
 msgstr ""
 
 msgid "Building contour determination and Region Growing algorithm for determining the building inside"
-msgstr ""
+msgstr "コンター線定義と内部コンター線定義のための領域成長アルゴリズム"
 
 msgid "Input vector (v.lidar.edgedetection output)"
 msgstr ""
@@ -30029,7 +30029,7 @@ msgid "More than one record in LR table"
 msgstr "一つ以上の記録が LR 表にあります"
 
 msgid "Creates points/segments from input lines, linear reference system and positions read from stdin or a file."
-msgstr ""
+msgstr "入力された線分や線形参照システム、ファイルや標準入力のポイントから新しいポイント/セグメントを作成 "
 
 msgid "Output vector map where segments will be written"
 msgstr ""
@@ -30142,7 +30142,7 @@ msgid_plural "[%d] lines written to output map (%s)"
 msgstr[0] ""
 
 msgid "Finds line id and real km+offset for given points in vector map using linear reference system."
-msgstr ""
+msgstr "線形参照システムを利用し、ベクトルマップのポイントからラインIDと実距離（Km)オフセットを表示"
 
 msgid "Input vector map containing points"
 msgstr "指定したベクトルマップは接点を含む"
@@ -30388,7 +30388,7 @@ msgid "Cannot get line segment, segment out of line"
 msgstr ""
 
 msgid "Computes the shortest path between all pairs of nodes in the network."
-msgstr ""
+msgstr "ネットワークの全てのノード間を最短距離で計算."
 
 msgid "Writing node points..."
 msgstr ""
@@ -30403,7 +30403,7 @@ msgid "articulation points"
 msgstr ""
 
 msgid "Computes bridges and articulation points in the network."
-msgstr ""
+msgstr "ネットワーク内の接続点や節点を計算する."
 
 msgid "Finds bridges"
 msgstr ""
@@ -30462,7 +30462,7 @@ msgid "components"
 msgstr ""
 
 msgid "Computes strongly and weakly connected components in the network."
-msgstr ""
+msgstr "ネットワークの強連結成分と弱連結成分を計算する"
 
 msgid "Weakly connected components"
 msgstr ""
@@ -30487,7 +30487,7 @@ msgid "connectivity"
 msgstr ""
 
 msgid "Computes vertex connectivity between two sets of nodes in the network."
-msgstr ""
+msgstr "ネットワーク内の２つのノード間の頂点接続関係を計算する."
 
 msgid "Set1 category values"
 msgstr ""
@@ -30571,7 +30571,7 @@ msgid_plural "%d 'from' features were not reachable"
 msgstr[0] ""
 
 msgid "Computes the maximum flow between two sets of nodes in the network."
-msgstr ""
+msgstr "ネットワーク内の２つのノード間の最大流量を計算する."
 
 msgid "Name for output vector map containing a minimum cut"
 msgstr ""
@@ -30747,7 +30747,7 @@ msgid "spanning tree"
 msgstr ""
 
 msgid "Computes minimum spanning tree for the network."
-msgstr ""
+msgstr "ネットワークの最小全域木を計算する"
 
 #, c-format
 msgid "Init costs from node %d"
@@ -30842,7 +30842,7 @@ msgid "Could not find a path between stops %d and %d"
 msgstr ""
 
 msgid "Finds shortest path using timetables."
-msgstr ""
+msgstr "時刻表による最短経路探査"
 
 msgid "Layer number or name with walking connections or -1"
 msgstr ""
@@ -32105,7 +32105,7 @@ msgid "Unknown column type '%s' of column '%s', values lost"
 msgstr ""
 
 msgid "Creates parallel line to input vector lines."
-msgstr ""
+msgstr "入力された線分から平行線を作成"
 
 msgid "Offset along major axis in map units"
 msgstr ""
@@ -32654,7 +32654,7 @@ msgid "attributes"
 msgstr "属性"
 
 msgid "Changes vector category values for an existing vector map according to results of SQL queries or a value in attribute table column."
-msgstr ""
+msgstr "既存のベクトルマップのカテゴリー値は、SQLクエリまたは属性テーブルの列の値によって変更されます"
 
 msgid "The name of the column whose values are to be used as new categories"
 msgstr "新しいカテゴリーとして使用される値の列名"
@@ -32946,7 +32946,7 @@ msgid "Unable to copy table for layer %d"
 msgstr ""
 
 msgid "Selects features from vector map (A) by features from other vector map (B)."
-msgstr ""
+msgstr "ベクトルマップ（B）からのフィーチャによって他のベクトルマップ（A）からフィーチャを選択"
 
 msgid "Operator can only be 'overlap'"
 msgstr ""
@@ -33371,7 +33371,7 @@ msgid "Can be used for reverse transformation, to store height of points"
 msgstr ""
 
 msgid "Performs transformation of 2D vector features to 3D."
-msgstr ""
+msgstr "2Dベクトルデータを3Dに変換します "
 
 #, c-format
 msgid "Either '%s' or '%s' parameter have to be used"
@@ -33737,7 +33737,7 @@ msgid "rasterization"
 msgstr ""
 
 msgid "Converts (rasterize) a vector map into a raster map."
-msgstr ""
+msgstr "ラスターマップ内にベクトルマップを変換"
 
 msgid "Source of raster values"
 msgstr ""
@@ -34137,7 +34137,7 @@ msgid "Point out of range"
 msgstr ""
 
 msgid "Interpolates point data to a 3D raster map using regularized spline with tension (RST) algorithm."
-msgstr ""
+msgstr "テンション（ＲＳＴ）アルゴリズムによる正規化スプライン曲線を使用して3Dグリッドのポイントを補間する"
 
 msgid "Name of input 3D vector points map"
 msgstr "入力する3Dベクトルポイントマップ名"
@@ -34406,7 +34406,7 @@ msgid_plural "Found %d vertices in <%s>, but at least 2 are needed"
 msgstr[0] ""
 
 msgid "Uploads raster values at positions of vector points to the table."
-msgstr ""
+msgstr "ポイントの位置のラスターの値をテーブルにアップロード"
 
 msgid "Name of existing raster map to be queried"
 msgstr ""

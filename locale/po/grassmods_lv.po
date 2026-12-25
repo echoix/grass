@@ -15309,7 +15309,7 @@ msgid "flood"
 msgstr "plūdi"
 
 msgid "Fills lake at given point to given level."
-msgstr ""
+msgstr "Aizpilda ezeru no punkta ar norādīto līmeni."
 
 msgid "Water level"
 msgstr "Ūdens līmenis"
@@ -15623,7 +15623,7 @@ msgid "Known functions:"
 msgstr ""
 
 msgid "Raster map calculator."
-msgstr ""
+msgstr "Rastra kalkulators."
 
 msgid "Expression to evaluate"
 msgstr ""
@@ -32539,9 +32539,8 @@ msgstr "Nav iespēju atvērt šūnu failu priekš[%s]"
 msgid "Unable to serialize JSON output"
 msgstr "Nav iespēju atvērt šūnu failu priekš[%s]"
 
-#, fuzzy
 msgid "Vector map profiling tool"
-msgstr "vektora karte <%s> nav atrasta"
+msgstr "Vektorkaršu profilēšanas rīks"
 
 #, fuzzy
 msgid "Use features only from specified layer"

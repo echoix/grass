@@ -253,7 +253,7 @@ msgid "For SELECT statements use 'db.select'."
 msgstr ""
 
 msgid "SQL statement"
-msgstr ""
+msgstr "SQL-Ausdruck"
 
 msgid "Example: update rybniky set kapri = 'hodne' where kapri = 'malo'"
 msgstr ""
@@ -8945,7 +8945,7 @@ msgid "Satellite sensor"
 msgstr ""
 
 msgid "Converts coordinates from one projection to another (cs2cs frontend)."
-msgstr ""
+msgstr "Konvertiert Koordinaten von einer Projektion zu einer anderen (cs2cs Frontend)."
 
 msgid "miscellaneous"
 msgstr "Verschiedenes"
@@ -9056,7 +9056,7 @@ msgid "Direction in degrees CCW from east"
 msgstr ""
 
 msgid "Cost surface"
-msgstr ""
+msgstr "Kostenoberfläche"
 
 msgid "Name for output drain vector map"
 msgstr ""
@@ -10723,9 +10723,8 @@ msgstr "Name der Attributspalte mit den Höhen."
 msgid "One column name or SQL expression per method if result columns are specified"
 msgstr ""
 
-#, fuzzy
 msgid "Aggregation"
-msgstr "Aggregationsmethode."
+msgstr "Aggregierung"
 
 msgid "Aggregate statistics method (e.g., sum)"
 msgstr ""

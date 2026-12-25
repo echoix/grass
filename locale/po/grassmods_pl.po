@@ -253,7 +253,7 @@ msgid "For SELECT statements use 'db.select'."
 msgstr ""
 
 msgid "SQL statement"
-msgstr ""
+msgstr "Polecenia SQL"
 
 msgid "Example: update rybniky set kapri = 'hodne' where kapri = 'malo'"
 msgstr ""
@@ -8514,7 +8514,7 @@ msgid "Allows the user to interactively query vector map layers at user-selected
 msgstr ""
 
 msgid "Drops a column from selected attribute table."
-msgstr ""
+msgstr "Usuwa kolummnę z wybranej tabeli atrybutów."
 
 msgid "Drops an attribute table."
 msgstr "Usuwa tabelę atrybutów."
@@ -9040,7 +9040,7 @@ msgid "Direction in degrees CCW from east"
 msgstr ""
 
 msgid "Cost surface"
-msgstr ""
+msgstr "Powierzchnia kosztu"
 
 msgid "Name for output drain vector map"
 msgstr ""
@@ -10834,7 +10834,7 @@ msgid "Name for output vector map (omit for display to stdout)"
 msgstr ""
 
 msgid "Imports GetFeature from a WFS server."
-msgstr ""
+msgstr "Import GetFeature z serwera WFS."
 
 msgid "OGC WFS"
 msgstr ""
@@ -12251,7 +12251,7 @@ msgid "Renumbering remaining %d clumps..."
 msgstr ""
 
 msgid "Tabulates the mutual occurrence (coincidence) of categories for two raster map layers."
-msgstr ""
+msgstr "Przeskalowanie zakresu wartości kategorii w warstwie mapy rastrowej."
 
 msgid "Name of first input raster map"
 msgstr ""
@@ -12292,7 +12292,7 @@ msgid "Preparing report ..."
 msgstr "Tworzenie raportu..."
 
 msgid "Exports the color table associated with a 3D raster map."
-msgstr ""
+msgstr "Eksportuje paletę kolorów związaną z warstwą mapy rastrowej 3D."
 
 msgid "Path to output rules file"
 msgstr ""
@@ -14095,7 +14095,7 @@ msgid "\"%s\" field missing from header"
 msgstr ""
 
 msgid "Converts a GRASS ASCII raster file to binary raster map."
-msgstr ""
+msgstr "Konwertuje plik rastrowy GRASS ASCII na binarną mapę rastrową."
 
 msgid "Name of input file to be imported"
 msgstr ""
@@ -14493,7 +14493,7 @@ msgid "Cols changed"
 msgstr "Zmienionych kolumn"
 
 msgid "Imports GRIDATB.FOR map file (TOPMODEL) into a GRASS raster map."
-msgstr ""
+msgstr "Import pliku mapy GRIDATB.FOR (TOPMODEL) do rastrowego formatu GRASS."
 
 msgid "GRIDATB i/o map file"
 msgstr "Wyjściowy plik GRIDATB"
@@ -15074,7 +15074,7 @@ msgid "PNG error"
 msgstr ""
 
 msgid "Imports non-georeferenced PNG format image."
-msgstr ""
+msgstr "Importuje obraz PNG nie posiadający georeferencji."
 
 msgid "Title for created raster map"
 msgstr ""
@@ -16035,7 +16035,7 @@ msgid "Writing output"
 msgstr ""
 
 msgid "Converts a raster map layer into a GRASS ASCII text file."
-msgstr ""
+msgstr "Konwertuje warstwę mapy rastrowej na plik tekstowy GRASS ASCII."
 
 msgid "Name for output ASCII grid map (use out=- for stdout)"
 msgstr "Nazwa wyjściowej mapy rastrowej ASCII"
@@ -16416,7 +16416,7 @@ msgid "GDAL datatype: %s, valid range: %g - %g"
 msgstr ""
 
 msgid "Exports GRASS raster map to GRIDATB.FOR map file (TOPMODEL)."
-msgstr ""
+msgstr "Eksport mapy rastrowej do pliku GRIDATB.FOR (format TOPMODEL)."
 
 msgid "Exports a GRASS raster to a binary MAT-File."
 msgstr "Eksport mapy rastrowej do binarnego pliku w formacie MAT"
@@ -16454,7 +16454,7 @@ msgid "animation"
 msgstr ""
 
 msgid "Converts raster map series to MPEG movie."
-msgstr ""
+msgstr "Konwersja serii map  rastrowych do formatu MPG."
 
 #, c-format
 msgid "Name of input raster map(s) for view no.%d"
@@ -16505,7 +16505,7 @@ msgid "Directory <%s> too long"
 msgstr "Nie znaleziono mapy wektorowej 3D <%s>"
 
 msgid "Export a GRASS raster map as a non-georeferenced PNG image."
-msgstr ""
+msgstr "Eksportuje raster GRASS-a do formatu PNG bez georeferencji."
 
 msgid "Name for new PNG file (use '-' for stdout)"
 msgstr ""
@@ -16661,7 +16661,7 @@ msgid "Writing color file..."
 msgstr "Zapisywanie pliku koloru..."
 
 msgid "Converts raster maps into the VTK-ASCII format."
-msgstr ""
+msgstr "Konwertuje mapę rastrową do formatu VTK-Ascii."
 
 msgid "No input maps specified. You need to specify at least one input map or three vector maps or three rgb maps."
 msgstr ""
@@ -18889,7 +18889,7 @@ msgid "curvature"
 msgstr ""
 
 msgid "Generates raster maps of slope, aspect, curvatures and partial derivatives from an elevation raster map."
-msgstr ""
+msgstr "Tworzy rastrowe mapy spadków, ekspozycji, krzywizn i częściowych pochodnych z rastrowej mapy wysokości."
 
 msgid "Aspect is calculated counterclockwise from east."
 msgstr "Ekspozycja jest obliczana odwrotnie do ruchu wskazówek zegara, od wschodu."
@@ -20609,7 +20609,7 @@ msgid "texture"
 msgstr ""
 
 msgid "Generate images with textural features from a raster map."
-msgstr ""
+msgstr "Generuje obrazy z obiektami teksturalnymi z mapy rastrowej."
 
 msgid "The size of moving window (odd and >= 3)"
 msgstr ""
@@ -22506,7 +22506,7 @@ msgid "Error flushing tiles"
 msgstr ""
 
 msgid "Imports a binary raster file into a GRASS 3D raster map."
-msgstr ""
+msgstr "Import binarnego pliku rastrowego do mapy rastrowej GRASS 3D."
 
 msgid "Name of binary 3D raster file to be imported"
 msgstr ""
@@ -26569,7 +26569,7 @@ msgid "%d outliers found"
 msgstr ""
 
 msgid "Exports the color table associated with a vector map."
-msgstr ""
+msgstr "Eksportuje paletę kolorów związaną z mapą wektorową."
 
 msgid "Name of attribute (numeric) column to which refer color rules"
 msgstr ""
@@ -26600,7 +26600,7 @@ msgid "Reading features..."
 msgstr "Wczytywanie obiektów..."
 
 msgid "Creates/modifies the color table associated with a vector map."
-msgstr ""
+msgstr "Tworzy/modyfikuje paletę kolorów związaną z mapą wektorową."
 
 msgid "Source values"
 msgstr ""
@@ -28022,7 +28022,7 @@ msgid "network generalization"
 msgstr "generalizacja sieci"
 
 msgid "Performs vector based generalization."
-msgstr ""
+msgstr "Generalizacja bazująca na wektorach."
 
 msgid "Error map with failed generalizations"
 msgstr ""
@@ -29665,7 +29665,7 @@ msgid "Border width (only for ps.map output)"
 msgstr ""
 
 msgid "Creates paint labels for a vector map from attached attributes."
-msgstr ""
+msgstr "Tworzy etykiety dla mapy wektorowej na podstawie dołączonej tabeli atrybutów."
 
 msgid "If not given the name of the input map is used"
 msgstr ""
@@ -29916,7 +29916,7 @@ msgid "linear reference system"
 msgstr ""
 
 msgid "Creates a linear reference system."
-msgstr ""
+msgstr "Tworzy liniowy system odniesienia."
 
 msgid "Input vector map containing lines"
 msgstr ""
@@ -32302,7 +32302,7 @@ msgid "Create buffer-like parallel lines"
 msgstr "Utwórz linie równoległe jak bufory"
 
 msgid "Creates a new vector map by combining other vector maps."
-msgstr ""
+msgstr "Tworzy nową mapę wektorową z innych map wektorowych."
 
 msgid "Name for output vector map where bounding boxes of input vector maps are written to"
 msgstr ""
@@ -32411,7 +32411,7 @@ msgid "Cannot insert new record: '%s'"
 msgstr "Nie można wstawić nowego rekordu: '%s'"
 
 msgid "Random location perturbations of vector points."
-msgstr ""
+msgstr "Losowe rozrzucenie punktów wektorowych "
 
 msgid "Distribution of perturbation"
 msgstr ""
@@ -32750,7 +32750,7 @@ msgid "stratified random sampling"
 msgstr ""
 
 msgid "Generates random 2D/3D vector points."
-msgstr ""
+msgstr "Tworzy losowo rozmieszczone punkty 2D/3D."
 
 msgid "Number of points to be created"
 msgstr "Liczba punktów do utworzenia"
@@ -33639,7 +33639,7 @@ msgid "sinuous"
 msgstr ""
 
 msgid "Populates attribute values from vector features."
-msgstr ""
+msgstr "Pobiera wartości atrybutów z obiektów wektorowych."
 
 #, c-format
 msgid "Vector map <%s> not found in the current mapset. Unable to modify vector maps from different mapsets."
@@ -34594,7 +34594,7 @@ msgstr[2] ""
 msgstr[3] ""
 
 msgid "Uploads raster values at positions of vector points to the table."
-msgstr ""
+msgstr "Wczytuje do tabeli wartości rastra w pozycjach punktów wektorowych."
 
 msgid "Name of existing raster map to be queried"
 msgstr "Nazwa istniejącej mapy rastrowej do odpytania"
@@ -34737,7 +34737,7 @@ msgstr[2] ""
 msgstr[3] ""
 
 msgid "Queries a vector map at given locations."
-msgstr ""
+msgstr "Odpytuje mapę wektorowych w zadanych lokalizacjach."
 
 msgid "Query threshold distance"
 msgstr "Długość kroku zapytania"

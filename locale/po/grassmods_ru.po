@@ -70,7 +70,7 @@ msgid "connection settings"
 msgstr "настройки соединения"
 
 msgid "Prints/sets general DB connection for current mapset."
-msgstr ""
+msgstr "Вывод/установка подключения текущего набора к общей базе данных."
 
 msgid "Print current connection parameters and exit"
 msgstr ""
@@ -141,10 +141,10 @@ msgid "SQL"
 msgstr ""
 
 msgid "Copy a table."
-msgstr ""
+msgstr "Копирование таблицы."
 
 msgid "Either 'from_table' (optionally with 'where') can be used or 'select' option, but not 'from_table' and 'select' at the same time."
-msgstr ""
+msgstr "Можно использовать либо параметр «from_table» (с необязательным условием «where»), либо параметр «select», но нельзя использовать параметры «from_table» и «select» одновременно."
 
 msgid "Input driver name"
 msgstr ""
@@ -183,7 +183,7 @@ msgid "Copy table failed"
 msgstr ""
 
 msgid "Creates an empty database."
-msgstr ""
+msgstr "Создаёт пустую базу данных."
 
 msgid "Unable to list databases. Try to define correct connection settings by db.login."
 msgstr ""
@@ -201,7 +201,7 @@ msgid "Path for SQLite driver, or connection string for PostgreSQL driver"
 msgstr ""
 
 msgid "Lists all databases for a given driver and location."
-msgstr ""
+msgstr "Вывод списка всех баз данных для данного драйвера и местоположения."
 
 msgid "Failed to initialize pretty JSON string."
 msgstr ""
@@ -225,7 +225,7 @@ msgid "Print drivers and exit"
 msgstr ""
 
 msgid "Lists all database drivers."
-msgstr ""
+msgstr "Вывод списка всех драйверов базы данных."
 
 msgid "Removes an existing database."
 msgstr ""
@@ -239,10 +239,10 @@ msgid "Error while executing: '%s'"
 msgstr ""
 
 msgid "Executes any SQL statement."
-msgstr ""
+msgstr "Выполняет любую инструкцию SQL."
 
 msgid "For SELECT statements use 'db.select'."
-msgstr ""
+msgstr "Для инструкций с ключевым словом SELECT необходимо использовать «db. select»."
 
 msgid "SQL statement"
 msgstr "Инструкция SQL"
@@ -267,7 +267,7 @@ msgid "You must provide <%s> or <%s> option"
 msgstr ""
 
 msgid "Sets user/password for DB driver/database."
-msgstr ""
+msgstr "Задать пользователя/пароль для драйвера базы данных/базы данных."
 
 msgid "Username"
 msgstr ""
@@ -348,10 +348,10 @@ msgid "Only test query, do not execute"
 msgstr ""
 
 msgid "Selects data from attribute table."
-msgstr ""
+msgstr "Выбирает данные из атрибутивной таблицы."
 
 msgid "Performs SQL query statement(s)."
-msgstr ""
+msgstr "Выполняет инструкцию (инструкции) SQL-запроса."
 
 #, c-format
 msgid "You must provide one of these options: <%s>, <%s>, or <%s>"
@@ -3091,10 +3091,10 @@ msgid "permission"
 msgstr ""
 
 msgid "Controls access to the current mapset for other users on the system."
-msgstr ""
+msgstr "Управление доступом к текущему набору для других пользователей системы."
 
 msgid "If no option given, prints current status."
-msgstr ""
+msgstr "При отсутствии параметров выводит текущее состояние."
 
 msgid "Access for group"
 msgstr ""
@@ -3180,10 +3180,10 @@ msgid "copy"
 msgstr ""
 
 msgid "Creates copies of maps and other elements"
-msgstr ""
+msgstr "Создаёт копии карт и других элементов."
 
 msgid "Copies available data files in the current mapset search path to the user's current mapset."
-msgstr ""
+msgstr "Копирует файлы данных, находящиеся в пути поиска текущего набора, в текущий набор пользователя."
 
 msgid "copied"
 msgstr ""
@@ -3292,7 +3292,7 @@ msgid "Outputs and modifies the user's current GRASS variable settings."
 msgstr "Вывод и изменение текущих пользовательских параметров настройки GRASS."
 
 msgid "Prints all defined GRASS variables if no option is given."
-msgstr ""
+msgstr "При отсутствии указания конкретного параметра выводит все заданные параметры настойки GRASS."
 
 msgid "GRASS variable to get"
 msgstr ""
@@ -3415,7 +3415,7 @@ msgid "search"
 msgstr ""
 
 msgid "Lists available GRASS data base files of the user-specified data type optionally using the search pattern."
-msgstr ""
+msgstr "Выводит список доступных файлов базы данных GRASS, относящихся к указанному пользователем типу данных, с возможностью использования шаблона поиска."
 
 msgid "Map name search pattern (default: all)"
 msgstr ""
@@ -4318,7 +4318,7 @@ msgid "remove"
 msgstr ""
 
 msgid "Removes data base element files from the user's current mapset using the search pattern."
-msgstr ""
+msgstr "Удаляет файлы элементов базы данных из текущего набора пользователя с помощью шаблона поиска."
 
 msgid "Basic"
 msgstr ""
@@ -4660,7 +4660,7 @@ msgid "MODIS"
 msgstr ""
 
 msgid "Computes broad band albedo from surface reflectance."
-msgstr ""
+msgstr "Вычисляет широкополосное альбедо по отражательной способности поверхности."
 
 msgid "MODIS (7 input bands:1,2,3,4,5,6,7)"
 msgstr ""
@@ -4706,7 +4706,7 @@ msgid "brightness temperature"
 msgstr ""
 
 msgid "Calculates Top of Atmosphere Radiance/Reflectance/Brightness Temperature from ASTER DN."
-msgstr ""
+msgstr "Вычисляет излучение/отражающую способность/яркостную температуру при использовании ASTER DN."
 
 msgid "Names of ASTER DN layers (15 layers)"
 msgstr ""
@@ -4790,10 +4790,10 @@ msgid "The output data will overflow. Reflectance > 100%%"
 msgstr ""
 
 msgid "Performs atmospheric correction using the 6S algorithm."
-msgstr ""
+msgstr "Выполняет атмосферную коррекцию с помощью алгоритма 6S (Second Simulation of Satellite Signal in the Solar Spectrum."
 
 msgid "6S - Second Simulation of Satellite Signal in the Solar Spectrum."
-msgstr ""
+msgstr ")."
 
 msgid "atmospheric correction"
 msgstr ""
@@ -4858,7 +4858,7 @@ msgid "yield"
 msgstr ""
 
 msgid "Computes biomass growth, precursor of crop yield calculation."
-msgstr ""
+msgstr "Вычисляет рост биомассы, необходимый параметр для вычисления урожайности."
 
 msgid "Name of fPAR raster map"
 msgstr ""
@@ -4885,7 +4885,7 @@ msgid "canonical components analysis"
 msgstr ""
 
 msgid "Canonical components analysis (CCA) program for image processing."
-msgstr ""
+msgstr "Программа анализа канонических компонентов (CCA) для обработки изображений."
 
 msgid "Name of input imagery subgroup"
 msgstr "Имя входной подгруппы изображений"
@@ -4958,10 +4958,10 @@ msgid "signatures"
 msgstr ""
 
 msgid "Generates spectral signatures for land cover types in an image using a clustering algorithm."
-msgstr ""
+msgstr "Создаёт спектральные сигнатуры типов почвенного покрова на изображении с использованием алгоритма кластеризации."
 
 msgid "The resulting signature file is used as input for i.maxlik, to generate an unsupervised image classification."
-msgstr ""
+msgstr "Полученный файл сигнатуры используется в качестве ввода для i. maxlik с целью формирования классификации изображения без обучения."
 
 msgid "Name for output file containing result signatures"
 msgstr ""
@@ -5250,7 +5250,7 @@ msgid "SEBAL"
 msgstr ""
 
 msgid "Actual evapotranspiration for diurnal period (Bastiaanssen, 1995)."
-msgstr ""
+msgstr "Истинная эвапотранспирация для суточного периода (Bastiaanssen, 1995)."
 
 msgid "Name of the diurnal net radiation map [W/m2]"
 msgstr ""
@@ -5271,7 +5271,7 @@ msgid "evaporative fraction"
 msgstr ""
 
 msgid "Computes evaporative fraction and root zone soil moisture."
-msgstr ""
+msgstr "Вычисление доли эвапотранспирации и влажности корнеобитаемого слоя почвы."
 
 msgid "Name of Net Radiation raster map [W/m2]"
 msgstr ""
@@ -5292,7 +5292,7 @@ msgid "Root zone soil moisture output (Makin, Molden and Bastiaanssen, 2001)"
 msgstr ""
 
 msgid "Computes sensible heat flux iteration SEBAL 01."
-msgstr ""
+msgstr "Вычисляет итерацию явного теплового потока SEBAL 01."
 
 msgid "Name of instantaneous net radiation raster map [W/m2]"
 msgstr ""
@@ -5361,7 +5361,7 @@ msgid "net radiation"
 msgstr ""
 
 msgid "Net radiation approximation (Bastiaanssen, 1995)."
-msgstr ""
+msgstr "Аппроксимация суммарного излучения (Bastiaanssen, 1995)."
 
 msgid "Name of albedo raster map [0.0;1.0]"
 msgstr ""
@@ -5397,7 +5397,7 @@ msgid "soil heat flux"
 msgstr ""
 
 msgid "Soil heat flux approximation (Bastiaanssen, 1995)."
-msgstr ""
+msgstr "Приближение теплового потока почвы (Bastiaanssen, 1995)."
 
 msgid "Name of Surface temperature raster map [K]"
 msgstr ""
@@ -5412,7 +5412,7 @@ msgid "land flux"
 msgstr ""
 
 msgid "Computes emissivity from NDVI, generic method for sparse land."
-msgstr ""
+msgstr "Вычисляет излучательную способность по НРВИ, общий метод для скудных почв."
 
 msgid "Name of the NDVI map [-]"
 msgstr ""
@@ -5424,7 +5424,7 @@ msgid "evapotranspiration"
 msgstr ""
 
 msgid "Computes evapotranspiration calculation modified or original Hargreaves formulation, 2001."
-msgstr ""
+msgstr "Выполняет расчёт испарения воды в атмосферу по модифицированной или оригинальной формуле Харгрейвса, 2001."
 
 msgid "Name of input diurnal net radiation raster map [W/m2/d]"
 msgstr ""
@@ -5457,7 +5457,7 @@ msgid "Use Hargreaves-Samani (1985)"
 msgstr ""
 
 msgid "Computes potential evapotranspiration calculation with hourly Penman-Monteith."
-msgstr ""
+msgstr "Выполняет расчёт потенциального почасового испарения воды в атмосферу по формуле Пенмана-Монтейта."
 
 msgid "Name of input elevation raster map [m a.s.l.]"
 msgstr ""
@@ -5487,7 +5487,7 @@ msgid "Use Night-time"
 msgstr ""
 
 msgid "Computes evapotranspiration calculation Priestley and Taylor formulation, 1972."
-msgstr ""
+msgstr "Выполнение расчёта испарения воды в атмосферу по формуле Пристли и Тэйлора, 1972."
 
 msgid "Name of input net radiation raster map [W/m2]"
 msgstr ""
@@ -5508,7 +5508,7 @@ msgid "Name of output evapotranspiration raster map [mm/d]"
 msgstr ""
 
 msgid "Computes temporal integration of satellite ET actual (ETa) following the daily ET reference (ETo) from meteorological station(s)."
-msgstr ""
+msgstr "Вычисление временной интеграции фактической эвапотранспирации со спутника (ETa) по ежедневной номинальной эвапотранспирации (ETo) от метеорологической станции (станций)."
 
 msgid "Names of satellite ETa raster maps [mm/d or cm/d]"
 msgstr ""
@@ -5559,7 +5559,7 @@ msgid "Fast Fourier Transform"
 msgstr ""
 
 msgid "Fast Fourier Transform (FFT) for image processing."
-msgstr ""
+msgstr "Быстрое преобразование Фурье (FFT) для обработки изображений."
 
 msgid "Name for output real part arrays stored as raster map"
 msgstr ""
@@ -5633,7 +5633,7 @@ msgid "Maximum Likelihood Classification"
 msgstr ""
 
 msgid "Generates statistics for i.maxlik from raster map."
-msgstr ""
+msgstr "Формирует статистику для i.maxlik по растровой карте."
 
 msgid "Calculating class means..."
 msgstr ""
@@ -5667,7 +5667,7 @@ msgid "SMAP"
 msgstr ""
 
 msgid "Generates statistics for i.smap from raster map."
-msgstr ""
+msgstr "Формирует статистику для i.smap по растровой карте."
 
 #, c-format
 msgid "Clustering class %d (%d pixels)..."
@@ -5822,7 +5822,7 @@ msgid "group <%s> references the following subgroups\n"
 msgstr ""
 
 msgid "Transforms raster maps from HIS (Hue-Intensity-Saturation) color space to RGB (Red-Green-Blue) color space."
-msgstr ""
+msgstr "Преобразует растровые карты из цветового пространства HIS (Hue-Intensity-Saturation) в цветовое пространство RGB (Red-Green-Blue)."
 
 msgid "Name of input raster map (hue)"
 msgstr ""
@@ -5959,7 +5959,7 @@ msgid "Input raster map <%s> is not floating point (process DN using i.landsat.t
 msgstr ""
 
 msgid "Performs Landsat TM/ETM+ Automatic Cloud Cover Assessment (ACCA)."
-msgstr ""
+msgstr "Выполняет автоматическую оценку параметров облачного покрова (ACCA) с применением Landsat TM/ETM+."
 
 msgid "cloud detection"
 msgstr ""
@@ -6011,7 +6011,7 @@ msgid "Metadata file <%s> not found"
 msgstr ""
 
 msgid "Calculates top-of-atmosphere radiance or reflectance and temperature for Landsat MSS/TM/ETM+/OLI"
-msgstr ""
+msgstr "Вычисляет излучение или отражательную способность верхних слоёв атмосферы, а также температуры при использовании Landsat MSS/TM/ETM+/OLI"
 
 msgid "Prefix for output raster maps"
 msgstr ""
@@ -6190,10 +6190,10 @@ msgid "Signature %d is not valid (singular) - ignored"
 msgstr ""
 
 msgid "Classifies the cell spectral reflectances in imagery data."
-msgstr ""
+msgstr "Выполняет классификацию спектральных коэффициентов отражения в ячейке данных изображения."
 
 msgid "Classification is based on the spectral signature information generated by either i.cluster, g.gui.iclass, or i.gensig."
-msgstr ""
+msgstr "Классификация основана на информации о спектральной сигнатуре, сформированной с помощью i. cluster, g. gui. iclass или i. gensig."
 
 msgid "Name of input file containing signatures"
 msgstr ""
@@ -6229,7 +6229,7 @@ msgid "vegetation"
 msgstr ""
 
 msgid "Extracts quality control parameters from MODIS QC layers."
-msgstr ""
+msgstr "Извлекает параметры контроля качества из слоёв MODIS QC."
 
 msgid "Name of input surface reflectance QC layer [bit array]"
 msgstr ""
@@ -7081,7 +7081,7 @@ msgid "principal components analysis"
 msgstr ""
 
 msgid "Principal components analysis (PCA) for image processing."
-msgstr ""
+msgstr "Анализ главных компонентов (PCA) для обработки изображений."
 
 msgid "Name of two or more input raster maps or imagery group"
 msgstr ""
@@ -7188,7 +7188,7 @@ msgid "rectify"
 msgstr ""
 
 msgid "Rectifies an image by computing a coordinate transformation for each pixel in the image based on the control points."
-msgstr ""
+msgstr "Выполнить привязку изображения путём расчёта преобразования координат для каждого пиксела в изображении на основе контрольных точек."
 
 msgid "Rectification polynomial order (1-3)"
 msgstr ""
@@ -7228,7 +7228,7 @@ msgid "Mapset <%s> in target location <%s> - "
 msgstr ""
 
 msgid "Transforms raster maps from RGB (Red-Green-Blue) color space to HIS (Hue-Intensity-Saturation) color space."
-msgstr ""
+msgstr "Преобразует растровые карты из цветового пространства RGB (Red-Green-Blue) в цветовое пространство HIS (Hue-Intensity-Saturation)."
 
 msgid "Name of input raster map (red)"
 msgstr ""
@@ -7291,7 +7291,7 @@ msgid "object recognition"
 msgstr ""
 
 msgid "Identifies segments (objects) from imagery data."
-msgstr ""
+msgstr "Идентифицирует сегменты (объекты) по данным изображения."
 
 msgid "Error in reading data"
 msgstr ""
@@ -7972,7 +7972,7 @@ msgid "topographic correction"
 msgstr ""
 
 msgid "Computes topographic correction of reflectance."
-msgstr ""
+msgstr "Вычисляет топографическую поправку отражающей способности."
 
 msgid "Name of reflectance raster maps to be corrected topographically"
 msgstr ""
@@ -8041,10 +8041,10 @@ msgid "NDVI"
 msgstr ""
 
 msgid "Calculates different types of vegetation indices."
-msgstr ""
+msgstr "Вычисляет различные типы вегетационных индексов."
 
 msgid "Uses red and nir bands mostly, and some indices require additional bands."
-msgstr ""
+msgstr "Используются, главным образом, красная и ближняя инфракрасная области спектра, хотя некоторые индексы требуют использования дополнительных диапазонов."
 
 msgid "Type of vegetation index"
 msgstr ""
@@ -8344,7 +8344,7 @@ msgid "Plot using Xgraph"
 msgstr ""
 
 msgid "Edits cell values in a raster map."
-msgstr ""
+msgstr "Позволяет изменять значения ячеек на растровой карте."
 
 msgid "editing"
 msgstr ""
@@ -8383,7 +8383,7 @@ msgid "Name of input raster map to generate legend from"
 msgstr ""
 
 msgid "Drapes a color raster over an shaded relief or aspect map."
-msgstr ""
+msgstr "Наносит цветной растр на теневую отмывку рельефа или карту экспозиции."
 
 msgid "elevation"
 msgstr ""
@@ -8419,10 +8419,10 @@ msgid "Allows the user to interactively query vector map layers at user-selected
 msgstr ""
 
 msgid "Drops a column from selected attribute table."
-msgstr ""
+msgstr "Удаляет столбец из выбранной атрибутивной таблицы."
 
 msgid "Drops an attribute table."
-msgstr ""
+msgstr "Удаляет атрибутивную таблицу."
 
 msgid "Name of database driver"
 msgstr ""
@@ -8440,7 +8440,7 @@ msgid "Name of table to drop"
 msgstr ""
 
 msgid "Imports attribute tables in various formats."
-msgstr ""
+msgstr "Импорт атрибутивных таблиц в различных форматах."
 
 msgid "import"
 msgstr ""
@@ -8473,7 +8473,7 @@ msgid "Overrides encoding interpretation, useful when importing DBF tables"
 msgstr ""
 
 msgid "Exports attribute tables into various formats."
-msgstr ""
+msgstr "Экспорт таблицы атрибутов в различные форматы."
 
 msgid "GRASS table name"
 msgstr ""
@@ -8488,7 +8488,7 @@ msgid "Name for output table (default: input name)"
 msgstr ""
 
 msgid "Test database driver, database must exist and set by db.connect."
-msgstr ""
+msgstr "Драйвер тестирования базы данных, база данных должна существовать и быть подключена с помощью db.connect."
 
 msgid "Test name"
 msgstr ""
@@ -8695,7 +8695,7 @@ msgid "Print extended metadata information"
 msgstr ""
 
 msgid "Performs auto-balancing of colors for RGB images."
-msgstr ""
+msgstr "Авто-балансирование цветов для RGB-изображений."
 
 msgid "RGB"
 msgstr ""
@@ -8725,13 +8725,13 @@ msgid "Process bands serially (default: run in parallel)"
 msgstr ""
 
 msgid "Mosaics several images and extends colormap."
-msgstr ""
+msgstr "Мозаицирование нескольких изображений и расширение цветовой карты."
 
 msgid "mosaicking"
 msgstr ""
 
 msgid "Imports SPOT VGT NDVI data into a raster map."
-msgstr ""
+msgstr "Импорт данных SPOT VGT NDVI в растровую карту."
 
 msgid "SPOT"
 msgstr ""
@@ -8743,7 +8743,7 @@ msgid "Name of input SPOT VGT NDVI HDF file"
 msgstr ""
 
 msgid "Calculates Optimum-Index-Factor table for spectral bands"
-msgstr ""
+msgstr "Вычисляет таблицу оптимального показателя индекса для спектральных каналов"
 
 msgid "multispectral"
 msgstr ""
@@ -8752,7 +8752,7 @@ msgid "Print in shell script style"
 msgstr ""
 
 msgid "Image fusion algorithms to sharpen multispectral with high-res panchromatic channels"
-msgstr ""
+msgstr "Алгоритм слияния изображений для повышения резкости многоспектральных панхроматических каналов высокого разрешения"
 
 msgid "fusion"
 msgstr ""
@@ -8797,7 +8797,7 @@ msgid "Rescale (stretch) the range of pixel values in each channel to the entire
 msgstr ""
 
 msgid "Displays spectral response at user specified locations in group or images."
-msgstr ""
+msgstr "Отображение спектральной характеристики в указанных пользователем областях в группе или изображениях."
 
 msgid "Name for output image is valid for -g (or text file for -t flag)"
 msgstr ""
@@ -8815,7 +8815,7 @@ msgid "output to text file"
 msgstr ""
 
 msgid "Performs Tasseled Cap (Kauth Thomas) transformation."
-msgstr ""
+msgstr "Выполняет преобразование «шапка с кисточкой» (Kauth Thomas)."
 
 msgid "Worldview"
 msgstr ""
@@ -8833,7 +8833,7 @@ msgid "Satellite sensor"
 msgstr ""
 
 msgid "Converts coordinates from one projection to another (cs2cs frontend)."
-msgstr ""
+msgstr "Конвертирует координаты из одной проекции в другую (интерфейс приложения cs2cs)."
 
 msgid "miscellaneous"
 msgstr ""
@@ -8878,7 +8878,7 @@ msgid "Include column names in output file"
 msgstr ""
 
 msgid "Blends color components of two raster maps by a given ratio."
-msgstr ""
+msgstr "Смешивает цветовые компоненты двух растровых карт на основе указанного соотношения."
 
 msgid "composite"
 msgstr ""
@@ -8899,7 +8899,7 @@ msgid "Combine resulting R,G,B layers into single output map"
 msgstr ""
 
 msgid "Creates a raster map showing buffer zones surrounding cells that contain non-NULL category values."
-msgstr ""
+msgstr "Создаёт отображение буферных зон на растровых картах вокруг ячеек, содержащих ненулевые значения категорий."
 
 msgid "This is the low-memory alternative to the classic r.buffer module."
 msgstr ""
@@ -8917,7 +8917,7 @@ msgid "Units of distance"
 msgstr ""
 
 msgid "Sets color rules based on stddev from a raster map's mean value."
-msgstr ""
+msgstr "Устанавливает правила выделения цветом на основе stddev от среднего значения растровой карты."
 
 msgid "Color using standard deviation bands"
 msgstr ""
@@ -8926,7 +8926,7 @@ msgid "Force center at zero"
 msgstr ""
 
 msgid "Traces a flow through an elevation model or cost surface on a raster map."
-msgstr ""
+msgstr "Определяет линии стока по модели рельефа или стоимостную поверхность на растровой карте."
 
 msgid "hydrology"
 msgstr ""
@@ -8944,7 +8944,7 @@ msgid "Direction in degrees CCW from east"
 msgstr ""
 
 msgid "Cost surface"
-msgstr ""
+msgstr "Стоимостная поверхность"
 
 msgid "Name for output drain vector map"
 msgstr ""
@@ -8977,7 +8977,7 @@ msgid "The input raster map is a cost surface (direction surface must also be sp
 msgstr ""
 
 msgid "Fills no-data areas in raster maps using spline interpolation."
-msgstr ""
+msgstr "Заполняет пустые области в растровых картах методом интерполяции сплайнов."
 
 msgid "surface"
 msgstr ""
@@ -9019,7 +9019,7 @@ msgid "Spline options"
 msgstr ""
 
 msgid "Generates a raster map layer with contiguous areas grown by one cell."
-msgstr ""
+msgstr "Формирует слой растровой карты с увеличением непрерывных областей на одну ячейку."
 
 msgid "proximity"
 msgstr ""
@@ -9106,7 +9106,7 @@ msgid "Base name for output raster map (band number will be appended to base nam
 msgstr ""
 
 msgid "Imports SRTM HGT files into raster map."
-msgstr ""
+msgstr "Импорт файлов SRTM HGT в растровую карту."
 
 msgid "SRTM"
 msgstr ""
@@ -9121,7 +9121,7 @@ msgid "Input is a 1-arcsec tile (default: 3-arcsec)"
 msgstr ""
 
 msgid "Downloads and imports data from OGC WMS and OGC WMTS web mapping servers."
-msgstr ""
+msgstr "Загрузка и импорт данных с серверов картографических веб-служб OGC WMS и OGC WMTS."
 
 msgid "OGC web services"
 msgstr ""
@@ -9220,7 +9220,7 @@ msgid "Keep original bands (default: create composite)"
 msgstr ""
 
 msgid "Calculates a new raster map from a simple r.mapcalc expression."
-msgstr ""
+msgstr "Рассчитывает новую растровую карту из простого выражения r.mapcalc"
 
 msgid "algebra"
 msgstr ""
@@ -9314,7 +9314,7 @@ msgid "Remove existing mask (overrides other options)"
 msgstr ""
 
 msgid "Exports a raster map to a text file as x,y,z values based on cell centers."
-msgstr ""
+msgstr "Экспорт растровой карты в текстовый файл в виде значений x,y,z на базе центров ячеек."
 
 msgid "ASCII"
 msgstr ""
@@ -9341,7 +9341,7 @@ msgid "Switch the compression off"
 msgstr ""
 
 msgid "Creates raster plane map given dip (inclination), aspect (azimuth) and one point."
-msgstr ""
+msgstr "Создаёт растровую карту плоскости с заданным уклоном (наклоном), экспозицией (азимутом) и одной точкой местоположения."
 
 msgid "Dip of plane in degrees"
 msgstr ""
@@ -9359,7 +9359,7 @@ msgid "Elevation coordinate of a point on the plane"
 msgstr ""
 
 msgid "Reclasses a raster map greater or less than user specified area size (in hectares)."
-msgstr ""
+msgstr "Реклассифицирует растровую карту с размером больше или меньше, указанной пользователем области (в гектарах)."
 
 msgid "aggregation"
 msgstr ""
@@ -9435,7 +9435,7 @@ msgid "Use colors from color tables for NULL values"
 msgstr ""
 
 msgid "Produces tilings of the source projection for use in the destination region and projection."
-msgstr ""
+msgstr "Тайлинг исходной проекции для использования в целевом фрагменте и проекции."
 
 msgid "tiling"
 msgstr ""
@@ -9584,7 +9584,7 @@ msgid "By default the old maps are only registered in the new dataset."
 msgstr ""
 
 msgid "Creates a space time dataset."
-msgstr ""
+msgstr "Создаёт пространственно-временной набор данных."
 
 msgid "create"
 msgstr ""
@@ -9602,7 +9602,7 @@ msgid "Description of the new space time dataset"
 msgstr ""
 
 msgid "Lists information about space time datasets and maps."
-msgstr ""
+msgstr "Выводит информацию о пространственно-временных наборах данных и карт."
 
 msgid "metadata"
 msgstr ""
@@ -9624,7 +9624,7 @@ msgid "Print information about the temporal DBMI interface and exit"
 msgstr ""
 
 msgid "Lists space time datasets and maps registered in the temporal database."
-msgstr ""
+msgstr "Выводит список пространственно-временных наборов данных и карт, зарегистрированных во временной базе данных."
 
 msgid "Type of the space time dataset or map, default is strds"
 msgstr ""
@@ -9654,7 +9654,7 @@ msgid "Print the column names as first row"
 msgstr ""
 
 msgid "Merges several space time datasets into a single space time dataset."
-msgstr ""
+msgstr "Выполняет слияние нескольких пространственно-временных наборов данных в один пространственно-временной набор данных."
 
 msgid "time management"
 msgstr ""
@@ -9744,7 +9744,7 @@ msgid "Growing Degree Days or Winkler indices; Mean: sum(input maps)/(number of 
 msgstr ""
 
 msgid "Aggregates data of an existing space time raster dataset using the time intervals of a second space time dataset."
-msgstr ""
+msgstr "Выполняет агрегацию данных по существующему пространственно-временному растровому набору данных с использованием временных интервалов другого пространственно-временного набора данных."
 
 msgid "Time intervals from this space time dataset (raster, vector or raster3d) are used for aggregation computation"
 msgstr ""
@@ -9765,7 +9765,7 @@ msgid "Register Null maps"
 msgstr ""
 
 msgid "Aggregates temporally the maps of a space time raster dataset by a user defined granularity."
-msgstr ""
+msgstr "Выполняет временную агрегацию карт пространственно-временного растрового набора данных с определяемой пользователем детализацией."
 
 msgid "Either a numerical suffix or the start time (s-flag) separated by an underscore will be attached to create a unique identifier"
 msgstr ""
@@ -9795,7 +9795,7 @@ msgid "Perform a dry run, compute all dependencies and module calls but don't ru
 msgstr ""
 
 msgid "Creates/modifies the color table associated with each raster map of the space time raster dataset."
-msgstr ""
+msgstr "Создаёт/изменяет цветовую таблицу, связанную с каждой растровой картой пространственно-временного растрового набора данных."
 
 msgid "Name of color table (see r.color help)"
 msgstr ""
@@ -9861,7 +9861,7 @@ msgid "Do not create attribute tables"
 msgstr ""
 
 msgid "Exports space time raster dataset."
-msgstr ""
+msgstr "Экспорт пространственно-временного растрового набора данных."
 
 msgid "Name of a space time raster dataset archive"
 msgstr ""
@@ -9903,7 +9903,7 @@ msgid "If given, the nodata value is always written to metadata even if there ar
 msgstr ""
 
 msgid "Extracts a subset of a space time raster datasets."
-msgstr ""
+msgstr "Извлекает вырезку пространственно-временного растрового набора данных."
 
 msgid "extract"
 msgstr ""
@@ -9912,7 +9912,7 @@ msgid "r.mapcalc expression assigned to all extracted raster maps"
 msgstr ""
 
 msgid "Replaces gaps in a space time raster dataset with interpolated raster maps."
-msgstr ""
+msgstr "Заполняет разрывы в пространственно-временном растровом наборе данных интерполированными растровыми картами."
 
 msgid "Number of interpolation processes to run in parallel"
 msgstr ""
@@ -9945,7 +9945,7 @@ msgid "Create the project specified by the \"project\" parameter and exit. Do no
 msgstr ""
 
 msgid "Lists registered maps of a space time raster dataset."
-msgstr ""
+msgstr "Выводит список зарегистрированных карт пространственно-временного растрового набора данных."
 
 msgid "Method used for data listing"
 msgstr ""
@@ -9960,7 +9960,7 @@ msgid "Suppress printing of column names"
 msgstr ""
 
 msgid "Performs spatio-temporal mapcalc expressions on temporally sampled maps of space time raster datasets."
-msgstr ""
+msgstr "Выполняет пространственно-временные выражения mapcalc на временной выборке карт пространственно-временных растровых наборов данных."
 
 msgid "Spatio-temporal mapcalc expression"
 msgstr ""
@@ -9969,7 +9969,7 @@ msgid "Basename for output raster maps"
 msgstr ""
 
 msgid "Performs a neighborhood analysis for each map in a space time raster dataset."
-msgstr ""
+msgstr "Выполняет анализ соседних точек для каждой карты в пространственно-временном растровом наборе данных."
 
 msgid "Process only maps with this spatial relation to the current computational region"
 msgstr ""
@@ -10018,7 +10018,7 @@ msgid "Ignore the current region settings and use the raster map regions"
 msgstr ""
 
 msgid "Exports space time raster dataset as VTK time series."
-msgstr ""
+msgstr "Экспорт пространственно-временного набора данных в виде динамического ряда VTK."
 
 msgid "VTK"
 msgstr ""
@@ -10039,7 +10039,7 @@ msgid "Export files using the space time dataset granularity for equidistant tim
 msgstr ""
 
 msgid "Performs different aggregation algorithms from r.series on all or a subset of raster maps in a space time raster dataset."
-msgstr ""
+msgstr "Выполняет различные алгоритмы агрегации из r.series по всем или по вырезке растровых карт в пространственно-временном растровом наборе данных."
 
 msgid "series"
 msgstr ""
@@ -10054,7 +10054,7 @@ msgid "Propagate NULLs"
 msgstr ""
 
 msgid "Converts a space time raster dataset into a 3D raster map."
-msgstr ""
+msgstr "Конвертирует пространственно-временной растровый набор данных в трёхмерную растровую карту."
 
 msgid "Converts a space time raster dataset into a space time vector dataset"
 msgstr ""
@@ -10087,7 +10087,7 @@ msgid "Use raster values as categories instead of unique sequence (CELL only)"
 msgstr ""
 
 msgid "Calculates univariate statistics from the non-null cells for each registered raster map of a space time raster dataset."
-msgstr ""
+msgstr "Вычисляет одномерную статистику из ненулевых ячеек для каждой зарегистрированной растровой карты пространственно-временного растрового набора данных."
 
 msgid "parallel"
 msgstr ""
@@ -10105,7 +10105,7 @@ msgid "Use the raster map regions for univar statistical calculation instead of 
 msgstr ""
 
 msgid "Sample a space time raster dataset at specific vector point coordinates and write the output to stdout using different layouts"
-msgstr ""
+msgstr "Получение значений пространственно-временного растрового набора данных на указанных точках координат вектора и вывод в stdout с помощью различных макетов"
 
 msgid "Comma separated list of coordinates"
 msgstr ""
@@ -10138,7 +10138,7 @@ msgid "Number of r3.mapcalc processes to run in parallel"
 msgstr ""
 
 msgid "Extracts a subset of a space time 3D raster dataset."
-msgstr ""
+msgstr "Извлекает вырезку пространственно-временного трёхмерного растрового набора данных."
 
 msgid "The r3.mapcalc expression assigned to all extracted 3D raster maps"
 msgstr ""
@@ -10147,13 +10147,13 @@ msgid "Basename of the new generated 3D raster maps"
 msgstr ""
 
 msgid "Lists registered maps of a space time raster3d dataset."
-msgstr ""
+msgstr "Выводит список зарегистрированных карт пространственно-временного трёхмерного растрового набора данных"
 
 msgid "Order the space time dataset by category"
 msgstr ""
 
 msgid "Performs r3.mapcalc expressions on maps of sampled space time 3D raster datasets."
-msgstr ""
+msgstr "Выполняет выражения r3.mapcalc на картах выборочных пространственно-временных трёхмерных растровых наборов данных."
 
 msgid "r3.mapcalc expression applied to each time step of the sampled data"
 msgstr ""
@@ -10171,7 +10171,7 @@ msgid "3D raster map with zones"
 msgstr "Трёхмерная растровая карта <%s> не найдена"
 
 msgid "Assigns timestamps and registers raster, vector and raster3d maps in a space time dataset."
-msgstr ""
+msgstr "Устанавливает временные метки и регистрирует растровые, векторные и трёхмерные растровые карты в пространственно-временном наборе данных."
 
 msgid "register"
 msgstr ""
@@ -10216,7 +10216,7 @@ msgid "Create an interval (start and end time) in case an increment and the star
 msgstr ""
 
 msgid "Removes space time datasets from temporal database."
-msgstr ""
+msgstr "Удаляет пространственно-временные наборы данных из временной базы данных."
 
 msgid "Type of the space time dataset, default is strds"
 msgstr ""
@@ -10231,10 +10231,10 @@ msgid "Remove stds, unregister maps from temporal database and delete them from 
 msgstr ""
 
 msgid "Renames a space time dataset"
-msgstr ""
+msgstr "Переименовывает пространственно-временной набор данных"
 
 msgid "Samples the input space time dataset(s) with a sample space time dataset and print the result to stdout."
-msgstr ""
+msgstr "Получает значения входного пространственно-временного набора (наборов) данных с выборкой пространственно-временного набора данных и выводит результаты в stdout."
 
 msgid "Name of the sample space time dataset"
 msgstr ""
@@ -10261,7 +10261,7 @@ msgid "Check the spatial topology of temporally related maps and select only spa
 msgstr ""
 
 msgid "Shifts temporally the maps of a space time dataset."
-msgstr ""
+msgstr "Выполняет временное смещение карт в пространственно-временном наборе данных."
 
 msgid "shift"
 msgstr ""
@@ -10276,13 +10276,13 @@ msgid "Format absolute time: \"x years, x months, x weeks, x days, x hours, x mi
 msgstr ""
 
 msgid "Snaps temporally the maps of a space time dataset."
-msgstr ""
+msgstr "Создаёт временную привязку карт в пространственно-временном наборе данных."
 
 msgid "snapping"
 msgstr ""
 
 msgid "Modifies the metadata of a space time dataset."
-msgstr ""
+msgstr "Изменяет метаданные пространственно-временного набора данных."
 
 msgid "Title of the space time dataset"
 msgstr ""
@@ -10303,7 +10303,7 @@ msgid "Update metadata information, temporal and spatial extent from registered 
 msgstr ""
 
 msgid "Lists temporal topology of a space time dataset."
-msgstr ""
+msgstr "Выводит временную топологию пространственно-временного набора данных."
 
 msgid "topology"
 msgstr ""
@@ -10315,7 +10315,7 @@ msgid "Print spatio-temporal topological relationships and exit"
 msgstr ""
 
 msgid "Unregisters raster, vector and raster3d maps from the temporal database or a specific space time dataset."
-msgstr ""
+msgstr "Выполняет отмену регистрации растровых, векторных и трёхмерных растровых карт из временной базы данных указанного пространственно-временного набора данных."
 
 msgid "unregister"
 msgstr ""
@@ -10330,7 +10330,7 @@ msgid "Apply temporal and spatial operations on space time vector datasets using
 msgstr ""
 
 msgid "Prints attributes of vector maps registered in a space time vector dataset."
-msgstr ""
+msgstr "Выводит атрибуты векторной карты, зарегистрированной в пространственно-временном векторном наборе данных."
 
 msgid "select"
 msgstr ""
@@ -10354,7 +10354,7 @@ msgid "Supported are GML and GPKG via v.out.ogr and the GRASS package format of 
 msgstr ""
 
 msgid "Extracts a subset of a space time vector dataset."
-msgstr ""
+msgstr "Извлекает вырезку пространственно-временного векторного набора данных."
 
 msgid "The number of v.extract processes to run in parallel. Use only if database backend is used which supports concurrent writing"
 msgstr ""
@@ -10375,10 +10375,10 @@ msgid "Create the project specified by the \"project\" parameter and exit. Do no
 msgstr ""
 
 msgid "Lists registered maps of a space time vector dataset."
-msgstr ""
+msgstr "Выводит список зарегистрированных карт пространственно-временного векторного набора данных."
 
 msgid "Observes specific locations in a space time raster dataset over a period of time using vector points."
-msgstr ""
+msgstr "Выполняет наблюдение за указанными областями в пространственно-временном растровом наборе данных в течение периода времени с помощью векторных точек."
 
 msgid "Name of the new created vector map that stores the sampled values in different layers"
 msgstr ""
@@ -10387,10 +10387,10 @@ msgid "Names of the vector columns to be created and to store sampled raster val
 msgstr ""
 
 msgid "Calculates univariate statistics of attributes for each registered vector map of a space time vector dataset"
-msgstr ""
+msgstr "Вычисляет одномерную статистику атрибутов для каждой зарегистрированной векторной карты пространственно-временного векторного набора данных."
 
 msgid "Stores raster map values at spatial and temporal positions of vector points as vector attributes."
-msgstr ""
+msgstr "Сохраняет значения растровой карты на пространственно-временных позициях векторных точек в виде атрибутов вектора."
 
 msgid "Name of the vector column to be created and to store sampled raster values"
 msgstr ""
@@ -10399,10 +10399,10 @@ msgid "The use of a column name forces t.vect.what.rast to sample only values fr
 msgstr ""
 
 msgid "Rebuilds topology on all vector maps in the current mapset."
-msgstr ""
+msgstr "Перестраивает топологию на всех векторных картах в текущем наборе."
 
 msgid "Adds missing centroids to closed boundaries."
-msgstr ""
+msgstr "Добавляет отсутствующие центроиды к ближайшим границам."
 
 msgid "centroid"
 msgstr ""
@@ -10420,7 +10420,7 @@ msgid "Category increment"
 msgstr ""
 
 msgid "Extracts features of input map which overlay features of clip map."
-msgstr ""
+msgstr "Извлекает объекты входной карты, которые накладываются на объекты отсекаемой карты."
 
 msgid "clip"
 msgstr ""
@@ -10441,7 +10441,7 @@ msgid "Region"
 msgstr ""
 
 msgid "Adds one or more columns to the attribute table connected to a given vector map."
-msgstr ""
+msgstr "Добавляет один или несколько столбцов к атрибутивной таблице, которая подключена к указанной векторной карте."
 
 msgid "Layer number where to add column(s)"
 msgstr ""
@@ -10453,7 +10453,7 @@ msgid "Types depend on database backend, but all support VARCHAR(), INT, DOUBLE 
 msgstr ""
 
 msgid "Creates and connects a new attribute table to a given layer of an existing vector map."
-msgstr ""
+msgstr "Создаёт и подключает новую атрибутивную таблицу к указанному слою существующей векторной карты."
 
 msgid "Name of new attribute table (default: vector map name)"
 msgstr ""
@@ -10465,16 +10465,16 @@ msgid "Layer number where to add new attribute table"
 msgstr ""
 
 msgid "Drops a column from the attribute table connected to a given vector map."
-msgstr ""
+msgstr "Удаляет столбец из атрибутивной таблицы, которая подключена к указанной векторной карте."
 
 msgid "Name of attribute column(s) to drop"
 msgstr ""
 
 msgid "Removes a vector feature from a vector map through attribute selection."
-msgstr ""
+msgstr "Удаляет векторный объект из векторной карты посредством выбора атрибута."
 
 msgid "Removes existing attribute table of a vector map."
-msgstr ""
+msgstr "Удаляет существующую атрибутивную таблицу векторной карты."
 
 msgid "Force removal (required for actual deletion of table)"
 msgstr ""
@@ -10483,7 +10483,7 @@ msgid "Table name (default: vector map name)"
 msgstr ""
 
 msgid "Joins a database table to a vector map table."
-msgstr ""
+msgstr "Объединяет таблицу базы данных с таблицей векторной карты."
 
 msgid "Vector map to which to join other table"
 msgstr ""
@@ -10516,7 +10516,7 @@ msgid "Columns to exclude from the other table"
 msgstr ""
 
 msgid "Reconnects attribute tables for all vector maps from the current mapset to a new database."
-msgstr ""
+msgstr "Выполняет повторное подключение к атрибутивным таблицам новой базы данных для всех векторных карт из текущего набора."
 
 msgid "DBF"
 msgstr ""
@@ -10546,16 +10546,16 @@ msgid "Name for target database schema"
 msgstr ""
 
 msgid "Renames a column in the attribute table connected to a given vector map."
-msgstr ""
+msgstr "Переименовывает столбец в атрибутивной таблице, которая подключена к указанной векторной карте."
 
 msgid "Old and new name of the column (old,new)"
 msgstr ""
 
 msgid "Calculates univariate statistics on selected table column for a GRASS vector map."
-msgstr ""
+msgstr "Вычисление одномерной статистики по выбранному столбцу таблицы для векторной карты GRASS."
 
 msgid "Updates a column in the attribute table connected to a vector map."
-msgstr ""
+msgstr "Обновляет столбец атрибутивной таблицы, подключённой к векторной карте."
 
 msgid "attribute update"
 msgstr ""
@@ -10602,7 +10602,7 @@ msgid "One column name or SQL expression per method if result columns are specif
 msgstr ""
 
 msgid "Aggregation"
-msgstr ""
+msgstr "Агрегации"
 
 msgid "Aggregate statistics method (e.g., sum)"
 msgstr ""
@@ -10684,7 +10684,7 @@ msgid "List available OGR layers in data source and exit"
 msgstr ""
 
 msgid "Imports E00 file into a vector map."
-msgstr ""
+msgstr "Импорт файла E00 в векторную карту."
 
 msgid "E00"
 msgstr ""
@@ -10693,7 +10693,7 @@ msgid "Name of input E00 file"
 msgstr ""
 
 msgid "Imports geonames.org country files into a vector points map."
-msgstr ""
+msgstr "Импорт файлов стран из geonames.org в векторные точки карты."
 
 msgid "gazetteer"
 msgstr ""
@@ -10702,7 +10702,7 @@ msgid "Name of uncompressed geonames file (with .txt extension)"
 msgstr ""
 
 msgid "Imports ASCII x,y[,z] coordinates as a series of lines."
-msgstr ""
+msgstr "Импорт ASCII-текста с координатами x,y[,z] в виде последовательности линий."
 
 msgid "point"
 msgstr ""
@@ -10714,7 +10714,7 @@ msgid "Name of input file (or \"-\" to read from stdin)"
 msgstr ""
 
 msgid "Imports Mapgen or Matlab-ASCII vector maps into GRASS."
-msgstr ""
+msgstr "Импорт векторных карт Mapgen или Matlab-ASCII в GRASS."
 
 msgid "Input map is in Matlab format"
 msgstr ""
@@ -10729,7 +10729,7 @@ msgid "Name for output vector map (omit for display to stdout)"
 msgstr ""
 
 msgid "Imports GetFeature from a WFS server."
-msgstr ""
+msgstr "Импорт GetFeature с сервера WFS"
 
 msgid "OGC WFS"
 msgstr ""
@@ -10784,7 +10784,7 @@ msgid "Name of vector map to pack up"
 msgstr ""
 
 msgid "Calculates univariate statistics from a raster map based on a vector map and uploads statistics to new attribute columns."
-msgstr ""
+msgstr "Вычисляет одномерную статистику из растровой карты на основе векторной карты и загружает статистику в новые столбцы атрибутов."
 
 msgid "univariate statistics"
 msgstr ""
@@ -10814,7 +10814,7 @@ msgid "Percentile to calculate"
 msgstr ""
 
 msgid "Reports geometry statistics for vector maps."
-msgstr ""
+msgstr "Вывод геометрической статистики для векторных карт."
 
 msgid "Value to calculate"
 msgstr ""
@@ -10853,7 +10853,7 @@ msgid "Instead of creating a new vector map update the attribute table with valu
 msgstr ""
 
 msgid "Uploads vector values at positions of vector points to the table."
-msgstr ""
+msgstr "Загружает значения вектора в позициях векторных точек в таблицу."
 
 msgid "Name of vector points map for which to edit attributes"
 msgstr ""
@@ -10889,10 +10889,10 @@ msgid "polar"
 msgstr ""
 
 msgid "A simple utility for converting bearing and distance measurements to coordinates and vice versa."
-msgstr ""
+msgstr "Простая утилита для конвертирования измерений ориентирного направления и расстояния в координаты и наоборот."
 
 msgid "It assumes a cartesian coordinate system"
-msgstr ""
+msgstr "Использует декартову систему координат"
 
 msgid "Lines are labelled"
 msgstr ""
@@ -11759,7 +11759,7 @@ msgid "watershed"
 msgstr ""
 
 msgid "Generates watershed subbasins raster map."
-msgstr ""
+msgstr "Создаёт водосборные суббассейны растровой карты."
 
 msgid "Name of input coded stream network raster map"
 msgstr ""
@@ -11903,10 +11903,10 @@ msgid "trying to divide by zero...no unique solution for system...skipping..."
 msgstr ""
 
 msgid "Generates stream channels."
-msgstr ""
+msgstr "Создание каналов для водотоков."
 
 msgid "Takes vector stream data, transforms it to raster and subtracts depth from the output DEM."
-msgstr ""
+msgstr "После получения векторных данных потока, преобразует их в растровые данные и вычитает глубину из вывода ЦМР."
 
 msgid "Name of input raster elevation map"
 msgstr ""
@@ -12082,7 +12082,7 @@ msgid "clumps"
 msgstr ""
 
 msgid "Recategorizes data in a raster map by grouping cells that form physically discrete areas into unique categories."
-msgstr ""
+msgstr "Реклассификацирует данные в растровой карте путём группирования ячеек, занимающих физически дискретные области, в уникальные категории."
 
 msgid "Title for output raster map"
 msgstr ""
@@ -12185,7 +12185,7 @@ msgid "Preparing report ..."
 msgstr ""
 
 msgid "Exports the color table associated with a 3D raster map."
-msgstr ""
+msgstr "Экспорт цветовой таблицы, связанной с трёхмерной растровой картой."
 
 msgid "Path to output rules file"
 msgstr ""
@@ -12201,17 +12201,17 @@ msgid "Unable to read color table for raster3d map <%s>"
 msgstr ""
 
 msgid "Exports the color table associated with a raster map."
-msgstr ""
+msgstr "Экспорт цветовой таблицы, связанной с растровой картой."
 
 #, c-format
 msgid "Unable to read color table for raster map <%s>"
 msgstr ""
 
 msgid "Creates/modifies the color table associated with a 3D raster map."
-msgstr ""
+msgstr "Создаёт/изменяет цветовую таблицу, связанную с трёхмерной растровой картой."
 
 msgid "Creates/modifies the color table associated with a raster map."
-msgstr ""
+msgstr "Создаёт/изменяет цветовые таблицы, связанные с растровыми картами."
 
 msgid "Map"
 msgstr ""
@@ -12360,7 +12360,7 @@ msgid "(%i/%i) Reading map <%s>..."
 msgstr ""
 
 msgid "Combines red, green and blue raster maps into a single composite raster map."
-msgstr ""
+msgstr "Совмещает красный, зелёный и синий цвета растровых карт в единую составную растровую карту."
 
 msgid "Number of levels to be used for each component"
 msgstr ""
@@ -12512,7 +12512,7 @@ msgid "contours"
 msgstr ""
 
 msgid "Produces a vector map of specified contours from a raster map."
-msgstr ""
+msgstr "Создаёт векторную карту с указанными изолиниями из растровой карты."
 
 msgid "Contour levels"
 msgstr ""
@@ -12583,7 +12583,7 @@ msgid "cost allocation"
 msgstr ""
 
 msgid "Creates a raster map showing the cumulative cost of moving between different geographic locations on an input raster map whose cell category values represent cost."
-msgstr ""
+msgstr "Создаёт растровую карту с отображением кумулятивной стоимости перемещения между различными географическими местоположениями на входной растровой карте, категории ячеек которых представляют стоимость."
 
 msgid "Name of input raster map containing grid cell cost information"
 msgstr ""
@@ -12943,7 +12943,7 @@ msgid "external"
 msgstr ""
 
 msgid "Redirects raster output to file utilizing GDAL library rather than storing in GRASS raster format."
-msgstr ""
+msgstr "Перенаправляет растровый вывод в файл с применением библиотеки GDAL, вместо хранения в растровом формате GRASS."
 
 msgid "Name of output directory"
 msgstr ""
@@ -13182,7 +13182,7 @@ msgid "depressions"
 msgstr ""
 
 msgid "Filters and generates a depressionless elevation map and a flow direction map from a given elevation raster map."
-msgstr ""
+msgstr "Фильтрует и создаёт карту высот без понижений и карту направления потоков из заданной растровой карты высот."
 
 msgid "Name for output depressionless elevation raster map"
 msgstr ""
@@ -13264,7 +13264,7 @@ msgid "IDW"
 msgstr ""
 
 msgid "Rapidly fills 'no data' cells (NULLs) of a raster map with interpolated values (IDW)."
-msgstr ""
+msgstr "Быстрое заполнение нулевых ячеек (содержащих значения NULL) растровой карты интерполированными значениями (методом взвешенного обратного расстояния)."
 
 msgid "Raster map with data gaps to fill"
 msgstr ""
@@ -13428,10 +13428,10 @@ msgid "Cannot open segment file %s"
 msgstr ""
 
 msgid "Constructs flowlines."
-msgstr ""
+msgstr "Создаёт линии стока."
 
 msgid "Computes flowlines, flowpath lengths, and flowaccumulation (contributing areas) from a elevation raster map."
-msgstr ""
+msgstr "Вычисляет линии стока, длины водотокалиний стока (областей выше по склону) на базе растровой карты высот."
 
 msgid "Name of input barrier raster map"
 msgstr ""
@@ -13503,7 +13503,7 @@ msgid "Resolution too unbalanced (%f x %f); please resample input map"
 msgstr ""
 
 msgid "Calculates geomorphons (terrain forms) and associated geometry using machine vision approach."
-msgstr ""
+msgstr "Вычисляет геоморфоны (формы рельефа) и связанную с ними геометрию с использованием подхода машинного зрения."
 
 msgid "geomorphons"
 msgstr ""
@@ -13606,7 +13606,7 @@ msgid "JSON nesting exceeds maximum depth"
 msgstr ""
 
 msgid "Generates a raster map containing distances to nearest raster features and/or the value of the nearest non-null cell."
-msgstr ""
+msgstr "Формирует растровую карту, содержащую расстояния до ближайших растровых объектов и/или значение ближайшей ненулевой ячейки."
 
 msgid "Name for distance output raster map"
 msgstr ""
@@ -13730,7 +13730,7 @@ msgid "groundwater flow"
 msgstr ""
 
 msgid "Numerical calculation program for transient, confined and unconfined groundwater flow in two dimensions."
-msgstr ""
+msgstr "Программа численного расчёта потока переходных, замкнутых и незамкнутых грунтовых вод в двух измерениях."
 
 msgid "Please provide river_head, river_leak and river_bed maps"
 msgstr ""
@@ -13774,7 +13774,7 @@ msgid "Unable to create the linear equation system"
 msgstr "Не удалось создать векторную карту <%s>."
 
 msgid "Generates red, green and blue (RGB) raster map layers combining hue, intensity and saturation (HIS) values from user-specified input raster map layers."
-msgstr ""
+msgstr "Формирует красный, зелёный и синий (RGB) слои растровой карты путём совмещения значений оттенка, интенсивности и насыщенности (HIS) из указанных пользователем входных слоёв растровой карты."
 
 msgid "Name of output layer to be used for red"
 msgstr ""
@@ -13796,10 +13796,10 @@ msgid "sun position"
 msgstr ""
 
 msgid "Computes horizon angle height from a digital elevation model."
-msgstr ""
+msgstr "Вычисляет высоту угла горизонта по цифровой модели высот."
 
 msgid "The module has two different modes of operation: 1. Computes the entire horizon around a single point whose coordinates are given with the 'coord' option. The horizon height (in radians). 2. Computes one or more raster maps of the horizon height in a single direction. The input for this is the angle (in degrees), which is measured counterclockwise with east=0, north=90 etc. The output is the horizon height in radians."
-msgstr ""
+msgstr "Модульработает в двух различных режимах: 1. Расчёт по всему горизонту вокруг одной точки, координаты которой передаются в параметре «coord». Высота горизонта (в радианах). 2. Расчёт одной или нескольких растровых карт высоты горизонта в одном направлении. В качестве исходных параметров используется угол (в градусах), который измеряется против часовой стрелки с использованием параметров восток=0, север=90 и так далее. Возвращает высоту горизонта в радианах."
 
 msgid "Direction in which you want to know the horizon height"
 msgstr ""
@@ -13972,7 +13972,7 @@ msgid "\"%s\" field missing from header"
 msgstr ""
 
 msgid "Converts a GRASS ASCII raster file to binary raster map."
-msgstr ""
+msgstr "Конвертирует растровый файл GRASS в формате ASCII-текста в двоичную растровую карту."
 
 msgid "Name of input file to be imported"
 msgstr ""
@@ -14176,7 +14176,7 @@ msgid "Input seems to be NOAA/AVHRR data which needs to be georeferenced with th
 msgstr ""
 
 msgid "Imports raster data into a GRASS raster map using GDAL library."
-msgstr ""
+msgstr "Импортирует растровые данные в растровую карту GRASS с помощью библиотеки GDAL."
 
 msgid "Name of raster file to be imported"
 msgstr ""
@@ -14366,7 +14366,7 @@ msgid "Cols changed"
 msgstr ""
 
 msgid "Imports GRIDATB.FOR map file (TOPMODEL) into a GRASS raster map."
-msgstr ""
+msgstr "Импорт файла карты GRIDATB.FOR (TOPMODEL) в растровую карту GRASS."
 
 msgid "GRIDATB i/o map file"
 msgstr ""
@@ -14614,7 +14614,7 @@ msgid "Cannot open file %s for reading"
 msgstr ""
 
 msgid "Imports a binary MAT-File(v4) to a GRASS raster."
-msgstr ""
+msgstr "Импорт бинарного файла MAT-File(v4) в растр GRASS."
 
 msgid "Name of input MAT-File(v4)"
 msgstr ""
@@ -14929,7 +14929,7 @@ msgid "PNG error"
 msgstr ""
 
 msgid "Imports non-georeferenced PNG format image."
-msgstr ""
+msgstr "Импорт изображения в формате PNG без геопривязки."
 
 msgid "Title for created raster map"
 msgstr ""
@@ -14981,7 +14981,7 @@ msgid "Pass #%d (of %d) ..."
 msgstr ""
 
 msgid "Creates a raster map from an assemblage of many coordinates using univariate statistics."
-msgstr ""
+msgstr "Создаёт растровую карту из объединения нескольких координат с помощью одномерной статистики."
 
 msgid "ASCII file containing input data (or \"-\" to read from stdin)"
 msgstr ""
@@ -15084,7 +15084,7 @@ msgid "history"
 msgstr ""
 
 msgid "Outputs basic information about a raster map."
-msgstr ""
+msgstr "Вывод базовой информации о растровой карте."
 
 #, fuzzy
 msgid "Print raster array information"
@@ -15111,7 +15111,7 @@ msgid "Both maps have nothing in common. Check the computational region."
 msgstr ""
 
 msgid "Calculates error matrix and kappa parameter for accuracy assessment of classification result."
-msgstr ""
+msgstr "Вычисляет матрицу ошибок и параметр каппа для оценки точности проведённой классификации"
 
 msgid "Name of raster map containing classification result"
 msgstr ""
@@ -15181,7 +15181,7 @@ msgid "flood"
 msgstr ""
 
 msgid "Fills lake at given point to given level."
-msgstr ""
+msgstr "Заполнение озера в заданной точке до заданного уровня."
 
 msgid "Water level"
 msgstr ""
@@ -15253,7 +15253,7 @@ msgid "longitude"
 msgstr ""
 
 msgid "Creates a latitude/longitude raster map."
-msgstr ""
+msgstr "Создание растровой карты широты/долготы."
 
 msgid "Name for output latitude or longitude raster map"
 msgstr ""
@@ -15392,7 +15392,7 @@ msgid "Alpha value is the order of the generalized entropy"
 msgstr ""
 
 msgid "Calculates richness index on a raster map"
-msgstr ""
+msgstr "Вычисляет индекс богатства на растровой карте"
 
 msgid "Calculates Shannon's diversity index on a raster map"
 msgstr "Вычисляет индекс разнообразия Шеннона на растровой карте"
@@ -15495,7 +15495,7 @@ msgid "Known functions:"
 msgstr ""
 
 msgid "Raster map calculator."
-msgstr ""
+msgstr "Калькулятор растровой карты."
 
 msgid "Expression to evaluate"
 msgstr ""
@@ -15645,7 +15645,7 @@ msgid "filter"
 msgstr ""
 
 msgid "Performs raster map matrix filter."
-msgstr ""
+msgstr "Выполняет фильтрацию матрицы растровой карты."
 
 msgid "Path to filter file"
 msgstr ""
@@ -15768,7 +15768,7 @@ msgid "Error reading weights file %s"
 msgstr ""
 
 msgid "Manages NULL-values of given raster map."
-msgstr ""
+msgstr "Управляет нулевыми значениями заданной растровой карты."
 
 msgid "Name of raster map for which to edit null values"
 msgstr ""
@@ -15882,7 +15882,7 @@ msgid "Writing output"
 msgstr ""
 
 msgid "Converts a raster map layer into a GRASS ASCII text file."
-msgstr ""
+msgstr "Конвертирует слой растровой карты в ASCII-файл GRASS."
 
 msgid "Name for output ASCII grid map (use out=- for stdout)"
 msgstr ""
@@ -16079,7 +16079,7 @@ msgid "Supported formats:\n"
 msgstr ""
 
 msgid "Exports GRASS raster maps into GDAL supported formats."
-msgstr ""
+msgstr "Экспорт растровых карт GRASS в поддерживаемые форматы GDAL."
 
 msgid "List supported output formats"
 msgstr ""
@@ -16258,10 +16258,10 @@ msgid "GDAL datatype: %s, valid range: %g - %g"
 msgstr ""
 
 msgid "Exports GRASS raster map to GRIDATB.FOR map file (TOPMODEL)."
-msgstr ""
+msgstr "Экспорт растровой карты GRASS в картографический файл GRIDATB.FOR (TOPMODEL)."
 
 msgid "Exports a GRASS raster to a binary MAT-File."
-msgstr ""
+msgstr "Экспорт растра GRASS в бинарный файл MAT-File."
 
 msgid "Name for output binary MAT file"
 msgstr ""
@@ -16296,7 +16296,7 @@ msgid "animation"
 msgstr ""
 
 msgid "Converts raster map series to MPEG movie."
-msgstr ""
+msgstr "Конвертирует последовательности растровой карты в видеофайл MPEG."
 
 #, c-format
 msgid "Name of input raster map(s) for view no.%d"
@@ -16346,7 +16346,7 @@ msgid "Directory <%s> too long"
 msgstr "Векторная карта <%s> не найдена"
 
 msgid "Export a GRASS raster map as a non-georeferenced PNG image."
-msgstr ""
+msgstr "Экспорт растровой карты GRASS в виде изображения PNG без геопривязки."
 
 msgid "Name for new PNG file (use '-' for stdout)"
 msgstr ""
@@ -16384,7 +16384,7 @@ msgid "Unable to open world file for writing"
 msgstr ""
 
 msgid "Converts a raster map layer into a height-field file for POV-Ray."
-msgstr ""
+msgstr "Конвертирует растровый слой карты в файл height-field для POV-Ray."
 
 msgid "Name of output povray file (TGA height field file)"
 msgstr ""
@@ -16409,7 +16409,7 @@ msgid "Negative elevation values in input"
 msgstr ""
 
 msgid "Converts a GRASS raster map to a PPM image file."
-msgstr ""
+msgstr "Конвертирует растровую карту GRASS в файл изображения PPM."
 
 msgid "Name for new PPM file (use '-' for stdout)"
 msgstr ""
@@ -16458,7 +16458,7 @@ msgid "File <%s> created"
 msgstr ""
 
 msgid "Converts 3 GRASS raster layers (R,G,B) to a PPM image file."
-msgstr ""
+msgstr "Конвертирует трёхмерные растровые слои GRASS (R,G,B) в файл изображения PPM."
 
 msgid "Name for new PPM file. (use '-' for stdout)"
 msgstr ""
@@ -16473,7 +16473,7 @@ msgid "VRML"
 msgstr ""
 
 msgid "Exports a raster map to the Virtual Reality Modeling Language (VRML)."
-msgstr ""
+msgstr "Экспорт растровой карты в VRML (Virtual Reality Modeling Language)."
 
 msgid "Name of input color map"
 msgstr ""
@@ -16500,7 +16500,7 @@ msgid "Writing color file..."
 msgstr ""
 
 msgid "Converts raster maps into the VTK-ASCII format."
-msgstr ""
+msgstr "Конвертирует растровые карты в формат VTK-ASCII."
 
 msgid "No input maps specified. You need to specify at least one input map or three vector maps or three rgb maps."
 msgstr ""
@@ -17188,7 +17188,7 @@ msgid "quantile"
 msgstr ""
 
 msgid "Compute quantiles using two passes."
-msgstr ""
+msgstr "Вычисление квонтилей в два прохода."
 
 msgid "Number of quantiles"
 msgstr ""
@@ -17288,10 +17288,10 @@ msgid "Programmer error in get_stats/switch"
 msgstr ""
 
 msgid "Creates randomly placed raster cells or vector points"
-msgstr ""
+msgstr "Создаёт случайно расположенные растровые ячейки или векторные точки."
 
 msgid "Creates a raster map and vector point map containing randomly located cells and points."
-msgstr ""
+msgstr "Создаёт растровую карту и карту векторных точек со случайно расположенными ячейками и точками."
 
 msgid "Name of cover raster map"
 msgstr ""
@@ -17369,10 +17369,10 @@ msgid "Only [%lu] random points created"
 msgstr ""
 
 msgid "Reclassify raster map based on category values."
-msgstr ""
+msgstr "Реклассифицирует растровую карту на основе значений категорий."
 
 msgid "Creates a new raster map whose category values are based upon a reclassification of the categories in an existing raster map."
-msgstr ""
+msgstr "Создаёт новую растровую карту, значения категорий которой основаны на реклассификации категорий в существующей растровой карте."
 
 msgid "Name of raster map to be reclassified"
 msgstr ""
@@ -17454,7 +17454,7 @@ msgid "recode categories"
 msgstr ""
 
 msgid "Recodes categorical raster maps."
-msgstr ""
+msgstr "Перекодирует растровые карты с категориями."
 
 msgid "Name of raster map to be recoded"
 msgstr ""
@@ -17535,7 +17535,7 @@ msgid "Raster map to align to"
 msgstr ""
 
 msgid "Calculates linear regression from two raster maps: y = a + b*x."
-msgstr ""
+msgstr "Вычисляет линейную регрессию из двух растровых карт: y = a + b*x."
 
 msgid "Map for x coefficient"
 msgstr ""
@@ -17550,7 +17550,7 @@ msgid "Matrix is unsolvable"
 msgstr ""
 
 msgid "Calculates multiple linear regression from raster maps."
-msgstr ""
+msgstr "Вычисляет множественную линейную регрессию из растровых карт."
 
 msgid "Map to store residuals"
 msgstr ""
@@ -17623,7 +17623,7 @@ msgid "Page width is too small"
 msgstr ""
 
 msgid "Reports statistics for raster maps."
-msgstr ""
+msgstr "Вывод статистики для растровых карт."
 
 msgid "Name of raster map(s) to report on"
 msgstr ""
@@ -17788,7 +17788,7 @@ msgid "bicubic"
 msgstr ""
 
 msgid "Performs bilinear or bicubic spline interpolation with Tykhonov regularization."
-msgstr ""
+msgstr "Выполняет билинейную или бикубическую интерполяцию сплайнов с регуляризацией Тихонова."
 
 msgid "Name for output vector map with interpolation grid"
 msgstr ""
@@ -17922,7 +17922,7 @@ msgid "sinc"
 msgstr ""
 
 msgid "Resamples raster map layers using an analytic kernel."
-msgstr ""
+msgstr "Пересчитывает слои растровой карты с использованием аналитического ядра."
 
 msgid "Filter kernel(s)"
 msgstr ""
@@ -17962,7 +17962,7 @@ msgid "nearest neighbor"
 msgstr ""
 
 msgid "Resamples raster map to a finer grid using interpolation."
-msgstr ""
+msgstr "Пересчитывает растровую карту в более мелкую сетку с применением интерполяции."
 
 msgid "Method"
 msgstr ""
@@ -18119,7 +18119,7 @@ msgid "Using %d thread(s), %d buffered output rows"
 msgstr ""
 
 msgid "Resamples raster map layers to a coarser grid using aggregation."
-msgstr ""
+msgstr "Пересчитывает растровые слои карт в более грубую сетку с использованием сводных данных."
 
 msgid "Aggregation method"
 msgstr ""
@@ -18188,10 +18188,10 @@ msgid "model"
 msgstr ""
 
 msgid "Generates rate of spread raster maps."
-msgstr ""
+msgstr "Создаёт растровые карты скорости распространения."
 
 msgid "Generates three, or four raster map layers showing the base (perpendicular) rate of spread (ROS), the maximum (forward) ROS, the direction of the maximum ROS, and optionally the maximum potential spotting distance for fire spread simulation."
-msgstr ""
+msgstr "Формируются три или четыре слоя растровой карты, показывающие базовую (перпендикулярную) скорость распространения, максимальную скорость распространения (вперёд), направление максимальной скорости распространения и дополнительно вычисляется максимальное потенциальное расстояние обнаружения для моделирования распространения огня."
 
 msgid "Raster map containing fuel models"
 msgstr ""
@@ -18304,7 +18304,7 @@ msgid "Raster maps <%s>, <%s> and <%s> created."
 msgstr ""
 
 msgid "Makes each output cell value a accumulationfunction of the values assigned to the corresponding cells in the input raster map layers."
-msgstr ""
+msgstr "Присваивает каждой новой ячейке значение в виде функции накопления значений соответствующих ячеек входных слоёв растровой карты."
 
 msgid "Existing map to be added to output"
 msgstr ""
@@ -18353,7 +18353,7 @@ msgid "'%s'=%f must be > '%s'=%f"
 msgstr ""
 
 msgid "Interpolates raster maps located (temporal or spatial) in between input raster maps at specific sampling positions."
-msgstr ""
+msgstr "Выполняет интерполяцию растровых карт, размещённых (временных или пространственных) между входными растровыми картами в конкретных точках выборки."
 
 msgid "Data point position for each input map"
 msgstr ""
@@ -18455,7 +18455,7 @@ msgid "deposition"
 msgstr ""
 
 msgid "Sediment transport and erosion/deposition simulation using path sampling method (SIMWE)."
-msgstr ""
+msgstr "Моделирование переноса и эрозии/отложения осадков методом выборки пути (SIMWE)."
 
 msgid "Name of water depth raster map [m]"
 msgstr ""
@@ -18557,7 +18557,7 @@ msgid "overland flow"
 msgstr ""
 
 msgid "Overland flow hydrologic simulation using path sampling method (SIMWE)."
-msgstr ""
+msgstr "Гидрологическая модель поверхностного стока методом выборки пути (SIMWE)."
 
 msgid "Name of rainfall excess rate (rain-infilt) raster map [mm/hr]"
 msgstr ""
@@ -18715,10 +18715,10 @@ msgid "curvature"
 msgstr ""
 
 msgid "Generates raster maps of slope, aspect, curvatures and partial derivatives from an elevation raster map."
-msgstr ""
+msgstr "Создаёт растровые карты уклона, экспозиции, кривизны и частичных производных от растровой карты высот."
 
 msgid "Aspect is calculated counterclockwise from east."
-msgstr ""
+msgstr "Экспозиция вычисляется против часовой стрелки с востока."
 
 msgid "Name for output slope raster map"
 msgstr ""
@@ -18984,7 +18984,7 @@ msgid "solute transport"
 msgstr ""
 
 msgid "Numerical calculation program for transient, confined and unconfined solute transport in two dimensions"
-msgstr ""
+msgstr "Программа численного расчёта потока переходных, замкнутых и незамкнутых растворённых субстанций в двух измерениях"
 
 msgid "The direct LU solver do not work with sparse matrices"
 msgstr ""
@@ -19020,10 +19020,10 @@ msgid "Could not create and solve the linear equation system"
 msgstr ""
 
 msgid "Simulates elliptically anisotropic spread."
-msgstr ""
+msgstr "Моделирование эллиптического анизотропного распространения."
 
 msgid "Generates a raster map of the cumulative time of spread, given raster maps containing the rates of spread (ROS), the ROS directions and the spread origins. It optionally produces raster maps to contain backlink UTM coordinates for tracing spread paths. Usable for fire spread simulations."
-msgstr ""
+msgstr "На базе растровых карт, содержащих скорости распространения, направленияи источники, создаётся растровая карта с совокупным временем распространения. Дополнительно могут быть созданы растровые карты с координатами UTM для отслеживания путей распространения. Может применяться для имитации распространения огня."
 
 msgid "Raster map containing base ROS (cm/min)"
 msgstr ""
@@ -19208,7 +19208,7 @@ msgid "Writing output maps"
 msgstr ""
 
 msgid "Compute category quantiles using two passes."
-msgstr ""
+msgstr "Вычисление квантилей категорий в два прохода"
 
 msgid "Resultant raster map(s)"
 msgstr ""
@@ -19252,7 +19252,7 @@ msgid "Base map <%s> has many categories (%d), computation might be slow and mig
 msgstr ""
 
 msgid "Calculates category or object oriented statistics (accumulator-based statistics)."
-msgstr ""
+msgstr "Вычисляет статистику по категориям или объектам (накопительная статистика)."
 
 #, c-format
 msgid "Unable to read category file of cover map <%s>"
@@ -19271,7 +19271,7 @@ msgid "Writing output map"
 msgstr ""
 
 msgid "Generates area statistics for raster map."
-msgstr ""
+msgstr "Формирование статистики для области растровой карты"
 
 msgid "Print area totals in square meters"
 msgstr ""
@@ -19423,7 +19423,7 @@ msgid "stream network"
 msgstr ""
 
 msgid "Performs stream network extraction."
-msgstr ""
+msgstr "Извлекает сети водотока."
 
 msgid "Name of input accumulation raster map"
 msgstr ""
@@ -19760,10 +19760,10 @@ msgid "Both latin and longin raster maps must be given, or neither"
 msgstr ""
 
 msgid "Calculates solar elevation, solar azimuth, and sun hours."
-msgstr ""
+msgstr "Выполняет вычисления высоты солнца, азимутального угла солнца, а также количество солнечных часов."
 
 msgid "Solar elevation: the angle between the direction of the geometric center of the sun's apparent disk and the (idealized) horizon. Solar azimuth: the angle from due north in clockwise direction."
-msgstr ""
+msgstr "Высота солнца: угол между направлением и геометрическим центром видимого диска солнца и (истинного) горизонта. Азимутальный угол солнца: угол от направления строго на север по часовой стрелке."
 
 msgid "Output raster map with solar elevation angle"
 msgstr ""
@@ -19929,10 +19929,10 @@ msgid "Unable to get projection key values of current project"
 msgstr ""
 
 msgid "Calculates cast shadow areas from sun position and elevation raster map."
-msgstr ""
+msgstr "Выполняет вычисления теней, отбрасываемых рельефом, в зависимости от положения солнца и растровой карты высот."
 
 msgid "Either exact sun position (A) is specified, or date/time to calculate the sun position (B) by r.sunmask itself."
-msgstr ""
+msgstr "Может быть указано либо точное положение солнца (A), либо дата/время, в случае чего положение солнца (B) будет вычислено самим модулем r. sunmask."
 
 msgid "Altitude of the sun in degrees above the horizon (A)"
 msgstr ""
@@ -20151,7 +20151,7 @@ msgid "area estimation"
 msgstr ""
 
 msgid "Prints estimation of surface area for raster map."
-msgstr ""
+msgstr "Вывод оценки площади поверхности для растровой карты."
 
 msgid "Vertical scale"
 msgstr ""
@@ -20185,7 +20185,7 @@ msgid "Estimated region Surface Area:"
 msgstr ""
 
 msgid "Generates surface raster map from rasterized contours."
-msgstr ""
+msgstr "Создаёт растровую карту поверхности из растеризованных изолиний."
 
 msgid "Name of input raster map containing contours"
 msgstr ""
@@ -20225,10 +20225,10 @@ msgid "Calculating surface %d (of %d)..."
 msgstr ""
 
 msgid "Generates a raster map using gaussian random number generator."
-msgstr ""
+msgstr "Создаёт растровую карту с помощью генератора случайного Гауссового числа."
 
 msgid "Mean and standard deviation of gaussian deviates can be expressed by the user."
-msgstr ""
+msgstr "Пользователь может указать среднее и стандартное отклонение Гауссовых чисел."
 
 msgid "Distribution mean"
 msgstr ""
@@ -20237,7 +20237,7 @@ msgid "Standard deviation"
 msgstr ""
 
 msgid "Provides surface interpolation from raster point data by Inverse Distance Squared Weighting."
-msgstr ""
+msgstr "Выполняет интерполяцию поверхности по данным растровых точек с использованием метода квадратичного взвешенного обратного расстояния."
 
 msgid "Number of interpolation points"
 msgstr ""
@@ -20262,7 +20262,7 @@ msgid "Option %s must be an integer, <%s> provided"
 msgstr ""
 
 msgid "Produces a raster surface map of uniform random deviates with defined range."
-msgstr ""
+msgstr "Создаёт растровую карту поверхности единообразных случайных отклонений c заданным диапазоном."
 
 msgid "Minimum random value"
 msgstr ""
@@ -20371,7 +20371,7 @@ msgid "cannot read range"
 msgstr "Не удалось прочитать файл диапазона"
 
 msgid "Performs flow computation for massive grids."
-msgstr ""
+msgstr "Выполняет вычисления стока для массовых слоёв больших размеров."
 
 #, c-format
 msgid "[nrows=%d, ncols=%d] dimension_type overflow -- change dimension_type and recompile"
@@ -20501,7 +20501,7 @@ msgid "Window %s X %s"
 msgstr ""
 
 msgid "Thins non-null cells that denote linear features in a raster map layer."
-msgstr ""
+msgstr "Уменьшает количество ненулевых ячеек, показывающих линейные объекты на растровом слое карты."
 
 msgid "Maximal number of iterations"
 msgstr ""
@@ -20558,10 +20558,10 @@ msgid "timestamp"
 msgstr ""
 
 msgid "Modifies a timestamp for a raster map."
-msgstr ""
+msgstr "Изменяет временную метку для растровой карты."
 
 msgid "Print/add/remove a timestamp for a raster map."
-msgstr ""
+msgstr "Выводит/добавляет/удаляет временную метку для растровой карты."
 
 msgid "Datetime, datetime1/datetime2, or 'none' to remove"
 msgstr ""
@@ -20707,7 +20707,7 @@ msgid "vectorization"
 msgstr ""
 
 msgid "Converts a raster map into a vector map."
-msgstr ""
+msgstr "Конвертирует растровую карту в векторную карту"
 
 msgid "Attributes"
 msgstr ""
@@ -20770,7 +20770,7 @@ msgid "topographic index"
 msgstr ""
 
 msgid "Creates a topographic index (wetness index) raster map from an elevation raster map."
-msgstr ""
+msgstr "Создаёт растровую карту топографического индекса (индекса влажности) из растровой карты высот."
 
 msgid "Name for output topographic index raster map"
 msgstr ""
@@ -20882,10 +20882,10 @@ msgid "Use the native resolution and extent of the raster map, instead of the cu
 msgstr ""
 
 msgid "Calculates univariate statistics from the non-null cells of a raster map."
-msgstr ""
+msgstr "Вычисляет одномерную статистику из ненулевых ячеек трёхмерной растровой карты."
 
 msgid "Statistics include number of cells counted, minimum and maximum cell values, range, arithmetic mean, population variance, standard deviation, coefficient of variation, and sum."
-msgstr ""
+msgstr "Статистика включает подсчёт количества ячеек, минимальных и максимальных значений ячеек, диапазона, среднего арифметического, дисперсии совокупности, стандартного отклонения, коэффициента неравномерности и суммы."
 
 msgid "zones option and region flag -r are mutually exclusive"
 msgstr ""
@@ -20904,14 +20904,14 @@ msgid "3D Raster map used for zoning, must be of type CELL"
 msgstr ""
 
 msgid "Calculates univariate statistics from the non-null cells of a 3D raster map."
-msgstr ""
+msgstr "Вычисляет одномерную статистику по ненулевым ячейкам трёхмерной растровой карты."
 
 #, c-format
 msgid "Unable to open 3D raster map <%s>"
 msgstr "Не удалось открыть трёхмерную растровую карту <%s>"
 
 msgid "Computes USLE Soil Erodibility Factor (K)."
-msgstr ""
+msgstr "Вычисляет фактор эродируемости почвы K-USLE."
 
 msgid "Name of soil sand fraction raster map [0.0-1.0]"
 msgstr ""
@@ -20932,7 +20932,7 @@ msgid "rainfall"
 msgstr ""
 
 msgid "Computes USLE R factor, Rainfall erosivity index."
-msgstr ""
+msgstr "Вычисляет фактор R-USLE, эрозионный индекс дождя."
 
 msgid "Name of annual precipitation raster map [mm/year]"
 msgstr ""
@@ -21011,12 +21011,11 @@ msgstr ""
 msgid "LOS"
 msgstr ""
 
-#, fuzzy
 msgid "Computes the viewshed of a point on an elevation raster map."
-msgstr "Имя выходного растрового слоя экспозиции склонов"
+msgstr "Вычисляет область видимости точки на растровой карте высот."
 
 msgid "Default format: NULL (invisible), vertical angle wrt viewpoint (visible)."
-msgstr ""
+msgstr "Формат по умолчанию: NULL (невидимый), вертикальный угол по отношению к точке наблюдения (видимый)."
 
 #, c-format
 msgid "Region extent: north=%f, south=%f, east=%f, west=%f"
@@ -21192,10 +21191,10 @@ msgid "volume"
 msgstr ""
 
 msgid "Calculates the volume of data \"clumps\"."
-msgstr ""
+msgstr "Вычисление объёма «групп» данных."
 
 msgid "Optionally produces a GRASS vector points map containing the calculated centroids of these clumps."
-msgstr ""
+msgstr "Дополнительно может создавать карту векторных точек GRASS, содержащую рассчитанные центроиды этих групп."
 
 msgid "Name of input raster map representing data that will be summed within clumps"
 msgstr ""
@@ -21259,7 +21258,7 @@ msgid "Total Volume"
 msgstr ""
 
 msgid "Creates a raster map showing the anisotropic cumulative cost of moving between different geographic locations on an input raster map whose cell category values represent cost."
-msgstr ""
+msgstr "Создаёт растровую карту с отображением анизотропной кумулятивной стоимости перемещения между различными географическими местоположениями на входной растровой карте, категории ячеек которых представляют стоимость."
 
 msgid "Name of input raster map containing friction costs"
 msgstr ""
@@ -21305,7 +21304,7 @@ msgid "Writing output raster map <%s>... "
 msgstr ""
 
 msgid "Creates watershed basins from a drainage direction map."
-msgstr ""
+msgstr "Создаёт водосборные бассейны из карты направления водостока."
 
 msgid "Name of input drainage direction map"
 msgstr ""
@@ -21343,7 +21342,7 @@ msgid "stream power index"
 msgstr ""
 
 msgid "Calculates hydrological parameters and RUSLE factors."
-msgstr ""
+msgstr "Вычисляет гидрологические параметры и факторы R-USLE."
 
 msgid "Name of input depressions raster map"
 msgstr ""
@@ -21993,7 +21992,7 @@ msgid "accum file missing in valid_basins()"
 msgstr ""
 
 msgid "Queries colors for a raster map layer."
-msgstr ""
+msgstr "Запрашивает цвета для слоя растровой карты."
 
 msgid "Values to query colors for"
 msgstr ""
@@ -22017,7 +22016,7 @@ msgid "The printf-style output format is deprecated and will be removed in a fut
 msgstr ""
 
 msgid "Queries raster maps on their category values and category labels."
-msgstr ""
+msgstr "Выполняет запрос к растровым картам для получения значений и подписей категорий."
 
 msgid "Name of existing raster map(s) to query"
 msgstr ""
@@ -22075,7 +22074,7 @@ msgid "Resulting cross section 2D raster map"
 msgstr ""
 
 msgid "Creates cross section 2D raster map from 3D raster map based on 2D elevation map"
-msgstr ""
+msgstr "Создаёт поперечное сечение в виде двухмерной растровой карты из трёхмерной растровой карты на основе двухмерной карты высот"
 
 msgid "The 2D and 3D region settings are different. Using the 3D raster map settings to adjust the 2D region."
 msgstr ""
@@ -22243,7 +22242,7 @@ msgid "Use 3D raster mask (if exists)"
 msgstr ""
 
 msgid "Numerical calculation program for transient, confined groundwater flow in three dimensions."
-msgstr ""
+msgstr "Программа численного расчёта потока переходных, замкнутых грунтовых вод в трёх измерениях."
 
 msgid ""
 "The cholesky solver does not work with sparse matrices.\n"
@@ -22280,7 +22279,7 @@ msgid "Data exists in input file after fully importing expected data.  [%.4f ...
 msgstr ""
 
 msgid "Converts a 3D ASCII raster text file into a (binary) 3D raster map."
-msgstr ""
+msgstr "Конвертирует трёхмерный растровый текстовый ASCII-файл в (двоичную) трёхмерную растровую карту."
 
 msgid "Unable to open 3D raster map"
 msgstr ""
@@ -22299,7 +22298,7 @@ msgid "Error flushing tiles"
 msgstr ""
 
 msgid "Imports a binary raster file into a GRASS 3D raster map."
-msgstr ""
+msgstr "Импорт двоичного растрового файла в трёхмерную растровую карту GRASS."
 
 msgid "Name of binary 3D raster file to be imported"
 msgstr ""
@@ -22434,7 +22433,7 @@ msgid "Name of V5D raster file to be imported"
 msgstr ""
 
 msgid "Import 3-dimensional Vis5D files."
-msgstr ""
+msgstr "Импорт трёхмерных файлов Vis5D."
 
 msgid "Error: Unexpected end of file, file may be corrupted."
 msgstr ""
@@ -22578,13 +22577,13 @@ msgid "Print grass6 compatible format. Flags -d and -r are ignored."
 msgstr ""
 
 msgid "Converts a 3D raster map layer into a ASCII text file."
-msgstr ""
+msgstr "Конвертирует трёхмерный растровый слой карты в текстовый ASCII-файл."
 
 msgid "Unable to close new ASCII file"
 msgstr ""
 
 msgid "Exports a GRASS 3D raster map to a binary array."
-msgstr ""
+msgstr "Экспорт трёхмерной растровой карты GRASS в двоичный массив."
 
 msgid "Write data as integer"
 msgstr ""
@@ -22652,7 +22651,7 @@ msgid "Failed writing V5D file"
 msgstr ""
 
 msgid "Exports GRASS 3D raster map to 3-dimensional Vis5D file."
-msgstr ""
+msgstr "Экспорт трёхмерной растровой карты GRASS в трёхмерный файл Vis5D."
 
 msgid "Use map coordinates instead of xyz coordinates"
 msgstr ""
@@ -22698,7 +22697,7 @@ msgid "No vector data will be created."
 msgstr ""
 
 msgid "Converts 3D raster maps into the VTK-ASCII format."
-msgstr ""
+msgstr "Конвертирует трёхмерные растровые карты в формат VTK-ASCII."
 
 msgid "failed to interpret dp as an integer"
 msgstr ""
@@ -22774,7 +22773,7 @@ msgid "Error closing 3D raster map"
 msgstr ""
 
 msgid "Generates volume statistics for 3D raster maps."
-msgstr ""
+msgstr "Формирует статистику объёмов для трёхмерных растровых карт."
 
 msgid "Number of subranges to collect stats from"
 msgstr ""
@@ -22815,10 +22814,10 @@ msgid "Update range"
 msgstr ""
 
 msgid "Modifies a timestamp for a 3D raster map."
-msgstr ""
+msgstr "Изменяет временную метку для трёхмерной растровой карты."
 
 msgid "Print/add/remove a timestamp for a 3D raster map."
-msgstr ""
+msgstr "Выполняет операции вывода/добавления/удаления временной метки для трёхмерной растровой карты."
 
 msgid "Datetime, datetime1/datetime2, or none"
 msgstr ""
@@ -25101,7 +25100,7 @@ msgid "Unable to run v.what.rast for vector map <%s> and raster map <%s>"
 msgstr ""
 
 msgid "Prints/sets general temporal GIS database connection for current mapset."
-msgstr ""
+msgstr "Выводит информацию/выполняет подключение к общей временной базе данных ГИС для текущего набора данных."
 
 msgid "plain;Plain text output;shell;Shell script style output;json;JSON (JavaScript Object Notation)"
 msgstr ""
@@ -25585,7 +25584,7 @@ msgid "shrink"
 msgstr ""
 
 msgid "Creates a buffer around vector features of given type."
-msgstr ""
+msgstr "Создаёт буферные зон вокруг векторных объектов заданного типа."
 
 msgid "Buffer distance along major axis in map units"
 msgstr ""
@@ -25783,10 +25782,10 @@ msgid "Failed to copy attribute table to output map"
 msgstr ""
 
 msgid "Creates topology for vector map."
-msgstr ""
+msgstr "Создаёт топологию для векторной карты."
 
 msgid "Optionally also checks for topological errors."
-msgstr ""
+msgstr "Дополнительно также возможна проверка на топологические ошибки."
 
 msgid "Name of vector map"
 msgstr ""
@@ -25830,7 +25829,7 @@ msgid "layer"
 msgstr ""
 
 msgid "Attaches, deletes or reports vector categories to/from/of map geometry."
-msgstr ""
+msgstr "Присоединение, удаление или вывод векторных категорий в геометрии карты."
 
 msgid "Feature ids (by default all features are processed)"
 msgstr ""
@@ -25960,7 +25959,7 @@ msgstr[2] ""
 msgstr[3] ""
 
 msgid "Classifies attribute data, e.g. for thematic mapping"
-msgstr ""
+msgstr "Классификация атрибутивных данных. Например, для тематического отображения"
 
 msgid "Column name or expression"
 msgstr ""
@@ -26222,7 +26221,7 @@ msgid "clump"
 msgstr ""
 
 msgid "Performs cluster identification."
-msgstr ""
+msgstr "Выполняет идентификацию кластера."
 
 msgid "Layer number or name for cluster ids"
 msgstr ""
@@ -26330,7 +26329,7 @@ msgid "%d outliers found"
 msgstr ""
 
 msgid "Exports the color table associated with a vector map."
-msgstr ""
+msgstr "Экспортирует цветовую таблицу, связанную с векторной картой."
 
 msgid "Name of attribute (numeric) column to which refer color rules"
 msgstr ""
@@ -26361,7 +26360,7 @@ msgid "Reading features..."
 msgstr ""
 
 msgid "Creates/modifies the color table associated with a vector map."
-msgstr ""
+msgstr "Создаёт/изменяет цветовую таблицу, связанную с векторной картой."
 
 msgid "Source values"
 msgstr ""
@@ -26974,7 +26973,7 @@ msgid "surface information"
 msgstr ""
 
 msgid "Converts 2D vector features to 3D by sampling of elevation raster map."
-msgstr ""
+msgstr "Конвертирует двухмерные векторные объекты в трёхмерные посредством выборки из растровой карты высот."
 
 msgid "Elevation raster map for height extraction"
 msgstr ""
@@ -27156,7 +27155,7 @@ msgid "Unable to rewrite line %d"
 msgstr ""
 
 msgid "Edits a vector map, allows adding, deleting and modifying selected vector features."
-msgstr ""
+msgstr "Редактирование векторной карты путём добавления, удаления и изменения выбранных векторных объектов."
 
 #, c-format
 msgid "Unable to get category list <%s>"
@@ -27581,7 +27580,7 @@ msgid "Topology level required for extracting areas for OGR layers. Areas will b
 msgstr ""
 
 msgid "Selects vector features from an existing vector map and creates a new vector map containing only the selected features."
-msgstr ""
+msgstr "Выбирает векторные объекты существующей векторной карты и создаёт новую векторную карту, содержащую только выделенные объекты."
 
 msgid "Dissolve common boundaries (default is no)"
 msgstr ""
@@ -27681,10 +27680,10 @@ msgid "Unable to select attributes category %d"
 msgstr ""
 
 msgid "Extrudes flat vector features to 3D vector features with defined height."
-msgstr ""
+msgstr "Выполняет экструзию плоских векторных объектов в трёхмерные векторные объекты с определённой высотой."
 
 msgid "Optionally the height can be derived from sampling of elevation raster map."
-msgstr ""
+msgstr "Дополнительно высота может быть получена из выборки растровой карты высот."
 
 msgid "Trace elevation"
 msgstr ""
@@ -27781,7 +27780,7 @@ msgid "network generalization"
 msgstr ""
 
 msgid "Performs vector based generalization."
-msgstr ""
+msgstr "Выполняет обобщение на основе векторов."
 
 msgid "Error map with failed generalizations"
 msgstr ""
@@ -27963,7 +27962,7 @@ msgid "Simple planar hulls not implemented yet"
 msgstr ""
 
 msgid "Produces a 2D/3D convex hull for a given vector map."
-msgstr ""
+msgstr "Создаёт двух/трёхмерную выпуклую оболочку для указанной векторной карты."
 
 msgid "Limit to current region"
 msgstr ""
@@ -27984,7 +27983,7 @@ msgid "%d points read from vector map <%s>"
 msgstr ""
 
 msgid "Creates a vector map from an ASCII points file or ASCII vector file."
-msgstr ""
+msgstr "Создаёт векторную карту из ASCII-файла точек или ASCII-файла вектора."
 
 msgid "simple x,y[,z] list"
 msgstr ""
@@ -28588,7 +28587,7 @@ msgid "Skipping unsupported geometry type '%s'"
 msgstr ""
 
 msgid "Imports vector data into a GRASS vector map using OGR library."
-msgstr ""
+msgstr "Импорт векторных данных в векторную карту GRASS с применением библиотеки OGR."
 
 msgid ""
 "Examples:\n"
@@ -28949,7 +28948,7 @@ msgid "Coordinate reference system of the input dataset and current project appe
 msgstr ""
 
 msgid "Creates a vector polygon from the current region extent."
-msgstr ""
+msgstr "Создаёт векторный полигон в границах текущего фрагмента."
 
 msgid "Select type: line or area"
 msgstr ""
@@ -28965,7 +28964,7 @@ msgid "attribute columns"
 msgstr ""
 
 msgid "Outputs basic information about a vector map."
-msgstr ""
+msgstr "Выводит базовую информацию о векторной карте."
 
 #, fuzzy
 msgid "Print attribute table columns instead of info"
@@ -29204,10 +29203,10 @@ msgid "hotspot"
 msgstr ""
 
 msgid "Generates a raster density map from vector points map."
-msgstr ""
+msgstr "Создаёт растровую карту плотности из векторных точек данных."
 
 msgid "Density is computed using a moving kernel. Optionally generates a vector density map on a vector network."
-msgstr ""
+msgstr "Плотность вычисляется с использованием плавающего окна. Возможно создание векторной карты плотности на базе сетевых векторных данных."
 
 msgid "Name of input vector map with training points"
 msgstr ""
@@ -29470,7 +29469,7 @@ msgid "Impossible to write in the database"
 msgstr ""
 
 msgid "Corrects the v.lidar.growing output. It is the last of the three algorithms for LIDAR filtering."
-msgstr ""
+msgstr "Корректировка вывода v.lidar.growing. Это последний из трёх алгоритмов фильтрации LIDAR."
 
 msgid "Estimate point density and distance and quit"
 msgstr ""
@@ -29669,7 +29668,7 @@ msgid "linear reference system"
 msgstr ""
 
 msgid "Creates a linear reference system."
-msgstr ""
+msgstr "Создаёт линейную систему координат."
 
 msgid "Input vector map containing lines"
 msgstr ""
@@ -29812,7 +29811,7 @@ msgid "Building topology for error (err) map..."
 msgstr ""
 
 msgid "Creates stationing from input lines, and linear reference system."
-msgstr ""
+msgstr "Создаёт представление сети опорных точек на основе вводимых линий и линейной системы координат."
 
 msgid "Output vector map where stationing will be written"
 msgstr ""
@@ -30036,7 +30035,7 @@ msgid "hexagon"
 msgstr ""
 
 msgid "Creates a vector map of a user-defined grid."
-msgstr ""
+msgstr "Создаёт векторную карту с сеткой, определяемой пользователем."
 
 msgid "rows,columns"
 msgstr ""
@@ -30137,10 +30136,10 @@ msgid "Writing out vector columns..."
 msgstr ""
 
 msgid "Neighborhood analysis tool for vector point maps."
-msgstr ""
+msgstr "Инструмент анализа окружения карт векторных точек."
 
 msgid "Makes each cell value a function of the attribute values assigned to the vector points or centroids in a radius around it, and stores new cell values in an output raster map."
-msgstr ""
+msgstr "Значения каждой ячейки задаются как функция значений атрибутов векторных точек или центроидов в некотором радиусе от него с сохранением новых значений ячеек в выходном растровом слое карты."
 
 msgid "Method for aggregate statistics (count if non given)"
 msgstr ""
@@ -30176,10 +30175,10 @@ msgid "No points found"
 msgstr ""
 
 msgid "Allocates subnets for nearest centers."
-msgstr ""
+msgstr "Определяет подсети для ближайших центров."
 
 msgid "Center node must be opened (costs >= 0). Costs of center node are used in calculation."
-msgstr ""
+msgstr "Центральный узел должен быть открыт (costs >= 0). Стоимости центрального узла используются в вычислениях."
 
 msgid "Use costs from centers or costs to centers"
 msgstr ""
@@ -30247,7 +30246,7 @@ msgid "Cannot get line segment, segment out of line"
 msgstr ""
 
 msgid "Computes the shortest path between all pairs of nodes in the network."
-msgstr ""
+msgstr "Вычисление кратчайшего пути между всеми парами узлов в сети."
 
 msgid "Writing node points..."
 msgstr ""
@@ -30262,7 +30261,7 @@ msgid "articulation points"
 msgstr ""
 
 msgid "Computes bridges and articulation points in the network."
-msgstr ""
+msgstr "Вычисляет мосты и точки сочленения в сети."
 
 msgid "Finds bridges"
 msgstr ""
@@ -30319,7 +30318,7 @@ msgid "components"
 msgstr ""
 
 msgid "Computes strongly and weakly connected components in the network."
-msgstr ""
+msgstr "Вычисляет сильно и слабо связанные компоненты в сети."
 
 msgid "Weakly connected components"
 msgstr ""
@@ -30344,7 +30343,7 @@ msgid "connectivity"
 msgstr ""
 
 msgid "Computes vertex connectivity between two sets of nodes in the network."
-msgstr ""
+msgstr "Вычисляет связность вершин между двумя наборами узлов в сети."
 
 msgid "Set1 category values"
 msgstr ""
@@ -30431,7 +30430,7 @@ msgstr[2] ""
 msgstr[3] ""
 
 msgid "Computes the maximum flow between two sets of nodes in the network."
-msgstr ""
+msgstr "Вычисляет максимальный поток между двумя наборами узлов в сети."
 
 msgid "Name for output vector map containing a minimum cut"
 msgstr ""
@@ -30472,10 +30471,10 @@ msgid "isolines"
 msgstr ""
 
 msgid "Splits subnets for nearest centers by cost isolines."
-msgstr ""
+msgstr "Разбиение подсетей для ближайших центров на части по изолиниям стоимости."
 
 msgid "Splits net to bands between cost isolines (direction from center). Center node must be opened (costs >= 0). Costs of center node are used in calculation."
-msgstr ""
+msgstr "Разбиение сети на каналы по изолиниям стоимости (направление от центра). Центральный узел должен быть открыт (costs >= 0). Стоимости центрального узла используются в вычислении."
 
 msgid "Costs for isolines"
 msgstr ""
@@ -30553,10 +30552,10 @@ msgid "salesman"
 msgstr ""
 
 msgid "Creates a cycle connecting given nodes (Traveling salesman problem)."
-msgstr ""
+msgstr "Создаёт цепочку, связывающую указанные узлы (задача коммивояжёра)."
 
 msgid "Note that TSP is NP-hard, heuristic algorithm is used by this module and created cycle may be sub optimal"
-msgstr ""
+msgstr "Обратите внимание на то, что задача является NP-трудной, данный модуль использует эвристический алгоритм и созданная цепочка может быть недостаточно оптимальной"
 
 msgid "Categories of points ('cities') on nodes (layer is specified by nlayer)"
 msgstr ""
@@ -30607,7 +30606,7 @@ msgid "spanning tree"
 msgstr ""
 
 msgid "Computes minimum spanning tree for the network."
-msgstr ""
+msgstr "Рассчитывает минимальное связующее дерево для сети."
 
 #, c-format
 msgid "Init costs from node %d"
@@ -30705,7 +30704,7 @@ msgid "Could not find a path between stops %d and %d"
 msgstr ""
 
 msgid "Finds shortest path using timetables."
-msgstr ""
+msgstr "Находит кратчайший путь с помощью временных диаграмм."
 
 msgid "Layer number or name with walking connections or -1"
 msgstr ""
@@ -30739,7 +30738,7 @@ msgid "visibility"
 msgstr ""
 
 msgid "Performs visibility graph construction."
-msgstr ""
+msgstr "Построение графа видимости."
 
 msgid "Name of input vector map containing visible points"
 msgstr ""
@@ -30849,7 +30848,7 @@ msgid "network maintenance"
 msgstr ""
 
 msgid "Performs network maintenance."
-msgstr ""
+msgstr "Сопровождение сети."
 
 #, c-format
 msgid "Unable to open vector map <%s> at topology level %d"
@@ -30923,7 +30922,7 @@ msgid "Unable to create index for column <%s> in table <%s>."
 msgstr ""
 
 msgid "Tests for normality for vector points."
-msgstr ""
+msgstr "Тесты на нормальность для векторных точек."
 
 msgid "Lists of tests (1-15)"
 msgstr ""
@@ -31061,10 +31060,10 @@ msgid "Failed to interpret 'dp' parameter as an integer"
 msgstr ""
 
 msgid "Exports a vector map to a GRASS ASCII vector representation."
-msgstr ""
+msgstr "Экспорт векторной карты в виде ASCII-вектора GRASS."
 
 msgid "By default only features with category are exported. To export all features use 'layer=-1'."
-msgstr ""
+msgstr "По умолчанию экспорт производится только для объектов с указанной категорией. Для экспорта всех объектов необходимо использовать параметр «layer=-1»."
 
 #, c-format
 msgid "Parameter '%s' ignored in standard mode"
@@ -31113,7 +31112,7 @@ msgid "DXF"
 msgstr ""
 
 msgid "Exports vector map to DXF file format."
-msgstr ""
+msgstr "Экспорт векторной карты в файл формата DXF."
 
 msgid "Name for DXF output file"
 msgstr ""
@@ -31338,10 +31337,10 @@ msgid "Unable to create multi-feature. Category %d not found in area %d, field %
 msgstr ""
 
 msgid "Exports a vector map layer to any of the supported OGR vector formats."
-msgstr ""
+msgstr "Экспорт векторного слоя карты в любой поддерживаемый векторный формат OGR."
 
 msgid "By default a vector map layer is exported to OGC GeoPackage format."
-msgstr ""
+msgstr "По умолчанию слой векторной карты экспортируется в формат GeoPackage OGC."
 
 msgid "Volumes will be exported as sets of faces"
 msgstr ""
@@ -31623,7 +31622,7 @@ msgid "simple features"
 msgstr ""
 
 msgid "Exports a vector map layer to PostGIS feature table."
-msgstr ""
+msgstr "Экспорт слоя векторной карты в таблицу объектов PostGIS."
 
 #, c-format
 msgid "Vector map <%s> is not in native format. Export cancelled."
@@ -31689,7 +31688,7 @@ msgid "Column (%s) already exists in the table. Please specify different geometr
 msgstr ""
 
 msgid "Converts GRASS x,y,z points to POV-Ray x,z,y format."
-msgstr ""
+msgstr "Конвертирует точки x,y,z GRASS в формат x,z,y POV-Ray."
 
 msgid "Name for output POV file"
 msgstr ""
@@ -31724,7 +31723,7 @@ msgstr[2] ""
 msgstr[3] ""
 
 msgid "Exports a vector map to SVG file."
-msgstr ""
+msgstr "Экспорт векторной карты в файл SVG."
 
 msgid "Name for SVG output file"
 msgstr ""
@@ -31788,7 +31787,7 @@ msgid "writeVTKHeader: Writing VTK-Header"
 msgstr ""
 
 msgid "Converts a vector map to VTK ASCII output."
-msgstr ""
+msgstr "Конвертирует векторную карту в вывод ASCII VTK."
 
 msgid "Name for output VTK file"
 msgstr ""
@@ -31923,7 +31922,7 @@ msgid "union"
 msgstr ""
 
 msgid "Overlays two vector maps offering clip, intersection, difference, symmetrical difference, union operators."
-msgstr ""
+msgstr "Выполняет наложение двух векторных карт посредством отсечения, пересечения, разности, симметрической разности, операторов объединения."
 
 msgid "Name of input vector map (A)"
 msgstr ""
@@ -32019,7 +32018,7 @@ msgid "Unknown column type '%s' of column '%s', values lost"
 msgstr ""
 
 msgid "Creates parallel line to input vector lines."
-msgstr ""
+msgstr "Создаёт параллельную линию для входных векторных линий."
 
 msgid "Offset along major axis in map units"
 msgstr ""
@@ -32049,7 +32048,7 @@ msgid "Create buffer-like parallel lines"
 msgstr ""
 
 msgid "Creates a new vector map by combining other vector maps."
-msgstr ""
+msgstr "Создаёт новую карту из комбинации других векторных карт."
 
 msgid "Name for output vector map where bounding boxes of input vector maps are written to"
 msgstr ""
@@ -32156,7 +32155,7 @@ msgid "Cannot insert new record: '%s'"
 msgstr ""
 
 msgid "Random location perturbations of vector points."
-msgstr ""
+msgstr "Случайное смещение положения векторных точек."
 
 msgid "Distribution of perturbation"
 msgstr ""
@@ -32280,7 +32279,7 @@ msgid "Unable to serialize JSON output"
 msgstr "Не удалось открыть файл %s: <%s>"
 
 msgid "Vector map profiling tool"
-msgstr ""
+msgstr "Инструмент профилирования векторной карты"
 
 msgid "Use features only from specified layer"
 msgstr ""
@@ -32466,7 +32465,7 @@ msgid "Try to disable wrapping to -180,180 if topological errors occurred"
 msgstr ""
 
 msgid "Indices for quadrat counts of vector point lists."
-msgstr ""
+msgstr "Индексы подсчетов по квадратам для списка векторных точек."
 
 msgid "Name for output quadrat centers map (number of points is written as category)"
 msgstr ""
@@ -32490,7 +32489,7 @@ msgid "stratified random sampling"
 msgstr ""
 
 msgid "Generates random 2D/3D vector points."
-msgstr ""
+msgstr "Создаёт случайные двух/трёхмерные векторные точки."
 
 msgid "Number of points to be created"
 msgstr ""
@@ -32635,7 +32634,7 @@ msgid "Not enough memory to solve for transformation equation"
 msgstr ""
 
 msgid "Rectifies a vector by computing a coordinate transformation for each object in the vector based on the control points."
-msgstr ""
+msgstr "Выполняет трансформацию вектора путём вычисления преобразования координат для каждого объекта на векторной карте с помощью контрольных точек."
 
 msgid "Name of input file with control points"
 msgstr ""
@@ -32858,7 +32857,7 @@ msgid "Unable to copy table for layer %d"
 msgstr ""
 
 msgid "Selects features from vector map (A) by features from other vector map (B)."
-msgstr ""
+msgstr "Выбирает объекты на одних векторных картах (A) по объектам на других векторных картах (B)."
 
 msgid "Operator can only be 'overlap'"
 msgstr ""
@@ -32889,7 +32888,7 @@ msgid "densification"
 msgstr ""
 
 msgid "Splits vector lines to shorter segments."
-msgstr ""
+msgstr "Делит векторные линии на более короткие сегменты."
 
 msgid "Maximum segment length"
 msgstr ""
@@ -32939,7 +32938,7 @@ msgid "Unable to make line segment: %f - %f (line length = %f)"
 msgstr ""
 
 msgid "Updates vector map metadata."
-msgstr ""
+msgstr "Обновляет метаданные векторной карты."
 
 msgid "Organization where vector map was created"
 msgstr ""
@@ -33005,7 +33004,7 @@ msgid "No record for point (cat = %d)"
 msgstr ""
 
 msgid "Performs bicubic or bilinear spline interpolation with Tykhonov regularization."
-msgstr ""
+msgstr "Выполнение бикубической или билинейной интерполяции сплайнов с регуляризацией Тихонова."
 
 msgid "Name of the attribute column with values to be used for approximation"
 msgstr ""
@@ -33091,7 +33090,7 @@ msgid "Interpolation: (%d,%d): No record for point (cat = %d)"
 msgstr ""
 
 msgid "Provides surface interpolation from vector point data by Inverse Distance Squared Weighting."
-msgstr ""
+msgstr "Выполняет интерполяцию поверхности по данным векторных точек с использованием метода квадратичного взвешенного обратного расстояния."
 
 msgid "Name of attribute column with values to interpolate"
 msgstr ""
@@ -33156,10 +33155,10 @@ msgstr[2] ""
 msgstr[3] ""
 
 msgid "Performs surface interpolation from vector points map by splines."
-msgstr ""
+msgstr "Выполняет интерполяцию сплайнами поверхности из карты векторных точек."
 
 msgid "Spatial approximation and topographic analysis from given point or isoline data in vector format to floating point raster format using regularized spline with tension."
-msgstr ""
+msgstr "Пространственная аппроксимация и топографический анализ из данной точки или данных изолиний в векторном формате к растровому формату с плавающей точкой регуляризованными сплайнами с натяжением."
 
 msgid "Perform cross-validation procedure without raster approximation"
 msgstr ""
@@ -33288,7 +33287,7 @@ msgid "Can be used for reverse transformation, to store height of points"
 msgstr ""
 
 msgid "Performs transformation of 2D vector features to 3D."
-msgstr ""
+msgstr "Выполняет преобразование двухмерных векторных объектов в трёхмерные."
 
 #, c-format
 msgid "Either '%s' or '%s' parameter have to be used"
@@ -33377,7 +33376,7 @@ msgid "sinuous"
 msgstr ""
 
 msgid "Populates attribute values from vector features."
-msgstr ""
+msgstr "Заполняет значения атрибутов из векторных объектов."
 
 #, c-format
 msgid "Vector map <%s> not found in the current mapset. Unable to modify vector maps from different mapsets."
@@ -33591,7 +33590,7 @@ msgid "Cannot update table: %s"
 msgstr ""
 
 msgid "Creates points along input lines in new vector map with 2 layers."
-msgstr ""
+msgstr "Создаёт точки вдоль на основе вводимых линий на новой векторной карте с 2 слоями."
 
 msgid "Use line nodes (start/end) or vertices only"
 msgstr ""
@@ -33653,7 +33652,7 @@ msgid "rasterization"
 msgstr ""
 
 msgid "Converts (rasterize) a vector map into a raster map."
-msgstr ""
+msgstr "Конвертирует (растеризует) векторную карту в растровую карту."
 
 msgid "Source of raster values"
 msgstr ""
@@ -33799,7 +33798,7 @@ msgid "Converted points/lines: %d of %d"
 msgstr ""
 
 msgid "Converts a vector map (only points) into a 3D raster map."
-msgstr ""
+msgstr "Конвертирует векторную карту (только точки) в трёхмерную растровую карту."
 
 msgid "Name of attribute column (data type must be numeric)"
 msgstr ""
@@ -33811,7 +33810,7 @@ msgid "Unable to close new 3d raster map"
 msgstr ""
 
 msgid "Performs an affine transformation (shift, scale and rotate) on vector map."
-msgstr ""
+msgstr "Выполняет аффинное преобразование (сдвиг, масштабирование и вращение) векторной карты."
 
 msgid "Shift all z values to bottom=0"
 msgstr ""
@@ -33907,7 +33906,7 @@ msgid "No category number defined. Using default transformation parameters."
 msgstr ""
 
 msgid "Changes type of vector features."
-msgstr ""
+msgstr "Изменяет тип векторных объектов."
 
 msgid "Feature type to convert from"
 msgstr ""
@@ -33919,10 +33918,10 @@ msgid "Incompatible types"
 msgstr ""
 
 msgid "Calculates univariate statistics of vector map features."
-msgstr ""
+msgstr "Вычисляет одномерную статистику объектов векторной карты."
 
 msgid "Variance and standard deviation is calculated only for points if specified."
-msgstr ""
+msgstr "Дисперсия и стандартное отклонение вычисляются только для точек, если они указаны."
 
 msgid "Weigh by line length or area size"
 msgstr ""
@@ -33959,7 +33958,7 @@ msgid "Cannot sort the key/value array"
 msgstr ""
 
 msgid "Count points in areas, calculate statistics from point attributes."
-msgstr ""
+msgstr "Подсчёт точек в полигонах, вычисление статистики из атрибутов точек."
 
 msgid "Name of existing vector map with points"
 msgstr ""
@@ -34255,7 +34254,7 @@ msgid "skeleton"
 msgstr ""
 
 msgid "Creates a Voronoi diagram constrained to the extents of the current region from an input vector map containing points or centroids."
-msgstr ""
+msgstr "Создаёт диаграмму Вороного, ограниченную по текущему фрагменту, из входной векторной карты, содержащей точки или центроиды."
 
 msgid "Name of input vector map"
 msgstr "Имя входной векторной карты"
@@ -34470,7 +34469,7 @@ msgstr[2] ""
 msgstr[3] ""
 
 msgid "Queries a vector map at given locations."
-msgstr ""
+msgstr "Выполняет запросы к векторной карте по заданным областям."
 
 msgid "Query threshold distance"
 msgstr ""

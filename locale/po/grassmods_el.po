@@ -5794,7 +5794,7 @@ msgid "group <%s> references the following subgroups\n"
 msgstr ""
 
 msgid "Transforms raster maps from HIS (Hue-Intensity-Saturation) color space to RGB (Red-Green-Blue) color space."
-msgstr ""
+msgstr "Μετατρέπει ψηφιδωτούς χάρτες από χρωματικό χώρο HIS (Hue-Intensity-Saturation) σε RGB (Red-Green-Blue)"
 
 msgid "Name of input raster map (hue)"
 msgstr "Όνομα εισαγώμενου ράστερ χάρτη (hue)"
@@ -7203,7 +7203,7 @@ msgid "Mapset <%s> in target location <%s> - "
 msgstr ""
 
 msgid "Transforms raster maps from RGB (Red-Green-Blue) color space to HIS (Hue-Intensity-Saturation) color space."
-msgstr ""
+msgstr "Μετατρέπει ψηφιδωτούς χάρτες από χρωματικό χώρο RGB (Red-Green-Blue) σε HIS (Hue-Intensity-Saturation) "
 
 msgid "Name of input raster map (red)"
 msgstr "Όνομα εισαγώμενου ράστερ χάρτη  (red)"
@@ -7913,7 +7913,7 @@ msgid "Training successfully complete"
 msgstr ""
 
 msgid "Targets an imagery group to a GRASS location and mapset."
-msgstr ""
+msgstr "Στοχεύει μια ομάδα εικόνων σε μια τοποθεσία και συλλογή χαρτών GRASS"
 
 msgid "Name of imagery target location"
 msgstr ""
@@ -17488,7 +17488,7 @@ msgid "Raster map to align to"
 msgstr ""
 
 msgid "Calculates linear regression from two raster maps: y = a + b*x."
-msgstr ""
+msgstr "Υπολογίζει την γραμμικη συσχέτιση δυο raster: y = a + b*x"
 
 msgid "Map for x coefficient"
 msgstr ""
@@ -28039,7 +28039,7 @@ msgid "Unable to insert new record: %s"
 msgstr ""
 
 msgid "Creates new vector (points) map from database table containing coordinates."
-msgstr ""
+msgstr "Δημιουργία νέο διανυσματικό χάρτη (σημειακό) απο μια βάση δεδομένων που περιέχει συντεταγμένες/"
 
 msgid "Input table name"
 msgstr ""
