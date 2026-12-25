@@ -314,6 +314,20 @@ void print_columns(struct Map_info *Map, const char *input_opt,
     db_close_database_shutdown_driver(driver);
 }
 
+/* Vect_get_proj_name() without translation, for machine-readable output */
+static const char *proj_name_untranslated(struct Map_info *Map)
+{
+    int proj = Vect_get_proj(Map);
+    const char *name;
+
+    if (proj == PROJECTION_OTHER)
+        return G_database_projection_name_untranslated();
+
+    name = G_projection_name_untranslated(proj);
+
+    return name ? name : "Unknown projection";
+}
+
 void print_shell(struct Map_info *Map, const char *field_opt,
                  enum OutputFormat format, G_JSON_Object *root_object)
 {
@@ -570,7 +584,7 @@ void print_shell(struct Map_info *Map, const char *field_opt,
     case PLAIN:
         break;
     case SHELL:
-        fprintf(stdout, "projection=%s\n", Vect_get_proj_name(Map));
+        fprintf(stdout, "projection=%s\n", proj_name_untranslated(Map));
         if (G_projection() == PROJECTION_UTM) {
             fprintf(stdout, "zone=%d\n", Vect_get_zone(Map));
         }
@@ -579,7 +593,7 @@ void print_shell(struct Map_info *Map, const char *field_opt,
         break;
     case JSON:
         G_json_object_set_string(root_object, "projection",
-                                 Vect_get_proj_name(Map));
+                                 proj_name_untranslated(Map));
         if (G_projection() == PROJECTION_UTM) {
             G_json_object_set_number(root_object, "zone", Vect_get_zone(Map));
         }
