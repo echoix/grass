@@ -22,6 +22,10 @@ class TestRegion(TestCase):
         """!Remove the temporary region"""
         cls.del_temp_region()
 
+    def setUp(self):
+        """Start each test from the default region, whatever test ran before"""
+        self.runModule("g.region", flags="d")
+
     def test_d_flag(self):
         n = 228500
         res = 1

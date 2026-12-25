@@ -46,6 +46,14 @@ class TestIFFT(TestCase):
         )
         cls.del_temp_region()
 
+    def setUp(self):
+        """Restore the input, which some tests replace, before each test"""
+        self.runModule(
+            "r.mapcalc",
+            expression=f"{self.input_raster} = col()",
+            overwrite=True,
+        )
+
     def test_linearity_property(self):
         """Test linearity of the FFT by combining two rasters."""
         self.runModule("r.mapcalc", expression="input_2 = row()", overwrite=True)
@@ -107,12 +115,18 @@ class TestIFFT(TestCase):
         self.assertRasterExists(self.real_output)
         self.assertRasterExists(self.imag_output)
 
-        spatial_energy = np.sum(array.array(self.input_raster) ** 2)
-        freq_energy = np.sum(
-            array.array(self.real_output) ** 2 + array.array(self.imag_output) ** 2
+        spatial_energy = float(np.sum(array.array(self.input_raster) ** 2))
+        freq_energy = float(
+            np.sum(
+                array.array(self.real_output) ** 2 + array.array(self.imag_output) ** 2
+            )
         )
+        # The rasters are single precision, so compare the relative difference.
         self.assertAlmostEqual(
-            spatial_energy, freq_energy, places=5, msg="Energy conservation failed"
+            freq_energy / spatial_energy,
+            1,
+            places=5,
+            msg="Energy conservation failed",
         )
 
     def test_inverse_fft(self):

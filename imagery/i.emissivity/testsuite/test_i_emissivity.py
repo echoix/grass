@@ -45,6 +45,14 @@ class TestIEmissivity(TestCase):
             cls.runModule("g.remove", type="raster", name=raster, flags="f")
         cls.del_temp_region()
 
+    def setUp(self):
+        """Start each test from the default input, whatever test ran before"""
+        self.runModule(
+            "r.mapcalc",
+            expression=f"{self.input_raster} = {self.ndvi_cases['default']}",
+            overwrite=True,
+        )
+
     def test_emissivity_ndvi_range(self):
         """Test with NDVI values in the valid range using reference statistics."""
         self.runModule(

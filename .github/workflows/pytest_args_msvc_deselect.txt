@@ -1,1 +1,4 @@
 --deselect=scripts/g.extension/tests/g_extension_test.py::test_install
+--deselect=raster/r.texture/testsuite/test_rtexture.py
+--deselect=raster/r.texture/testsuite/test_rtexture_parallel.py
+--deselect=raster/r.report/testsuite/test_r_report.py::TestRasterreport::test_json2

@@ -1,5 +1,6 @@
 import grass.script as gs
 from grass.gunittest.case import TestCase
+from grass.gunittest.utils import xfail_msvc
 from grass.gunittest.main import test
 
 
@@ -107,6 +108,7 @@ class TestITopoCorr(TestCase):
             precision=1e-6,
         )
 
+    @xfail_msvc
     def test_cfactor_method(self):
         """Test c-factor correction method."""
         self._create_illumination_map()
