@@ -1,10 +1,7 @@
-"""
-Extract functions for space time raster, 3d raster and vector datasets
+"""Extract functions for space time raster, 3d raster and vector datasets.
 
-(C) 2012-2013 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2012-2026 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Soeren Gebbert
 """
@@ -13,7 +10,6 @@ from __future__ import annotations
 
 import re
 import sys
-from multiprocessing import Process
 
 import grass.script as gs
 from grass.exceptions import CalledModuleError
@@ -44,7 +40,7 @@ def compile_new_map_name(
     semantic_label: str | None,
     time_suffix: str | None,
     dbif: SQLDatabaseInterfaceConnection,
-):
+) -> str:
     """Compile new map name with suffix and semantic label.
 
     :param sp: An open SpaceTimeDataSet (STDS)
@@ -65,7 +61,8 @@ def compile_new_map_name(
     old_map.select(dbif)
     if time_suffix == "gran":
         suffix = create_suffix_from_datetime(
-            old_map.temporal_extent.get_start_time(), sp.get_granularity()
+            old_map.temporal_extent.get_start_time(),
+            sp.get_granularity(),
         )
     else:
         suffix = create_time_suffix(old_map)
@@ -76,7 +73,7 @@ def replace_stds_names(expression: str, simple_name: str, full_name: str) -> str
     """Safely replace simple with full STDS names.
 
      When users provide inconsistent input for STDS in the expression
-     (with and without mapset componenet) or if the STDS name is part
+     (with and without mapset component) or if the STDS name is part
      of the name of other raster maps in the expression, the final
      mapcalc expression may become invalid when the STDS name later is
      replaced with the name of the individual maps in the time series.
@@ -113,19 +110,19 @@ def replace_stds_names(expression: str, simple_name: str, full_name: str) -> str
 
 
 def extract_dataset(
-    input,
-    output,
-    type,
-    where,
-    expression,
-    base,
-    time_suffix,
+    input: str,
+    output: str,
+    type: str,
+    where: str,
+    expression: str,
+    base: str,
+    time_suffix: str,
     nprocs: int = 1,
     register_null: bool = False,
     layer: int = 1,
-    vtype="point,line,boundary,centroid,area,face",
+    vtype: str = "point,line,boundary,centroid,area,face",
 ) -> None:
-    """Extract a subset of a space time raster, raster3d or vector dataset
+    """Extract a subset of a space time raster, raster3d or vector dataset.
 
     A mapcalc expression can be provided to process the temporal extracted
     maps.
@@ -151,7 +148,6 @@ def extract_dataset(
     :param vtype: The feature type to be extracted for vector maps, default
            is point,line,boundary,centroid,area and face
     """
-
     # Check the parameters
     msgr = get_tgis_message_interface()
 
@@ -167,7 +163,7 @@ def extract_dataset(
 
     sp = open_old_stds(input, type, dbif)
     has_semantic_labels = bool(
-        tgis_version > 2 and type == "raster" and sp.metadata.semantic_labels
+        tgis_version > 2 and type == "raster" and sp.metadata.semantic_labels,
     )
 
     # Check the new stds
@@ -183,24 +179,44 @@ def extract_dataset(
         )
 
     new_maps = {}
-    if rows:
-        num_rows = len(rows)
+    if not rows:
+        gs.warning(
+            _(
+                "Nothing found in the database for space time dataset <{name}> "
+                "(type: {element_type}): {detail}",
+            ).format(
+                name=input,
+                element_type=type,
+                detail=(
+                    _(
+                        "Dataset is empty or where clause is too constrained or "
+                        "incorrect",
+                    )
+                    if where
+                    else _("Dataset is empty")
+                ),
+            ),
+        )
+        dbif.close()
+        return
 
-        msgr.percent(0, num_rows, 1)
+    num_rows = len(rows)
 
-        # Run the mapcalc expression
-        if expression:
-            count = 0
-            proc_count = 0
-            proc_list = []
+    msgr.percent(0, num_rows, 1)
 
-            # Make sure STRDS is in the expression referenced with fully qualified name
-            expression = replace_stds_names(
-                expression, sp.base.get_name(), sp.base.get_map_id()
-            )
-            for row in rows:
-                count += 1
+    # Run the mapcalc expression
+    if expression:
+        proc_count = 0
+        proc_list = []
 
+        # Make sure STRDS is in the expression referenced with fully qualified name
+        expression = replace_stds_names(
+            expression,
+            sp.base.get_name(),
+            sp.base.get_map_id(),
+        )
+        try:
+            for count, row in enumerate(rows, 1):
                 if count % 10 == 0:
                     msgr.percent(count, num_rows, 1)
 
@@ -218,7 +234,7 @@ def extract_dataset(
                 if type != "vector":
                     expr = expression
                     expr = expr.replace(sp.base.get_map_id(), row["id"])
-                    expr = "%s = %s" % (map_name, expr)
+                    expr = f"{map_name} = {expr}"
 
                     # We need to build the id
                     map_id = AbstractMapDataset.build_id(map_name, mapset)
@@ -237,62 +253,59 @@ def extract_dataset(
                         msgr.error(
                             _(
                                 "Map <%s> is already in temporal database"
-                                ", use overwrite flag to overwrite"
+                                ", use overwrite flag to overwrite",
                             )
-                            % (new_map.get_map_id())
+                            % (new_map.get_map_id()),
                         )
                         continue
 
-                # Add process to the process list
+                # Start the tool, it runs in parallel with the previously started ones
                 if type == "raster":
                     msgr.verbose(_('Applying r.mapcalc expression: "%s"') % expr)
-                    proc_list.append(Process(target=run_mapcalc2d, args=(expr,)))
+                    proc_list.append(
+                        gs.start_command(
+                            "r.mapcalc",
+                            expression=expr,
+                            nprocs=1,
+                            overwrite=gs.overwrite(),
+                            quiet=True,
+                        )
+                    )
                 elif type == "raster3d":
                     msgr.verbose(_('Applying r3.mapcalc expression: "%s"') % expr)
-                    proc_list.append(Process(target=run_mapcalc3d, args=(expr,)))
+                    proc_list.append(
+                        gs.start_command(
+                            "r3.mapcalc",
+                            expression=expr,
+                            nprocs=1,
+                            overwrite=gs.overwrite(),
+                            quiet=True,
+                        )
+                    )
                 elif type == "vector":
                     msgr.verbose(
                         _('Applying v.extract where statement: "%s"') % expression
                     )
-                    if row["layer"]:
-                        proc_list.append(
-                            Process(
-                                target=run_vector_extraction,
-                                args=(
-                                    row["name"] + "@" + row["mapset"],
-                                    map_name,
-                                    row["layer"],
-                                    vtype,
-                                    expression,
-                                ),
-                            )
+                    proc_list.append(
+                        gs.start_command(
+                            "v.extract",
+                            input=row["name"] + "@" + row["mapset"],
+                            output=map_name,
+                            layer=row["layer"] or layer,
+                            type=vtype,
+                            where=expression,
+                            overwrite=gs.overwrite(),
+                            quiet=True,
                         )
-                    else:
-                        proc_list.append(
-                            Process(
-                                target=run_vector_extraction,
-                                args=(
-                                    row["name"] + "@" + row["mapset"],
-                                    map_name,
-                                    layer,
-                                    vtype,
-                                    expression,
-                                ),
-                            )
-                        )
+                    )
 
-                proc_list[proc_count].start()
                 proc_count += 1
 
-                # Join processes if the maximum number of processes are
-                # reached or the end of the loop is reached
-                if proc_count == nprocs or count == num_rows:
+                # Wait for the tools when the maximum number of them is running
+                if proc_count == nprocs:
                     proc_count = 0
-                    exitcodes = 0
-                    for proc in proc_list:
-                        proc.join()
-                        exitcodes += proc.exitcode
-                    if exitcodes != 0:
+                    exitcodes = [proc.wait() for proc in proc_list]
+                    if any(exitcodes):
                         dbif.close()
                         msgr.fatal(_("Error in computation process"))
 
@@ -301,137 +314,166 @@ def extract_dataset(
 
                 # Store the new maps
                 new_maps[row["id"]] = new_map
+        finally:
+            # Wait for the last batch, which may be incomplete or follow skipped
+            # rows, and for the started tools if an exception is raised
+            exitcodes = [proc.wait() for proc in proc_list]
+        if any(exitcodes):
+            dbif.close()
+            msgr.fatal(_("Error in computation process"))
 
-        msgr.percent(0, num_rows, 1)
+    msgr.percent(0, num_rows, 1)
 
-        temporal_type, semantic_type, title, description = sp.get_initial_values()
-        new_sp = open_new_stds(
-            output,
-            type,
-            sp.get_temporal_type(),
-            title,
-            description,
-            semantic_type,
-            dbif,
-            gs.overwrite(),
+    _temporal_type, semantic_type, title, description = sp.get_initial_values()
+    new_sp = open_new_stds(
+        output,
+        type,
+        sp.get_temporal_type(),
+        title,
+        description,
+        semantic_type,
+        dbif,
+        gs.overwrite(),
+    )
+
+    # collect empty maps to remove them
+    empty_maps = []
+
+    # Register the maps in the database
+    for count, row in enumerate(rows, 1):
+        if count % 10 == 0:
+            msgr.percent(count, num_rows, 1)
+
+        old_map = sp.get_new_map_instance(row["id"])
+        old_map.select(dbif)
+
+        if not expression:
+            # Just register the source map in the new STRDS if no
+            # the expression option is not used
+            if not old_map.is_in_db():
+                # Maps that are not part of the temporal database
+                # in the current mapset need to be inserted first
+                old_map.insert(dbif)
+            new_sp.register_map(old_map, dbif)
+            continue
+
+        # Register the new maps
+        if row["id"] in new_maps:
+            new_map = new_maps[row["id"]]
+
+            # Read the raster map data
+            new_map.load()
+
+            # In case of a empty map continue, do not register empty
+            # maps
+            if not register_null and (
+                (
+                    type in {"raster", "raster3d"}
+                    and new_map.metadata.get_min() is None
+                    and new_map.metadata.get_max() is None
+                )
+                or (
+                    type == "vector" and not new_map.metadata.get_number_of_primitives()
+                )
+            ):
+                empty_maps.append(new_map)
+                continue
+
+            # Set the time stamp
+            new_map.set_temporal_extent(old_map.get_temporal_extent())
+
+            if type == "raster" and has_semantic_labels:
+                # Set the semantic label
+                new_map.set_semantic_label(row["semantic_label"])
+
+            # Insert map in temporal database
+            new_map.insert(dbif)
+            new_sp.register_map(new_map, dbif)
+
+    # Update the spatio-temporal extent and the metadata table entries
+    new_sp.update_from_registered_maps(dbif)
+
+    msgr.percent(num_rows, num_rows, 1)
+
+    # Remove empty maps
+    if len(empty_maps) > 0:
+        gs.run_command(
+            "g.remove",
+            flags="f",
+            type=type.replace("_", ""),
+            name=",".join(
+                [
+                    empty_map.get_name()
+                    for empty_map in empty_maps
+                    if empty_map.get_name()
+                ]
+            ),
+            superquiet=True,
         )
-
-        # collect empty maps to remove them
-        empty_maps = []
-
-        # Register the maps in the database
-        count = 0
-        for row in rows:
-            count += 1
-
-            if count % 10 == 0:
-                msgr.percent(count, num_rows, 1)
-
-            old_map = sp.get_new_map_instance(row["id"])
-            old_map.select(dbif)
-
-            if expression:
-                # Register the new maps
-                if row["id"] in new_maps:
-                    new_map = new_maps[row["id"]]
-
-                    # Read the raster map data
-                    new_map.load()
-
-                    # In case of a empty map continue, do not register empty
-                    # maps
-                    if type in {"raster", "raster3d"}:
-                        if (
-                            new_map.metadata.get_min() is None
-                            and new_map.metadata.get_max() is None
-                        ):
-                            if not register_null:
-                                empty_maps.append(new_map)
-                                continue
-                    elif type == "vector":
-                        if (
-                            new_map.metadata.get_number_of_primitives() == 0
-                            or new_map.metadata.get_number_of_primitives() is None
-                        ):
-                            if not register_null:
-                                empty_maps.append(new_map)
-                                continue
-
-                    # Set the time stamp
-                    new_map.set_temporal_extent(old_map.get_temporal_extent())
-
-                    if type == "raster":
-                        # Set the semantic label
-                        if has_semantic_labels:
-                            new_map.set_semantic_label(row["semantic_label"])
-
-                    # Insert map in temporal database
-                    new_map.insert(dbif)
-
-                    new_sp.register_map(new_map, dbif)
-            else:
-                new_sp.register_map(old_map, dbif)
-
-        # Update the spatio-temporal extent and the metadata table entries
-        new_sp.update_from_registered_maps(dbif)
-
-        msgr.percent(num_rows, num_rows, 1)
-
-        # Remove empty maps
-        if len(empty_maps) > 0:
-            names = ""
-            count = 0
-            for map in empty_maps:
-                if count == 0:
-                    names += "%s" % (map.get_name())
-                else:
-                    names += ",%s" % (map.get_name())
-                count += 1
-            if type == "raster":
-                gs.run_command(
-                    "g.remove", flags="f", type="raster", name=names, quiet=True
-                )
-            elif type == "raster3d":
-                gs.run_command(
-                    "g.remove", flags="f", type="raster_3d", name=names, quiet=True
-                )
-            elif type == "vector":
-                gs.run_command(
-                    "g.remove", flags="f", type="vector", name=names, quiet=True
-                )
 
     dbif.close()
 
 
 ###############################################################################
+# Helper functions
 
 
-def run_mapcalc2d(expr) -> None:
-    """Helper function to run r.mapcalc in parallel"""
+def run_mapcalc2d(expr: str) -> None:
+    """Run r.mapcalc on a single core in quiet mode.
+
+    Wrapper function setting nprocs to 1 and verbosity to quiet. On error,
+    it exits with status 1, so it can be used as the target of a separate
+    process.
+    """
     try:
         gs.run_command(
-            "r.mapcalc", expression=expr, nprocs=1, overwrite=gs.overwrite(), quiet=True
+            "r.mapcalc",
+            expression=expr,
+            nprocs=1,
+            overwrite=gs.overwrite(),
+            quiet=True,
         )
     except CalledModuleError:
         sys.exit(1)
 
 
-def run_mapcalc3d(expr) -> None:
-    """Helper function to run r3.mapcalc in parallel"""
+def run_mapcalc3d(expr: str) -> None:
+    """Run r3.mapcalc on a single core in quiet mode.
+
+    Wrapper function setting nprocs to 1 and verbosity to quiet. On error,
+    it exits with status 1, so it can be used as the target of a separate
+    process.
+    """
     try:
         gs.run_command(
-            "r3.mapcalc", expression=expr, overwrite=gs.overwrite(), quiet=True
+            "r3.mapcalc",
+            expression=expr,
+            nprocs=1,
+            overwrite=gs.overwrite(),
+            quiet=True,
         )
     except CalledModuleError:
         sys.exit(1)
 
 
-def run_vector_extraction(input, output, layer, type, where) -> None:
-    """Helper function to run r.mapcalc in parallel"""
+def run_vector_extraction(
+    input_map: str,
+    output: str,
+    layer: str | int,
+    type: str,
+    where: str,
+) -> None:
+    """Run v.extract in quiet mode.
+
+    Wrapper function setting verbosity to quiet. On error, it exits with
+    status 1, so it can be used as the target of a separate process.
+    Parallel execution requires a database backend that supports it, like
+    PostgreSQL.
+    """
     try:
         gs.run_command(
             "v.extract",
-            input=input,
+            input=input_map,
             output=output,
             layer=layer,
             type=type,

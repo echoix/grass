@@ -5,10 +5,8 @@ List of classes:
  - wms_drv::NullDevice
  - wms_drv::WMSGdalDrv
 
-(C) 2012-2021 by the GRASS Development Team
-
-This program is free software under the GNU General Public License
-(>=v2). Read the file COPYING that comes with GRASS for details.
+SPDX-FileCopyrightText: 2012-2021 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 @author Stepan Turek <stepan.turek seznam.cz> (Mentor: Martin Landa)
 """
@@ -19,12 +17,13 @@ try:
     from osgeo import gdal
 
     gdal.DontUseExceptions()
-except ImportError:
+except ImportError as error:
     gs.fatal(
         _(
-            "Unable to load GDAL Python bindings (requires package 'python-gdal' being "
-            "installed)"
-        )
+            "Unable to load the GDAL Python bindings (Python package osgeo), "
+            "which r.in.wms requires: {}. The bindings are, for example, in the "
+            "package gdal or python3-gdal."
+        ).format(error)
     )
 
 import xml.etree.ElementTree as ET

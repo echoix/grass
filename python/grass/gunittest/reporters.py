@@ -1,10 +1,8 @@
 """
 GRASS Python testing framework module for report generation
 
-Copyright (C) 2014 by the GRASS Development Team
-This program is free software under the GNU General Public
-License (>=v2). Read the file COPYING that comes with GRASS
-for details.
+SPDX-FileCopyrightText: 2014 GRASS Development Team
+SPDX-License-Identifier: GPL-2.0-or-later
 
 :authors: Vaclav Petras
 """
@@ -25,6 +23,7 @@ from typing import TYPE_CHECKING
 
 from .utils import add_gitignore_to_dir, ensure_dir
 from .checkers import text_to_keyvalue
+from .loader import discovery_sort_key
 
 
 from io import StringIO
@@ -69,7 +68,7 @@ def replace_in_file(file_path, pattern, repl) -> None:
     os.remove(file_path)
     # replace old file by new file
     # TODO: this can fail in some (random) cases on MS Windows
-    os.rename(tmp_file_path, file_path)
+    Path(tmp_file_path).rename(file_path)
 
 
 class NoopFileAnonymizer:
@@ -177,7 +176,7 @@ def get_svn_revision():
     return None
     # TODO: here should be starting directory
     # but now we are using current as starting
-    with subprocess.Popen(
+    with subprocess.Popen(  # nosec B607: fixed external tool "svnversion" with no portable absolute path
         ["svnversion", "."], stdout=subprocess.PIPE, stderr=subprocess.PIPE
     ) as p:
         stdout, stderr = p.communicate()
@@ -201,7 +200,7 @@ def get_svn_info():
     return None
     try:
         # TODO: introduce directory, not only current
-        with subprocess.Popen(
+        with subprocess.Popen(  # nosec B607: fixed external tool "svn" with no portable absolute path
             ["svn", "info", ".", "--xml"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -257,7 +256,7 @@ def get_svn_path_authors(path, from_date=None):
     revision_range = "BASE:1" if from_date is None else "BASE:{%s}" % from_date
     try:
         # TODO: allow also usage of --limit
-        with subprocess.Popen(
+        with subprocess.Popen(  # nosec B607: fixed external tool "svn" with no portable absolute path
             ["svn", "log", "--xml", "--revision", revision_range, path],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -478,10 +477,10 @@ def html_file_preview(filename):
     before = "<pre>"
     after = "</pre>"
     if not Path(filename).is_file():
-        return '<p style="color: red>File %s does not exist</p>' % filename
+        return '<p style="color: red">File %s does not exist</p>' % filename
     size = Path(filename).stat().st_size
     if not size:
-        return '<p style="color: red>File %s is empty</p>' % filename
+        return '<p style="color: red">File %s is empty</p>' % filename
     max_size = 10000
     html = StringIO()
     html.write(before)
@@ -498,7 +497,7 @@ def html_file_preview(filename):
         for line in tail(filename, 50):
             html.write(color_error_line(html_escape(line)))
     else:
-        return '<p style="color: red>File %s is too large to show</p>' % filename
+        return '<p style="color: red">File %s is too large to show</p>' % filename
     html.write(after)
     return html.getvalue()
 
@@ -565,13 +564,17 @@ class GrassTestFilesHtmlReporter(GrassTestFilesCountingReporter):
         self.main_index = None
         self._file_anonymizer = file_anonymizer
         self._main_page_name = main_page_name
+        self._main_page_path = None
+        self._main_page_header = None
+        self._main_page_rows = []
 
     def start(self, results_dir):
         super().start(results_dir)
         # having all variables public although not really part of API
-        main_page_name = os.path.join(results_dir, self._main_page_name)
+        self._main_page_path = os.path.join(results_dir, self._main_page_name)
+        self._main_page_rows = []
         # TODO: Ensure file is closed in all situations
-        self.main_index = open(main_page_name, "w", encoding="utf-8")  # noqa: SIM115
+        self.main_index = open(self._main_page_path, "w", encoding="utf-8")  # noqa: SIM115
 
         # TODO: this can be moved to the counter class
         self.failures = 0
@@ -594,7 +597,7 @@ class GrassTestFilesHtmlReporter(GrassTestFilesCountingReporter):
             svn_text = ('SVN revision <a href="{url}">{rev}</a>').format(
                 url=url, rev=svn_info["revision"]
             )
-        self.main_index.write(
+        self._main_page_header = (
             "<html><body>"
             "<h1>Test results</h1>"
             "{time:%Y-%m-%d %H:%M:%S}"
@@ -608,6 +611,7 @@ class GrassTestFilesHtmlReporter(GrassTestFilesCountingReporter):
             "<th>Failed</th><th>Percent successful</th>"
             "</tr></thead><tbody>".format(time=self.main_start_time, svn=svn_text)
         )
+        self.main_index.write(self._main_page_header)
 
     def finish(self):
         super().finish()
@@ -644,12 +648,16 @@ class GrassTestFilesHtmlReporter(GrassTestFilesCountingReporter):
             )
         )
 
-        self.main_index.write(
-            "<tbody>{tfoot}</table><p>{summary}</p></body></html>".format(
-                tfoot=tfoot, summary=summary_sentence
-            )
-        )
         self.main_index.close()
+        self._main_page_rows.sort()
+        with open(self._main_page_path, "w", encoding="utf-8") as main_page:
+            main_page.write(self._main_page_header)
+            main_page.writelines(row for unused_key, row in self._main_page_rows)
+            main_page.write(
+                "<tbody>{tfoot}</table><p>{summary}</p></body></html>".format(
+                    tfoot=tfoot, summary=summary_sentence
+                )
+            )
 
     def start_file_test(self, module):
         super().start_file_test(module)
@@ -699,7 +707,7 @@ class GrassTestFilesHtmlReporter(GrassTestFilesCountingReporter):
         else:
             total = successes = pass_per = self.unknown_number
         bad_ones = failures + errors
-        self.main_index.write(
+        row = (
             "<tr><td>{d}</td>"
             '<td><a href="{d}/{m}/index.html">{m}</a></td>'
             "<td>{status}</td>"
@@ -715,6 +723,8 @@ class GrassTestFilesHtmlReporter(GrassTestFilesCountingReporter):
                 ptests=pass_per,
             )
         )
+        self.main_index.write(row)
+        self._main_page_rows.append((discovery_sort_key(module), row))
         wrap_stdstream_to_html(
             infile=stdout,
             outfile=os.path.join(cwd, "stdout.html"),
@@ -857,6 +867,7 @@ class GrassTestFilesKeyValueReporter(GrassTestFilesCountingReporter):
         self.names = []
         self.tested_dirs = []
         self.files_returncodes = []
+        self._sort_keys = []
 
         # sets (no size specified)
         self.modules = set()
@@ -864,6 +875,11 @@ class GrassTestFilesKeyValueReporter(GrassTestFilesCountingReporter):
 
     def finish(self):
         super().finish()
+
+        order = sorted(range(len(self.names)), key=self._sort_keys.__getitem__)
+        self.names = [self.names[i] for i in order]
+        self.tested_dirs = [self.tested_dirs[i] for i in order]
+        self.files_returncodes = [self.files_returncodes[i] for i in order]
 
         # this should be moved to some additional meta passed in constructor
         svn_info = get_svn_info()
@@ -947,6 +963,7 @@ class GrassTestFilesKeyValueReporter(GrassTestFilesCountingReporter):
 
         self.tested_dirs.append(module.tested_dir)
         self.names.append(module.name)
+        self._sort_keys.append(discovery_sort_key(module))
 
         modules = test_summary.get("tested_modules", None)
         if modules:
@@ -1120,7 +1137,7 @@ class TestsuiteDirReporter:
                     self.total += summary["total"]
 
                     dir_failures += summary["failures"]
-                    dir_errors += summary["failures"]
+                    dir_errors += summary["errors"]
                     dir_skipped += summary["skipped"]
                     dir_successes += summary["successes"]
                     dir_expected_failures += summary["expected_failures"]

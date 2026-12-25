@@ -92,7 +92,7 @@ int init_vars(int argc, char *argv[])
         else if (sscanf(argv[r], "memory=%lf", &segs_mb) == 1)
             ;
         else if (sscanf(argv[r], "disturbed_land=%s", ril_name) == 1) {
-            if (sscanf(ril_name, "%lf", &ril_value) == 0) {
+            if (sscanf(ril_name, "%lf", &ril_value) != 1) {
                 ril_value = -1.0;
                 ril_flag++;
             }
@@ -575,7 +575,7 @@ int init_vars(int argc, char *argv[])
                     }
                 }
                 /* real depression ? */
-                if (pit_flag && asp_value == 0) {
+                if (pit_flag && af.asp == 0) {
                     if (!Rast_is_c_null_value(&buf[c]) && buf[c] != 0) {
 
                         seg_get(&watalt, (char *)&wa, r, c);
