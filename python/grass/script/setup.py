@@ -669,6 +669,6 @@ def finish(*, env=None, start_time=None, unlock=False):
         mapset_path = Path(
             gis_env["GISDBASE"], gis_env["LOCATION_NAME"], gis_env["MAPSET"]
         )
-        unlock_mapset(mapset_path)
+        unlock_mapset(mapset_path, process_id=int(env["GIS_LOCK"]))
     # remove gislock env var
     del env["GIS_LOCK"]

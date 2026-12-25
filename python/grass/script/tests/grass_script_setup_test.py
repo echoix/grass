@@ -3,6 +3,8 @@
 import os
 import sys
 
+import shutil
+import struct
 import subprocess
 import json
 from textwrap import dedent
@@ -498,3 +500,38 @@ def test_init_removes_mapset_variables(tmp_path, variable):
     env[variable] = "value"
     with gs.setup.init(project, env=env) as session:
         assert variable not in session.env
+
+
+@pytest.mark.skipif(
+    sys.platform.startswith("win"), reason="Locking is disabled on Windows"
+)
+def test_finish_keeps_lock_of_another_process(tmp_path):
+    """Check that ending a session does not remove a lock it no longer holds"""
+    project = tmp_path / "test"
+    gs.create_project(project)
+    lock_file = project / "PERMANENT" / ".gislock"
+    with gs.setup.init(project, env=os.environ.copy(), lock=True):
+        # Another session took the mapset over.
+        lock_file.write_bytes(struct.pack("i", os.getpid() + 1))
+    assert lock_file.exists()
+
+
+@pytest.mark.skipif(
+    sys.platform.startswith("win"), reason="Locking is disabled on Windows"
+)
+def test_grass_exec_keeps_lock_of_another_process(tmp_path):
+    """Check that the grass command does not remove a lock it no longer holds"""
+    project = tmp_path / "test"
+    gs.create_project(project)
+    mapset = project / "PERMANENT"
+    lock_file = mapset / ".gislock"
+    # Another session takes the mapset over while the command runs.
+    take_over = (
+        "import pathlib, struct; "
+        f"pathlib.Path({str(lock_file)!r}).write_bytes(struct.pack('i', 1))"
+    )
+    grass = shutil.which("grass")
+    subprocess.run(
+        [grass, mapset, "--exec", sys.executable, "-c", take_over], check=True
+    )
+    assert lock_file.exists()
