@@ -331,12 +331,12 @@ function(build_module)
 
     foreach(test_SOURCE ${G_TEST_SOURCES})
         add_test(
-            NAME ${G_NAME}-test
+            NAME ${G_NAME}-${test_SOURCE}
             COMMAND
                 ${grass_env_command} ${PYTHON_EXECUTABLE}
                 ${G_SRC_DIR}/testsuite/${test_SOURCE}
         )
-        message("[build_module] ADDING TEST ${G_NAME}-test")
+        message("[build_module] ADDING TEST ${G_NAME}-${test_SOURCE}")
     endforeach()
 
     if(NOT G_EXE)
