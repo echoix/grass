@@ -354,6 +354,7 @@ int main(int argc, char *argv[])
     parm.order->options = "big,little,native,swap";
     parm.order->description = _("Byte order in binary file");
     parm.order->answer = "native";
+    parm.order->guisection = _("Settings");
 
     parm.north = G_define_option();
     parm.north->key = "north";
