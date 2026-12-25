@@ -852,7 +852,7 @@ class EditDialog(wx.Dialog):
         windowIndex = self._getNextIndex()
         if windowIndex is None:
             GMessage(
-                self,
+                parent=self,
                 message=_("Maximum number of animations is %d.") % self.maxAnimations,
             )
             return
@@ -2095,14 +2095,6 @@ def testAnimInput():
     anim.SetDefaultValues(animationIndex=0, windowIndex=0)
 
     dlg = InputDialog(parent=None, mode="add", animationData=anim)
-    dlg.Show()
-
-
-def testAnimEdit():
-    anim = AnimationData()
-    anim.SetDefaultValues(animationIndex=0, windowIndex=0)
-
-    dlg = EditDialog(parent=None, animationData=[anim])
     dlg.Show()
 
 
