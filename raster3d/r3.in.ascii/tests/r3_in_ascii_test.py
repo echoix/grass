@@ -57,3 +57,17 @@ def test_long_null_value(tools):
     null = "n" * 300
     tools.r3_in_ascii(input=StringIO(HEADER + null), output="imported", null_value=null)
     assert tools.r3_out_ascii(input="imported", flags="h").stdout.split() == ["*"]
+
+
+def test_null_value_with_surrounding_blanks(tools):
+    """Blanks around null_value are ignored"""
+    tools.r3_in_ascii(input=StringIO(HEADER + "*"), output="imported", null_value=" * ")
+    assert tools.r3_out_ascii(input="imported", flags="h").stdout.split() == ["*"]
+
+
+def test_blank_null_value_is_refused(tools):
+    """A null_value with only blanks would match every value"""
+    with pytest.raises(CalledModuleError, match="NULL-value value invalid"):
+        tools.r3_in_ascii(
+            input=StringIO(HEADER + "1"), output="imported", null_value=" "
+        )

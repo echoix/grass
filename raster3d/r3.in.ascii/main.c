@@ -99,7 +99,10 @@ void getParams(char **input, char **output, int *convertNull, char **nullValue)
     *input = param.input->answer;
     *output = param.output->answer;
     *convertNull = (strcmp(param.nv->answer, "none") != 0);
-    *nullValue = param.nv->answer;
+    /* Values are read with %s, so they never have surrounding whitespace. */
+    *nullValue = G_chop(param.nv->answer);
+    if (!**nullValue)
+        fatalError("getParams: NULL-value value invalid");
 
     G_debug(3, "getParams: input: %s, output: %s", *input, *output);
 }
