@@ -1321,9 +1321,16 @@ void check_opts(void)
         /* Check answer against options if any */
 
         if (opt->answer) {
-            if (opt->multiple == 0)
+            if (opt->multiple == 0) {
+                const char *given = opt->answer;
+
                 check_an_opt(opt->key, opt->type, opt->options, opt->opts,
                              &opt->answer);
+                /* G_recreate_command() reads answers[0], which needs the
+                 * expansion of an abbreviated value too */
+                if (opt->answer != given && opt->answers)
+                    opt->answers[0] = opt->answer;
+            }
             else {
                 for (ans = 0; opt->answers[ans] != NULL; ans++)
                     check_an_opt(opt->key, opt->type, opt->options, opt->opts,

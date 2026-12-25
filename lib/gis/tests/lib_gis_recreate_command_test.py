@@ -18,7 +18,7 @@ from ctypes import POINTER, c_char_p
 from grass.lib.ctypes_preamble import String
 from grass.lib.gis import (
     G_define_flag, G_define_module, G_define_option, G_gisinit, G_parser,
-    G_recreate_command, G_set_program_name, TYPE_STRING,
+    G_recreate_command, G_set_program_name, TYPE_DOUBLE, TYPE_STRING,
 )
 
 G_gisinit(sys.argv[1].encode())
@@ -28,6 +28,9 @@ G_set_program_name(sys.argv[1].encode())
 DESCRIPTION = b"test"
 KEY = b"text"
 OTHER_KEY = b"other"
+METHOD_KEY = b"method"
+METHODS = b"nearest,bilinear"
+AT_KEY = b"at"
 G_define_module().contents.description = String(DESCRIPTION)
 option = G_define_option().contents
 option.key = String(KEY)
@@ -38,6 +41,17 @@ other = G_define_option().contents
 other.key = String(OTHER_KEY)
 other.type = TYPE_STRING
 other.description = String(DESCRIPTION)
+method = G_define_option().contents
+method.key = String(METHOD_KEY)
+method.type = TYPE_STRING
+method.options = String(METHODS)
+method.description = String(DESCRIPTION)
+at = G_define_option().contents
+at.key = String(AT_KEY)
+at.type = TYPE_DOUBLE
+at.key_desc = String(b"x,y")
+at.options = String(b"0-100")
+at.description = String(DESCRIPTION)
 for key in (b"a", b"b"):
     flag = G_define_flag().contents
     flag.key = key
@@ -86,6 +100,16 @@ QUOTES_NOT_ESCAPED = pytest.mark.xfail(
 )
 def test_recreated_command(xy_session_for_module, arguments, expected):
     assert recreate(xy_session_for_module, *arguments) == expected
+
+
+def test_abbreviated_option_value_is_expanded(xy_session_for_module):
+    assert recreate(xy_session_for_module, "method=near") == (
+        'testmod method="nearest"'
+    )
+
+
+def test_values_checked_against_a_range_are_kept(xy_session_for_module):
+    assert recreate(xy_session_for_module, "at=10,20") == "testmod at=10,20"
 
 
 def test_long_value_is_kept(xy_session_for_module):
