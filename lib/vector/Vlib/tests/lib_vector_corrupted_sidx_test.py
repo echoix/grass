@@ -20,9 +20,12 @@ SIDX_NDIMS_OFFSET = 11
 SIDX_NODECARD_OFFSET = 17
 SIDX_LEAFCARD_OFFSET = 21
 SIDX_NODE_ROOTLEVEL_OFFSET = 41
+SIDX_LINE_ROOTLEVEL_OFFSET = 57
+SIDX_AREA_ROOTLEVEL_OFFSET = 73
+SIDX_ISLE_ROOTLEVEL_OFFSET = 89
 
 
-def overwrite_sidx(tools, position, data):
+def overwrite_sidx(tools: Tools, position: int, data: bytes) -> None:
     """Change bytes of the spatial index file of the map region"""
     gisdbase = tools.g_gisenv(get="GISDBASE").text
     project = tools.g_gisenv(get="LOCATION_NAME").text
@@ -50,15 +53,20 @@ def tools(tmp_path):
 @pytest.mark.parametrize(
     ("position", "value"),
     [
-        (SIDX_NODECARD_OFFSET, 1),
+        (SIDX_NODECARD_OFFSET, 8),
         (SIDX_NODECARD_OFFSET, 10),
-        (SIDX_LEAFCARD_OFFSET, 1),
+        (SIDX_LEAFCARD_OFFSET, 8),
         (SIDX_LEAFCARD_OFFSET, 10),
         (SIDX_NODE_ROOTLEVEL_OFFSET, -1),
         (SIDX_NODE_ROOTLEVEL_OFFSET, 20),
+        (SIDX_LINE_ROOTLEVEL_OFFSET, 20),
+        (SIDX_AREA_ROOTLEVEL_OFFSET, 20),
+        (SIDX_ISLE_ROOTLEVEL_OFFSET, 20),
     ],
 )
-def test_sidx_with_invalid_tree_size_is_refused(tools, position, value):
+def test_sidx_with_invalid_tree_size_is_refused(
+    tools: Tools, position: int, value: int
+) -> None:
     """The node capacities and the tree depth must fit the reader's arrays"""
     # A file written by GRASS uses the byte order of the machine.
     overwrite_sidx(tools, position, value.to_bytes(4, sys.byteorder, signed=True))
@@ -67,7 +75,7 @@ def test_sidx_with_invalid_tree_size_is_refused(tools, position, value):
 
 
 @pytest.mark.parametrize("ndims", [0, 1, 4, 255])
-def test_sidx_with_invalid_dimensions_is_refused(tools, ndims):
+def test_sidx_with_invalid_dimensions_is_refused(tools: Tools, ndims: int) -> None:
     """The trees are only allocated for 2 or 3 dimensions"""
     overwrite_sidx(tools, SIDX_NDIMS_OFFSET, bytes([ndims]))
     with pytest.raises(CalledModuleError, match="Invalid tree size"):
