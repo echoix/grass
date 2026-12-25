@@ -306,7 +306,7 @@ class VectorSelectBase:
             GError(
                 parent=self, message=_("Failed to query vector map(s) <%s>.") % self.map
             )
-            return None
+            return {}
 
         return query[0]
 
