@@ -906,6 +906,29 @@ static off_t rtree_write_to_sidx(struct gvfile *fp, off_t startpos,
         return rtree_write_from_memory(fp, startpos, t, off_t_size);
 }
 
+/* Read the node at nodepos, which must be on the given level of the tree.
+ * Requiring each child to be one level below its parent also bounds the depth
+ * of the traversal stacks by the root level and rules out cycles. */
+static void read_node(struct gvfile *fp, off_t nodepos, int level,
+                      struct RTree_Node *n, off_t *pos, const struct RTree *t,
+                      int off_t_size)
+{
+    int i, maxcard = level ? t->nodecard : t->leafcard;
+    int ok;
+
+    ok = nodepos > 0 && dig_fseek(fp, nodepos, SEEK_SET) == 0 &&
+         dig__fread_port_I(&(n->count), 1, fp) == 1 &&
+         dig__fread_port_I(&(n->level), 1, fp) == 1 && n->level == level &&
+         n->count >= 0 && n->count <= maxcard;
+    for (i = 0; ok && i < maxcard; i++) {
+        ok = dig__fread_port_D(n->branch[i].rect.boundary, NUMSIDES, fp) == 1 &&
+             dig__fread_port_O(&(pos[i]), 1, fp, off_t_size) == 1;
+    }
+    if (!ok)
+        G_fatal_error(
+            _("Corrupted spatial index file. Please rebuild topology."));
+}
+
 /*!
    \brief Load RTree body from sidx file to memory
    Must be called when old vector is opened in update mode
@@ -943,14 +966,10 @@ static void rtree_load_to_memory(struct gvfile *fp, off_t rootpos,
 
     /* add root node position to stack */
     last = &(s[top]);
-    G_fseek(fp->file, rootpos, SEEK_SET);
-    /* read with dig__fread_port_* fns */
-    dig__fread_port_I(&(s[top].sn.count), 1, fp);
-    dig__fread_port_I(&(s[top].sn.level), 1, fp);
-    maxcard = s[top].sn.level ? t->nodecard : t->leafcard;
+    read_node(fp, rootpos, t->rootlevel, &(s[top].sn), s[top].pos, t,
+              off_t_size);
+    maxcard = t->rootlevel ? t->nodecard : t->leafcard;
     for (j = 0; j < maxcard; j++) {
-        dig__fread_port_D(s[top].sn.branch[j].rect.boundary, NUMSIDES, fp);
-        dig__fread_port_O(&(s[top].pos[j]), 1, fp, off_t_size);
         /* leaf node: vector object IDs are stored in child.id */
         if (s[top].sn.level == 0) {
             s[top].sn.branch[j].child.id = (int)s[top].pos[j];
@@ -975,15 +994,10 @@ static void rtree_load_to_memory(struct gvfile *fp, off_t rootpos,
             for (i = s[top].branch_id; i < t->nodecard; i++) {
                 if (s[top].pos[i] > 0) {
                     s[top++].branch_id = i + 1;
-                    G_fseek(fp->file, last->pos[i], SEEK_SET);
-                    /* read with dig__fread_port_* fns */
-                    dig__fread_port_I(&(s[top].sn.count), 1, fp);
-                    dig__fread_port_I(&(s[top].sn.level), 1, fp);
+                    read_node(fp, last->pos[i], last->sn.level - 1,
+                              &(s[top].sn), s[top].pos, t, off_t_size);
                     maxcard = s[top].sn.level ? t->nodecard : t->leafcard;
                     for (j = 0; j < maxcard; j++) {
-                        dig__fread_port_D(s[top].sn.branch[j].rect.boundary,
-                                          NUMSIDES, fp);
-                        dig__fread_port_O(&(s[top].pos[j]), 1, fp, off_t_size);
                         /* leaf node
                          * vector object IDs are stored in file as
                          * off_t but always fit into an int, see dig_structs.h
@@ -1066,14 +1080,10 @@ static void rtree_load_to_file(struct gvfile *fp, off_t rootpos,
 
     /* add root node position to stack */
     last = &(s[top]);
-    G_fseek(fp->file, rootpos, SEEK_SET);
-    /* read with dig__fread_port_* fns */
-    dig__fread_port_I(&(s[top].sn.count), 1, fp);
-    dig__fread_port_I(&(s[top].sn.level), 1, fp);
+    read_node(fp, rootpos, t->rootlevel, &(s[top].sn), s[top].pos, t,
+              off_t_size);
     maxcard = t->rootlevel ? t->nodecard : t->leafcard;
     for (j = 0; j < maxcard; j++) {
-        dig__fread_port_D(s[top].sn.branch[j].rect.boundary, NUMSIDES, fp);
-        dig__fread_port_O(&(s[top].pos[j]), 1, fp, off_t_size);
         /* leaf node: vector object IDs are stored in child.id */
         if (s[top].sn.level == 0) {
             s[top].sn.branch[j].child.id = (int)s[top].pos[j];
@@ -1098,15 +1108,10 @@ static void rtree_load_to_file(struct gvfile *fp, off_t rootpos,
             for (i = s[top].branch_id; i < t->nodecard; i++) {
                 if (s[top].pos[i] > 0) {
                     s[top++].branch_id = i + 1;
-                    G_fseek(fp->file, last->pos[i], SEEK_SET);
-                    /* read with dig__fread_port_* fns */
-                    dig__fread_port_I(&(s[top].sn.count), 1, fp);
-                    dig__fread_port_I(&(s[top].sn.level), 1, fp);
+                    read_node(fp, last->pos[i], last->sn.level - 1,
+                              &(s[top].sn), s[top].pos, t, off_t_size);
                     maxcard = s[top].sn.level ? t->nodecard : t->leafcard;
                     for (j = 0; j < maxcard; j++) {
-                        dig__fread_port_D(s[top].sn.branch[j].rect.boundary,
-                                          NUMSIDES, fp);
-                        dig__fread_port_O(&(s[top].pos[j]), 1, fp, off_t_size);
                         /* leaf node
                          * vector object IDs are stored in file as
                          * off_t but always fit into an int, see dig_structs.h
@@ -1302,27 +1307,21 @@ int dig_dump_spidx(FILE *fp, const struct Plus_head *Plus)
 }
 
 /* read node from file */
-static void rtree_read_node(struct NodeBuffer *nb, off_t nodepos,
+static void rtree_read_node(struct NodeBuffer *nb, off_t nodepos, int level,
                             struct RTree *t, struct Plus_head *Plus)
 {
-    int i, maxcard;
-    off_t pos;
-    struct gvfile *file = &(Plus->spidx_fp);
+    int i, maxcard = level ? t->nodecard : t->leafcard;
+    off_t pos[MAXCARD];
 
-    dig_fseek(file, nodepos, SEEK_SET);
-    /* read with dig__fread_port_* fns */
-    dig__fread_port_I(&(nb->n.count), 1, file);
-    dig__fread_port_I(&(nb->n.level), 1, file);
-    maxcard = nb->n.level ? t->nodecard : t->leafcard;
+    read_node(&(Plus->spidx_fp), nodepos, level, &(nb->n), pos, t,
+              Plus->spidx_port.off_t_size);
     for (i = 0; i < maxcard; i++) {
-        dig__fread_port_D(nb->n.branch[i].rect.boundary, NUMSIDES, file);
-        dig__fread_port_O(&pos, 1, file, Plus->spidx_port.off_t_size);
         /* leaf node: vector object IDs are stored in child.id */
-        if (nb->n.level == 0) {
-            nb->n.branch[i].child.id = (int)pos;
+        if (level == 0) {
+            nb->n.branch[i].child.id = (int)pos[i];
         }
         else {
-            nb->n.branch[i].child.pos = pos;
+            nb->n.branch[i].child.pos = pos[i];
         }
     }
 }
@@ -1344,12 +1343,12 @@ static struct RTree_Node *rtree_get_node(off_t nodepos, int level,
 
     which = t->used[level][i];
 
-    if (t->nb[level][which].pos != nodepos) {
-        rtree_read_node(&(t->nb[level][which]), nodepos, t, Plus);
+    /* Empty buffer slots have position -1, so a negative position must not
+     * match one; reading it reports the corrupted file. */
+    if (nodepos < 0 || t->nb[level][which].pos != nodepos) {
+        rtree_read_node(&(t->nb[level][which]), nodepos, level, t, Plus);
         t->nb[level][which].pos = nodepos;
     }
-    assert(t->nb[level][which].n.level == level);
-
     /* make it mru */
     if (i) { /* t->used[level][0] != which */
 #if 0
