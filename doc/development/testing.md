@@ -67,6 +67,10 @@ name of the unit the same way, e.g. `lib/gis/tests/lib_gis_env_test.py`.
 Both `<name>_test.py` and `test_<name>.py` are collected, so either is fine;
 `<name>_test.py` is the more common form in the source tree.
 
+Python and shell files under `tests` and `testsuite` directories need the SPDX
+copyright and license lines of the
+[copyright header](style_guide.md#copyright-header), which pre-commit checks.
+
 ### Session fixture
 
 Most tests need a GRASS session with a project and some data, so they set one

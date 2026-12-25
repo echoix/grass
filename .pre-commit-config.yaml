@@ -119,6 +119,12 @@ repos:
     hooks:
       - id: editorconfig-checker
         args: [--fix]
+  - repo: https://github.com/fsfe/reuse-tool
+    rev: v6.3.0
+    hooks:
+      - id: reuse-lint-file
+        always_run: false
+        files: (^|/)(tests|testsuite)/.*\.(py|sh)$
   - repo: local
     hooks:
       - id: forbid-hidden-unicode
