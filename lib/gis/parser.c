@@ -1331,9 +1331,22 @@ void check_opts(void)
                 check_an_opt(opt->key, opt->type, opt->options, opt->opts,
                              &opt->answer);
             else {
-                for (ans = 0; opt->answers[ans] != NULL; ans++)
+                for (ans = 0; opt->answers[ans] != NULL; ans++) {
+                    /* check_int() and check_double() accept "-", but it stands
+                     * for standard input only as the whole answer */
+                    if (opt->type != TYPE_STRING && opt->answers[1] &&
+                        strcmp(opt->answers[ans], "-") == 0) {
+                        char *err;
+
+                        G_asprintf(&err,
+                                   _("Invalid value <%s> for parameter <%s>"),
+                                   opt->answer, opt->key);
+                        append_error(err);
+                        break;
+                    }
                     check_an_opt(opt->key, opt->type, opt->options, opt->opts,
                                  &opt->answers[ans]);
+                }
             }
         }
 

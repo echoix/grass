@@ -176,3 +176,11 @@ def test_range_applies_to_every_value_of_a_tuple(session, script):
     result = parse(session, script, "ipair=50,150")
     assert result.returncode != 0
     assert "Value <150> out of range" in result.stderr
+
+
+@pytest.mark.parametrize("option", ["pair=5,-", "pair=1,2,-,-"])
+def test_dash_inside_a_list_is_rejected(session, script, option):
+    """A "-" stands for standard input only as the whole answer"""
+    result = parse(session, script, option)
+    assert result.returncode != 0
+    assert f"Invalid value <{option.partition('=')[2]}>" in result.stderr
