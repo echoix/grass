@@ -109,7 +109,7 @@ def test_abbreviated_option_value_is_expanded(xy_session_for_module):
 
 
 def test_values_checked_against_a_range_are_kept(xy_session_for_module):
-    assert recreate(xy_session_for_module, "at=10,20") == 'testmod at="10,20"'
+    assert recreate(xy_session_for_module, "at=10,20") == "testmod at=10,20"
 
 
 def test_long_value_is_kept(xy_session_for_module):
