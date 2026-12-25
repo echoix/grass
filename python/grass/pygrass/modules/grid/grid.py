@@ -292,24 +292,22 @@ def copy_vectors(vectors, gisrc_src, gisrc_dst):
     :returns: None
     """
     env = os.environ.copy()
-    path_dst = os.path.join(*read_gisrc(gisrc_dst))
-    name_template = "copy%d__%s" % (id(gisrc_dst), "%s")
+    path_dst = os.path.join(*read_gisrc(gisrc_dst)[::-1])
+    name_template = "copy%d__%s.pack" % (id(gisrc_dst), "%s")
 
     # instantiate modules
     vpck = Module("v.pack")
     vupck = Module("v.unpack")
-    remove = Module("g.remove")
 
     for vect in vectors:
+        vect_clean = vect.split("@")[0]
+        file_dst = os.path.join(path_dst, name_template % vect_clean)
         # change gisdbase to src
         env["GISRC"] = gisrc_src
-        name = name_template % vect
-        file_dst = "%s.pack" % os.path.join(path_dst, name)
-        vpck(input=name, output=file_dst, overwrite=True, env_=env)
-        remove(flags="f", type="vector", name=name, env_=env)
+        vpck(input=vect, output=file_dst, overwrite=True, env_=env)
         # change gisdbase to dst
         env["GISRC"] = gisrc_dst
-        vupck(input=file_dst, output=vect, overwrite=True, env_=env)
+        vupck(input=file_dst, output=vect_clean, overwrite=True, env_=env)
         Path(file_dst).unlink()
 
 
