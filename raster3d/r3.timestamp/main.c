@@ -67,7 +67,8 @@ int main(int argc, char *argv[])
     else
         mapset = G_find_raster3d(name, "");
 
-    if (mapset == NULL) {
+    /* A qualified name is found even in another mapset. */
+    if (mapset == NULL || (modify && strcmp(mapset, G_mapset()) != 0)) {
         G_fatal_error(_("3D raster map <%s> not found"), name);
         exit(EXIT_FAILURE);
     }
@@ -81,13 +82,17 @@ int main(int argc, char *argv[])
             exit(EXIT_FAILURE);
     }
     if (strcmp(date->answer, "none") == 0) {
-        G_remove_raster3d_timestamp(name);
+        if (G_remove_raster3d_timestamp(name) < 0)
+            G_fatal_error(_("Unable to remove timestamp of 3D raster map <%s>"),
+                          name);
         exit(EXIT_SUCCESS);
     }
 
     if (G_scan_timestamp(&ts, date->answer) != 1)
         G_fatal_error(_("Timestamp format is invalid"));
 
-    G_write_raster3d_timestamp(name, &ts);
+    if (G_write_raster3d_timestamp(name, &ts) != 1)
+        G_fatal_error(_("Unable to write timestamp of 3D raster map <%s>"),
+                      name);
     exit(EXIT_SUCCESS);
 }
