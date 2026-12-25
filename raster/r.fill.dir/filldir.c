@@ -35,6 +35,18 @@ void check(CELL newdir, CELL *dir, void *center, void *edge, double cnst,
     return;
 }
 
+/* check the eight cells around the one at offset in the middle row */
+static int has_null_neighbor(struct band3 *bnd, int offset)
+{
+    int i, k;
+
+    for (i = 0; i < 3; i++)
+        for (k = -1; k <= 1; k++)
+            if (is_null(bnd->b[i] + offset + k * (int)bpe()))
+                return 1;
+    return 0;
+}
+
 /* process one row, filling single-cell pits */
 int fill_row(int nl G_UNUSED, int ns, struct band3 *bnd)
 {
@@ -51,6 +63,10 @@ int fill_row(int nl G_UNUSED, int ns, struct band3 *bnd)
         center = bnd->b[1] + offset;
         if (is_null(center))
             return rc;
+
+        /* A cell next to a NULL cell drains into it, so it is not a pit. */
+        if (has_null_neighbor(bnd, offset))
+            continue;
 
         edge = bnd->b[0] + offset;
         min = edge - inc;

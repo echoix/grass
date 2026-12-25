@@ -42,6 +42,9 @@ east and values increasing in the counter-clockwise direction at 45
 degree increments. In all cases, NULL (no data) values are used for
 cells where direction cannot be determined.
 
+Water can leave the map through NULL cells, as it can through the edge of
+the region, so cells next to NULL cells are not filled.
+
 In case of local problems, those unfilled areas can be stored
 optionally. Each unfilled area in this maps is numbered. The **-f** flag
 instructs the program to fill single-cell pits but otherwise to just
