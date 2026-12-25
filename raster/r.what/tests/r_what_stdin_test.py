@@ -33,7 +33,7 @@ def tools(tmp_path_factory: pytest.TempPathFactory) -> Generator[Tools]:
 
 def test_long_line_is_an_error(tools: Tools) -> None:
     """A line which does not fit the buffer is not read as two points"""
-    line = "0.5 0.5 " + "a" * 1100 + "\\n"
+    line = "0.5 0.5 " + "a" * 1100 + "\n"
 
     with pytest.raises(CalledModuleError, match="too long"):
         tools.run_cmd(["r.what", "map=ones"], input=line)
