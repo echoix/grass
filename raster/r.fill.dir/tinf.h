@@ -41,14 +41,6 @@ void set_min_c(void *);
 void set_min_f(void *);
 void set_min_d(void *);
 
-void set_max_c(void *);
-void set_max_f(void *);
-void set_max_d(void *);
-
-void diff_c(void *, void *);
-void diff_f(void *, void *);
-void diff_d(void *, void *);
-
 void sum_c(void *, void *);
 void sum_f(void *, void *);
 void sum_d(void *, void *);
@@ -73,8 +65,6 @@ extern void *(*get_buf)(void);
 extern void (*put_row)(int, void *);
 extern double (*slope)(void *, void *, double);
 extern void (*set_min)(void *);
-extern void (*set_max)(void *);
-extern void (*diff)(void *, void *);
 extern void (*sum)(void *, void *);
 extern void (*quot)(void *, void *);
 extern void (*prod)(void *, void *);

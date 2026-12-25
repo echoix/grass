@@ -61,10 +61,12 @@ def minimum_fill(elevation):
     return filled
 
 
+# FCELL and DCELL inputs
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
 @pytest.mark.parametrize("dem", [LOOP, PAIRS], ids=["loop", "pairs"])
-def test_connected_basins(session_tools, dem):
+def test_connected_basins(session_tools, dem, dtype):
     """One run must fill every depression exactly up to its spill elevation"""
-    elevation = np.array(dem, dtype=float)
+    elevation = np.array(dem, dtype=dtype)
     rows, cols = elevation.shape
     session_tools.g_region(n=rows, s=0, w=0, e=cols, res=1)
 
