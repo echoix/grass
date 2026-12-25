@@ -51,7 +51,7 @@ def test_mask_gives_same_result_for_any_nprocs(large_session, nprocs):
         stats = tools.r_univar(map="values", format="json", nprocs=nprocs)
     finally:
         tools.r_mask(flags="r")
-    assert stats["n"] == 2000 * 2000
+    assert stats["n"] == 2000 * 2001 // 2
     assert stats["min"] == 1
     assert stats["max"] == 2000
-    assert stats["sum"] == 2000 * (2000 * 2001 // 2)
+    assert stats["sum"] == 2000 * 2001 * 4001 // 6

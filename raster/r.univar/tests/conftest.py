@@ -30,8 +30,8 @@ def session_with_maps(tmp_path_factory):
 def large_session(tmp_path_factory):
     """A GRASS session with a raster large enough to be split among threads.
 
-    The mask source covers the first 2000 of 4000 columns, so a quarter of the
-    cells are unmasked.
+    The mask source covers the cells with col() <= row(), so it differs from row
+    to row.
     """
     project = tmp_path_factory.mktemp("r_univar_large") / "project"
     gs.create_project(project)
@@ -39,5 +39,5 @@ def large_session(tmp_path_factory):
         tools = Tools(session=session)
         tools.g_region(n=2000, s=0, e=4000, w=0, res=1)
         tools.r_mapcalc(expression="values = row()")
-        tools.r_mapcalc(expression="mask_source = if(col() <= 2000, 1, null())")
+        tools.r_mapcalc(expression="mask_source = if(col() <= row(), 1, null())")
         yield session
