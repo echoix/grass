@@ -112,9 +112,12 @@ class MenuTreeModelBuilder:
             desc = desc.text or ""
             tool_label = item.findtext("tool-label")
             if tool_label and desc.startswith(tool_label):
-                rest = desc.removeprefix(tool_label).strip()
+                rest = desc.removeprefix(tool_label)
+                # A period is added after a label which does not end with one.
+                separator = ". " if rest.startswith(". ") else " "
+                rest = rest.removeprefix(separator)
                 # _("") returns the header of the message catalog.
-                desc = " ".join(_(part) for part in (tool_label, rest) if part)
+                desc = separator.join(_(part) for part in (tool_label, rest) if part)
             elif desc:
                 desc = _(desc)
             keywords = (
