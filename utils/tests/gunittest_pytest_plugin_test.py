@@ -62,7 +62,10 @@ def test_files_get_own_mapset_and_environment(pytester, project, monkeypatch):
         "        assert open('data/input.txt').read() == 'x'\n"
     )
     before = sorted(path.name for path in project.iterdir())
-    result = pytester.runpytest_subprocess("-p", "gunittest_pytest_plugin")
+    # The files must run in this order, which pytest-randomly would change.
+    result = pytester.runpytest_subprocess(
+        "-p", "gunittest_pytest_plugin", "-p", "no:randomly"
+    )
     result.assert_outcomes(passed=2)
     assert sorted(path.name for path in project.iterdir()) == before
 
