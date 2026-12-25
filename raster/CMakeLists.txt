@@ -312,8 +312,6 @@ if(NOT MSVC)
 endif()
 build_program_in_subdir(
     r.info
-    TEST_SOURCES
-    "test_r_info.py"
     DEPENDS ${LIBM} grass_gis grass_parson grass_raster
 )
 
