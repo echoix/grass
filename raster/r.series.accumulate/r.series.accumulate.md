@@ -7,17 +7,11 @@ from several input maps for a given day. Accumulation of e.g.
 degree-days to growing degree days (GDDs) can be done by providing a
 *basemap* with GDDs of the previous day.
 
-The flag **-a** determines the average computation of the input raster
-maps. In case the flag is not set, the average calculation is:
+The average of the input raster maps is the arithmetic mean of the
+non-NULL input values:
 
 ```sh
-    average = (min + max) / 2
-```
-
-In case the flag was set, the calculation changes to arithmetic mean
-
-```sh
-    average = sum(input maps) / (number of input maps)
+    average = sum(non-NULL input values) / (number of non-NULL input values)
 ```
 
 **GDD** Growing Degree Days are calculated as
@@ -26,10 +20,9 @@ In case the flag was set, the calculation changes to arithmetic mean
     gdd = average - lower
 ```
 
-In case the **-a** is set, the Winkler indices are calculated instead of
-GDD, usually accumulated for the period April 1st to October
-31st (northern hemisphere) or the period October
-1st to April 30t (southern hemisphere).
+The same calculation gives the Winkler indices, usually accumulated for
+the period April 1st to October 31st (northern hemisphere) or the period
+October 1st to April 30th (southern hemisphere).
 
 **BEDDs** Biologically Effective Degree Days are calculated as
 
@@ -56,9 +49,8 @@ usually accumulated for the period April 1st to September
     mean = average
 ```
 
-For all the formulas *min* is the minimum value, *max* the maximum value
-and *average* the average value. The *min*, *max* and *average* values
-are automatically calculated from the input maps.
+For all the formulas *max* is the maximum value and *average* the average
+value. Both are automatically calculated from the input maps.
 
 The *shift* and *scale* values are applied directly to the input values.
 The *lower* and *upper* maps, as well as the *range* options are applied
@@ -77,11 +69,13 @@ with
     new = old * scale + shift
 ```
 
-With the *-n* flag, any cell for which any of the corresponding input
-cells are NULL is automatically set to NULL (NULL propagation) and the
-accumulated value is not calculated.
+With the *-n* flag, the accumulated value is not calculated for any cell
+for which any of the corresponding input cells are NULL. Such a cell is
+NULL in the output, or has the value of the **basemap** cell if that
+option is given.
 
-Negative results are set to 0 (zero).
+Negative GDD, Winkler, BEDD and Huglin values are set to 0 (zero) before
+the **basemap** values are added.
 
 Without the *-n* flag, all non-NULL cells are used for calculation.
 
@@ -118,10 +112,10 @@ cat /proc/sys/fs/file-max
 which on modern Linux systems is several 100,000 files.
 
 Use the **-z** flag to analyze large amounts of raster maps without
-hitting open files limit and the *file* option to avoid hitting the size
-limit of command line arguments. Note that the computation using the
-*file* option is slower than with the *input* option. For every single
-row in the output map(s) all input maps are opened and closed. The
+hitting the open files limit, and the *file* option to avoid hitting the
+size limit of command line arguments. With **-z**, all input maps are
+opened and closed for every row of the output map, which makes the
+computation slower. The
 amount of RAM will rise linearly with the number of specified input
 maps. The *input* and *file* options are mutually exclusive: the former
 is a comma separated list of raster map names and the latter is a text
