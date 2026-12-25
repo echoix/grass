@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2011-2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # This script tests the export of voxel data
 # into the VTK format. Almost all options of
 # r3.out.vtk are tested. Validation data for each test

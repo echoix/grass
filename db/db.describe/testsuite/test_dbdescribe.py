@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# SPDX-FileCopyrightText: 2017-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """
 Created on Tue Nov 14 09:43:55 2017
 

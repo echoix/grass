@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2022-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test session functions in grass.jupyter"""
 
 import subprocess

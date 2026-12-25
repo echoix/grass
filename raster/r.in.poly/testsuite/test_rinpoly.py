@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2014-2023 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 import os
 import tempfile
 from grass.gunittest.case import TestCase

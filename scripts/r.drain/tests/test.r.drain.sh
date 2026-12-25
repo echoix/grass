@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# SPDX-FileCopyrightText: 2012-2017 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # to be run in the North Carolina location
 
 export GRASS_OVERWRITE=1

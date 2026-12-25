@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests of v.ppa summary function estimates and output formats.
 
 The statistical tests run on the seeded CSR pattern from conftest.py,

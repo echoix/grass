@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2014-2021 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test to verify r.gwflow calculation, this calculation is based on
 the example at page 167 of the following book:
 author = "Kinzelbach, W. and Rausch, R.",

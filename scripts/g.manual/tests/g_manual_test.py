@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test where g.manual finds the page to display
 
 The functions under test only check files and URLs, so the online manual

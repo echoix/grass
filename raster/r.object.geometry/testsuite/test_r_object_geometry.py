@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2021-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """
 Name:      r_object_geometry_test
 Purpose:   This script is to demonstrate a unit test for r.object.geometry

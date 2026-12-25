@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# SPDX-FileCopyrightText: 2015 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # this is testtest for #2309
 # Add a select all flag to v.edit
 # https://trac.osgeo.org/grass/ticket/2309

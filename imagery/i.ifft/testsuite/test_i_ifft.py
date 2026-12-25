@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 import numpy as np
 from grass.script import array
 from grass.gunittest.case import TestCase

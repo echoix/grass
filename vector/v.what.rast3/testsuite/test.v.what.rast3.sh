@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2012-2024 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # This script tests v.what.rast3d
 
 # We specific a small region in the

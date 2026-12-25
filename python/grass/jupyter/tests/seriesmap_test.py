@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2023-2024 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test SeriesMap functions"""
 
 from pathlib import Path

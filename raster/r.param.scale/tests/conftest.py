@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Fixtures for the r.param.scale pytest.
 
 Generates a small, deterministic DEM so the reference statistics are

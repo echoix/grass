@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test r.resamp.stats serial and parallel correctness
 
 Verifies that r.resamp.stats output matches known reference values (from

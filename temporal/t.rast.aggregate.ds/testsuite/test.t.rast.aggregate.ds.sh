@@ -1,4 +1,8 @@
 #!/bin/sh
+
+# SPDX-FileCopyrightText: 2011-2016 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Aggregate a dataset by a second one
 
 export GRASS_OVERWRITE=1

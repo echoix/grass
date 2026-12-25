@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2014-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """
 Tests of start_command function family (location independent)
 """

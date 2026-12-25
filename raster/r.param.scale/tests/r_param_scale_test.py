@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Reference-value test for r.param.scale.
 
 For every method and window size, the module is run on a generated

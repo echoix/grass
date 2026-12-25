@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2020-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 from pathlib import Path
 from grass.gunittest.case import TestCase
 from grass.gunittest.main import test
