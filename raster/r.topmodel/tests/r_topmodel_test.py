@@ -95,5 +95,7 @@ def test_crlf_line_endings(session_tools, tmp_path):
     name_crlf, result_crlf = run_topmodel(session_tools, tmp_path, "\r\n")
     assert name_lf == "# r.topmodel output file for Subcatchment 1"
     assert name_crlf == name_lf
-    assert result_lf
+    header = next(i for i, line in enumerate(result_lf) if "timestep  " in line)
+    # One row for each of the five time steps in the input file.
+    assert len([line for line in result_lf[header + 1 :] if line]) == 5
     assert result_crlf == result_lf
