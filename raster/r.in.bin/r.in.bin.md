@@ -52,9 +52,6 @@ If you use the **-s** flag, the highest bit is the sign bit. If this is
 1, the data is negative, and the data interval is half of the unsigned
 (not exactly).
 
-This flag is only used if **bytes=** 1. If **bytes** is greater than 1,
-the flag is ignored.
-
 ## EXAMPLES
 
 ### GTOPO30 DEM
