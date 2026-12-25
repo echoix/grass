@@ -61,8 +61,14 @@ int depthOrder;
 void fatalError(char *errorMsg)
 {
     if (map != NULL) {
-        /* should unopen map here! */
-        Rast3d_close(map);
+        /* Closing would write the map, replacing an existing one, so discard it
+         * instead. rmdir() removes the directory only of a new, empty map. */
+        RASTER3D_Map *new_map = map;
+        char path[GPATH_MAX];
+
+        unlink(new_map->tempName);
+        G_file_name(path, RASTER3D_DIRECTORY, new_map->fileName, G_mapset());
+        rmdir(path);
     }
 
     Rast3d_fatal_error("%s", errorMsg);
