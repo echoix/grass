@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests of the heading parsing of g.parser"""
 
 import os
@@ -47,15 +50,24 @@ def run_parser(session, tmp_path):
 
 
 @pytest.mark.parametrize(
-    "script",
+    ("script", "key", "line"),
     [
-        MODULE + FLAG_F.replace("key: f", "key"),
-        MODULE + OPTION_A.replace("key: a", "key"),
-        "# %module\n# % description\n# %end\n",
+        (MODULE + FLAG_F.replace("key: f", "key"), "key", 5),
+        (MODULE + OPTION_A.replace("key: a", "key"), "key", 5),
+        ("# %module\n# % description\n# %end\n", "description", 2),
+        (MODULE + OPTION_A + "# %rules\n# % required\n# %end\n", "required", 10),
     ],
 )
-def test_heading_without_colon(run_parser, script):
+def test_heading_without_colon(run_parser, script, key, line):
     """A heading line with a key but no colon is an error, not a crash."""
     result = run_parser(script)
     assert result.returncode == 1
-    assert "Missing value" in result.stderr
+    assert f'Missing value for "{key}" at line {line}' in result.stderr
+
+
+@pytest.mark.parametrize("line", ["# % continued description", "# % "])
+def test_unused_heading_without_colon(run_parser, line):
+    """A line without a colon which is not a known key is only a warning."""
+    script = MODULE + OPTION_A.replace("# %end", f"{line}\n# %end")
+    result = run_parser(script, "a=1")
+    assert result.returncode == 0, result.stderr

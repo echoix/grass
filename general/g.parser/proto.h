@@ -1,6 +1,7 @@
 #include "global.h"
 
 /* parse.c */
+int match_key(const struct context *, const char *, const char *, const char *);
 int parse_boolean(struct context *, const char *);
 void parse_toplevel(struct context *, const char *);
 void parse_module(struct context *, const char *, const char *);

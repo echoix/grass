@@ -55,32 +55,32 @@ static void add_rule(struct context *ctx, int type, const char *data)
 
 void parse_rule(struct context *ctx, const char *cmd, const char *arg)
 {
-    if (G_strcasecmp(cmd, "exclusive") == 0) {
+    if (match_key(ctx, cmd, arg, "exclusive")) {
         add_rule(ctx, RULE_EXCLUSIVE, arg);
         return;
     }
 
-    if (G_strcasecmp(cmd, "required") == 0) {
+    if (match_key(ctx, cmd, arg, "required")) {
         add_rule(ctx, RULE_REQUIRED, arg);
         return;
     }
 
-    if (G_strcasecmp(cmd, "requires") == 0) {
+    if (match_key(ctx, cmd, arg, "requires")) {
         add_rule(ctx, RULE_REQUIRES, arg);
         return;
     }
 
-    if (G_strcasecmp(cmd, "requires_all") == 0) {
+    if (match_key(ctx, cmd, arg, "requires_all")) {
         add_rule(ctx, RULE_REQUIRES_ALL, arg);
         return;
     }
 
-    if (G_strcasecmp(cmd, "excludes") == 0) {
+    if (match_key(ctx, cmd, arg, "excludes")) {
         add_rule(ctx, RULE_EXCLUDES, arg);
         return;
     }
 
-    if (G_strcasecmp(cmd, "collective") == 0) {
+    if (match_key(ctx, cmd, arg, "collective")) {
         add_rule(ctx, RULE_COLLECTIVE, arg);
         return;
     }
