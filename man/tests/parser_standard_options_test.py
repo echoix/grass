@@ -290,11 +290,16 @@ def test_option_table_markdown_groups_options_by_heading():
     )
     lines = table.markdown().splitlines()
     assert pso.MARKDOWN_INTRO_TEXT.splitlines()[0] in lines
+    # The heading closest above each option is the one of its section.
+    for name, heading in (
+        ("G_OPT_R_INPUT", "## Raster"),
+        ("G_OPT_V_INPUT", "## Vector"),
+        ("G_OPT_MEMORYMB", "## Other"),
+    ):
+        above = lines[: lines.index(f"### {name}")]
+        assert [line for line in above if line.startswith("## ")][-1] == heading
     raster = lines.index("## Raster")
     vector = lines.index("## Vector")
     other = lines.index("## Other")
-    assert lines.index("### G_OPT_R_INPUT") > raster
-    assert lines.index("### G_OPT_V_INPUT") > vector
-    assert lines.index("### G_OPT_MEMORYMB") > other
     # Headings are sorted, with the catch-all one last.
     assert raster < vector < other
