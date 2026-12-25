@@ -1335,8 +1335,8 @@ void check_opts(void)
                 append_error(err);
             }
             /* A key_desc with commas describes a tuple of values. It is
-             * still checked whole if it has no values (",") or starts with
-             * "-", which stands for standard input only on its own. */
+             * still checked whole if it is empty or starts with "-", which
+             * stands for standard input only on its own. */
             else if (opt->multiple == 0 && (!is_tuple || !opt->answers[0] ||
                                             strcmp(opt->answers[0], "-") == 0))
                 check_an_opt(opt->key, opt->type, opt->options, opt->opts,
