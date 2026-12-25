@@ -144,6 +144,8 @@ int dig_node_add_line(struct Plus_head *, int, int, const struct line_pnts *,
 float dig_node_line_angle(struct Plus_head *, int, int);
 
 /* plus_struct.c */
+/* The dig_Rd_P_*() functions check counts against fp->size, so it must be set
+ * to the file size first, as dig_load_plus() does. */
 int dig_Rd_P_node(struct Plus_head *, int i, struct gvfile *);
 int dig_Wr_P_node(struct Plus_head *, int i, struct gvfile *);
 int dig_Rd_P_line(struct Plus_head *, int i, struct gvfile *);
