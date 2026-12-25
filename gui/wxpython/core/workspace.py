@@ -1666,15 +1666,11 @@ class WriteWorkspaceFile:
                     leg_h = float(leg_coord_prcn[1]) - float(leg_coord_prcn[0])
                     self.file.write('%s<parameter name="at">\n' % (" " * self.indent))
                     self.indent += 4
+                    at = (y_prcn - leg_h, y_prcn, x_prcn, x_prcn + leg_w)
+                    # d.legend rejects values outside 0-100.
                     self.file.write(
                         "%s<value>%.1f,%.1f,%.1f,%.1f</value>\n"
-                        % (
-                            " " * self.indent,
-                            y_prcn - leg_h,
-                            y_prcn,
-                            x_prcn,
-                            x_prcn + leg_w,
-                        )
+                        % (" " * self.indent, *(min(max(v, 0), 100) for v in at))
                     )
                     self.indent -= 4
                     self.file.write("%s</parameter>\n" % (" " * self.indent))
@@ -1683,7 +1679,10 @@ class WriteWorkspaceFile:
                     self.indent += 4
                     self.file.write(
                         "%s<value>%.1f,%.1f</value>\n"
-                        % (" " * self.indent, x_prcn, y_prcn)
+                        % (
+                            " " * self.indent,
+                            *(min(max(v, 0), 100) for v in (x_prcn, y_prcn)),
+                        )
                     )
                     self.indent -= 4
                     self.file.write("%s</parameter>\n" % (" " * self.indent))

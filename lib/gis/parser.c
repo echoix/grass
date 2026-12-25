@@ -1321,7 +1321,12 @@ void check_opts(void)
         /* Check answer against options if any */
 
         if (opt->answer) {
-            if (opt->multiple == 0)
+            /* A key_desc with commas describes a tuple of values. It is
+             * still checked whole if it has no values (",") or starts with
+             * "-", which stands for standard input only on its own. */
+            if (opt->multiple == 0 &&
+                (!(opt->key_desc && strchr(opt->key_desc, ',')) ||
+                 !opt->answers[0] || strcmp(opt->answers[0], "-") == 0))
                 check_an_opt(opt->key, opt->type, opt->options, opt->opts,
                              &opt->answer);
             else {
