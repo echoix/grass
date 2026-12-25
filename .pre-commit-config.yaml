@@ -123,6 +123,7 @@ repos:
     rev: v6.3.0
     hooks:
       - id: reuse-lint-file
+        always_run: false
         files: (^|/)(tests|testsuite)/.*\.(py|sh)$
   - repo: local
     hooks:
