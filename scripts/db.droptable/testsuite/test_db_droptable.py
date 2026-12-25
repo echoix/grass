@@ -17,15 +17,13 @@ class TestDbDropTable(TestCase):
 
     mapName = "myroads"
 
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self):
         """Copy vector."""
         run_command("g.copy", vector="roadsmajor,myroads")
 
-    @classmethod
-    def tearDownClass(cls):
+    def tearDown(self):
         """Remove copied vector"""
-        run_command("g.remove", type="vector", name=cls.mapName, flags="f")
+        run_command("g.remove", type="vector", name=self.mapName, flags="f")
 
     def test_drop_table_check(self):
         """Drop table check, the column should still be in the table"""
