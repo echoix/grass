@@ -284,8 +284,12 @@ class RLiSetupMapPanel(wx.Panel):
         )
         wx.EndBusyCursor()
         grass.use_temp_region()
-        grass.run_command("g.region", vector=tmpvector)
-        region = grass.region()
+        try:
+            grass.run_command("g.region", vector=tmpvector)
+            region = grass.region()
+        finally:
+            # Leave no temporary region for the next sample unit to start in.
+            grass.del_temp_region()
 
         marea = MaskedArea(region, rasterName)
 
@@ -374,8 +378,11 @@ class RLiSetupMapPanel(wx.Panel):
             flags="b",
         )
         grass.use_temp_region()
-        grass.run_command("g.region", zoom=rasterName)
-        region = grass.region()
+        try:
+            grass.run_command("g.region", zoom=rasterName)
+            region = grass.region()
+        finally:
+            grass.del_temp_region()
         return MaskedArea(region, rasterName, circle.radius)
 
     def _rectangleDrawn(self):
