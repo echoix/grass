@@ -324,10 +324,14 @@ int main(int argc, char *argv[])
             point_cnt = 0;
             for (i = 0; i < Cache_size; i++) {
                 if (!opt.coords->answers && !opt.points->answers &&
-                    fgets(buffer, 1000, stdin) == NULL)
+                    fgets(buffer, sizeof(buffer), stdin) == NULL)
                     done = TRUE;
                 else {
                     line++;
+                    /* The rest of a cut line would be read as another point. */
+                    if (!opt.coords->answers && !opt.points->answers &&
+                        !strchr(buffer, '\n') && !feof(stdin))
+                        G_fatal_error(_("Input line %d is too long"), line);
                     if ((!opt.coords->answers && !opt.points->answers &&
                          (strncmp(buffer, "end\n", 4) == 0 ||
                           strncmp(buffer, "exit\n", 5) == 0)) ||
