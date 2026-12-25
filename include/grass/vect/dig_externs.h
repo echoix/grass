@@ -60,6 +60,7 @@ int dig_read_cidx(struct gvfile *, struct Plus_head *, int);
 /* file.c */
 /* file loaded to memory; mostly unused */
 off_t dig_ftell(struct gvfile *file);
+off_t dig_file_size(struct gvfile *file);
 int dig_fseek(struct gvfile *file, off_t offset, int whence);
 void dig_rewind(struct gvfile *file);
 int dig_fflush(struct gvfile *file);
@@ -143,6 +144,8 @@ int dig_node_add_line(struct Plus_head *, int, int, const struct line_pnts *,
 float dig_node_line_angle(struct Plus_head *, int, int);
 
 /* plus_struct.c */
+/* The dig_Rd_P_*() functions check counts against fp->size, so it must be set
+ * to the file size first, as dig_load_plus() does. */
 int dig_Rd_P_node(struct Plus_head *, int i, struct gvfile *);
 int dig_Wr_P_node(struct Plus_head *, int i, struct gvfile *);
 int dig_Rd_P_line(struct Plus_head *, int i, struct gvfile *);
