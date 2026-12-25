@@ -10,8 +10,12 @@ void get_line(FILE *fp, char *buffer)
     char *str;
 
     buffer[0] = 0;
-    if (fscanf(fp, " %[^\r\n] ", buffer) != 1)
+    /* The width is BUF_SIZE - 1 */
+    if (fscanf(fp, " %1023[^\r\n]", buffer) != 1)
         G_fatal_error(_("Error reading data"));
+    /* Skip the rest of a longer line, then the line ending */
+    fscanf(fp, "%*[^\r\n]");
+    fscanf(fp, " ");
 
     if ((str = (char *)strchr(buffer, '#')))
         *str = 0;
