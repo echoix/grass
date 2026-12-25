@@ -55,10 +55,16 @@ def parse_modules(fd):
         # TODO: get rid of g.mapsets_picker.py
         if m in {"g.mapsets_picker.py", "g.parser"}:
             continue
-        desc, keyw = get_module_metadata(m)
+        label, desc, keyw = get_module_metadata(m)
         fd.write('%s<module-item name="%s">\n' % (" " * indent, m))
         indent += 4
         fd.write("%s<module>%s</module>\n" % (" " * indent, m))
+        if label:
+            # The menu translates the label and the rest of the description
+            # separately, as only the two parts are in the message catalogs.
+            fd.write(
+                "%s<tool-label>%s</tool-label>\n" % (" " * indent, escapeXML(label))
+            )
         fd.write("%s<description>%s</description>\n" % (" " * indent, escapeXML(desc)))
         fd.write(
             "%s<keywords>%s</keywords>\n" % (" " * indent, escapeXML(",".join(keyw)))
@@ -71,9 +77,9 @@ def get_module_metadata(name):
     """Gets the module's metadata for a given module name
 
     >>> get_module_metadata("g.region")
-    ('Manages the boundary definitions for the geographic region.', ['general', 'settings'])
+    ('', 'Manages the boundary definitions for the geographic region.', ['general', 'settings'])
     >>> get_module_metadata("m.proj")
-    ('Converts coordinates from one projection to another (cs2cs frontend).', ['miscellaneous', 'projection'])
+    ('', 'Converts coordinates from one projection to another (cs2cs frontend).', ['miscellaneous', 'projection'])
     """  # noqa: E501
     try:
         task = gtask.parse_interface(name)
@@ -83,9 +89,9 @@ def get_module_metadata(name):
             " will be placed instead of description and keywords."
             " Reason: %s\n" % (name, str(exc))
         )
-        return "", ""
+        return "", "", ""
 
-    return task.get_description(full=True), task.get_keywords()
+    return task.label, task.get_description(full=True), task.get_keywords()
 
 
 def header(fd):
