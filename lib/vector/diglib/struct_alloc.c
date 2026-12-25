@@ -116,7 +116,7 @@ int dig_alloc_nodes(struct Plus_head *Plus, int add)
     Plus->Node = (struct P_node **)p;
     /* Unread elements must be NULL if loading from a file fails midway. */
     memset(Plus->Node + Plus->alloc_nodes + 1, 0,
-           MAX(add, 0) * sizeof(struct P_node *));
+           add * sizeof(struct P_node *));
     Plus->alloc_nodes = size - 1;
 
     return 0;
@@ -207,7 +207,7 @@ int dig_alloc_lines(struct Plus_head *Plus, int add)
     Plus->Line = (struct P_line **)p;
     /* Unread elements must be NULL if loading from a file fails midway. */
     memset(Plus->Line + Plus->alloc_lines + 1, 0,
-           MAX(add, 0) * sizeof(struct P_line *));
+           add * sizeof(struct P_line *));
     Plus->alloc_lines = size - 1;
 
     return 0;
@@ -235,7 +235,7 @@ int dig_alloc_areas(struct Plus_head *Plus, int add)
     Plus->Area = (struct P_area **)p;
     /* Unread elements must be NULL if loading from a file fails midway. */
     memset(Plus->Area + Plus->alloc_areas + 1, 0,
-           MAX(add, 0) * sizeof(struct P_area *));
+           add * sizeof(struct P_area *));
     Plus->alloc_areas = size - 1;
 
     return 0;
@@ -264,7 +264,7 @@ int dig_alloc_isles(struct Plus_head *Plus, int add)
     Plus->Isle = (struct P_isle **)p;
     /* Unread elements must be NULL if loading from a file fails midway. */
     memset(Plus->Isle + Plus->alloc_isles + 1, 0,
-           MAX(add, 0) * sizeof(struct P_isle *));
+           add * sizeof(struct P_isle *));
     Plus->alloc_isles = size - 1;
 
     return 0;
