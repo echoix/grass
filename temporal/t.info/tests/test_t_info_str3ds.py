@@ -114,8 +114,8 @@ def test_shell_values(temporal_data):
         "west": "0.0",
         "top": "50.0",
         "bottom": "0.0",
-        "tbres_min": "10.0",
-        "tbres_max": "10.0",
+        "tbres_min": "5.0",
+        "tbres_max": "5.0",
         "nsres_min": "10.0",
         "nsres_max": "10.0",
         "ewres_min": "10.0",
@@ -139,6 +139,8 @@ def test_plain_info(temporal_data):
     assert f"Id: ........................ volume_abs1@{temporal_data.mapset}" in text
     assert "Granularity:................ 1 month" in text
     assert "Number of registered maps:.. 2" in text
+    assert "Top-bottom resolution min:.. 5.0" in text
+    assert "Top-bottom resolution max:.. 5.0" in text
     assert "Title:" in text
     assert "Command history:" in text
 
@@ -165,13 +167,13 @@ def test_raster3d_map_shell(temporal_data):
         "datatype": "DCELL",
         "cols": "12",
         "rows": "8",
-        "number_of_cells": "480",
+        "number_of_cells": "960",
         "nsres": "10.0",
         "ewres": "10.0",
         "min": "1.0",
         "max": "1.0",
-        "depths": "5",
-        "tbres": "10.0",
+        "depths": "10",
+        "tbres": "5.0",
         "registered_datasets": f"volume_abs1@{temporal_data.mapset}",
     }
 
@@ -185,7 +187,7 @@ def test_raster3d_map_plain(temporal_data):
     assert "Datatype:................... DCELL" in text
     assert "Number of columns:.......... 12" in text
     assert "Number of rows:............. 8" in text
-    assert "Number of cells:............ 480" in text
+    assert "Number of cells:............ 960" in text
     assert f"Registered datasets ........ volume_abs1@{temporal_data.mapset}" in text
 
 
@@ -218,8 +220,8 @@ def test_json_format_returns_valid_json(temporal_data):
         "semantic_type": "mean",
         "south": 0.0,
         "start_time": "2001-01-01 00:00:00",
-        "tbres_max": 10.0,
-        "tbres_min": 10.0,
+        "tbres_max": 5.0,
+        "tbres_min": 5.0,
         "temporal_type": "absolute",
         "title": "A 3D test",
         "top": 50.0,
@@ -295,7 +297,7 @@ def test_raster3d_json_metadata(temporal_data):
         "bottom": 0.0,
         "cols": 12,
         "datatype": "DCELL",
-        "depths": 5,
+        "depths": 10,
         "east": 120.0,
         "end_time": "2001-02-01 00:00:00",
         "ewres": 10.0,
@@ -306,13 +308,13 @@ def test_raster3d_json_metadata(temporal_data):
         "name": map_name,
         "north": 80.0,
         "nsres": 10.0,
-        "number_of_cells": 480,
+        "number_of_cells": 960,
         "proj": "XY",
         "registered_datasets": [dataset_id],
         "rows": 8,
         "south": 0.0,
         "start_time": "2001-01-01 00:00:00",
-        "tbres": 10.0,
+        "tbres": 5.0,
         "temporal_type": "absolute",
         "top": 50.0,
         "west": 0.0,
