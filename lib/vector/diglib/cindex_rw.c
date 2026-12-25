@@ -187,7 +187,7 @@ int dig_read_cidx_head(struct gvfile *fp, struct Plus_head *plus)
     /* Body of header - info about all fields */
     /* Number of fields */
     /* A failed read can still modify its target, so read into a local
-     * variable and only set n_cidx once the entries can be allocated. */
+     * variable and only set n_cidx to a successfully read value. */
     if (0 >= dig__fread_port_I(&n_cidx, 1, fp) || n_cidx < 0)
         return (-1);
     plus->n_cidx = n_cidx;
