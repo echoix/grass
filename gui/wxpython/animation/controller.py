@@ -565,7 +565,9 @@ class AnimationController(wx.EvtHandler):
                         bitmap = self.bitmapProvider.GetBitmap(frameId)
                         lastBitmaps[i] = bitmap
                     elif i not in lastBitmaps:
-                        lastBitmaps[i] = BitmapFromImage(EmptyImage(1, 1))
+                        placeholder = EmptyImage(*self.mapwindows[i].GetSize())
+                        placeholder.Replace(0, 0, 0, 255, 255, 255)
+                        lastBitmaps[i] = BitmapFromImage(placeholder)
                 else:
                     bitmap = self.bitmapProvider.GetBitmap(frameId)
                     lastBitmaps[i] = bitmap
