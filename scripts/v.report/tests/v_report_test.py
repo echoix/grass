@@ -108,9 +108,9 @@ def test_no_resource_warnings_in_subprocess(session, vector_map, option):
     assert "ResourceWarning" not in (result.stderr or "")
 
 
-# Two areas: cat 1 is a 10x10 square (100 m2) and cat 2 is a 20x10
-# rectangle (200 m2). The smaller one is listed first, so the descending
-# sort test has to reorder the rows.
+# Two areas: cat 1 is a 3x3 square (9 m2) and cat 2 is a 5x2 rectangle
+# (10 m2). The smaller one is listed first, so the descending sort test has
+# to reorder the rows, and 9 and 10 compared as text would not do that.
 AREAS_ASCII = """\
 ORGANIZATION: GRASS Test
 DIGIT DATE: today
@@ -124,21 +124,21 @@ MAP THRESH: 0.500000
 VERTI:
 B 5
  0 0
- 10 0
- 10 10
- 0 10
+ 3 0
+ 3 3
+ 0 3
  0 0
 C 1 1
- 5 5
+ 1.5 1.5
  1 1
 B 5
  20 0
- 40 0
- 40 10
- 20 10
+ 25 0
+ 25 2
+ 20 2
  20 0
 C 1 1
- 30 5
+ 22.5 1
  1 2
 """
 
@@ -177,7 +177,7 @@ def test_area_hectares_with_table(areas_session):
     assert lines[0] == "cat|name|area"
     rows = [line.split("|") for line in lines[1:]]
     assert [row[:2] for row in rows] == [["1", "small"], ["2", "large"]]
-    assert [float(row[2]) for row in rows] == pytest.approx([0.01, 0.02])
+    assert [float(row[2]) for row in rows] == pytest.approx([0.0009, 0.001])
 
 
 def test_sort_descending(areas_session):
@@ -186,7 +186,7 @@ def test_sort_descending(areas_session):
         areas_session,
         map="areas",
         option="area",
-        units="hectares",
+        units="meters",
         sort="desc",
         flags="c",
     )
@@ -198,8 +198,9 @@ def test_percent(areas_session):
     lines = report(
         areas_session, map="areas", option="area", units="percent", flags="c"
     )
-    percents = [float(line.split("|")[-1]) for line in lines]
-    assert percents == pytest.approx([100 / 3, 200 / 3])
+    rows = [line.split("|") for line in lines]
+    assert [row[:2] for row in rows] == [["1", "small"], ["2", "large"]]
+    assert [float(row[-1]) for row in rows] == pytest.approx([900 / 19, 1000 / 19])
 
 
 def test_coordinates(areas_session):
@@ -207,7 +208,7 @@ def test_coordinates(areas_session):
     lines = report(areas_session, map="areas", option="coor", flags="c")
     rows = [line.split("|") for line in lines]
     coordinates = [float(v) for row in rows for v in row[2:]]
-    assert coordinates == pytest.approx([5, 5, 0, 30, 5, 0])
+    assert coordinates == pytest.approx([1.5, 1.5, 0, 22.5, 1, 0])
 
 
 def test_map_without_table(areas_session):
@@ -216,7 +217,7 @@ def test_map_without_table(areas_session):
     assert lines[0] == "cat|area"
     rows = [line.split("|") for line in lines[1:]]
     assert [row[0] for row in rows] == ["1", "2"]
-    assert [float(row[1]) for row in rows] == pytest.approx([0.01, 0.02])
+    assert [float(row[1]) for row in rows] == pytest.approx([0.0009, 0.001])
 
 
 def test_percent_without_table(areas_session):
@@ -226,7 +227,7 @@ def test_percent_without_table(areas_session):
     )
     rows = [line.split("|") for line in lines]
     assert [row[0] for row in rows] == ["1", "2"]
-    assert [float(row[1]) for row in rows] == pytest.approx([100 / 3, 200 / 3])
+    assert [float(row[1]) for row in rows] == pytest.approx([900 / 19, 1000 / 19])
 
 
 def test_separator(areas_session):
