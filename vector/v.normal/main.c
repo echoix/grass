@@ -48,7 +48,7 @@ int main(int argc, char **argv)
     double *w, *z;
 
     struct Map_info Map;
-    int line, nlines, npoints;
+    int line, nlines;
     int field;
     struct line_pnts *Points;
     struct line_cats *Cats;
@@ -132,8 +132,9 @@ int main(int argc, char **argv)
     db_close_database_shutdown_driver(Driver);
 
     /* Read points */
-    npoints = Vect_get_num_primitives(&Map, GV_POINT);
-    z = (double *)G_malloc(npoints * sizeof(double));
+    nlines = Vect_get_num_lines(&Map);
+    /* The number of points in topology can be wrong, so size for all lines. */
+    z = (double *)G_malloc(nlines * sizeof(double));
 
     G_get_window(&window);
     Vect_region_box(&window, &box);
@@ -141,13 +142,15 @@ int main(int argc, char **argv)
     Points = Vect_new_line_struct();
     Cats = Vect_new_cats_struct();
 
-    nlines = Vect_get_num_lines(&Map);
     nsites = 0;
     for (line = 1; line <= nlines; line++) {
         int type, cat, ret, cval;
         double dval = 0.0;
 
         G_debug(3, "line = %d", line);
+
+        if (!Vect_line_alive(&Map, line))
+            continue;
 
         type = Vect_read_line(&Map, Points, Cats, line);
         if (!(type & GV_POINT))

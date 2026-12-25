@@ -636,20 +636,21 @@ int main(int argc, char **argv)
 int read_points(struct Map_info *In, double ***coordinate,
                 double dsize G_UNUSED)
 {
-    int line, nlines, npoints, ltype, i = 0;
+    int line, nlines, ltype, i = 0;
     double **xySites;
     static struct line_pnts *Points = NULL;
 
     if (!Points)
         Points = Vect_new_line_struct();
 
-    /* Allocate array of pointers */
-    npoints = Vect_get_num_primitives(In, GV_POINT);
-    xySites = (double **)G_calloc(npoints, sizeof(double *));
-
     nlines = Vect_get_num_lines(In);
+    /* The number of points in topology can be wrong, so size for all lines. */
+    xySites = (double **)G_calloc(nlines, sizeof(double *));
 
     for (line = 1; line <= nlines; line++) {
+        if (!Vect_line_alive(In, line))
+            continue;
+
         ltype = Vect_read_line(In, Points, NULL, line);
         if (!(ltype & GV_POINT))
             continue;
@@ -663,7 +664,7 @@ int read_points(struct Map_info *In, double ***coordinate,
 
     *coordinate = xySites;
 
-    return (npoints);
+    return (i);
 }
 
 /* Calculate distances < dmax between all sites in coordinate
@@ -710,16 +711,24 @@ double compute_all_net_distances(struct Map_info *In, struct Map_info *Net,
     BPoints = Vect_new_line_struct();
     List = Vect_new_boxlist(0);
 
-    nn = Vect_get_num_primitives(In, GV_POINTS);
+    nalines = Vect_get_num_lines(In);
+    /* Count the points, the number of them in topology can be wrong. */
+    nn = 0;
+    for (aline = 1; aline <= nalines; aline++) {
+        if (Vect_get_line_type(In, aline) & GV_POINTS)
+            nn++;
+    }
     nn = nn * (nn - 1);
     *dists = (double *)G_calloc(nn, sizeof(double));
     kk = 0;
 
-    nalines = Vect_get_num_lines(In);
     for (aline = 1; aline <= nalines; aline++) {
         int i, altype;
 
         G_debug(3, "  aline = %d", aline);
+
+        if (!Vect_line_alive(In, aline))
+            continue;
 
         altype = Vect_read_line(In, APoints, NULL, aline);
         if (!(altype & GV_POINTS))
