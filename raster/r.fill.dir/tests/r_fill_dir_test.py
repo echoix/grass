@@ -31,3 +31,5 @@ def test_second_row_direction_is_resolved(session_tools):
     )
 
     assert np.isin(direction, [45, 90, 135, 180, 225, 270, 315, 360]).all()
+    # The only outlet is to the southwest.
+    assert direction[1, 2] == 225
