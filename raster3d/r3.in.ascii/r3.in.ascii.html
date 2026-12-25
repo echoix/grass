@@ -7,7 +7,8 @@ layer from a 3D ASCII raster input file.
 used in the output file. The format is: XxYxZ
 
 <p>The <b>null_value</b> parameter specifies which value to convert to
-NULL-value. The text of a value in the file must match it exactly. If the
+NULL-value. The text of a value in the file must match it exactly, e.g.,
+<code>-9999.0</code> does not match <code>null_value=-9999</code>. If the
 specified value is <code>none</code>, no conversion is performed. Default is
 <code>*</code>.
 
