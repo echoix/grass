@@ -407,6 +407,11 @@ int main(int argc, char *argv[])
     else
         is_fp = Rast_get_map_type(fd) != CELL_TYPE;
 
+    /* Converting NaN to an integer is undefined behavior */
+    if (!is_fp && Rast_is_d_null_value(&null_val))
+        G_fatal_error(_("%s=%s requires floating point output"), parm.null->key,
+                      parm.null->answer);
+
     if (parm.bytes->answer)
         bytes = atoi(parm.bytes->answer);
     else if (is_fp)
