@@ -13,12 +13,21 @@
 from __future__ import annotations
 
 import os
+from typing import TYPE_CHECKING, Any, Self, TypeAlias
 
 import grass.script as gs
 from grass.exceptions import CalledModuleError
 
 from .importexport import ImporterExporter
 from .support import ParameterConverter, ToolFunctionResolver, ToolResult
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+# What a tool call returns (None, ToolResult, an array, or a tuple of arrays)
+# depends on the values of its arguments. A union of these would make type checkers
+# reject correct code such as result["cells"], so the value is left unchecked.
+ToolReturnValue: TypeAlias = Any
 
 
 class ToolError(CalledModuleError):
@@ -380,7 +389,7 @@ class Tools:
 
         return env or self._original_env
 
-    def run(self, tool_name_: str, /, **kwargs):
+    def run(self, tool_name_: str, /, **kwargs) -> ToolReturnValue:
         """Run a tool by specifying its name as a string and parameters.
 
         The parameters tool are tool name as a string and parameters as keyword
@@ -443,7 +452,7 @@ class Tools:
         parameter_converter: ParameterConverter | None = None,
         tool_kwargs: dict | None = None,
         **popen_options,
-    ):
+    ) -> ToolReturnValue:
         r"""Run a tool by passing its name and parameters a list of strings.
 
         The function will perform additional processing on the parameters
@@ -522,7 +531,7 @@ class Tools:
                     self._importer_exporter.cleanup(env=popen_options["env"])
         return result
 
-    def call(self, tool_name_: str, /, **kwargs):
+    def call(self, tool_name_: str, /, **kwargs) -> ToolReturnValue:
         r"""Run a tool by specifying its name as a string and parameters.
 
         The parameters tool are tool name as a string and parameters as keyword
@@ -539,7 +548,9 @@ class Tools:
         args, popen_options = gs.popen_args_command(tool_name_, **kwargs)
         return self.call_cmd(args, **popen_options)
 
-    def call_cmd(self, command, tool_kwargs=None, input=None, **popen_options):
+    def call_cmd(
+        self, command, tool_kwargs=None, input=None, **popen_options
+    ) -> ToolReturnValue:
         r"""Run a tool by passing its name and parameters as a list of strings.
 
         The function is similar to :py:func:`subprocess.run` but with different
@@ -600,7 +611,7 @@ class Tools:
             return None
         return result
 
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> Callable[..., ToolReturnValue]:
         """Get a function representing a GRASS tool.
 
         Attribute should be in the form 'r_example_name'. For example, 'r.slope.aspect'
@@ -624,7 +635,7 @@ class Tools:
         static_attrs = set(dir(type(self))) | set(self.__dict__.keys())
         return list(static_attrs) + self._name_resolver.names()
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         """Enter the context manager context.
 
         :returns: reference to the object (self)
