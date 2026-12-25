@@ -23,11 +23,11 @@ BYTE_ORDER = 0 if sys.byteorder == "little" else 1
 INT = "<i" if sys.byteorder == "little" else ">i"
 
 
-def cidx_with_categories(n_cats):
+def cidx_with_categories(n_cats, n_fields=1):
     """Category index file with one field which has n_cats categories"""
     data = bytes([1, 0, 1, 0, BYTE_ORDER])  # versions and byte order
     data += struct.pack(INT, 100)  # header size
-    data += struct.pack(INT, 1)  # number of fields
+    data += struct.pack(INT, n_fields)  # number of fields
     data += struct.pack(INT, 1)  # field number
     data += struct.pack(INT, n_cats)
     data += struct.pack(INT, 1)  # number of unique categories
@@ -65,5 +65,14 @@ def test_more_categories_than_bytes_are_refused(tools_and_cidx, n_cats):
     tools, cidx = tools_and_cidx
     with open(cidx, "wb") as file:
         file.write(cidx_with_categories(n_cats))
+    with pytest.raises(CalledModuleError, match="category index"):
+        tools.v_extract(input="points", output="extracted")
+
+
+def test_negative_number_of_fields_is_refused(tools_and_cidx):
+    """The number of fields must not be negative"""
+    tools, cidx = tools_and_cidx
+    with open(cidx, "wb") as file:
+        file.write(cidx_with_categories(1, n_fields=-1))
     with pytest.raises(CalledModuleError, match="category index"):
         tools.v_extract(input="points", output="extracted")
