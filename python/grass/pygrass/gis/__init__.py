@@ -459,11 +459,14 @@ class VisibleMapset:
         :param mapset: a mapset's name
         :type mapset: str
         """
-        if mapset in self.read() or mapset not in self.location:
+        mapsets = self.read()
+        if mapset in mapsets or mapset not in self.location:
             msg = "Mapset not found"
             raise TypeError(msg)
-        with open(self.spath, "a+") as f:
-            f.write("%s\n" % mapset)
+        # Without a SEARCH_PATH file, appending only the new mapset would drop
+        # the default ones, so write the whole search path.
+        with open(self.spath, "w") as f:
+            f.writelines(f"{name}\n" for name in [*mapsets, mapset])
 
     def remove(self, mapset):
         """Remove mapset to the search path
