@@ -14,6 +14,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 @author Anna Kratochvilova <kratochanna gmail.com>
 """
 
+from collections.abc import Iterable
 from math import ceil
 from itertools import cycle
 import numpy as np
@@ -467,7 +468,7 @@ class TimelineFrame(wx.Frame):
                     self._draw2dFigure()
                 self.canvas.draw()
 
-    def _checkDatasets(self, datasets):
+    def _checkDatasets(self, datasets: Iterable) -> list:
         """Checks and validates datasets.
 
         Reports also type of dataset (e.g. 'strds').
@@ -493,7 +494,6 @@ class TimelineFrame(wx.Frame):
             )
 
         for dataset in datasets:
-            errorMsg = _("Space time dataset <%s> not found.") % dataset
             if dataset.find("@") >= 0:
                 nameShort, mapset = dataset.split("@", 1)
                 indices = [
@@ -509,6 +509,7 @@ class TimelineFrame(wx.Frame):
                 ]
 
             if len(indices) == 0:
+                errorMsg = _("Space time dataset <%s> not found.") % dataset
                 raise GException(errorMsg)
             if len(indices) >= 2:
                 dlg = wx.SingleChoiceDialog(
