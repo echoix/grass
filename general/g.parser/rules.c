@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "proto.h"
 
 #include <grass/glocale.h>
@@ -10,7 +11,6 @@ static void *find_flag(const struct context *ctx, int key)
         if (flag->key == key)
             return flag;
 
-    fprintf(stderr, _("Unknown flag \"-%c\" in rule\n"), key);
     return NULL;
 }
 
@@ -22,11 +22,11 @@ static void *find_option(const struct context *ctx, const char *key)
         if (G_strcasecmp(option->key, key) == 0)
             return option;
 
-    fprintf(stderr, _("Unknown option \"%s\" in rule\n"), key);
     return NULL;
 }
 
-static void add_rule(struct context *ctx, int type, const char *data)
+static void add_rule(struct context *ctx, int type, const char *cmd,
+                     const char *data)
 {
     char **tokens;
     int ntokens;
@@ -35,6 +35,15 @@ static void add_rule(struct context *ctx, int type, const char *data)
 
     tokens = G_tokenize(data, ",");
     ntokens = G_number_of_tokens(tokens);
+
+    /* G_option_rule() checks this too, but cannot name the script line. */
+    if (ntokens < 2 && (type == RULE_REQUIRES || type == RULE_REQUIRES_ALL ||
+                        type == RULE_EXCLUDES)) {
+        fprintf(stderr, _("Too few options in \"%s\" rule at line %d\n"), cmd,
+                ctx->line);
+        exit(EXIT_FAILURE);
+    }
+
     opts = G_malloc(ntokens * sizeof(void *));
 
     for (i = 0; i < ntokens; i++) {
@@ -42,6 +51,12 @@ static void add_rule(struct context *ctx, int type, const char *data)
 
         opts[i] =
             (name[0] == '-') ? find_flag(ctx, name[1]) : find_option(ctx, name);
+        if (!opts[i]) {
+            fprintf(stderr,
+                    _("Unknown option or flag \"%s\" in rule at line %d\n"),
+                    name, ctx->line);
+            exit(EXIT_FAILURE);
+        }
     }
 
     G_free_tokens(tokens);
@@ -52,32 +67,32 @@ static void add_rule(struct context *ctx, int type, const char *data)
 void parse_rule(struct context *ctx, const char *cmd, const char *arg)
 {
     if (G_strcasecmp(cmd, "exclusive") == 0) {
-        add_rule(ctx, RULE_EXCLUSIVE, arg);
+        add_rule(ctx, RULE_EXCLUSIVE, cmd, arg);
         return;
     }
 
     if (G_strcasecmp(cmd, "required") == 0) {
-        add_rule(ctx, RULE_REQUIRED, arg);
+        add_rule(ctx, RULE_REQUIRED, cmd, arg);
         return;
     }
 
     if (G_strcasecmp(cmd, "requires") == 0) {
-        add_rule(ctx, RULE_REQUIRES, arg);
+        add_rule(ctx, RULE_REQUIRES, cmd, arg);
         return;
     }
 
     if (G_strcasecmp(cmd, "requires_all") == 0) {
-        add_rule(ctx, RULE_REQUIRES_ALL, arg);
+        add_rule(ctx, RULE_REQUIRES_ALL, cmd, arg);
         return;
     }
 
     if (G_strcasecmp(cmd, "excludes") == 0) {
-        add_rule(ctx, RULE_EXCLUDES, arg);
+        add_rule(ctx, RULE_EXCLUDES, cmd, arg);
         return;
     }
 
     if (G_strcasecmp(cmd, "collective") == 0) {
-        add_rule(ctx, RULE_COLLECTIVE, arg);
+        add_rule(ctx, RULE_COLLECTIVE, cmd, arg);
         return;
     }
 
