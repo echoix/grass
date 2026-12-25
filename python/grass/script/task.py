@@ -551,7 +551,7 @@ def command_info(cmd):
     'hidden': False, 'name': 'verbose'}, {'description': 'Quiet module output',
     'value': False, 'label': '', 'guisection': '', 'suppress_required': False,
     'hidden': False, 'name': 'quiet'}], 'description': "Creates a temporary
-    file and prints it's file name.", 'usage': 'g.tempfile pid=integer [-d] [--help]
+    file and prints it's file name.", 'usage': 'g.tempfile [-d] pid=integer [--help]
     [--verbose] [--quiet]'}
 
     >>> command_info("v.buffer")

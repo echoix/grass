@@ -58,4 +58,4 @@ def test_command_info_usage_shows_single_short_flag(xy_session_patched_env):
     """A tool with only one single-letter flag has it in the usage"""
     usage = command_info("g.tempfile")["usage"]
 
-    assert usage.startswith("g.tempfile pid=integer [-d] ")
+    assert usage.startswith("g.tempfile [-d] pid=integer ")
