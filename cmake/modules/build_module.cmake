@@ -17,7 +17,7 @@ function(build_module)
     # gersemi: hints { PRIMARY_DEPENDS: sort+unique }
     # gersemi: hints { DEFS: sort+unique }
     # gersemi: hints { HEADERS: sort+unique }
-    # gersemi: hints { TEST_SOURCE: sort+unique }
+    # gersemi: hints { TEST_SOURCES: sort+unique }
     set(options EXE NO_DOCS)
     set(oneValueArgs
         NAME
@@ -35,7 +35,7 @@ function(build_module)
         PRIMARY_DEPENDS
         DEFS
         HEADERS
-        TEST_SOURCE
+        TEST_SOURCES
     )
 
     cmake_parse_arguments(
@@ -314,12 +314,12 @@ function(build_module)
 
     foreach(test_SOURCE ${G_TEST_SOURCES})
         add_test(
-            NAME ${G_NAME}-test
+            NAME ${G_NAME}-${test_SOURCE}
             COMMAND
                 ${grass_env_command} ${Python3_EXECUTABLE}
                 ${G_SRC_DIR}/testsuite/${test_SOURCE}
         )
-        message("[build_module] ADDING TEST ${G_NAME}-test")
+        message("[build_module] ADDING TEST ${G_NAME}-${test_SOURCE}")
     endforeach()
 
     if(NOT G_EXE)
