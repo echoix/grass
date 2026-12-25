@@ -506,9 +506,9 @@ int dig_Rd_spidx_head(struct gvfile *fp, struct Plus_head *ptr)
 
     /* The rectangles are allocated for the 2 or 3 dimensions set by
      * dig_spidx_init() and the traversal stacks hold MAXLEVEL nodes. Node
-     * splitting assumes MAXCARD branches, the only value ever written. The
-     * number of dimensions and the cardinalities are shared by all four
-     * trees. */
+     * splitting assumes MAXCARD branches, the only value GRASS 7 and later
+     * releases write. The number of dimensions and the cardinalities are
+     * shared by all four trees. */
     t = ptr->Node_spidx;
     if (t->ndims < 2 || t->ndims > 3 || t->nodecard != MAXCARD ||
         t->leafcard != MAXCARD || !valid_rootlevel(ptr->Node_spidx) ||
