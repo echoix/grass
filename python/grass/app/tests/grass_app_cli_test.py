@@ -1,6 +1,8 @@
 import json
 import subprocess
+import os
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -164,9 +166,31 @@ def test_lock_mapset_force_remove_lock(tmp_path, capsys):
     assert main(["project", "create", str(project)]) == 0
     assert main(["mapset", "lock", str(mapset)]) == 0
     capsys.readouterr()
-    assert main(["mapset", "lock", str(mapset), "--force-remove-lock"]) == 0
+    command = ["mapset", "lock", str(mapset), "--force-remove-lock"]
+    assert main([*command, "--process-id", str(os.getppid())]) == 0
     assert "Removing lock in the selected mapset" in capsys.readouterr().out
-    assert (mapset / ".gislock").exists()
+    # The lock program writes the process ID as a C int.
+    lock = (mapset / ".gislock").read_bytes()
+    assert int.from_bytes(lock, sys.byteorder) == os.getppid()
+
+
+@pytest.mark.skipif(
+    sys.platform.startswith("win"), reason="Locking is disabled on Windows"
+)
+def test_lock_mapset_force_remove_lock_fails(tmp_path, capsys, monkeypatch):
+    """Check the message when the old lock cannot be removed"""
+    project = tmp_path / "test_1"
+    mapset = project / "PERMANENT"
+    assert main(["project", "create", str(project)]) == 0
+    assert main(["mapset", "lock", str(mapset)]) == 0
+
+    def unlink(path, missing_ok=False):
+        msg = "not permitted"
+        raise PermissionError(msg)
+
+    monkeypatch.setattr(Path, "unlink", unlink)
+    assert main(["mapset", "lock", str(mapset), "--force-remove-lock"]) == 1
+    assert "Unable to remove lock file" in capsys.readouterr().err
 
 
 def test_create_mapset(tmp_path):

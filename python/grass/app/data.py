@@ -345,7 +345,14 @@ def lock_mapset(
                     lock_info=lock_info
                 )
             )
-            gs.try_remove(lockfile)
+            try:
+                Path(lockfile).unlink(missing_ok=True)
+            except OSError as error:
+                raise MapsetLockingException(
+                    _("Unable to remove lock file '{name}': {error}").format(
+                        name=lockfile, error=error
+                    )
+                ) from error
             ret, lockfile = acquire_mapset_lock(
                 mapset_path,
                 timeout=0,
