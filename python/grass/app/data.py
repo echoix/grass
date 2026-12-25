@@ -374,6 +374,6 @@ def unlock_mapset(mapset_path, *, process_id=None):
             # The lock program writes the process ID as a C int.
             if Path(lockfile).read_bytes() != struct.pack("i", process_id):
                 return
-        except FileNotFoundError:
+        except OSError:
             return
     gs.try_remove(lockfile)
