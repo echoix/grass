@@ -24,6 +24,7 @@ import wx.aui
 import tempfile
 from core.gcmd import RunCommand
 import grass.script.core as grass
+from grass.script.raster import RegionManager
 from core import gcmd
 
 from core.giface import StandaloneGrassInterface
@@ -283,13 +284,8 @@ class RLiSetupMapPanel(wx.Panel):
             "v.to.rast", input=tmpvector, output=rasterName, value=1, use="value"
         )
         wx.EndBusyCursor()
-        grass.use_temp_region()
-        try:
-            grass.run_command("g.region", vector=tmpvector)
+        with RegionManager(vector=tmpvector):
             region = grass.region()
-        finally:
-            # Leave no temporary region for the next sample unit to start in.
-            grass.del_temp_region()
 
         marea = MaskedArea(region, rasterName)
 
@@ -377,12 +373,8 @@ class RLiSetupMapPanel(wx.Panel):
             coordinate=coords,
             flags="b",
         )
-        grass.use_temp_region()
-        try:
-            grass.run_command("g.region", zoom=rasterName)
+        with RegionManager(zoom=rasterName):
             region = grass.region()
-        finally:
-            grass.del_temp_region()
         return MaskedArea(region, rasterName, circle.radius)
 
     def _rectangleDrawn(self):
