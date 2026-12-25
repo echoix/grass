@@ -34,4 +34,8 @@ def test_vectormaps_are_inputs_not_new_vector_outputs(session, tmp_path):
     output = tmp_path / "out.vtk"
     with Tools(session=session) as tools:
         tools.r3_out_vtk(input="x", output=output, vectormaps="x,y,z")
-    assert "VECTORS" in output.read_text()
+    lines = output.read_text().splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith("VECTORS"))
+    # One vector per cell, with the x, y and z maps in this order.
+    rows = [line.split() for line in lines[start + 1 : start + 28]]
+    assert [[float(value) for value in row] for row in rows] == [[1, 2, 3]] * 27
