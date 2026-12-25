@@ -22,6 +22,10 @@ def map_scripts_paths(old_path):
     if INITIAL_GISBASE is None or INITIAL_PWD is None:
         return old_path
     p = Path(old_path)
+    # A previous "coverage combine" applies the [paths] from .coveragerc, which
+    # turns an installed script into the source folder of the same name.
+    if p.parent == Path(INITIAL_PWD) / "scripts" and p.suffix != ".py":
+        return str(p / p.name) + ".py"
     extension = ".py"
     p_name = p.stem if p.suffix == extension else p.name
     temporal_base = Path(INITIAL_GISBASE) / "scripts" / "t.*"
