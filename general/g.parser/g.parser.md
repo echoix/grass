@@ -168,14 +168,6 @@ that appears in the module's usage help section. For example:
 added to an **input** option would create the usage summary
 `[input=filename]`.
 
-If **key_desc** contains several comma-separated names, the value must have
-the same number of parts, and a lone `-` is rejected. A script which reads
-the values from standard input when given `-` needs to add:
-
-```sh
-# % stdin_allowed: yes
-```
-
 If a script is run with **--o**, the parser will set
 `GRASS_OVERWRITE=1`, which has the same effect as passing **--o** to
 every module which is run from the script. Similarly, passing **--q** or

@@ -5,8 +5,6 @@ The header is produced by G__script() in lib/gis/parser_script.c.
 
 import os
 import re
-import shutil
-import subprocess
 
 import pytest
 
@@ -64,28 +62,3 @@ def test_script_header_has_one_holder_per_line(script):
         assert not re.search(r",\s+and\s|\sand\sthe\s", lines[i]), (
             f"Copyright line names more than one holder: {lines[i]!r}"
         )
-
-
-@pytest.mark.parametrize(("heading", "returncode"), [("", 1), ("yes", 0), ("no", 1)])
-def test_stdin_allowed(session, tmp_path, heading, returncode):
-    """A lone dash satisfies a multi-part key_desc only with stdin_allowed."""
-    option = "# % key: coordinates\n# % type: string\n# % key_desc: east,north\n"
-    if heading:
-        option += f"# % stdin_allowed: {heading}\n"
-    path = tmp_path / "script.py"
-    path.write_text(
-        f"# %module\n# % description: T\n# %end\n# %option\n{option}# %end\n"
-    )
-    result = subprocess.run(
-        [
-            shutil.which("g.parser", path=session.env["PATH"]),
-            "-s",
-            path,
-            "coordinates=-",
-        ],
-        env=session.env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == returncode, result.stderr

@@ -189,11 +189,6 @@ void parse_option(struct context *ctx, const char *cmd, const char *arg)
         return;
     }
 
-    if (G_strcasecmp(cmd, "stdin_allowed") == 0) {
-        ctx->option->stdin_allowed = parse_boolean(ctx, arg);
-        return;
-    }
-
     /* Label, description, descriptions, and guisection can all be
      * internationalized */
     if (G_strcasecmp(cmd, "label") == 0) {
