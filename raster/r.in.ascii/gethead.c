@@ -86,7 +86,8 @@ int gethead(FILE *fd, struct Cell_head *cellhd, RASTER_MAP_TYPE *d_type,
             DCELL *mult, char **nval)
 {
     int n, s, e, w, r, c;
-    char label[100], value[100];
+    /* one byte more than the longest field, to tell a cut field apart */
+    char label[101], value[101];
     char buf[1024];
     int ret;
 
@@ -111,12 +112,16 @@ int gethead(FILE *fd, struct Cell_head *cellhd, RASTER_MAP_TYPE *d_type,
         *label = *value = '\0';
         if (NULL == strstr(buf, ":"))
             break;
-        ret = sscanf(buf, "%99[^:]:%99s", label, value);
+        if (strlen(buf) == sizeof(buf) - 1)
+            G_fatal_error(_("Header line is too long"));
+        ret = sscanf(buf, "%100[^:]:%100s", label, value);
         /* A field filling its buffer may have been cut, so reject it instead of
-           importing a changed value or reporting a bogus label. */
+           importing a changed value or ending the header early. */
         if (strlen(label) == sizeof(label) - 1 ||
             strlen(value) == sizeof(value) - 1)
-            G_fatal_error(_("Header line too long: %.20s..."), buf);
+            G_fatal_error(
+                _("Header label or value is longer than %d characters"),
+                (int)sizeof(label) - 2);
         if (ret != 2)
             break;
         if (*label == '\0')

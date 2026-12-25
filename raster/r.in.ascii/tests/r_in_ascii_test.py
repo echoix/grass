@@ -84,15 +84,16 @@ def test_read_ascii_with_null_character(session):
 
 
 @pytest.mark.parametrize(
-    "line",
+    ("line", "message"),
     [
-        "a" * 500 + ": 1",
-        "north: " + "9" * 500,
+        ("a" * 100 + ": 1", "longer than 99 characters"),
+        ("north: " + "9" * 100, "longer than 99 characters"),
+        ("north:" + " " * 1016 + "4299000", "line is too long"),
     ],
-    ids=["long_label", "long_value"],
+    ids=["long_label", "long_value", "long_line"],
 )
-def test_overlong_header_line_is_rejected(session, line):
-    """A header label or value longer than the buffers is rejected."""
+def test_overlong_header_line_is_rejected(session, line, message):
+    """A header line, label or value which would be cut is rejected."""
     tools = Tools(session=session, errors="ignore", consistent_return_value=True)
     tools.g_region(n=3, s=0, e=3, w=0, rows=3, cols=3)
     text = f"{line}\nnorth: 3\nsouth: 0\neast: 3\nwest: 0\nrows: 3\ncols: 3\n"
@@ -101,4 +102,17 @@ def test_overlong_header_line_is_rejected(session, line):
     result = tools.r_in_ascii(input=io.StringIO(text), output="ascii", type="CELL")
 
     assert result.returncode != 0
-    assert "Header line too long" in result.stderr
+    assert message in result.stderr
+
+
+def test_longest_header_value_is_accepted(session):
+    """A header value of 99 characters is read in full."""
+    tools = Tools(session=session)
+    tools.g_region(n=3, s=0, e=3, w=0, rows=3, cols=3)
+    north = "3".rjust(99, "0")
+    text = f"north: {north}\nsouth: 0\neast: 3\nwest: 0\nrows: 3\ncols: 3\n"
+    text += "1 2 3\n" * 3
+
+    tools.r_in_ascii(input=io.StringIO(text), output="ascii_long", type="CELL")
+
+    assert tools.r_info(map="ascii_long", format="json")["north"] == 3
