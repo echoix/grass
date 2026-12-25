@@ -465,8 +465,7 @@ class VisibleMapset:
             raise TypeError(msg)
         # Without a SEARCH_PATH file, appending only the new mapset would drop
         # the default ones, so write the whole search path.
-        with open(self.spath, "w") as f:
-            f.writelines(f"{name}\n" for name in [*mapsets, mapset])
+        self._write([*mapsets, mapset])
 
     def remove(self, mapset):
         """Remove mapset to the search path
