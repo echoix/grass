@@ -89,17 +89,23 @@ int main(int argc, char *argv[])
         char buff[4096];
         char *cmd, *arg;
         size_t line_size;
+        int truncated = 0;
 
+        /* fgets() overwrites this byte only when the line fills the buffer. */
+        buff[sizeof(buff) - 1] = 'x';
         if (!fgets(buff, sizeof(buff), ctx.fp))
             break;
 
-        arg = strchr(buff, '\n');
-        if (!arg) {
-            fprintf(stderr, _("Line too long or missing newline at line %d\n"),
-                    ctx.line);
-            exit(EXIT_FAILURE);
+        if (buff[sizeof(buff) - 1] == '\0' && buff[sizeof(buff) - 2] != '\n') {
+            /* Skip the rest of a line which does not fit instead of parsing
+             * it in chunks, because a chunk starting with "# %" would be
+             * mistaken for a heading. */
+            int c;
+
+            while ((c = getc(ctx.fp)) != '\n' && c != EOF)
+                truncated = 1;
         }
-        *arg = '\0';
+        buff[strcspn(buff, "\n")] = '\0';
 
         line_size = strlen(buff);
         if (line_size > 2 && buff[0] == '#') {
@@ -112,6 +118,11 @@ int main(int argc, char *argv[])
         }
         else {
             continue;
+        }
+
+        if (truncated) {
+            fprintf(stderr, _("Heading too long at line %d\n"), ctx.line);
+            exit(EXIT_FAILURE);
         }
 
         G_chop(cmd);
