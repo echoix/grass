@@ -109,7 +109,14 @@ class MenuTreeModelBuilder:
             wxId = item.find("id")  # optional
             icon = item.find("icon")  # optional
             gcmd = gcmd.text if gcmd is not None else ""
-            desc = _(desc.text) if desc.text else ""
+            desc = desc.text or ""
+            tool_label = item.findtext("tool-label")
+            if tool_label and desc.startswith(tool_label):
+                rest = desc.removeprefix(tool_label).strip()
+                # _("") returns the header of the message catalog.
+                desc = " ".join(_(part) for part in (tool_label, rest) if part)
+            elif desc:
+                desc = _(desc)
             keywords = (
                 "" if keywords is None or keywords.text is None else keywords.text
             )

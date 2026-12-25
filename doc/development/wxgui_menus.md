@@ -24,7 +24,8 @@ At build time, with the C locale (English):
 1. `tools/build_modules_xml.py` writes `module_items.xml` with the
    description and keywords of every tool, taken from its interface
    description. For a tool with a label, the description is the label and
-   the description joined with a space.
+   the description joined with a space, and the label is also written to
+   `tool-label`.
 2. `core/toolboxes.py` combines `main_menu.xml` (or `module_tree.xml` with
    the `module_tree` argument), `toolboxes.xml`, `wxgui_items.xml` and
    `module_items.xml` into `menudata.xml` (or `module_tree_menudata.xml`).
@@ -82,10 +83,12 @@ elements `toolboxes`, `wxgui-items` and `menudata` to
 as translatable and adds translator comments built from the XML itself.
 
 This part reads no generated file, so it needs no build. The help of a tool
-item is the tool description, which is translated from `grassmods` for a tool
-without a label, because `_()` in
-`python/grass/__init__.py` looks a message up in `grasslibs`, then
-`grassmods`, then `grasswxpy`.
+item is the tool description, which is translated from `grassmods` because
+`_()` in `python/grass/__init__.py` looks a message up in `grasslibs`, then
+`grassmods`, then `grasswxpy`. For a tool with a label, the description shown
+is the label followed by the description, so `module_items.xml` also has the
+label in `tool-label` and `core/menutree.py` translates the two parts
+separately.
 
 ```mermaid
 flowchart LR
@@ -134,8 +137,6 @@ The `&` of an accelerator key stays in the message as it is.
 
 ## Known limitations
 
-- The help of a tool with a label (label and description joined) is not in
-  any template, so it is shown untranslated.
 - Keywords are neither extracted nor passed through `_()`.
 - Labels from user toolboxes and descriptions of addons are not in any
   template.
