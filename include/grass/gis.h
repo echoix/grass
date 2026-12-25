@@ -583,6 +583,7 @@ struct Option {
     const char *guidependency;    /*!< GUI dependency */
     int (*checker)(const char *); /*!< Routine to check answer or NULL  */
     int count;
+    int stdin_allowed; /*!< accept "-" alone even if key_desc has commas */
 };
 
 /*!

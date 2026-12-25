@@ -74,6 +74,7 @@ int main(int argc, char **argv)
     opt.coords->required = YES;
     opt.coords->label = _("Coordinates for query");
     opt.coords->description = _("'-' for standard input");
+    opt.coords->stdin_allowed = YES;
 
     opt.maxdist = G_define_option();
     opt.maxdist->type = TYPE_DOUBLE;

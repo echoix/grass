@@ -1657,8 +1657,8 @@ void check_multiple_opts(void)
     err = NULL;
     opt = &st->first_option;
     while (opt) {
-        /* "-" is reserved from standard input/output */
-        if (opt->answer && strcmp(opt->answer, "-") && opt->key_desc) {
+        if (opt->answer && opt->key_desc &&
+            !(opt->stdin_allowed && strcmp(opt->answer, "-") == 0)) {
             /* count commas */
             n_commas = 1;
             for (ptr = opt->key_desc; *ptr != '\0'; ptr++)

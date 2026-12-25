@@ -727,6 +727,8 @@ answers[6] == NULL
 "coordinate=112,225,142" would be valid command line arguments, as
 they do not contain even pairs of coordinates. Each answer's format
 (as described by the <b>key_desc</b> member) must be fulfilled completely.
+This includes "coordinate=-". A tool which reads the values from standard input
+in that case needs to set the <b>stdin_allowed</b> structure member to YES.
 
 The overall function of the <b>key_desc</b> and the <b>multiple</b> structure members is
 very similar. The <b>key_desc</b> member is used to specify the number of
