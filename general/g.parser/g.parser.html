@@ -234,7 +234,9 @@ The available rule types are:
 The rules section must come after the definitions of the options and flags
 it uses. A rule with an unknown name is an error, and so is a
 <code>requires</code>, <code>requires_all</code> or <code>excludes</code>
-rule with fewer than two names.
+rule with fewer than two names. A flag in a rule is one letter after the
+dash, so flags are listed separately, e.g., <code>-f,-g</code>, not
+<code>-fg</code>.
 
 <h2>AUTOMATED SCRIPT CREATION</h2>
 
