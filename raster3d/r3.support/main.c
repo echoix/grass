@@ -99,12 +99,10 @@ int main(int argc, char *argv[])
     datadesc_opt->description =
         _("Text to use for data description or keyword(s)");
 
-    map_opt = G_define_option();
+    map_opt = G_define_standard_option(G_OPT_R3_INPUT);
     map_opt->key = "raster";
-    map_opt->type = TYPE_STRING;
     map_opt->required = NO;
-    map_opt->gisprompt = "old,cell,raster";
-    map_opt->description = _("Raster map from which to copy category table");
+    map_opt->description = _("3D raster map from which to copy category table");
 
     load_opt = G_define_standard_option(G_OPT_F_INPUT);
     load_opt->key = "loadhistory";
@@ -239,18 +237,16 @@ int main(int argc, char *argv[])
     }
 
     if (map_opt->answer) { /* use cats from another map */
-        int fd;
         struct Categories cats;
 
-        fd = Rast_open_old(infile, "");
         Rast_init_cats("", &cats);
         if (Rast3d_read_cats(map_opt->answer, "", &cats) < 0)
-            G_fatal_error(_("Unable to read category file of raster map <%s>"),
-                          map_opt->answer);
+            G_fatal_error(
+                _("Unable to read category file of 3D raster map <%s>"),
+                map_opt->answer);
 
         Rast3d_write_cats(infile, &cats);
         G_message(_("cats table for [%s] set to %s"), infile, map_opt->answer);
-        Rast_close(fd);
         Rast_free_cats(&cats);
     }
 
