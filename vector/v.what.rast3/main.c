@@ -157,6 +157,9 @@ int main(int argc, char *argv[])
 
     G_important_message(_("Reading features from vector map..."));
     for (i = 1; i <= nlines; i++) {
+        if (!Vect_line_alive(&Map, i))
+            continue;
+
         type = Vect_read_line(&Map, Points, Cats, i);
         G_debug(4, "line = %d type = %d", i, type);
 
