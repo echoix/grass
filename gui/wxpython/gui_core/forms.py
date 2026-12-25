@@ -2440,14 +2440,8 @@ class CmdPanel(wx.Panel):
                             with codecs.open(
                                 p["value"], encoding=enc, errors="ignore"
                             ) as f:
-                                nonascii = bytearray(range(0x80, 0x100))
                                 for line in f.readlines():
-                                    try:
-                                        ifbb.AppendText(line)
-                                    except UnicodeDecodeError:
-                                        # remove non-ascii characters on encoding
-                                        # mismatch (file vs OS)
-                                        ifbb.AppendText(line.translate(None, nonascii))
+                                    ifbb.AppendText(line)
                                 ifbb.SetInsertionPoint(0)
 
                         ifbb.Bind(wx.EVT_TEXT, self.OnFileText)
