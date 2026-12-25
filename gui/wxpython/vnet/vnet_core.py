@@ -1056,14 +1056,14 @@ class SnappingNodes(wx.EvtHandler):
             flags=flags,
             relevant_params=["input", "node_layer"],
         ):
-            return -1
+            return self.ComputeNodes(False)
 
         if not self.tmp_maps.HasTmpVectMap("vnet_snap_points"):
             endStr = _("Do you really want to activate snapping and overwrite it?")
             self.snapPts = self.tmp_maps.AddTmpVectMap("vnet_snap_points", endStr)
 
             if not self.snapPts:
-                return -1
+                return self.ComputeNodes(False)
 
         elif self.snapPts.VectMapState() == 0:
             dlg = wx.MessageDialog(
@@ -1081,7 +1081,7 @@ class SnappingNodes(wx.EvtHandler):
 
             if ret == wx.ID_NO:
                 self.tmp_maps.DeleteTmpMap(self.snapPts)
-                return -1
+                return self.ComputeNodes(False)
 
         self.data.SetSnapping(True)
 
