@@ -10,7 +10,7 @@ degree-days to growing degree days (GDDs) can be done by providing a
 The average of the input raster maps is the arithmetic mean of the
 non-NULL input values:
 <div class="code"><pre>
-    average = sum(input maps) / (number of input maps)
+    average = sum(non-NULL input values) / (number of non-NULL input values)
 </pre></div>
 <p>
 <b>GDD</b> Growing Degree Days are calculated as
@@ -43,10 +43,9 @@ usually accumulated for the period April 1<sup>st</sup> to September
     mean = average
 </pre></div>
 <p>
-For all the formulas <em>min</em> is the minimum value, <em>max</em>
-the maximum value and <em>average</em> the average value.
-The <em>min</em>, <em>max</em> and <em>average</em> values
-are automatically calculated from the input maps.
+For all the formulas <em>max</em> is the maximum value and
+<em>average</em> the average value. Both are automatically calculated
+from the input maps.
 <p>
 The <em>shift</em> and <em>scale</em> values are applied directly to
 the input values. The <em>lower</em> and <em>upper</em> maps, as well

@@ -11,7 +11,7 @@ The average of the input raster maps is the arithmetic mean of the
 non-NULL input values:
 
 ```sh
-    average = sum(input maps) / (number of input maps)
+    average = sum(non-NULL input values) / (number of non-NULL input values)
 ```
 
 **GDD** Growing Degree Days are calculated as
@@ -49,9 +49,8 @@ usually accumulated for the period April 1st to September
     mean = average
 ```
 
-For all the formulas *min* is the minimum value, *max* the maximum value
-and *average* the average value. The *min*, *max* and *average* values
-are automatically calculated from the input maps.
+For all the formulas *max* is the maximum value and *average* the average
+value. Both are automatically calculated from the input maps.
 
 The *shift* and *scale* values are applied directly to the input values.
 The *lower* and *upper* maps, as well as the *range* options are applied
