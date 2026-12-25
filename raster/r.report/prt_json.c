@@ -1,6 +1,10 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+#include <grass/datetime.h>
+
 #include "global.h"
 #include <grass/gjson.h>
 #include <grass/glocale.h>
@@ -142,11 +146,15 @@ void print_json(void)
 
     char date[64];
     time_t now;
-    struct tm *tm_info;
+    int offset;
 
     time(&now);
-    tm_info = localtime(&now);
-    strftime(date, 64, "%Y-%m-%dT%H:%M:%S%z", tm_info);
+    strftime(date, sizeof(date), "%Y-%m-%dT%H:%M:%S", localtime(&now));
+    /* The %z of strftime() gives a time zone name instead of the offset with
+     * the older Windows C runtime (MSVCRT), so compute the offset. */
+    datetime_get_local_timezone(&offset);
+    snprintf(date + strlen(date), sizeof(date) - strlen(date), "%c%02d%02d",
+             offset < 0 ? '-' : '+', abs(offset) / 60, abs(offset) % 60);
     G_json_object_set_string(root_object, "created", date);
 
     G_JSON_Value *region_value = G_json_value_init_object();

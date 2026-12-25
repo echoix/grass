@@ -9,8 +9,9 @@ SPDX-License-Identifier: GPL-2.0-or-later
 """
 
 import json
+import os
 from itertools import zip_longest
-from datetime import datetime
+from datetime import datetime, UTC
 from pathlib import Path
 
 from grass.gunittest.case import TestCase
@@ -650,8 +651,13 @@ class TestRasterreport(TestCase):
             ],
             nsteps=2,
             format="json",
+            # A time zone which is not UTC, to also check the offset.
+            env_={**os.environ, "TZ": "IST-05:30"},
         )
+        # created has no fraction of a second.
+        before = datetime.now(UTC).replace(microsecond=0)
         self.runModule(module)
+        after = datetime.now(UTC)
         data = json.loads(module.outputs.stdout)
 
         # created field represents the time of running the command. Therefore, its exact value
@@ -659,9 +665,11 @@ class TestRasterreport(TestCase):
         self.assertIn("created", data)
         try:
             # on Python 3.11 and below, datetime.fromisoformat doesn't support zone info with offset
-            datetime.strptime(data["created"], "%Y-%m-%dT%H:%M:%S%z")
+            created = datetime.strptime(data["created"], "%Y-%m-%dT%H:%M:%S%z")
         except ValueError:
             self.fail("created field is not in isoformat: %s" % (data["created"],))
+        self.assertTrue(data["created"].endswith("+0530"), data["created"])
+        self.assertTrue(before <= created <= after, data["created"])
 
         self._assert_report_equal(reference, data)
 
