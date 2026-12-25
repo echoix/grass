@@ -908,24 +908,27 @@ static off_t rtree_write_to_sidx(struct gvfile *fp, off_t startpos,
 
 /* Read the node at nodepos, which must be on the given level of the tree.
  * Requiring each child to be one level below its parent also bounds the depth
- * of the traversal stacks by the root level and rules out cycles. */
+ * of the traversal stacks by the root level and rules out cycles. The count
+ * must match the used slots, so that a lost child is not skipped silently. An
+ * unused slot of an internal node is 0, or -1 as written by GRASS 7.0.0beta1
+ * to beta3 in low memory mode. */
 static void read_node(struct gvfile *fp, off_t nodepos, int level,
                       struct RTree_Node *n, off_t *pos, const struct RTree *t,
                       int off_t_size)
 {
     int i, maxcard = level ? t->nodecard : t->leafcard;
-    int ok;
+    int ok, used = 0;
 
     ok = nodepos > 0 && dig_fseek(fp, nodepos, SEEK_SET) == 0 &&
          dig__fread_port_I(&(n->count), 1, fp) == 1 &&
-         dig__fread_port_I(&(n->level), 1, fp) == 1 && n->level == level &&
-         n->count >= 0 && n->count <= maxcard;
+         dig__fread_port_I(&(n->level), 1, fp) == 1 && n->level == level;
     for (i = 0; ok && i < maxcard; i++) {
         ok = dig__fread_port_D(n->branch[i].rect.boundary, NUMSIDES, fp) == 1 &&
-             dig__fread_port_O(&(pos[i]), 1, fp, off_t_size) == 1 &&
-             (level == 0 || pos[i] >= 0);
+             dig__fread_port_O(&(pos[i]), 1, fp, off_t_size) == 1;
+        if (ok)
+            used += level ? pos[i] > 0 : pos[i] != 0;
     }
-    if (!ok)
+    if (!ok || used != n->count)
         G_fatal_error(
             _("Corrupted spatial index file. Please rebuild topology."));
 }
