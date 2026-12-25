@@ -22,10 +22,9 @@
  *
  * Returns a pointer to a string containing the user's login name.
  *
- * Tries getlogin() first, then goes to the password file.
- * However, some masscomp getlogin() fails in ucb universe
- * because the ttyname(0) rotuine fails in ucb universe.
- * So we check for this, too.
+ * Uses the first non-empty of the USERNAME (Windows only), LOGNAME and USER
+ * environment variables. If there is none, the name comes from the password
+ * file (not on Windows).
  *
  * \return pointer to string ("anonymous" by default)
  */
