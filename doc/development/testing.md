@@ -204,8 +204,8 @@ environment with `--python-executable`, for example `.venv/bin/python`
 (`.venv\Scripts\python.exe` on Windows), or use a mypy installed in an existing
 environment given with `--venv`. _Zuban_ uses a `.venv` in the repository by
 itself. _pyright_ needs `--pythonpath .venv/bin/python`
-(`.venv\Scripts\python.exe` on Windows). The `follow_untyped_imports` option used for `grass.lib` needs mypy 1.14
-or newer.
+(`.venv\Scripts\python.exe` on Windows). The `follow_untyped_imports` option
+used for `grass.lib` needs mypy 1.14 or newer.
 
 This creates `.venv` in the repository, or reuses and adds the file to an
 existing environment given with `--venv`, for example the one you already use
