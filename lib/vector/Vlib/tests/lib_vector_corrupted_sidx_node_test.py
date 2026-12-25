@@ -66,6 +66,8 @@ def damage_sidx(session, damage: str) -> None:
         data[root + 4 : root + 8] = to_bytes(5)
     elif damage == "child pointing at its parent":
         data[child : child + 4] = to_bytes(root)
+    elif damage == "negative child position":
+        data[child : child + 4] = to_bytes(-1)
     elif damage == "truncated root":
         del data[root + 20 :]
     sidx.write_bytes(data)
@@ -76,6 +78,7 @@ DAMAGES = [
     "root position past the end",
     "wrong root level",
     "child pointing at its parent",
+    "negative child position",
     "truncated root",
 ]
 

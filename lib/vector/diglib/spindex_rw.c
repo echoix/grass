@@ -922,7 +922,8 @@ static void read_node(struct gvfile *fp, off_t nodepos, int level,
          n->count >= 0 && n->count <= maxcard;
     for (i = 0; ok && i < maxcard; i++) {
         ok = dig__fread_port_D(n->branch[i].rect.boundary, NUMSIDES, fp) == 1 &&
-             dig__fread_port_O(&(pos[i]), 1, fp, off_t_size) == 1;
+             dig__fread_port_O(&(pos[i]), 1, fp, off_t_size) == 1 &&
+             (level == 0 || pos[i] >= 0);
     }
     if (!ok)
         G_fatal_error(
@@ -1013,8 +1014,6 @@ static void rtree_load_to_memory(struct gvfile *fp, off_t rootpos,
                     loadnode = 0;
                     break;
                 }
-                else if (last->pos[i] < 0)
-                    G_fatal_error("corrupt spatial index");
             }
             if (loadnode) {
                 /* nothing else found, ready to load */
@@ -1127,8 +1126,6 @@ static void rtree_load_to_file(struct gvfile *fp, off_t rootpos,
                     loadnode = 0;
                     break;
                 }
-                else if (last->pos[i] < 0)
-                    G_fatal_error("corrupt spatial index");
             }
             if (loadnode) {
                 /* nothing else found, ready to load */
