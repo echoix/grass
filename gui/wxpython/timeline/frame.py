@@ -169,7 +169,10 @@ class TimelineFrame(wx.Frame):
         self.vbox.Fit(self)
 
     def _getData(self, timeseries):
-        """Load data and read properties"""
+        """Load data and read properties
+
+        :return: False if an error was reported and there is nothing to draw
+        """
         self.timeData = {}
         mode = None
         unit = None
@@ -183,7 +186,7 @@ class TimelineFrame(wx.Frame):
                     self,
                     message=_("Dataset <%s> not found in temporal database") % (name),
                 )
-                return
+                return False
 
             sp.select(dbif=self.dbif)
 
@@ -201,7 +204,7 @@ class TimelineFrame(wx.Frame):
                         "(absolute x relative), which is not allowed."
                     ),
                 )
-                return
+                return False
 
             # check topology
             maps = sp.get_registered_maps_as_objects(dbif=self.dbif)
@@ -220,7 +223,7 @@ class TimelineFrame(wx.Frame):
                         self,
                         _("Datasets have different time unit which is not allowed."),
                     )
-                    return
+                    return False
 
             self.timeData[name]["start_datetime"] = []
             # self.timeData[name]['start_plot'] = []
@@ -244,7 +247,7 @@ class TimelineFrame(wx.Frame):
                         name=series[0] + "@" + series[1]
                     ),
                 )
-                return
+                return False
             for row in rows:
                 mapName, start, end, north, south, west, east = row
                 self.timeData[name]["start_datetime"].append(start)
@@ -257,6 +260,7 @@ class TimelineFrame(wx.Frame):
 
         self.temporalType = mode
         self.unit = unit
+        return True
 
     def _draw3dFigure(self):
         """Draws 3d view (spatio-temporal extents).
@@ -441,7 +445,8 @@ class TimelineFrame(wx.Frame):
 
         Decides if to draw also 3D and adjusts layout if needed.
         """
-        self._getData(self.datasets)
+        if not self._getData(self.datasets):
+            return
 
         # axes3d are physically removed
         if not self.axes2d:
