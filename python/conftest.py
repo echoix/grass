@@ -18,6 +18,10 @@ from textwrap import dedent
 
 import pytest
 
+# The tests are written for English messages, so they would fail in a
+# translated locale, e.g., when running on a system which is not English.
+os.environ["LANGUAGE"] = "C"
+
 
 def _contains_grass_core_library(directory):
     try:
