@@ -62,7 +62,7 @@ msgid "attribute table"
 msgstr ""
 
 msgid "List all columns for a given table."
-msgstr ""
+msgstr "รายการ columns ทั้งหมด สำหรับตาราง table."
 
 msgid "Separator is part of the format."
 msgstr ""
@@ -211,7 +211,7 @@ msgid "json"
 msgstr ""
 
 msgid "Describes a table in detail."
-msgstr ""
+msgstr "อธิบาย รายละเอียดของตาราง"
 
 msgid "Unable to read dbmscap file"
 msgstr ""
@@ -243,7 +243,7 @@ msgid "For SELECT statements use 'db.select'."
 msgstr ""
 
 msgid "SQL statement"
-msgstr ""
+msgstr "ข้อความ SQL"
 
 msgid "Example: update rybniky set kapri = 'hodne' where kapri = 'malo'"
 msgstr ""
@@ -385,7 +385,7 @@ msgid "System tables instead of user tables"
 msgstr ""
 
 msgid "Lists all tables for a given database."
-msgstr ""
+msgstr "แสดงตารางทั้งหมดในฐานข้อมูล"
 
 #, c-format
 msgid "Column '%s' already exists (duplicate name)"
@@ -3247,7 +3247,7 @@ msgid "variables"
 msgstr ""
 
 msgid "Outputs and modifies the user's current GRASS variable settings."
-msgstr ""
+msgstr "ผลลัพธ์และการเปลี่ยนแปลง ผู้ใช้ ในการกำหนดตัวแปรของ  GRASS"
 
 msgid "Prints all defined GRASS variables if no option is given."
 msgstr ""
@@ -4043,7 +4043,7 @@ msgid "resolution"
 msgstr ""
 
 msgid "Manages the boundary definitions for the geographic region."
-msgstr ""
+msgstr "จัดการนิยามขอบเขต สำหรับขอบเขต geographic"
 
 msgid "Set from default region"
 msgstr ""
@@ -4313,7 +4313,7 @@ msgid "rename"
 msgstr ""
 
 msgid "Renames data base element files in the user's current mapset."
-msgstr ""
+msgstr "เปลี่ยนชื่อไฟล์ชิ้นส่วนของข้อมูลฐาน ในชุดแผนที่"
 
 msgid "renamed"
 msgstr ""
@@ -5515,7 +5515,7 @@ msgid "Fast Fourier Transform"
 msgstr ""
 
 msgid "Fast Fourier Transform (FFT) for image processing."
-msgstr ""
+msgstr "Fast Fourier Transform (FFT) for image processing."
 
 msgid "Name for output real part arrays stored as raster map"
 msgstr ""
@@ -5796,7 +5796,7 @@ msgid "Name for output raster map (blue)"
 msgstr ""
 
 msgid "Inverse Fast Fourier Transform (IFFT) for image processing."
-msgstr ""
+msgstr "หาส่วนกลับ Fast Fourier Transform (IFFT) สำหรับ image processing"
 
 msgid "Name of input raster map (image fft, real part)"
 msgstr ""
@@ -7052,7 +7052,7 @@ msgid "For no rescaling use 0,0"
 msgstr ""
 
 msgid "Rescale"
-msgstr ""
+msgstr "Rescale"
 
 msgid "Cumulative percent importance for filtering"
 msgstr ""
@@ -7610,7 +7610,7 @@ msgid "Invalid parameter values"
 msgstr ""
 
 msgid "Performs contextual image classification using sequential maximum a posteriori (SMAP) estimation."
-msgstr ""
+msgstr "สร้าง contextual image classification ใช้การประมาณ sequential maximum a posteriori (SMAP)"
 
 #, c-format
 msgid "Nonsymetric covariance for class %d subclass %d"
@@ -7889,7 +7889,7 @@ msgid "Training successfully complete"
 msgstr ""
 
 msgid "Targets an imagery group to a GRASS location and mapset."
-msgstr ""
+msgstr "กลุ่มภาพเป้าหมาย ตำแหน่ง และ ชุดแผนที่  ของ GRASS"
 
 msgid "Name of imagery target location"
 msgstr ""
@@ -8166,7 +8166,7 @@ msgid "edges"
 msgstr ""
 
 msgid "Zero-crossing \"edge detection\" raster function for image processing."
-msgstr ""
+msgstr "Zero-crossing \"edge detection\" คำสั่งของภาพ สำหรับ image processing."
 
 msgid "Name of input raster map"
 msgstr ""
@@ -8393,7 +8393,7 @@ msgid "Name of table to drop"
 msgstr ""
 
 msgid "Imports attribute tables in various formats."
-msgstr ""
+msgstr "นำเข้าตารางรายละเอียดแบบหลายรูปแบบ"
 
 msgid "import"
 msgstr ""
@@ -8441,7 +8441,7 @@ msgid "Name for output table (default: input name)"
 msgstr ""
 
 msgid "Test database driver, database must exist and set by db.connect."
-msgstr ""
+msgstr "ทดสอบ ตัวขับฐานข้อมูล, ฐานข้อมูลจะต้องมีอยู่และกำหนดโดย db.connect"
 
 msgid "Test name"
 msgstr ""
@@ -8897,7 +8897,7 @@ msgid "Direction in degrees CCW from east"
 msgstr ""
 
 msgid "Cost surface"
-msgstr ""
+msgstr "Cost surface"
 
 msgid "Name for output drain vector map"
 msgstr ""
@@ -8972,7 +8972,7 @@ msgid "Spline options"
 msgstr ""
 
 msgid "Generates a raster map layer with contiguous areas grown by one cell."
-msgstr ""
+msgstr "สร้าง ชั้นแผนที่เชิงภาพ ด้วย  contiguous areas grown ด้วย 1 cell"
 
 msgid "proximity"
 msgstr ""
@@ -9388,7 +9388,7 @@ msgid "Use colors from color tables for NULL values"
 msgstr ""
 
 msgid "Produces tilings of the source projection for use in the destination region and projection."
-msgstr ""
+msgstr "สร้าง tiling ของ  projection เดิม เพื่อใช้กับขอบเขตและ projection ปลายทาง"
 
 msgid "tiling"
 msgstr ""
@@ -10354,7 +10354,7 @@ msgid "Rebuilds topology on all vector maps in the current mapset."
 msgstr ""
 
 msgid "Adds missing centroids to closed boundaries."
-msgstr ""
+msgstr "เพิ่ม จุดศูนย์ถ่วง ของรูปปิดที่ไม่มี จุดศูนย์ถ่วง"
 
 msgid "centroid"
 msgstr ""
@@ -10393,7 +10393,7 @@ msgid "Region"
 msgstr ""
 
 msgid "Adds one or more columns to the attribute table connected to a given vector map."
-msgstr ""
+msgstr "เพิ่ม 1 column หรือมากกว่า ไปที่ตารางที่เชื่อมกับ แผนที่เชิงเส้นที่ระบุ"
 
 msgid "Layer number where to add column(s)"
 msgstr ""
@@ -10417,7 +10417,7 @@ msgid "Layer number where to add new attribute table"
 msgstr ""
 
 msgid "Drops a column from the attribute table connected to a given vector map."
-msgstr ""
+msgstr "ลบ  column จาก ตารางรายละเอียด ที่เชื่อมกับ แผนที่เชิงเส้น"
 
 msgid "Name of attribute column(s) to drop"
 msgstr ""
@@ -10426,7 +10426,7 @@ msgid "Removes a vector feature from a vector map through attribute selection."
 msgstr ""
 
 msgid "Removes existing attribute table of a vector map."
-msgstr ""
+msgstr "เอาตารางรายละเอียดของแผนที่เชิงเส้นออก"
 
 msgid "Force removal (required for actual deletion of table)"
 msgstr ""
@@ -10504,7 +10504,7 @@ msgid "Old and new name of the column (old,new)"
 msgstr ""
 
 msgid "Calculates univariate statistics on selected table column for a GRASS vector map."
-msgstr ""
+msgstr "คำนวน univariate statistics บน column ของตารางที่เลือก สำหรับแผนที่เชิงเส้นของ GRASS"
 
 msgid "Updates a column in the attribute table connected to a vector map."
 msgstr ""
@@ -10805,7 +10805,7 @@ msgid "Instead of creating a new vector map update the attribute table with valu
 msgstr ""
 
 msgid "Uploads vector values at positions of vector points to the table."
-msgstr ""
+msgstr "Uploads ค่าแผนที่เชิงเส้น ที่ตำแหน่งของจุด ไปที่ตาราง"
 
 msgid "Name of vector points map for which to edit attributes"
 msgstr ""
@@ -11904,7 +11904,7 @@ msgid "category"
 msgstr ""
 
 msgid "Manages category values and labels associated with user-specified raster map layers."
-msgstr ""
+msgstr "จัดการ ค่าหมวดและแถบข้อความ ที่เกี่ยวข้องกับ ชั้นข้อมูลแผนที่ที่ผู้ใช้กำหนด"
 
 msgid "Comma separated value list"
 msgstr ""
@@ -11978,7 +11978,7 @@ msgid "circle"
 msgstr ""
 
 msgid "Creates a raster map containing concentric rings around a given point."
-msgstr ""
+msgstr "สร้างแผนที่เชิงภาพที่มี  rings รอบๆจุด"
 
 msgid "The coordinate of the center (east,north)"
 msgstr ""
@@ -12091,7 +12091,7 @@ msgid "Renumbering remaining %d clumps..."
 msgstr ""
 
 msgid "Tabulates the mutual occurrence (coincidence) of categories for two raster map layers."
-msgstr ""
+msgstr "ตารางมีความสัมพันธ์กัน ของหมวดหมู่ สำหรับ 2 ชั้นข้อมูลแผนที่เชิงภาพ"
 
 msgid "Name of first input raster map"
 msgstr ""
@@ -12336,7 +12336,7 @@ msgid "compression"
 msgstr ""
 
 msgid "Compresses and decompresses raster maps."
-msgstr ""
+msgstr "บีบอัด และ ลด ขนาด แผนที่เชิงภาพ"
 
 msgid "Name of existing raster map(s)"
 msgstr ""
@@ -12701,7 +12701,7 @@ msgid "Warning, ignoring point outside window: %g, %g"
 msgstr ""
 
 msgid "Outputs a covariance/correlation matrix for user-specified raster map layer(s)."
-msgstr ""
+msgstr "ผลลัพธ์ของ covariance/correlation matrix สำหรับชั้นข้อมูลแผนที่เชิงภาพที่ผู้ใช้กำหนด"
 
 msgid "Print correlation matrix"
 msgstr ""
@@ -12715,7 +12715,7 @@ msgid "%s: STEP 1 ... "
 msgstr ""
 
 msgid "Creates a cross product of the category values from multiple raster map layers."
-msgstr ""
+msgstr "สร้าง cross product ของหมวดหมู่ จากหลายชั้นข้อมูลแผนที่เชิงภาพ"
 
 #, c-format
 msgid "Names of 2-%d input raster maps"
@@ -12748,7 +12748,7 @@ msgid "Reading <%s> ..."
 msgstr ""
 
 msgid "Prints terse list of category values found in a raster map layer."
-msgstr ""
+msgstr "แสดงรายการค่าหมวดหมู่ แบบ กะทัดรัด ที่พบในชั้นแผนที่เชิงภาพ"
 
 msgid "Number of quantization steps"
 msgstr ""
@@ -12781,7 +12781,7 @@ msgid "Reading map %s ..."
 msgstr ""
 
 msgid "Locates the closest points between objects in two raster maps."
-msgstr ""
+msgstr "ระบุตำแหน่ง จุดที่ใกล้ที่สุดระหว่างวัตถุ ในแผนที่เชิงภาพ 2 แผนที่"
 
 msgid "Name of two input raster maps for computing inter-class distances"
 msgstr ""
@@ -13660,7 +13660,7 @@ msgid "groundwater flow"
 msgstr ""
 
 msgid "Numerical calculation program for transient, confined and unconfined groundwater flow in two dimensions."
-msgstr ""
+msgstr "โปรแกรมตัวเลข สำหรับคำนวน Transient, Confined และ Unconfined groundwater flow แบบ 2 มิติ"
 
 msgid "Please provide river_head, river_leak and river_bed maps"
 msgstr ""
@@ -13954,7 +13954,7 @@ msgid "Error reading data"
 msgstr ""
 
 msgid "Import a binary raster file into a GRASS raster map layer."
-msgstr ""
+msgstr "นำเข้า ไฟล์แผนที่เชิงภาพ binary ไปที่ ชั้นข้อมูลเชิงภาพ GRASS"
 
 msgid "Import as floating-point data (default: integer)"
 msgstr ""
@@ -14543,7 +14543,7 @@ msgid "Cannot open file %s for reading"
 msgstr ""
 
 msgid "Imports a binary MAT-File(v4) to a GRASS raster."
-msgstr ""
+msgstr "นำเข้า  binary MAT-File(v4) ไปเป็น แผนที่เชิงภาพ GRASS"
 
 msgid "Name of input MAT-File(v4)"
 msgstr ""
@@ -14887,7 +14887,7 @@ msgid "Illegal east coordinate <%s>, skipping."
 msgstr ""
 
 msgid "Creates raster maps from ASCII polygon/line/point data files."
-msgstr ""
+msgstr "สร้าง แผนที่เชิงภาพ จากไฟล์ข้อมูล ASCII รูปปิด/เส้น/จุด"
 
 msgid "Name of input file; or \"-\" to read from stdin"
 msgstr ""
@@ -15199,7 +15199,7 @@ msgid "Unable to get projection key values of current location"
 msgstr ""
 
 msgid "Calculates contrast weighted edge density index on a raster map"
-msgstr ""
+msgstr "คำนวน ดัชนี contrast weighted edge density บนแผนที่เชิงภาพ"
 
 msgid "landscape structure analysis"
 msgstr ""
@@ -15272,13 +15272,13 @@ msgid "unable to open <%s> mask ... continuing without!"
 msgstr ""
 
 msgid "Calculates dominance's diversity index on a raster map"
-msgstr ""
+msgstr "คำนวน ดัชนี  dominance's diversity บน แผนที่เชิงภาพ"
 
 msgid "diversity index"
 msgstr ""
 
 msgid "Calculates edge density index on a raster map, using a 4 neighbour algorithm"
-msgstr ""
+msgstr "คำนวน ดัชนี edge density บนแผนที่เชิงภาพ, ใช้  4 neighbour algorithm"
 
 msgid "The value of the patch type"
 msgstr ""
@@ -15293,22 +15293,22 @@ msgid "Calculates mean pixel attribute index on a raster map"
 msgstr ""
 
 msgid "Calculates mean patch size index on a raster map, using a 4 neighbour algorithm"
-msgstr ""
+msgstr "คำนวน ดัชนี mean patch size บนแผนที่เชิงภาพ, ใช้  4 neighbour algorithm"
 
 msgid "Calculates coefficient of variation of patch area on a raster map"
-msgstr ""
+msgstr "คำนวน coefficient of variation ของ patch area บนแผนที่เชิงภาพ"
 
 msgid "Calculates range of patch area size on a raster map"
-msgstr ""
+msgstr "คำนวน  range ของ patch area size บนแผนที่เชิงภาพ"
 
 msgid "Calculates standard deviation of patch area a raster map"
-msgstr ""
+msgstr "คำนวน  standard deviation ของ patch บนแผนที่เชิงภาพ"
 
 msgid "Calculates patch density index on a raster map, using a 4 neighbour algorithm"
-msgstr ""
+msgstr "คำนวน ดัชนี patch density บนแผนที่เชิงภาพ, ใช้  4 neighbour algorithm"
 
 msgid "Calculates patch number index on a raster map, using a 4 neighbour algorithm."
-msgstr ""
+msgstr "คำนวน ดัชนี patch number บนแผนที่เชิงภาพ, ใช้  4 neighbour algorithm"
 
 msgid "Calculates Pielou's diversity index on a raster map"
 msgstr ""
@@ -15323,13 +15323,13 @@ msgid "Calculates richness index on a raster map"
 msgstr ""
 
 msgid "Calculates Shannon's diversity index on a raster map"
-msgstr ""
+msgstr "คำนวน ดัชนี Shannon's diversity บนแผนที่เชิงภาพ"
 
 msgid "Calculates shape index on a raster map"
-msgstr ""
+msgstr "คำนวน ดัชนี shape บนแผนที่เชิงภาพ"
 
 msgid "Calculates Simpson's diversity index on a raster map"
-msgstr ""
+msgstr "คำนวน ดัชนี  Simpson's diversity บนแผนที่เชิงภาพ"
 
 #, c-format
 msgid "Unknown type: %d"
@@ -15632,7 +15632,7 @@ msgid "focal statistics"
 msgstr ""
 
 msgid "Makes each cell category value a function of the category values assigned to the cells around it, and stores new cell values in an output raster map layer."
-msgstr ""
+msgstr "สร้างแต่ละค่าของหมวดหมู่ คำสั่งของหมวดหมู่ที่ระบุของ cell รอบๆและ ค่าใหม่ใน ชั้นแผนที่เชิงภาพ"
 
 msgid "Neighborhood operation"
 msgstr ""
@@ -15859,7 +15859,7 @@ msgid "World File = %s"
 msgstr ""
 
 msgid "Exports a GRASS raster to a binary array."
-msgstr ""
+msgstr "ส่งออก แผนที่ภาพ GRASS แบบ binary"
 
 msgid "Name for output binary map (use output=- for stdout)"
 msgstr ""
@@ -16186,7 +16186,7 @@ msgid "Exports GRASS raster map to GRIDATB.FOR map file (TOPMODEL)."
 msgstr ""
 
 msgid "Exports a GRASS raster to a binary MAT-File."
-msgstr ""
+msgstr "ส่งออกแผนที่เชิงภาพ GRASSไปเป็น  binary MAT-File"
 
 msgid "Name for output binary MAT file"
 msgstr ""
@@ -16561,7 +16561,7 @@ msgid "patching"
 msgstr ""
 
 msgid "Creates a composite raster map layer by using known category values from one (or more) map layer(s) to fill in areas of \"no data\" in another map layer."
-msgstr ""
+msgstr "สร้าง ชั้นข้อมูลแผนที่เชิงภาพ composite โดยใช้ ค่าหมวดหมู่ที่รู้จัก จาก หนึ่ง(หรือ มากกว่า) ชั้นแผนที่ เพื่อที่จะเติมในพื้นที่ของ \"no data\" ในชั้นแผนที่อื่น"
 
 msgid "Name of raster maps to be patched together"
 msgstr ""
@@ -16725,7 +16725,7 @@ msgid "transect"
 msgstr ""
 
 msgid "Outputs the raster map layer values lying on user-defined line(s)."
-msgstr ""
+msgstr "ส่งออก ค่าชั้นข้อมูลแผนที่เชิงภาพ บนบรรทัดที่ผู้ใช้ระบุ"
 
 msgid "Name of input file containing coordinate pairs"
 msgstr ""
@@ -16983,7 +16983,7 @@ msgid "quantization"
 msgstr ""
 
 msgid "Produces the quantization file for a floating-point map."
-msgstr ""
+msgstr "สร้าง ไฟล์quantization สำหรับ  floating-point map."
 
 msgid "Raster map(s) to be quantized"
 msgstr ""
@@ -17138,7 +17138,7 @@ msgid "autocorrelation"
 msgstr ""
 
 msgid "Generates random cell values with spatial dependence."
-msgstr ""
+msgstr "สร้าง random cell values ด้วย spatial dependence."
 
 msgid "Maximum distance of spatial correlation (value >= 0.0)"
 msgstr ""
@@ -17179,7 +17179,7 @@ msgid "Must have a weight value for each filter"
 msgstr ""
 
 msgid "Generates random surface(s) with spatial dependence."
-msgstr ""
+msgstr "สร้าง random random surface(s) ด้วย spatial dependence."
 
 msgid "Name for output raster map(s)"
 msgstr ""
@@ -17369,7 +17369,7 @@ msgid "recode categories"
 msgstr ""
 
 msgid "Recodes categorical raster maps."
-msgstr ""
+msgstr "Recodes หมวดหมู่ ของ แผนที่เชิงภาพ"
 
 msgid "Name of raster map to be recoded"
 msgstr ""
@@ -17429,7 +17429,7 @@ msgid "When finished type \"end\"."
 msgstr ""
 
 msgid "Sets the boundary definitions for a raster map."
-msgstr ""
+msgstr "กำหนด ข้อกำหนดขอบเขต สำหรับ แผนที่เชิงภาพ"
 
 msgid "Set from current region"
 msgstr ""
@@ -18037,7 +18037,7 @@ msgid "Weight according to area (slower)"
 msgstr ""
 
 msgid "GRASS raster map layer data resampling capability."
-msgstr ""
+msgstr "ความสามารถในการ  resampling ชั้นข้อมูลแผนที่เชิงภาพ GRASS"
 
 msgid "Name of an input layer"
 msgstr ""
@@ -18056,7 +18056,7 @@ msgid "rescale"
 msgstr ""
 
 msgid "Rescales histogram equalized the range of category values in a raster map layer."
-msgstr ""
+msgstr "Rescales histogram equalized ค่าช่วงของหมวดหมู่  ในชั้นข้อมูลแผนที่เชิงภาพ"
 
 msgid "The name of the raster map to be rescaled"
 msgstr ""
@@ -18078,7 +18078,7 @@ msgid "Rescale %s[%d,%d] to %s[%d,%d]"
 msgstr ""
 
 msgid "Rescales the range of category values in a raster map layer."
-msgstr ""
+msgstr "Rescales ช่วงของค่าหมวดหมู่ ในชั้นข้อมูลแผนที่เชิงภาพ"
 
 #, c-format
 msgid "Rescale %s[%ld,%ld] to %s[%ld,%ld]"
@@ -18319,7 +18319,7 @@ msgid "Interpolate map <%s> at position %g in interval (%g;%g)"
 msgstr ""
 
 msgid "Makes each output cell value a function of the values assigned to the corresponding cells in the input raster map layers."
-msgstr ""
+msgstr "ทำคำสั่ง ของแต่ละค่า cell ผลลัพธ์ จากค่าที่ให้  ในชั้นข้อมูลแผนที่เชิงภาพ"
 
 msgid "Input file with one raster map name and optional one weight per line, field separator between name and weight is | (pipe)"
 msgstr ""
@@ -19046,7 +19046,7 @@ msgid "Reading %s..."
 msgstr ""
 
 msgid "Recursively traces the least cost path backwards to cells from which the cumulative cost was determined."
-msgstr ""
+msgstr "Recursively traces น้อยที่สุดของ cost path backwards ที่ cells จาก ที่กำหนด  cumulative cost"
 
 msgid "Name of raster map containing back-path easting information"
 msgstr ""
@@ -19953,7 +19953,7 @@ msgid "Updating the number of categories for [%s]..."
 msgstr ""
 
 msgid "Update raster map statistics"
-msgstr ""
+msgstr "ปรับปรุง statistic ของแผนที่เชิงภาพ"
 
 #, c-format
 msgid "Statistics for <%s> updated"
@@ -19972,7 +19972,7 @@ msgid ""
 msgstr ""
 
 msgid "Allows creation and/or modification of raster map layer support files."
-msgstr ""
+msgstr "ยอมให้สร้าง และ/หรือ เปลี่ยนแปลง ไฟล์ support ของชั้นข้อมูลเชิงภาพ."
 
 msgid "Text to append to the next line of the map's metadata file"
 msgstr ""
@@ -20094,7 +20094,7 @@ msgid "fractal"
 msgstr ""
 
 msgid "Creates a fractal surface of a given fractal dimension."
-msgstr ""
+msgstr "สร้าง fractal surface จาก มิติของ fractal"
 
 msgid "Fractal dimension of surface (2 < D < 3)"
 msgstr ""
@@ -20309,7 +20309,7 @@ msgid "texture"
 msgstr ""
 
 msgid "Generate images with textural features from a raster map."
-msgstr ""
+msgstr "สร้าง ภาพ ด้วยลวดลาย จากแผนที่เชิงภาพ"
 
 msgid "The size of moving window (odd and >= 3)"
 msgstr ""
@@ -20473,7 +20473,7 @@ msgid "Use 3D raster mask (if exists) with output map"
 msgstr ""
 
 msgid "Converts 2D raster map slices to one 3D raster volume map."
-msgstr ""
+msgstr "แปลงแผนที่เชิงภาพ slices 2 มิติ ไปเป็นแผนที่เชิงภาพ แบบ ปริมาตร 3 มิติ"
 
 msgid "No output map"
 msgstr ""
@@ -20519,7 +20519,7 @@ msgid "Error writing 3D raster double data"
 msgstr ""
 
 msgid "Creates a 3D volume map based on 2D elevation and value raster maps."
-msgstr ""
+msgstr "สร้าง แผนที่ปริมาตร  3 มิติ จาก แผนที่ความสูง เชิงภาพ 2 มิติ และ แผนที่ปริมาตรเชิงภาพ"
 
 msgid "The upper value is not valid"
 msgstr ""
@@ -20678,7 +20678,7 @@ msgid "Maximum number of iterations exceeded at time step %d"
 msgstr ""
 
 msgid "Simulates TOPMODEL which is a physically based hydrologic model."
-msgstr ""
+msgstr "จำลอง TOPMODEL ที่มีโครงทางกายภาพแบบ hydrologic model."
 
 msgid "Name of input TOPMODEL parameters file"
 msgstr ""
@@ -20746,7 +20746,7 @@ msgid "End coordinate: %.15g, %.15g"
 msgstr ""
 
 msgid "Outputs raster map layer values lying along user defined transect line(s)."
-msgstr ""
+msgstr "ค่าส่งออก ของชั้นข้อมูลแผนที่เชิงภาพ วางตัวตาม transect line(s) ที่ผู้ใช้กำหนด"
 
 msgid "Raster map to be queried"
 msgstr ""
@@ -21874,7 +21874,7 @@ msgid "accum file missing in valid_basins()"
 msgstr ""
 
 msgid "Queries colors for a raster map layer."
-msgstr ""
+msgstr "ค้นหา สี สำหรับ ชั้นข้อมูลแผนที่เชิงภาพ"
 
 msgid "Values to query colors for"
 msgstr ""
@@ -22321,7 +22321,7 @@ msgid "Error: Unexpected end of file, file may be corrupted."
 msgstr ""
 
 msgid "Outputs basic information about a user-specified 3D raster map layer."
-msgstr ""
+msgstr "ออกผลลัพธ์พื้นฐาน เกี่ยวกับ ชั้นข้อมูล แผนที่เชิงภาพ 3 มิติ ที่ผู้ใช้ระบุ"
 
 #, fuzzy
 msgid "Print raster3d array information"
@@ -22362,7 +22362,7 @@ msgid "Unable to close raster map <%s>"
 msgstr ""
 
 msgid "Establishes the current working 3D raster mask."
-msgstr ""
+msgstr "สร้าง แผนที่ mask 3 มิติเชิงภาพ ที่กำลังทำงาน"
 
 msgid "3D raster map with reference values"
 msgstr ""
@@ -22444,7 +22444,7 @@ msgid "modifyNull: Unable to close tmp file"
 msgstr ""
 
 msgid "Explicitly create the 3D NULL-value bitmap file."
-msgstr ""
+msgstr "สร้าง 3D NULL-value bitmap ไฟล์."
 
 msgid "3D raster map to be converted to ASCII"
 msgstr ""
@@ -22733,7 +22733,7 @@ msgid "Unknown raster type <%d>"
 msgstr ""
 
 msgid "Converts 3D raster maps to 2D raster maps"
-msgstr ""
+msgstr "แปลง แผนที่เชิงภาพ 3 มิติ ไปเป็น แผนที่เชิงภาพ 2 มิติ"
 
 #, c-format
 msgid "Creating %i raster maps"
@@ -25598,7 +25598,7 @@ msgid "vertex"
 msgstr ""
 
 msgid "Builds polylines from lines or boundaries."
-msgstr ""
+msgstr "สร้าง  polylines จาก เส้น หรือ ขอบเขต"
 
 msgid "Category number mode"
 msgstr ""
@@ -25855,7 +25855,7 @@ msgid ""
 msgstr ""
 
 msgid "Toolset for cleaning topology of vector map."
-msgstr ""
+msgstr "ชุดเครื่องมือ สำหรับ  cleaning topology ของแผนที่เชิงเส้น"
 
 msgid "Name of output map where errors are written"
 msgstr ""
@@ -26342,7 +26342,7 @@ msgid "Unable to update RGB values"
 msgstr ""
 
 msgid "Prints/sets DB connection for a vector map to attribute table."
-msgstr ""
+msgstr "แสดง/กำหนด การติดต่อฐานข้อมูล สำหรับตารางรายละเอียดแผนที่เชิงเส้น"
 
 msgid "Format: layer number[/layer name]"
 msgstr ""
@@ -26417,7 +26417,7 @@ msgid "For defining a new connection you have to specify these parameters: drive
 msgstr ""
 
 msgid "Prints vector map attributes."
-msgstr ""
+msgstr "แสดง รายละเอียด ของแผนที่เชิงภาพ"
 
 msgid "GROUP BY conditions of SQL statement without 'group by' keyword"
 msgstr ""
@@ -26579,7 +26579,7 @@ msgid "triangulation"
 msgstr ""
 
 msgid "Creates a Delaunay triangulation from an input vector map containing points or centroids."
-msgstr ""
+msgstr "สร้าง Delaunay triangulation จาก แผนที่เชิงเส้นนำเข้า ที่มี จุด หรือ จุดศูนย์ถ่วง."
 
 msgid "Use only points in current region"
 msgstr ""
@@ -26993,7 +26993,7 @@ msgid "Unable to rewrite line %d"
 msgstr ""
 
 msgid "Edits a vector map, allows adding, deleting and modifying selected vector features."
-msgstr ""
+msgstr "แก้ไข แผนที่เชิงเส้น, ยอมให้เพิ่ม,ลบ และ แก้ไข ข้อมูลที่เลือก."
 
 #, c-format
 msgid "Unable to get category list <%s>"
@@ -27950,7 +27950,7 @@ msgid "Unable to insert new record: %s"
 msgstr ""
 
 msgid "Creates new vector (points) map from database table containing coordinates."
-msgstr ""
+msgstr "สร้าง แผนที่เชิงเส้นจุดใหม่ จาก ตาราง ฐานข้อมูล ที่มี ค่าพิกัด"
 
 msgid "Input table name"
 msgstr ""
@@ -28906,7 +28906,7 @@ msgid "point pattern"
 msgstr ""
 
 msgid "Randomly partition points into test/train sets."
-msgstr ""
+msgstr "สุ่ม จุด partitionไปเป็น ชุด test/train."
 
 msgid "Number of partitions"
 msgstr ""
@@ -29176,7 +29176,7 @@ msgid "Border width (only for ps.map output)"
 msgstr ""
 
 msgid "Creates paint labels for a vector map from attached attributes."
-msgstr ""
+msgstr "สร้าง แถบข้อความ สำหรับ แผนที่เชิงเส้น จาก รายละเอียดที่แนบ."
 
 msgid "If not given the name of the input map is used"
 msgstr ""
@@ -29330,7 +29330,7 @@ msgid "Impossible to write to aux table"
 msgstr ""
 
 msgid "Detects the object's edges from a LIDAR data set."
-msgstr ""
+msgstr "ตรวจจับ ขอบของวัตถุ จาก ชุดข้อมูล LIDAR"
 
 msgid "Default: 4 * east-west resolution"
 msgstr ""
@@ -29382,7 +29382,7 @@ msgid "...now exiting to system..."
 msgstr ""
 
 msgid "Building contour determination and Region Growing algorithm for determining the building inside"
-msgstr ""
+msgstr "กำลังสร้าง contour determination และ Region Growing algorithm สำหรับ determining the building inside"
 
 msgid "Input vector (v.lidar.edgedetection output)"
 msgstr ""
@@ -29613,7 +29613,7 @@ msgid "More than one record in LR table"
 msgstr ""
 
 msgid "Creates points/segments from input lines, linear reference system and positions read from stdin or a file."
-msgstr ""
+msgstr "สร้าง  จุด/ชิ้นส่วน จากเส้นที่นำเข้า, ระบบอ้างอิงเชิงเส้น และ ตำแหน่ง อ่านจาก stdin หรือ ไฟล์."
 
 msgid "Output vector map where segments will be written"
 msgstr ""
@@ -29726,7 +29726,7 @@ msgid_plural "[%d] lines written to output map (%s)"
 msgstr[0] ""
 
 msgid "Finds line id and real km+offset for given points in vector map using linear reference system."
-msgstr ""
+msgstr "ค้นหา เส้น  id และ real km+offset สำหรับ จุดที่ให้ ในแผนที่เชิงเส้น โดยใช้ ระบบอ้างอิงตำแหน่งเชิงเส้น."
 
 msgid "Input vector map containing points"
 msgstr ""
@@ -30224,7 +30224,7 @@ msgid "Generating isolines..."
 msgstr ""
 
 msgid "Finds shortest path on vector network."
-msgstr ""
+msgstr "หา shortest path บน vector network."
 
 msgid "Name of file containing start and end points. If not given, read from stdin"
 msgstr ""
@@ -31489,7 +31489,7 @@ msgid "Error reading value of attribute '%s'"
 msgstr ""
 
 msgid "Removes outliers from vector point data."
-msgstr ""
+msgstr "เอา outliers ออกจาก แผนที่เชิงเส้นแบบจุด"
 
 msgid "Estimate point density and distance"
 msgstr ""
@@ -32349,7 +32349,7 @@ msgid "Please run i.target for group."
 msgstr ""
 
 msgid "Samples a raster map at vector point locations."
-msgstr ""
+msgstr "ตัวอย่าง แผนที่เชิงภาพ ที่ตำแหน่งของจุด"
 
 msgid "Name of input vector point map"
 msgstr ""
@@ -32382,7 +32382,7 @@ msgid "segment"
 msgstr ""
 
 msgid "Creates points/segments from input vector lines and positions."
-msgstr ""
+msgstr "สร้าง จุด/ชิ้นส่วน จากแผนที่เชิงเส้น และตำแหน่ง ที่จะนำเข้า."
 
 msgid "Name of input vector lines map"
 msgstr ""
@@ -33684,7 +33684,7 @@ msgid "Point out of range"
 msgstr ""
 
 msgid "Interpolates point data to a 3D raster map using regularized spline with tension (RST) algorithm."
-msgstr ""
+msgstr "ข้อมูลจุดไม่เหมาะสม กับค่า G3D กริด ใช้ regularized spline กับ tension (RST) algorithm."
 
 msgid "Name of input 3D vector points map"
 msgstr ""
@@ -33953,7 +33953,7 @@ msgid_plural "Found %d vertices in <%s>, but at least 2 are needed"
 msgstr[0] ""
 
 msgid "Uploads raster values at positions of vector points to the table."
-msgstr ""
+msgstr "ส่งค่าของแผนที่เชิงภาพ ที่ตำแหน่ง ของ จุดเชิงเส้น ไปที่ตาราง."
 
 msgid "Name of existing raster map to be queried"
 msgstr ""

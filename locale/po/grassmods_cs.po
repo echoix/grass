@@ -213,7 +213,7 @@ msgid "Path for SQLite driver, or connection string for PostgreSQL driver"
 msgstr ""
 
 msgid "Lists all databases for a given driver and location."
-msgstr ""
+msgstr "Vypíše všechny databáze pro dané ovladače a lokaci."
 
 #, fuzzy
 msgid "Failed to initialize pretty JSON string."
@@ -238,7 +238,7 @@ msgid "Print drivers and exit"
 msgstr ""
 
 msgid "Lists all database drivers."
-msgstr ""
+msgstr "Vypíše všechny ovladače databáze."
 
 msgid "Removes an existing database."
 msgstr ""
@@ -3316,7 +3316,7 @@ msgid "variables"
 msgstr ""
 
 msgid "Outputs and modifies the user's current GRASS variable settings."
-msgstr ""
+msgstr "Vypíše a modifikuje uživatelské nastavení proměnných GRASSu."
 
 msgid "Prints all defined GRASS variables if no option is given."
 msgstr ""
@@ -4124,7 +4124,7 @@ msgid "resolution"
 msgstr ""
 
 msgid "Manages the boundary definitions for the geographic region."
-msgstr ""
+msgstr "Spravuje definice hranic geografického regionu."
 
 msgid "Set from default region"
 msgstr "Nastav z výchozího regionu"
@@ -4406,7 +4406,7 @@ msgid "rename"
 msgstr ""
 
 msgid "Renames data base element files in the user's current mapset."
-msgstr ""
+msgstr "Přejmenuje data v aktuálním mapsetu"
 
 msgid "renamed"
 msgstr ""
@@ -7170,7 +7170,7 @@ msgid "For no rescaling use 0,0"
 msgstr ""
 
 msgid "Rescale"
-msgstr ""
+msgstr "Změnit měřítko"
 
 msgid "Cumulative percent importance for filtering"
 msgstr ""
@@ -8516,7 +8516,7 @@ msgid "Drops a column from selected attribute table."
 msgstr "Odstraní sloupec z vybrané atributové tabulky."
 
 msgid "Drops an attribute table."
-msgstr ""
+msgstr "Odstraní atributovou tabulku."
 
 msgid "Name of database driver"
 msgstr "Název ovladače databáze"
@@ -8534,7 +8534,7 @@ msgid "Name of table to drop"
 msgstr ""
 
 msgid "Imports attribute tables in various formats."
-msgstr ""
+msgstr "Importuje atributové tabulky v různých formátech."
 
 msgid "import"
 msgstr ""
@@ -8567,7 +8567,7 @@ msgid "Overrides encoding interpretation, useful when importing DBF tables"
 msgstr ""
 
 msgid "Exports attribute tables into various formats."
-msgstr ""
+msgstr "Exportuje atributové tabulky v různých formátech."
 
 msgid "GRASS table name"
 msgstr ""
@@ -8582,7 +8582,7 @@ msgid "Name for output table (default: input name)"
 msgstr ""
 
 msgid "Test database driver, database must exist and set by db.connect."
-msgstr ""
+msgstr "Otestuj ovladač databáze, databáze musí existovat a nastavena pomocí db.connect"
 
 msgid "Test name"
 msgstr ""
@@ -8892,7 +8892,7 @@ msgid "Rescale (stretch) the range of pixel values in each channel to the entire
 msgstr ""
 
 msgid "Displays spectral response at user specified locations in group or images."
-msgstr ""
+msgstr "Zobrazí spektrální odrazivost na uživatelem zadaných místech ve skupině obrazů."
 
 msgid "Name for output image is valid for -g (or text file for -t flag)"
 msgstr ""
@@ -8973,7 +8973,7 @@ msgid "Include column names in output file"
 msgstr ""
 
 msgid "Blends color components of two raster maps by a given ratio."
-msgstr ""
+msgstr "Spojí barevné části dvou rastrových map zadaným poměrem."
 
 msgid "composite"
 msgstr ""
@@ -9039,7 +9039,7 @@ msgid "Direction in degrees CCW from east"
 msgstr ""
 
 msgid "Cost surface"
-msgstr ""
+msgstr "Povrch nákladů"
 
 msgid "Name for output drain vector map"
 msgstr ""
@@ -9455,7 +9455,7 @@ msgid "Elevation coordinate of a point on the plane"
 msgstr ""
 
 msgid "Reclasses a raster map greater or less than user specified area size (in hectares)."
-msgstr ""
+msgstr "Reklasifikuje rastrovou mapu na větší nebo menší než uživatelem zadané hraniční velikosti ploch (v hektarech)."
 
 msgid "aggregation"
 msgstr ""
@@ -9531,7 +9531,7 @@ msgid "Use colors from color tables for NULL values"
 msgstr ""
 
 msgid "Produces tilings of the source projection for use in the destination region and projection."
-msgstr ""
+msgstr "Vytvoří dlaždice zdrojové projekce pro použití v cílovém regionu a projekci."
 
 msgid "tiling"
 msgstr "dláždění"
@@ -10500,10 +10500,10 @@ msgid "The use of a column name forces t.vect.what.rast to sample only values fr
 msgstr ""
 
 msgid "Rebuilds topology on all vector maps in the current mapset."
-msgstr ""
+msgstr "Přebuduje topologii všech vektorových vrstev v aktuálním mapsetu."
 
 msgid "Adds missing centroids to closed boundaries."
-msgstr ""
+msgstr "K uzavřeným hranicím přidá chybějící centroidy."
 
 msgid "centroid"
 msgstr "centroid"
@@ -10554,7 +10554,7 @@ msgid "Types depend on database backend, but all support VARCHAR(), INT, DOUBLE 
 msgstr ""
 
 msgid "Creates and connects a new attribute table to a given layer of an existing vector map."
-msgstr ""
+msgstr "Vytvoří a připojí novou atributovou tabulku k dané vrstvě vektorové mapy."
 
 msgid "Name of new attribute table (default: vector map name)"
 msgstr ""
@@ -10575,7 +10575,7 @@ msgid "Removes a vector feature from a vector map through attribute selection."
 msgstr ""
 
 msgid "Removes existing attribute table of a vector map."
-msgstr ""
+msgstr "Odstraní existující atributovou tabulku z vektorové mapy."
 
 msgid "Force removal (required for actual deletion of table)"
 msgstr "Vynutit odstranění (vyžadováno pro skutečné smazání tabulky)"
@@ -10653,7 +10653,7 @@ msgid "Old and new name of the column (old,new)"
 msgstr ""
 
 msgid "Calculates univariate statistics on selected table column for a GRASS vector map."
-msgstr ""
+msgstr "Spočítá univariantní statistiku pro vybraný sloupec tabulky vektorové vrstvy."
 
 msgid "Updates a column in the attribute table connected to a vector map."
 msgstr "Aktualizuje sloupec atributové tabulky připojené k vektorové vrstvě."
@@ -11869,7 +11869,7 @@ msgid "watershed"
 msgstr ""
 
 msgid "Generates watershed subbasins raster map."
-msgstr ""
+msgstr "Vytvoří mapy povodí v rastrové mapě."
 
 msgid "Name of input coded stream network raster map"
 msgstr ""
@@ -15256,7 +15256,7 @@ msgid "history"
 msgstr "historie"
 
 msgid "Outputs basic information about a raster map."
-msgstr ""
+msgstr "Vypíše základní informace o rastrové vrstvě."
 
 #, fuzzy
 #| msgid "Print attribute information"
@@ -15825,7 +15825,7 @@ msgid "filter"
 msgstr ""
 
 msgid "Performs raster map matrix filter."
-msgstr ""
+msgstr "Maticový filtr na rastrové mapě."
 
 msgid "Path to filter file"
 msgstr ""
@@ -17739,7 +17739,7 @@ msgid "Raster map to align to"
 msgstr "Rastrová mapa, podle které se má zarovnat"
 
 msgid "Calculates linear regression from two raster maps: y = a + b*x."
-msgstr ""
+msgstr "Vypočítá lineární regresi pro dvě rastrové vrstvy: y = a + b*x"
 
 msgid "Map for x coefficient"
 msgstr ""
@@ -17754,7 +17754,7 @@ msgid "Matrix is unsolvable"
 msgstr ""
 
 msgid "Calculates multiple linear regression from raster maps."
-msgstr ""
+msgstr "Vypočítá vícenásobnou lineární regresi pro rastrové vrstvy."
 
 msgid "Map to store residuals"
 msgstr ""
@@ -19495,7 +19495,7 @@ msgid "Writing output map"
 msgstr ""
 
 msgid "Generates area statistics for raster map."
-msgstr ""
+msgstr "Vytvoří statistiku ploch pro rastrovou vrstvu."
 
 msgid "Print area totals in square meters"
 msgstr ""
@@ -25937,7 +25937,7 @@ msgid "shrink"
 msgstr ""
 
 msgid "Creates a buffer around vector features of given type."
-msgstr ""
+msgstr "Vytvoří buffer okolo prvků vektoru zadaného typu."
 
 msgid "Buffer distance along major axis in map units"
 msgstr "Velikost bufferu podél hlavních os v mapových jednotkách"
@@ -26138,7 +26138,7 @@ msgid "Creates topology for vector map."
 msgstr "Vytvoří topologii vektorové vrstvy."
 
 msgid "Optionally also checks for topological errors."
-msgstr ""
+msgstr "Volitelně také zkontroluje topologické chyby."
 
 msgid "Name of vector map"
 msgstr "Název vektorové vrstvy"
@@ -31108,7 +31108,7 @@ msgid "Could not find a path between stops %d and %d"
 msgstr "Nelze najít cestu mezi zastávkami %d a %d"
 
 msgid "Finds shortest path using timetables."
-msgstr ""
+msgstr "Hledá nejkratší cestu pomocí časového rozvrhu."
 
 msgid "Layer number or name with walking connections or -1"
 msgstr "Číslo nebo název vrstvy s pěšími spojeními nebo -1"
@@ -34081,7 +34081,7 @@ msgid "rasterization"
 msgstr ""
 
 msgid "Converts (rasterize) a vector map into a raster map."
-msgstr ""
+msgstr "Převod (rastrizace) vektorové mapy do rastrové."
 
 msgid "Source of raster values"
 msgstr "Zdroj hodnot rastrové mapy"
@@ -34337,7 +34337,7 @@ msgid "No category number defined. Using default transformation parameters."
 msgstr "Není definována žádné číslo kategorie. používám přednastavené parametry transformace."
 
 msgid "Changes type of vector features."
-msgstr ""
+msgstr "Změní typ vektorových prvků."
 
 msgid "Feature type to convert from"
 msgstr "Typ prvků, z něhož bude probíhat konverze"

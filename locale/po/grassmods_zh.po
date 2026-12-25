@@ -246,7 +246,7 @@ msgid "For SELECT statements use 'db.select'."
 msgstr ""
 
 msgid "SQL statement"
-msgstr ""
+msgstr "SQL语句"
 
 msgid "Example: update rybniky set kapri = 'hodne' where kapri = 'malo'"
 msgstr ""
@@ -3066,10 +3066,10 @@ msgid "permission"
 msgstr ""
 
 msgid "Controls access to the current mapset for other users on the system."
-msgstr ""
+msgstr "设置其他用户对当前地图集的权限。"
 
 msgid "If no option given, prints current status."
-msgstr ""
+msgstr "若无设置改变刚显示当前状态。"
 
 msgid "Access for group"
 msgstr ""
@@ -3264,10 +3264,10 @@ msgid "variables"
 msgstr ""
 
 msgid "Outputs and modifies the user's current GRASS variable settings."
-msgstr ""
+msgstr "输出或改变当前用户的GRASS环境变量设置。"
 
 msgid "Prints all defined GRASS variables if no option is given."
-msgstr ""
+msgstr "若无变动则输出当前GRASS环境变量。"
 
 msgid "GRASS variable to get"
 msgstr ""
@@ -3390,7 +3390,7 @@ msgid "search"
 msgstr ""
 
 msgid "Lists available GRASS data base files of the user-specified data type optionally using the search pattern."
-msgstr ""
+msgstr "列举用户所选的数据类型下可用的GRASS基础数据文件（可指定查找规则）。"
 
 msgid "Map name search pattern (default: all)"
 msgstr ""
@@ -4061,7 +4061,7 @@ msgid "resolution"
 msgstr ""
 
 msgid "Manages the boundary definitions for the geographic region."
-msgstr ""
+msgstr "管理地理区域边界。"
 
 msgid "Set from default region"
 msgstr "从默认区域设置"
@@ -4305,7 +4305,7 @@ msgid "remove"
 msgstr ""
 
 msgid "Removes data base element files from the user's current mapset using the search pattern."
-msgstr ""
+msgstr "使用查找规则从用户当前地图集删除数据库组成文件。"
 
 msgid "Basic"
 msgstr ""
@@ -4343,7 +4343,7 @@ msgid "rename"
 msgstr ""
 
 msgid "Renames data base element files in the user's current mapset."
-msgstr ""
+msgstr "重命名当前用户地图集下数据库组成文件"
 
 msgid "renamed"
 msgstr ""
@@ -7089,7 +7089,7 @@ msgid "For no rescaling use 0,0"
 msgstr ""
 
 msgid "Rescale"
-msgstr ""
+msgstr "调整值的范围"
 
 msgid "Cumulative percent importance for filtering"
 msgstr ""
@@ -8433,7 +8433,7 @@ msgid "Name of table to drop"
 msgstr ""
 
 msgid "Imports attribute tables in various formats."
-msgstr ""
+msgstr "从多种格式的特征表导入数据"
 
 msgid "import"
 msgstr ""
@@ -8466,7 +8466,7 @@ msgid "Overrides encoding interpretation, useful when importing DBF tables"
 msgstr ""
 
 msgid "Exports attribute tables into various formats."
-msgstr ""
+msgstr "将属性表导出为多种格式。"
 
 msgid "GRASS table name"
 msgstr ""
@@ -8827,7 +8827,7 @@ msgid "Satellite sensor"
 msgstr ""
 
 msgid "Converts coordinates from one projection to another (cs2cs frontend)."
-msgstr ""
+msgstr "不同坐标投影间转换(使用cs2cs作为前台)。"
 
 msgid "miscellaneous"
 msgstr ""
@@ -8872,7 +8872,7 @@ msgid "Include column names in output file"
 msgstr ""
 
 msgid "Blends color components of two raster maps by a given ratio."
-msgstr ""
+msgstr "在指定比例下对两个栅格图层色彩表混色"
 
 msgid "composite"
 msgstr ""
@@ -8893,7 +8893,7 @@ msgid "Combine resulting R,G,B layers into single output map"
 msgstr ""
 
 msgid "Creates a raster map showing buffer zones surrounding cells that contain non-NULL category values."
-msgstr ""
+msgstr "创建以像元为中心的不包含无效值的缓冲区。"
 
 msgid "This is the low-memory alternative to the classic r.buffer module."
 msgstr ""
@@ -8911,7 +8911,7 @@ msgid "Units of distance"
 msgstr "距离的单位"
 
 msgid "Sets color rules based on stddev from a raster map's mean value."
-msgstr ""
+msgstr "基于栅格图层均值的标准差设置色彩"
 
 msgid "Color using standard deviation bands"
 msgstr ""
@@ -8938,7 +8938,7 @@ msgid "Direction in degrees CCW from east"
 msgstr ""
 
 msgid "Cost surface"
-msgstr ""
+msgstr "表面成本"
 
 msgid "Name for output drain vector map"
 msgstr ""
@@ -9013,7 +9013,7 @@ msgid "Spline options"
 msgstr ""
 
 msgid "Generates a raster map layer with contiguous areas grown by one cell."
-msgstr ""
+msgstr "生成以一个像元为单位逐渐增长形成连续区域的栅格图层。"
 
 msgid "proximity"
 msgstr ""
@@ -9308,7 +9308,7 @@ msgid "Remove existing mask (overrides other options)"
 msgstr ""
 
 msgid "Exports a raster map to a text file as x,y,z values based on cell centers."
-msgstr ""
+msgstr "将栅格地图导出为像素中心x,y,z值的文本文件。"
 
 msgid "ASCII"
 msgstr ""
@@ -9428,7 +9428,7 @@ msgid "Use colors from color tables for NULL values"
 msgstr ""
 
 msgid "Produces tilings of the source projection for use in the destination region and projection."
-msgstr ""
+msgstr "生成与源投影相同的平铺块在目标区域和投影上使用。"
 
 msgid "tiling"
 msgstr ""
@@ -9581,7 +9581,7 @@ msgid "By default the old maps are only registered in the new dataset."
 msgstr ""
 
 msgid "Creates a space time dataset."
-msgstr ""
+msgstr "创建一个时空数据集"
 
 msgid "create"
 msgstr ""
@@ -9652,7 +9652,7 @@ msgid "Print the column names as first row"
 msgstr ""
 
 msgid "Merges several space time datasets into a single space time dataset."
-msgstr ""
+msgstr "时空数据集合并。"
 
 msgid "time management"
 msgstr ""
@@ -10218,7 +10218,7 @@ msgid "Create an interval (start and end time) in case an increment and the star
 msgstr ""
 
 msgid "Removes space time datasets from temporal database."
-msgstr ""
+msgstr "从时空数据库中删除时空数据集。"
 
 msgid "Type of the space time dataset, default is strds"
 msgstr ""
@@ -10233,7 +10233,7 @@ msgid "Remove stds, unregister maps from temporal database and delete them from 
 msgstr ""
 
 msgid "Renames a space time dataset"
-msgstr ""
+msgstr "重命名时空数据集"
 
 msgid "Samples the input space time dataset(s) with a sample space time dataset and print the result to stdout."
 msgstr ""
@@ -10263,7 +10263,7 @@ msgid "Check the spatial topology of temporally related maps and select only spa
 msgstr ""
 
 msgid "Shifts temporally the maps of a space time dataset."
-msgstr ""
+msgstr "时空数据集地图时相位移。"
 
 msgid "shift"
 msgstr ""
@@ -10278,13 +10278,13 @@ msgid "Format absolute time: \"x years, x months, x weeks, x days, x hours, x mi
 msgstr ""
 
 msgid "Snaps temporally the maps of a space time dataset."
-msgstr ""
+msgstr "时空数据集地图时相对齐。"
 
 msgid "snapping"
 msgstr ""
 
 msgid "Modifies the metadata of a space time dataset."
-msgstr ""
+msgstr "更新时空数据集的元数据。"
 
 msgid "Title of the space time dataset"
 msgstr ""
@@ -10603,9 +10603,8 @@ msgstr "用来创建标签的属性字段的名称"
 msgid "One column name or SQL expression per method if result columns are specified"
 msgstr ""
 
-#, fuzzy
 msgid "Aggregation"
-msgstr "聚合操作"
+msgstr "合计"
 
 msgid "Aggregate statistics method (e.g., sum)"
 msgstr ""
@@ -10691,7 +10690,7 @@ msgid "List available OGR layers in data source and exit"
 msgstr ""
 
 msgid "Imports E00 file into a vector map."
-msgstr ""
+msgstr "将E00文件导入到矢量地图。"
 
 msgid "E00"
 msgstr ""
@@ -10700,7 +10699,7 @@ msgid "Name of input E00 file"
 msgstr ""
 
 msgid "Imports geonames.org country files into a vector points map."
-msgstr ""
+msgstr "将geonames.org文件导入为矢量点地图。"
 
 msgid "gazetteer"
 msgstr ""
@@ -10709,7 +10708,7 @@ msgid "Name of uncompressed geonames file (with .txt extension)"
 msgstr ""
 
 msgid "Imports ASCII x,y[,z] coordinates as a series of lines."
-msgstr ""
+msgstr "导入ASCII x,y[,z]坐标以绘制一系列线段。"
 
 msgid "point"
 msgstr "点"
@@ -10721,7 +10720,7 @@ msgid "Name of input file (or \"-\" to read from stdin)"
 msgstr ""
 
 msgid "Imports Mapgen or Matlab-ASCII vector maps into GRASS."
-msgstr ""
+msgstr "将Mapgen或Matlab的ASCII矢量地图导入到GRASS。"
 
 msgid "Input map is in Matlab format"
 msgstr ""
@@ -10736,7 +10735,7 @@ msgid "Name for output vector map (omit for display to stdout)"
 msgstr ""
 
 msgid "Imports GetFeature from a WFS server."
-msgstr ""
+msgstr "从WFS器导入"
 
 msgid "OGC WFS"
 msgstr ""
@@ -10898,10 +10897,10 @@ msgid "polar"
 msgstr ""
 
 msgid "A simple utility for converting bearing and distance measurements to coordinates and vice versa."
-msgstr ""
+msgstr "可将方位及距离度量与坐标进行双向转换的简单工具。"
 
 msgid "It assumes a cartesian coordinate system"
-msgstr ""
+msgstr "转换于笛卡尔坐标系统上进行。"
 
 msgid "Lines are labelled"
 msgstr ""
@@ -11962,7 +11961,7 @@ msgid "category"
 msgstr ""
 
 msgid "Manages category values and labels associated with user-specified raster map layers."
-msgstr ""
+msgstr "栅格图层的类别值和标签管理。"
 
 msgid "Comma separated value list"
 msgstr ""
@@ -12037,7 +12036,7 @@ msgid "circle"
 msgstr ""
 
 msgid "Creates a raster map containing concentric rings around a given point."
-msgstr ""
+msgstr "创建以指定点为中心的同心环图层。"
 
 msgid "The coordinate of the center (east,north)"
 msgstr ""
@@ -12208,7 +12207,7 @@ msgid "Unable to read color table for raster3d map <%s>"
 msgstr ""
 
 msgid "Exports the color table associated with a raster map."
-msgstr ""
+msgstr "导出栅格图层色彩表。"
 
 #, c-format
 msgid "Unable to read color table for raster map <%s>"
@@ -12218,7 +12217,7 @@ msgid "Creates/modifies the color table associated with a 3D raster map."
 msgstr ""
 
 msgid "Creates/modifies the color table associated with a raster map."
-msgstr ""
+msgstr "创建/修改栅格图层的色彩表。"
 
 msgid "Map"
 msgstr ""
@@ -12367,7 +12366,7 @@ msgid "(%i/%i) Reading map <%s>..."
 msgstr ""
 
 msgid "Combines red, green and blue raster maps into a single composite raster map."
-msgstr ""
+msgstr "将红、绿、蓝图层合并为一个复合图层"
 
 msgid "Number of levels to be used for each component"
 msgstr "每部分的等级数"
@@ -12513,7 +12512,7 @@ msgid "contours"
 msgstr ""
 
 msgid "Produces a vector map of specified contours from a raster map."
-msgstr ""
+msgstr "从栅格图层生成等高线矢量地图。"
 
 msgid "Contour levels"
 msgstr ""
@@ -14019,7 +14018,7 @@ msgid "Error reading data"
 msgstr ""
 
 msgid "Import a binary raster file into a GRASS raster map layer."
-msgstr ""
+msgstr "将二元栅格文件导入到GRASS栅格图层中。"
 
 msgid "Import as floating-point data (default: integer)"
 msgstr ""
@@ -14611,7 +14610,7 @@ msgid "Cannot open file %s for reading"
 msgstr ""
 
 msgid "Imports a binary MAT-File(v4) to a GRASS raster."
-msgstr ""
+msgstr "将二元MAT-File(v4)导入为GRASS栅格。"
 
 msgid "Name of input MAT-File(v4)"
 msgstr ""
@@ -14965,7 +14964,7 @@ msgid "Illegal east coordinate <%s>, skipping."
 msgstr ""
 
 msgid "Creates raster maps from ASCII polygon/line/point data files."
-msgstr ""
+msgstr "从ASCII格式的多边形/线形/点数据文件创建栅格地图。"
 
 msgid "Name of input file; or \"-\" to read from stdin"
 msgstr ""
@@ -15259,7 +15258,7 @@ msgid "longitude"
 msgstr ""
 
 msgid "Creates a latitude/longitude raster map."
-msgstr ""
+msgstr "创建经纬度栅格地图"
 
 msgid "Name for output latitude or longitude raster map"
 msgstr ""
@@ -15377,7 +15376,7 @@ msgid "Calculates coefficient of variation of patch area on a raster map"
 msgstr ""
 
 msgid "Calculates range of patch area size on a raster map"
-msgstr ""
+msgstr "。"
 
 msgid "Calculates standard deviation of patch area a raster map"
 msgstr ""
@@ -15778,7 +15777,7 @@ msgid "Error reading weights file %s"
 msgstr ""
 
 msgid "Manages NULL-values of given raster map."
-msgstr ""
+msgstr "管理栅格地图的NULL值"
 
 msgid "Name of raster map for which to edit null values"
 msgstr ""
@@ -15892,7 +15891,7 @@ msgid "Writing output"
 msgstr ""
 
 msgid "Converts a raster map layer into a GRASS ASCII text file."
-msgstr ""
+msgstr "将栅格地图层导出为GRASS ASCII文本格式。"
 
 msgid "Name for output ASCII grid map (use out=- for stdout)"
 msgstr ""
@@ -16092,7 +16091,7 @@ msgid "Supported formats:\n"
 msgstr ""
 
 msgid "Exports GRASS raster maps into GDAL supported formats."
-msgstr ""
+msgstr "将GRASS栅格输出为GDAL支持的格式。"
 
 msgid "List supported output formats"
 msgstr ""
@@ -16309,7 +16308,7 @@ msgid "animation"
 msgstr ""
 
 msgid "Converts raster map series to MPEG movie."
-msgstr ""
+msgstr "将栅格地图系列转换为MPEG电影。"
 
 #, c-format
 msgid "Name of input raster map(s) for view no.%d"
@@ -16358,7 +16357,7 @@ msgid "Directory <%s> too long"
 msgstr ""
 
 msgid "Export a GRASS raster map as a non-georeferenced PNG image."
-msgstr ""
+msgstr "将GRASS栅格地图导出为无地理参考数据的PNG图像。"
 
 msgid "Name for new PNG file (use '-' for stdout)"
 msgstr ""
@@ -16396,7 +16395,7 @@ msgid "Unable to open world file for writing"
 msgstr ""
 
 msgid "Converts a raster map layer into a height-field file for POV-Ray."
-msgstr ""
+msgstr "将GRASS栅格地图导出为含高度字段的POV-Ray文件。"
 
 msgid "Name of output povray file (TGA height field file)"
 msgstr "输出的povray文件名(TGA高程文件)"
@@ -16422,7 +16421,7 @@ msgid "Negative elevation values in input"
 msgstr ""
 
 msgid "Converts a GRASS raster map to a PPM image file."
-msgstr ""
+msgstr "将GRASS栅格地图导出为PPM图像。"
 
 msgid "Name for new PPM file (use '-' for stdout)"
 msgstr ""
@@ -16465,7 +16464,7 @@ msgid "File <%s> created"
 msgstr ""
 
 msgid "Converts 3 GRASS raster layers (R,G,B) to a PPM image file."
-msgstr ""
+msgstr "将三色GRASS栅格图层(R,G,B)导出为PPM图像文件。"
 
 msgid "Name for new PPM file. (use '-' for stdout)"
 msgstr ""
@@ -16480,7 +16479,7 @@ msgid "VRML"
 msgstr ""
 
 msgid "Exports a raster map to the Virtual Reality Modeling Language (VRML)."
-msgstr ""
+msgstr "将GRASS栅格地图导出为虚拟现实模型语言(VRML)格式。"
 
 msgid "Name of input color map"
 msgstr ""
@@ -16507,7 +16506,7 @@ msgid "Writing color file..."
 msgstr ""
 
 msgid "Converts raster maps into the VTK-ASCII format."
-msgstr ""
+msgstr "将GRASS栅格地图导出为VTK ASCII格式。"
 
 msgid "No input maps specified. You need to specify at least one input map or three vector maps or three rgb maps."
 msgstr ""
@@ -17078,7 +17077,7 @@ msgid "quantization"
 msgstr ""
 
 msgid "Produces the quantization file for a floating-point map."
-msgstr ""
+msgstr "为浮点地图生成量化文件。"
 
 msgid "Raster map(s) to be quantized"
 msgstr "需要量化的栅格地图"
@@ -17464,7 +17463,7 @@ msgid "recode categories"
 msgstr ""
 
 msgid "Recodes categorical raster maps."
-msgstr ""
+msgstr "重新编码栅格图。"
 
 msgid "Name of raster map to be recoded"
 msgstr ""
@@ -17795,7 +17794,7 @@ msgid "bicubic"
 msgstr ""
 
 msgid "Performs bilinear or bicubic spline interpolation with Tykhonov regularization."
-msgstr ""
+msgstr "使用Tikhonov正则化进行双线性或三次样条插值。"
 
 msgid "Name for output vector map with interpolation grid"
 msgstr ""
@@ -17929,7 +17928,7 @@ msgid "sinc"
 msgstr ""
 
 msgid "Resamples raster map layers using an analytic kernel."
-msgstr ""
+msgstr "使用分析内核法对栅格地图重采样"
 
 msgid "Filter kernel(s)"
 msgstr ""
@@ -17969,7 +17968,7 @@ msgid "nearest neighbor"
 msgstr ""
 
 msgid "Resamples raster map to a finer grid using interpolation."
-msgstr ""
+msgstr "通过插直重取样得到更高分辨率的栅格图。"
 
 msgid "Method"
 msgstr ""
@@ -17978,7 +17977,7 @@ msgid "RST"
 msgstr ""
 
 msgid "Reinterpolates and optionally computes topographic analysis from input raster map to a new raster map (possibly with different resolution) using regularized spline with tension and smoothing."
-msgstr ""
+msgstr "使用拉伸和平滑的规则样条，对输入的栅格文件进行重新插值(地形分析为可选项)，生成一个新的栅格文件(可能有不同的分辨率)。"
 
 msgid "Desired east-west resolution"
 msgstr "期望的东西向分辨率"
@@ -18123,7 +18122,7 @@ msgid "Using %d thread(s), %d buffered output rows"
 msgstr ""
 
 msgid "Resamples raster map layers to a coarser grid using aggregation."
-msgstr ""
+msgstr "通过合计将对栅格重取样得到更低分辨率的栅格图。"
 
 msgid "Aggregation method"
 msgstr ""
@@ -18308,7 +18307,7 @@ msgid "Raster maps <%s>, <%s> and <%s> created."
 msgstr ""
 
 msgid "Makes each output cell value a accumulationfunction of the values assigned to the corresponding cells in the input raster map layers."
-msgstr ""
+msgstr "对输入图层的像元进行累计函数计算，并将得到的结果赋予输出的像元。"
 
 msgid "Existing map to be added to output"
 msgstr ""
@@ -19212,7 +19211,7 @@ msgid "Writing output maps"
 msgstr ""
 
 msgid "Compute category quantiles using two passes."
-msgstr ""
+msgstr "使用两步法计算分位数"
 
 msgid "Resultant raster map(s)"
 msgstr ""
@@ -19256,7 +19255,7 @@ msgid "Base map <%s> has many categories (%d), computation might be slow and mig
 msgstr ""
 
 msgid "Calculates category or object oriented statistics (accumulator-based statistics)."
-msgstr ""
+msgstr "面向类别或对象统计(基于累计的统计量)。"
 
 #, c-format
 msgid "Unable to read category file of cover map <%s>"
@@ -20057,7 +20056,7 @@ msgid "Updating the number of categories for [%s]..."
 msgstr ""
 
 msgid "Update raster map statistics"
-msgstr ""
+msgstr "刷新栅格地图统计量"
 
 #, c-format
 msgid "Statistics for <%s> updated"
@@ -20080,7 +20079,7 @@ msgstr ""
 "\n"
 
 msgid "Allows creation and/or modification of raster map layer support files."
-msgstr ""
+msgstr "创建/修改栅格图层的支持文件"
 
 msgid "Text to append to the next line of the map's metadata file"
 msgstr ""
@@ -20561,7 +20560,7 @@ msgid "timestamp"
 msgstr ""
 
 msgid "Modifies a timestamp for a raster map."
-msgstr ""
+msgstr "调整栅格地图的时间戳。"
 
 msgid "Print/add/remove a timestamp for a raster map."
 msgstr "打印/添加/删除 栅格图的时间戳。"
@@ -20589,7 +20588,7 @@ msgid "Use 3D raster mask (if exists) with output map"
 msgstr ""
 
 msgid "Converts 2D raster map slices to one 3D raster volume map."
-msgstr ""
+msgstr "将 2D 栅格分块地图转化为一个 3D 栅格地图"
 
 msgid "No output map"
 msgstr "没有输出地图"
@@ -20635,7 +20634,7 @@ msgid "Error writing 3D raster double data"
 msgstr ""
 
 msgid "Creates a 3D volume map based on 2D elevation and value raster maps."
-msgstr ""
+msgstr "基于2D高度及栅格地图值创建3D体积地图。"
 
 msgid "The upper value is not valid"
 msgstr ""
@@ -20710,7 +20709,7 @@ msgid "vectorization"
 msgstr ""
 
 msgid "Converts a raster map into a vector map."
-msgstr ""
+msgstr "将栅格图转化为矢量图层。"
 
 msgid "Attributes"
 msgstr ""
@@ -21994,7 +21993,7 @@ msgid "accum file missing in valid_basins()"
 msgstr ""
 
 msgid "Queries colors for a raster map layer."
-msgstr ""
+msgstr "栅格图层色彩查询"
 
 msgid "Values to query colors for"
 msgstr ""
@@ -22018,7 +22017,7 @@ msgid "The printf-style output format is deprecated and will be removed in a fut
 msgstr ""
 
 msgid "Queries raster maps on their category values and category labels."
-msgstr ""
+msgstr "在栅格图层的类别值和类别标签中查询。"
 
 msgid "Name of existing raster map(s) to query"
 msgstr "要查询的栅格图的名称"
@@ -22281,7 +22280,7 @@ msgid "Data exists in input file after fully importing expected data.  [%.4f ...
 msgstr ""
 
 msgid "Converts a 3D ASCII raster text file into a (binary) 3D raster map."
-msgstr ""
+msgstr "将三维ASCII栅格文本文件转换为二进制三维栅格地图。"
 
 msgid "Unable to open 3D raster map"
 msgstr ""
@@ -22300,7 +22299,7 @@ msgid "Error flushing tiles"
 msgstr ""
 
 msgid "Imports a binary raster file into a GRASS 3D raster map."
-msgstr ""
+msgstr "将二进制栅格文件导入到GRASS三维栅格地图中。"
 
 msgid "Name of binary 3D raster file to be imported"
 msgstr ""
@@ -22435,7 +22434,7 @@ msgid "Name of V5D raster file to be imported"
 msgstr ""
 
 msgid "Import 3-dimensional Vis5D files."
-msgstr ""
+msgstr "导入三维Vis5D文件。"
 
 msgid "Error: Unexpected end of file, file may be corrupted."
 msgstr ""
@@ -22483,7 +22482,7 @@ msgid "Unable to close raster map <%s>"
 msgstr ""
 
 msgid "Establishes the current working 3D raster mask."
-msgstr ""
+msgstr "为当前三维栅格创建掩码"
 
 msgid "3D raster map with reference values"
 msgstr ""
@@ -22580,13 +22579,13 @@ msgid "Print grass6 compatible format. Flags -d and -r are ignored."
 msgstr ""
 
 msgid "Converts a 3D raster map layer into a ASCII text file."
-msgstr ""
+msgstr "将三维栅格图层转换为ASCII文本文件。"
 
 msgid "Unable to close new ASCII file"
 msgstr ""
 
 msgid "Exports a GRASS 3D raster map to a binary array."
-msgstr ""
+msgstr "将GRASS三维栅格地图导出为二进制数组。"
 
 msgid "Write data as integer"
 msgstr ""
@@ -22654,7 +22653,7 @@ msgid "Failed writing V5D file"
 msgstr ""
 
 msgid "Exports GRASS 3D raster map to 3-dimensional Vis5D file."
-msgstr ""
+msgstr "将 GRASS 3D 栅格文件输出为三维的 Vis5D 文件。"
 
 msgid "Use map coordinates instead of xyz coordinates"
 msgstr "使用地图坐标而不是 xyz 坐标"
@@ -22700,7 +22699,7 @@ msgid "No vector data will be created."
 msgstr ""
 
 msgid "Converts 3D raster maps into the VTK-ASCII format."
-msgstr ""
+msgstr "将三维栅格地图转化为 VTK-Ascii 格式"
 
 msgid "failed to interpret dp as an integer"
 msgstr ""
@@ -26594,7 +26593,7 @@ msgid "For defining a new connection you have to specify these parameters: drive
 msgstr ""
 
 msgid "Prints vector map attributes."
-msgstr ""
+msgstr "打印矢量的要素属性"
 
 msgid "GROUP BY conditions of SQL statement without 'group by' keyword"
 msgstr ""
@@ -27936,7 +27935,7 @@ msgid "%d points read from vector map <%s>"
 msgstr ""
 
 msgid "Creates a vector map from an ASCII points file or ASCII vector file."
-msgstr ""
+msgstr "从ASCII点数据文件或矢量文件创建矢量地图。"
 
 msgid "simple x,y[,z] list"
 msgstr ""
@@ -29604,7 +29603,7 @@ msgid "linear reference system"
 msgstr ""
 
 msgid "Creates a linear reference system."
-msgstr ""
+msgstr "创建线性参考系统"
 
 msgid "Input vector map containing lines"
 msgstr ""
@@ -30963,10 +30962,10 @@ msgid "Failed to interpret 'dp' parameter as an integer"
 msgstr ""
 
 msgid "Exports a vector map to a GRASS ASCII vector representation."
-msgstr ""
+msgstr "将矢量地图导出为GRASS ASCII矢量格式。"
 
 msgid "By default only features with category are exported. To export all features use 'layer=-1'."
-msgstr ""
+msgstr "默认只导出含有类别的数据。 使用'layer=-1'以导出所有数据。"
 
 #, c-format
 msgid "Parameter '%s' ignored in standard mode"
@@ -31012,7 +31011,7 @@ msgid "DXF"
 msgstr ""
 
 msgid "Exports vector map to DXF file format."
-msgstr ""
+msgstr "将矢量地图导出为DXF文件格式。"
 
 msgid "Name for DXF output file"
 msgstr ""
@@ -31541,7 +31540,7 @@ msgid "Column (%s) already exists in the table. Please specify different geometr
 msgstr ""
 
 msgid "Converts GRASS x,y,z points to POV-Ray x,z,y format."
-msgstr ""
+msgstr "将GRASS x,y,z点数据导出为POV-Ray x,y,z格式数据。"
 
 msgid "Name for output POV file"
 msgstr ""
@@ -31573,7 +31572,7 @@ msgid_plural "%d features written."
 msgstr[0] ""
 
 msgid "Exports a vector map to SVG file."
-msgstr ""
+msgstr "将矢量地图导出为SVG文件。"
 
 msgid "Name for SVG output file"
 msgstr ""
@@ -31637,7 +31636,7 @@ msgid "writeVTKHeader: Writing VTK-Header"
 msgstr ""
 
 msgid "Converts a vector map to VTK ASCII output."
-msgstr ""
+msgstr "将矢量地图导出为VTK ASCII输出格式。"
 
 msgid "Name for output VTK file"
 msgstr ""
@@ -32772,7 +32771,7 @@ msgid "Unable to make line segment: %f - %f (line length = %f)"
 msgstr ""
 
 msgid "Updates vector map metadata."
-msgstr ""
+msgstr "更新矢量元数据"
 
 msgid "Organization where vector map was created"
 msgstr ""
@@ -33117,7 +33116,7 @@ msgid "Can be used for reverse transformation, to store height of points"
 msgstr ""
 
 msgid "Performs transformation of 2D vector features to 3D."
-msgstr ""
+msgstr "将二维向量要素转化为三维向量要素。"
 
 #, c-format
 msgid "Either '%s' or '%s' parameter have to be used"
@@ -33483,7 +33482,7 @@ msgid "rasterization"
 msgstr ""
 
 msgid "Converts (rasterize) a vector map into a raster map."
-msgstr ""
+msgstr "将GRASS二元矢量图层转化(栅格化)为GRASS栅格图层。"
 
 msgid "Source of raster values"
 msgstr ""
@@ -33629,7 +33628,7 @@ msgid "Converted points/lines: %d of %d"
 msgstr ""
 
 msgid "Converts a vector map (only points) into a 3D raster map."
-msgstr ""
+msgstr "将矢量地图(仅含有数据点)转换为三维栅格地图。"
 
 msgid "Name of attribute column (data type must be numeric)"
 msgstr ""
@@ -33882,7 +33881,7 @@ msgid "Point out of range"
 msgstr ""
 
 msgid "Interpolates point data to a 3D raster map using regularized spline with tension (RST) algorithm."
-msgstr ""
+msgstr "使用规则张力样条(RST)算法将点数据插值为三维栅格。"
 
 msgid "Name of input 3D vector points map"
 msgstr ""

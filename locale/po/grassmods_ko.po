@@ -4982,7 +4982,7 @@ msgid "signatures"
 msgstr ""
 
 msgid "Generates spectral signatures for land cover types in an image using a clustering algorithm."
-msgstr ""
+msgstr "군집 알고리듬을 이용해서 영상 안 토지 피복 유형을 위한 스펙트럼 서명을 생성합니다."
 
 msgid "The resulting signature file is used as input for i.maxlik, to generate an unsupervised image classification."
 msgstr "만들어질 서명 파일은 무감독 영상 분류를 생성하기 위해 i.maxlik를 위한 입력으로 쓰입니다."
@@ -10767,7 +10767,7 @@ msgid "Name of input file (or \"-\" to read from stdin)"
 msgstr ""
 
 msgid "Imports Mapgen or Matlab-ASCII vector maps into GRASS."
-msgstr ""
+msgstr "맵젠 또는 매트랩-ASCII 벡터 지도를 GRASS로 가져옵니다."
 
 msgid "Input map is in Matlab format"
 msgstr "입력 지도가 매트랩 포맷입니다"
@@ -18012,7 +18012,7 @@ msgid "sinc"
 msgstr ""
 
 msgid "Resamples raster map layers using an analytic kernel."
-msgstr ""
+msgstr "분석적인 커널을 이용해서 래스터 지도 레이어를 재추출합니다."
 
 msgid "Filter kernel(s)"
 msgstr ""
@@ -18206,7 +18206,7 @@ msgid "Using %d thread(s), %d buffered output rows"
 msgstr ""
 
 msgid "Resamples raster map layers to a coarser grid using aggregation."
-msgstr ""
+msgstr "집계를 이용해서 래스터 지도 레이어를 더 큰 격자로 재추출합니다."
 
 msgid "Aggregation method"
 msgstr ""
@@ -20648,7 +20648,7 @@ msgid "timestamp"
 msgstr "타임스탬프"
 
 msgid "Modifies a timestamp for a raster map."
-msgstr ""
+msgstr "래스터 지도를 위한 타임스탬프를 수정합니다."
 
 msgid "Print/add/remove a timestamp for a raster map."
 msgstr "래스터 지도를 위한 타임스탬프를 출력/추가/제거합니다."
@@ -30218,7 +30218,7 @@ msgid "Allocates subnets for nearest centers."
 msgstr "가장 가까운 중심을 위한 서브넷을 할당합니다."
 
 msgid "Center node must be opened (costs >= 0). Costs of center node are used in calculation."
-msgstr ""
+msgstr "중심 교점이 열려 있어야 합니다 (비용 >= 0). 중심 교점의 비용은 계산에 사용됩니다."
 
 msgid "Use costs from centers or costs to centers"
 msgstr ""

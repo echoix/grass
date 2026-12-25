@@ -4797,7 +4797,7 @@ msgid "brightness temperature"
 msgstr "temperatura de brillo"
 
 msgid "Calculates Top of Atmosphere Radiance/Reflectance/Brightness Temperature from ASTER DN."
-msgstr ""
+msgstr "Calcula la temperatura de la radiancia/reflectancia/brillo en el tope de la atmósfera a partir del Número digital (DN) ASTER,"
 
 msgid "Names of ASTER DN layers (15 layers)"
 msgstr "Nombres de capas ASTER DN (15 capas)"
@@ -4885,10 +4885,10 @@ msgid "The output data will overflow. Reflectance > 100%%"
 msgstr ""
 
 msgid "Performs atmospheric correction using the 6S algorithm."
-msgstr ""
+msgstr "Realiza corrección atmosférica utilizando el algoritmo 6S."
 
 msgid "6S - Second Simulation of Satellite Signal in the Solar Spectrum."
-msgstr ""
+msgstr "- Second Simulation of Satellite Signal in the Solar Spectrum."
 
 msgid "atmospheric correction"
 msgstr "corrección atmosférica"
@@ -5464,7 +5464,7 @@ msgid "net radiation"
 msgstr "radiación neta"
 
 msgid "Net radiation approximation (Bastiaanssen, 1995)."
-msgstr ""
+msgstr "Aproximación de la radiación neta (Bastiaanssen, 1995)."
 
 msgid "Name of albedo raster map [0.0;1.0]"
 msgstr "Nombre del mapa ráster de albedo [0.0;1.0]"
@@ -8530,7 +8530,7 @@ msgid "Name of input raster map to generate legend from"
 msgstr "Nombre de mapa ráster de entrada desde el cual generar leyenda"
 
 msgid "Drapes a color raster over an shaded relief or aspect map."
-msgstr ""
+msgstr "Superpone un mapa ráster con color sobre un mapa de relieve con sombras o un mapa de orientación."
 
 msgid "elevation"
 msgstr "elevación"
@@ -9080,7 +9080,7 @@ msgid "Force center at zero"
 msgstr "Forzar el centro a cero"
 
 msgid "Traces a flow through an elevation model or cost surface on a raster map."
-msgstr ""
+msgstr "Traza un flujo a través de un modelo de elevación o una superficie de costo sobre una capa de mapa ráster."
 
 msgid "hydrology"
 msgstr "hidrología"
@@ -9501,7 +9501,7 @@ msgid "Switch the compression off"
 msgstr "Cambiar a desactivar la compresión"
 
 msgid "Creates raster plane map given dip (inclination), aspect (azimuth) and one point."
-msgstr ""
+msgstr "Crea un mapa ráster que representa un plano, dadas la pendiente (inclinación), aspecto (azimuth) y un punto."
 
 msgid "Dip of plane in degrees"
 msgstr ""
@@ -10294,7 +10294,7 @@ msgid "Use the raster map regions for univar statistical calculation instead of 
 msgstr "Usar la resolución y extensión original del mapa ráster de entrada, independientemente de la configuración de la región actual"
 
 msgid "Sample a space time raster dataset at specific vector point coordinates and write the output to stdout using different layouts"
-msgstr ""
+msgstr "Muestrea un conjunto de datos ráster espacio-temporales con las coordenadas de un vector de puntos y escribe el resultado en pantalla utilizando diferentes diseños"
 
 msgid "Comma separated list of coordinates"
 msgstr "Lista de coordenadas separadas por coma"
@@ -10515,7 +10515,7 @@ msgid "Upgrades the version of the temporal database."
 msgstr ""
 
 msgid "Apply temporal and spatial operations on space time vector datasets using temporal vector algebra."
-msgstr ""
+msgstr "Aplicar operaciones temporales y espaciales sobre un conjunto de datos vectoriales espacio temporales usando álgebra temporal."
 
 msgid "Prints attributes of vector maps registered in a space time vector dataset."
 msgstr "Muestra atributos de mapas vectoriales registrados en un conjunto de datos espacio temporales"
@@ -10800,9 +10800,8 @@ msgstr "Nombre de la columna de atributos a actualizar"
 msgid "One column name or SQL expression per method if result columns are specified"
 msgstr ""
 
-#, fuzzy
 msgid "Aggregation"
-msgstr "agregación"
+msgstr "Agregación"
 
 msgid "Aggregate statistics method (e.g., sum)"
 msgstr ""
@@ -13155,7 +13154,7 @@ msgid "external"
 msgstr "externo"
 
 msgid "Redirects raster output to file utilizing GDAL library rather than storing in GRASS raster format."
-msgstr ""
+msgstr "Redirige el mapa ráster de salida a un archivo utilizando la librería GDAL en lugar de almacenarlo con el formato ráster de GRASS."
 
 msgid "Name of output directory"
 msgstr "Nombre de directorio de salida"
@@ -15567,7 +15566,7 @@ msgid "Unable to get projection key values of current location"
 msgstr "No se pueden obtener los valores clave de la proyección de la localización actual"
 
 msgid "Calculates contrast weighted edge density index on a raster map"
-msgstr ""
+msgstr "Calcula el índice ponderado de contraste de densidad de bordes en un mapa ráster"
 
 msgid "landscape structure analysis"
 msgstr "ańalisis de estructura del paisaje"
@@ -18477,7 +18476,7 @@ msgid "rescale"
 msgstr "rescalar"
 
 msgid "Rescales histogram equalized the range of category values in a raster map layer."
-msgstr ""
+msgstr "Al volver a escalar el histograma, se ha ecualizado el rango de valores de categoría en una capa de mapa ráster."
 
 msgid "The name of the raster map to be rescaled"
 msgstr "Nombre del mapa ráster a rescalar"
@@ -18683,7 +18682,7 @@ msgid "'%s'=%f must be > '%s'=%f"
 msgstr "'%s'=%f debe ser > '%s'=%f"
 
 msgid "Interpolates raster maps located (temporal or spatial) in between input raster maps at specific sampling positions."
-msgstr ""
+msgstr "Interpola mapas ráster  localizados (temporal o espacialmente) entre mapas ráster  de entrada en posiciones muestrales específicas."
 
 msgid "Data point position for each input map"
 msgstr "Posición de puntos de datos para cada mapa de entrada"
@@ -18891,7 +18890,7 @@ msgid "overland flow"
 msgstr ""
 
 msgid "Overland flow hydrologic simulation using path sampling method (SIMWE)."
-msgstr ""
+msgstr "Simulación de flujo hidrológico superficial utilizando un método de muestreo de ruta (SIMWE)."
 
 msgid "Name of rainfall excess rate (rain-infilt) raster map [mm/hr]"
 msgstr ""
@@ -20127,7 +20126,7 @@ msgid "Calculates solar elevation, solar azimuth, and sun hours."
 msgstr "Calcula la elevación solar, el azimut solar, y las horas de sol."
 
 msgid "Solar elevation: the angle between the direction of the geometric center of the sun's apparent disk and the (idealized) horizon. Solar azimuth: the angle from due north in clockwise direction."
-msgstr ""
+msgstr "Elevación solar: el ángulo entre la dirección del centro geométrico del disco solar aparente y el horizonte (idealizado). Azimut solar: el ángulo desde el norte en sentido de las manecillas del reloj,"
 
 msgid "Output raster map with solar elevation angle"
 msgstr "Genera mapa ráster con el ángulo de elevación solar"
@@ -20600,10 +20599,10 @@ msgid "Calculating surface %d (of %d)..."
 msgstr "Calculando la superficie %d (de %d)..."
 
 msgid "Generates a raster map using gaussian random number generator."
-msgstr ""
+msgstr "Genera mapa ráster usando un generador gausiano de números aleatorio."
 
 msgid "Mean and standard deviation of gaussian deviates can be expressed by the user."
-msgstr ""
+msgstr "La media y desviación estandar de las desviaciones gausianas pueden ser expresadas por el usuario."
 
 msgid "Distribution mean"
 msgstr "Media de distribución"
@@ -21387,12 +21386,11 @@ msgstr ""
 msgid "LOS"
 msgstr ""
 
-#, fuzzy
 msgid "Computes the viewshed of a point on an elevation raster map."
-msgstr "Calcula áreas de sombras proyectadas desde posición del sol y mapa ráster de elevación."
+msgstr "Calcula la cuenca visual de un punto sobre un mapa ráster  de elevación."
 
 msgid "Default format: NULL (invisible), vertical angle wrt viewpoint (visible)."
-msgstr ""
+msgstr "Formato predeterminado: NULL (no visible), ángulo vertical punto de vista wrt (visible)."
 
 #, c-format
 msgid "Region extent: north=%f, south=%f, east=%f, west=%f"
@@ -21701,7 +21699,7 @@ msgid "Writing output raster map <%s>... "
 msgstr "Escribiendo mapa ráster de salida <%s>..."
 
 msgid "Creates watershed basins from a drainage direction map."
-msgstr ""
+msgstr "Crea cuencas hidrográficas a partir de mapa de dirección de drenaje."
 
 msgid "Name of input drainage direction map"
 msgstr ""
@@ -22546,7 +22544,7 @@ msgid "init_flowaccum: error in Rast3d_put_float"
 msgstr ""
 
 msgid "Computes 3D flow lines and 3D flow accumulation."
-msgstr ""
+msgstr "Calculas líneas de flujo 3D y acumulación de flujo 3D"
 
 msgid "Names of three 3D raster maps describing x, y, z components of vector field"
 msgstr ""
@@ -26764,7 +26762,7 @@ msgid "clump"
 msgstr ""
 
 msgid "Performs cluster identification."
-msgstr ""
+msgstr "Realiza identificación de grupos."
 
 msgid "Layer number or name for cluster ids"
 msgstr ""
@@ -28196,7 +28194,7 @@ msgid "Unable to select attributes category %d"
 msgstr "No ha sido posible seleccionar categoría de atributos %d"
 
 msgid "Extrudes flat vector features to 3D vector features with defined height."
-msgstr ""
+msgstr "Extruye, da elevación a rasgos geográficos representados mediante objetos vectoriales planos, en relación a atributos de objetos vectoriales 3D con altura definida."
 
 msgid "Optionally the height can be derived from sampling of elevation raster map."
 msgstr "Opcionalmente la altura puede ser derivada muestreando un mapa ráster de elevación."
@@ -30346,7 +30344,7 @@ msgid "Building topology for error (err) map..."
 msgstr "Construyendo topología para el mapa de errores (err)..."
 
 msgid "Creates stationing from input lines, and linear reference system."
-msgstr ""
+msgstr "Crea estaciones a partir de las líneas de entrada, y de un sistema de referencia lineal."
 
 msgid "Output vector map where stationing will be written"
 msgstr ""
@@ -30708,10 +30706,10 @@ msgid "No points found"
 msgstr "No se encontraron puntos"
 
 msgid "Allocates subnets for nearest centers."
-msgstr ""
+msgstr "Asigna subredes a los centros más cercanos."
 
 msgid "Center node must be opened (costs >= 0). Costs of center node are used in calculation."
-msgstr ""
+msgstr "El nodo central debe estar abierto (costes> = 0). Los costos del nodo central son utilizados para el cálculo."
 
 msgid "Use costs from centers or costs to centers"
 msgstr ""
@@ -31005,7 +31003,7 @@ msgid "isolines"
 msgstr "isolíneas"
 
 msgid "Splits subnets for nearest centers by cost isolines."
-msgstr ""
+msgstr "Divide las subredes para los centros más cercanos por isolíneas de costo."
 
 msgid "Splits net to bands between cost isolines (direction from center). Center node must be opened (costs >= 0). Costs of center node are used in calculation."
 msgstr "Divide la red en bandas entre isolíneas de coste (dirección desde el centro). El nodo central debe estar abierto (coste >= 0). Los costes de nodo central se usan en el cálculo."
@@ -32432,7 +32430,7 @@ msgid "union"
 msgstr "unión"
 
 msgid "Overlays two vector maps offering clip, intersection, difference, symmetrical difference, union operators."
-msgstr ""
+msgstr "Superpone dos mapas vectoriales ofreciendo los siguientes operadores: recortar, diferencia, diferencia simétrica y unión."
 
 msgid "Name of input vector map (A)"
 msgstr "Nombre del mapa vectorial de entrada (A)"
@@ -32995,7 +32993,7 @@ msgid "Try to disable wrapping to -180,180 if topological errors occurred"
 msgstr ""
 
 msgid "Indices for quadrat counts of vector point lists."
-msgstr ""
+msgstr "Índices de conteos de listas de puntos vectoriales en los cuadrantes."
 
 msgid "Name for output quadrat centers map (number of points is written as category)"
 msgstr ""
@@ -33898,7 +33896,7 @@ msgid "sinuous"
 msgstr ""
 
 msgid "Populates attribute values from vector features."
-msgstr ""
+msgstr "Puebla los atributos de las características vectoriales."
 
 #, c-format
 msgid "Vector map <%s> not found in the current mapset. Unable to modify vector maps from different mapsets."

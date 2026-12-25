@@ -243,7 +243,7 @@ msgid "For SELECT statements use 'db.select'."
 msgstr ""
 
 msgid "SQL statement"
-msgstr ""
+msgstr "SQL mondat"
 
 msgid "Example: update rybniky set kapri = 'hodne' where kapri = 'malo'"
 msgstr ""
@@ -8381,10 +8381,10 @@ msgid "Allows the user to interactively query vector map layers at user-selected
 msgstr ""
 
 msgid "Drops a column from selected attribute table."
-msgstr ""
+msgstr "Oszlop törlés a kiválasztott attribútum táblából."
 
 msgid "Drops an attribute table."
-msgstr ""
+msgstr "Egy attribútum tábla törlése."
 
 msgid "Name of database driver"
 msgstr ""
@@ -8402,7 +8402,7 @@ msgid "Name of table to drop"
 msgstr ""
 
 msgid "Imports attribute tables in various formats."
-msgstr ""
+msgstr "Attribútumtábla import változatos formátumokból."
 
 msgid "import"
 msgstr ""
@@ -8435,7 +8435,7 @@ msgid "Overrides encoding interpretation, useful when importing DBF tables"
 msgstr ""
 
 msgid "Exports attribute tables into various formats."
-msgstr ""
+msgstr "Attribútum táblák exportálása különböző formátumokba."
 
 msgid "GRASS table name"
 msgstr ""
@@ -8795,7 +8795,7 @@ msgid "Satellite sensor"
 msgstr ""
 
 msgid "Converts coordinates from one projection to another (cs2cs frontend)."
-msgstr ""
+msgstr "Koordináták konvertálása egyik vetületből egy másikba (cs2cs frontend)"
 
 msgid "miscellaneous"
 msgstr ""
@@ -10356,7 +10356,7 @@ msgid "The use of a column name forces t.vect.what.rast to sample only values fr
 msgstr ""
 
 msgid "Rebuilds topology on all vector maps in the current mapset."
-msgstr ""
+msgstr "Topológia újraépítése az összes vektortérképhez az aktuális térképcsoportban."
 
 msgid "Adds missing centroids to closed boundaries."
 msgstr ""
@@ -10431,7 +10431,7 @@ msgid "Removes a vector feature from a vector map through attribute selection."
 msgstr ""
 
 msgid "Removes existing attribute table of a vector map."
-msgstr ""
+msgstr "Egy vektor térkép attribútum táblájának eltávolítása."
 
 msgid "Force removal (required for actual deletion of table)"
 msgstr ""
@@ -10440,7 +10440,7 @@ msgid "Table name (default: vector map name)"
 msgstr ""
 
 msgid "Joins a database table to a vector map table."
-msgstr ""
+msgstr "Adatbázis tábla kapcsolása egy vektor térkép táblához."
 
 msgid "Vector map to which to join other table"
 msgstr ""
@@ -13914,7 +13914,7 @@ msgid "\"%s\" field missing from header"
 msgstr ""
 
 msgid "Converts a GRASS ASCII raster file to binary raster map."
-msgstr ""
+msgstr "GRASS ASCII raszter fájl konvertálás bináris raszter térképbe."
 
 msgid "Name of input file to be imported"
 msgstr ""
@@ -15433,7 +15433,7 @@ msgid "Known functions:"
 msgstr ""
 
 msgid "Raster map calculator."
-msgstr ""
+msgstr "Rasztertérkép kalkulátor"
 
 msgid "Expression to evaluate"
 msgstr ""
@@ -15817,7 +15817,7 @@ msgid "Writing output"
 msgstr ""
 
 msgid "Converts a raster map layer into a GRASS ASCII text file."
-msgstr ""
+msgstr "Raszter térkép réteg konvertálása GRASS ASCII szövegfájlba."
 
 msgid "Name for output ASCII grid map (use out=- for stdout)"
 msgstr ""
@@ -15869,7 +15869,7 @@ msgid "World File = %s"
 msgstr ""
 
 msgid "Exports a GRASS raster to a binary array."
-msgstr ""
+msgstr "GRASS raszter exportálás bináris tömbbe."
 
 msgid "Name for output binary map (use output=- for stdout)"
 msgstr ""
@@ -16014,7 +16014,7 @@ msgid "Supported formats:\n"
 msgstr ""
 
 msgid "Exports GRASS raster maps into GDAL supported formats."
-msgstr ""
+msgstr "GRASS raszter térképek exportálása GDAL támogatott formátumokba."
 
 msgid "List supported output formats"
 msgstr ""
@@ -16193,10 +16193,10 @@ msgid "GDAL datatype: %s, valid range: %g - %g"
 msgstr ""
 
 msgid "Exports GRASS raster map to GRIDATB.FOR map file (TOPMODEL)."
-msgstr ""
+msgstr "GRASS raszter export GRIDATB.FOR térkép fájlba (TOPMODEL)."
 
 msgid "Exports a GRASS raster to a binary MAT-File."
-msgstr ""
+msgstr "GRASS raszter export bináris MAT-fájlba"
 
 msgid "Name for output binary MAT file"
 msgstr ""
@@ -16231,7 +16231,7 @@ msgid "animation"
 msgstr ""
 
 msgid "Converts raster map series to MPEG movie."
-msgstr ""
+msgstr "Raszter térkép sorozat konvertálása MPEG filmbe."
 
 #, c-format
 msgid "Name of input raster map(s) for view no.%d"
@@ -16280,7 +16280,7 @@ msgid "Directory <%s> too long"
 msgstr ""
 
 msgid "Export a GRASS raster map as a non-georeferenced PNG image."
-msgstr ""
+msgstr "GRASS raszter térkép export nem georeferált PNG képbe."
 
 msgid "Name for new PNG file (use '-' for stdout)"
 msgstr ""
@@ -16344,7 +16344,7 @@ msgid "Negative elevation values in input"
 msgstr ""
 
 msgid "Converts a GRASS raster map to a PPM image file."
-msgstr ""
+msgstr "GRASS raszter térkép konvertálás PPM kép fájlba."
 
 msgid "Name for new PPM file (use '-' for stdout)"
 msgstr ""
@@ -16430,7 +16430,7 @@ msgid "Writing color file..."
 msgstr "Szín fájl írása..."
 
 msgid "Converts raster maps into the VTK-ASCII format."
-msgstr ""
+msgstr "Raszter térkép konvertálás VTK-ASCII formátumba."
 
 msgid "No input maps specified. You need to specify at least one input map or three vector maps or three rgb maps."
 msgstr ""
@@ -20613,7 +20613,7 @@ msgid "vectorization"
 msgstr ""
 
 msgid "Converts a raster map into a vector map."
-msgstr ""
+msgstr "Raszter térkép konvertálása vektor térképpé."
 
 msgid "Attributes"
 msgstr ""
@@ -20816,7 +20816,7 @@ msgid "Unable to open 3D raster map <%s>"
 msgstr ""
 
 msgid "Computes USLE Soil Erodibility Factor (K)."
-msgstr ""
+msgstr "USLE talajerózió faktor (K) számítás."
 
 msgid "Name of soil sand fraction raster map [0.0-1.0]"
 msgstr ""
@@ -22200,7 +22200,7 @@ msgid "Error flushing tiles"
 msgstr ""
 
 msgid "Imports a binary raster file into a GRASS 3D raster map."
-msgstr ""
+msgstr "Bináris raszter fájl import GRASS 3D raszter térképbe."
 
 msgid "Name of binary 3D raster file to be imported"
 msgstr ""
@@ -22335,7 +22335,7 @@ msgid "Name of V5D raster file to be imported"
 msgstr ""
 
 msgid "Import 3-dimensional Vis5D files."
-msgstr ""
+msgstr "3-dimenziós Vis5D fájlok importálása."
 
 msgid "Error: Unexpected end of file, file may be corrupted."
 msgstr ""
@@ -22479,7 +22479,7 @@ msgid "Print grass6 compatible format. Flags -d and -r are ignored."
 msgstr ""
 
 msgid "Converts a 3D raster map layer into a ASCII text file."
-msgstr ""
+msgstr "3D raszter térkép konvertálása ASCII szövegfájlba."
 
 msgid "Unable to close new ASCII file"
 msgstr ""
@@ -22675,7 +22675,7 @@ msgid "Error closing 3D raster map"
 msgstr ""
 
 msgid "Generates volume statistics for 3D raster maps."
-msgstr ""
+msgstr "Térfogat statisztika generálás 3Draszter térképekhez."
 
 msgid "Number of subranges to collect stats from"
 msgstr ""
@@ -30272,7 +30272,7 @@ msgid "Generating isolines..."
 msgstr ""
 
 msgid "Finds shortest path on vector network."
-msgstr ""
+msgstr "Legrövidebb útvonal megtalálása a vektor hálózaton."
 
 msgid "Name of file containing start and end points. If not given, read from stdin"
 msgstr ""
@@ -30377,7 +30377,7 @@ msgid "spanning tree"
 msgstr ""
 
 msgid "Computes minimum spanning tree for the network."
-msgstr ""
+msgstr "Minimális feszítő fa számítás a hálózatra."
 
 #, c-format
 msgid "Init costs from node %d"
@@ -30879,7 +30879,7 @@ msgid "DXF"
 msgstr ""
 
 msgid "Exports vector map to DXF file format."
-msgstr ""
+msgstr "Vektor térkép exportálása DXF fájl formátumba."
 
 msgid "Name for DXF output file"
 msgstr ""
@@ -31423,7 +31423,7 @@ msgid "Column (%s) already exists in the table. Please specify different geometr
 msgstr ""
 
 msgid "Converts GRASS x,y,z points to POV-Ray x,z,y format."
-msgstr ""
+msgstr "GRASS x,y,z pontok konvertálása POV-Ray x,y,z formátumba."
 
 msgid "Name for output POV file"
 msgstr ""
@@ -31456,7 +31456,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Exports a vector map to SVG file."
-msgstr ""
+msgstr "Vektor térkép konvertálása SVG fájlba."
 
 msgid "Name for SVG output file"
 msgstr ""
@@ -31519,7 +31519,7 @@ msgid "writeVTKHeader: Writing VTK-Header"
 msgstr ""
 
 msgid "Converts a vector map to VTK ASCII output."
-msgstr ""
+msgstr "Vektor térkép konvertálása VTK ASCII outputba."
 
 msgid "Name for output VTK file"
 msgstr ""
@@ -32421,7 +32421,7 @@ msgid "Please run i.target for group."
 msgstr ""
 
 msgid "Samples a raster map at vector point locations."
-msgstr ""
+msgstr "Rasztertérkép mintavételezése adott vektor pont helyeken."
 
 msgid "Name of input vector point map"
 msgstr ""
@@ -34160,7 +34160,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Queries a vector map at given locations."
-msgstr ""
+msgstr "Egy vektortérkép lekérdezése adott helyeken."
 
 msgid "Query threshold distance"
 msgstr ""
