@@ -248,6 +248,11 @@ int dig_Wr_spidx_head(struct gvfile *fp, struct Plus_head *ptr)
     return (0);
 }
 
+static int valid_rootlevel(const struct RTree *t)
+{
+    return t->rootlevel >= 0 && t->rootlevel < MAXLEVEL;
+}
+
 /*!
    \brief Read spatial index header from sidx file
 
@@ -498,6 +503,22 @@ int dig_Rd_spidx_head(struct gvfile *fp, struct Plus_head *ptr)
     if (0 >= dig__fread_port_O(&(ptr->coor_size), 1, fp, ptr->off_t_size))
         return (-1);
     G_debug(2, "  coor size %lu", (long unsigned)ptr->coor_size);
+
+    /* The rectangles are allocated for the 2 or 3 dimensions set by
+     * dig_spidx_init() and the traversal stacks hold MAXLEVEL nodes. Node
+     * splitting assumes MAXCARD branches, the only value GRASS 7 and later
+     * releases write. The number of dimensions and the cardinalities are
+     * shared by all four trees. */
+    t = ptr->Node_spidx;
+    if (t->ndims < 2 || t->ndims > 3 || t->nodecard != MAXCARD ||
+        t->leafcard != MAXCARD || !valid_rootlevel(ptr->Node_spidx) ||
+        !valid_rootlevel(ptr->Line_spidx) ||
+        !valid_rootlevel(ptr->Area_spidx) ||
+        !valid_rootlevel(ptr->Isle_spidx)) {
+        G_warning(_("Invalid tree size in spatial index file. Please rebuild "
+                    "topology."));
+        return -1;
+    }
 
     dig_fseek(fp, ptr->spidx_head_size, SEEK_SET);
 
