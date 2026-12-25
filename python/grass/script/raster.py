@@ -105,8 +105,10 @@ def raster_info(map, env=None):
         kv[k] = float(kv[k])
     for k in ["nsres", "ewres"]:
         kv[k] = float_or_dms(kv[k])
-    for k in ["rows", "cols", "cells", "ncats"]:
+    for k in ["rows", "cols", "cells"]:
         kv[k] = int(kv[k])
+    # r.info prints ?? when the category file cannot be read.
+    kv["ncats"] = None if kv["ncats"] == "??" else int(kv["ncats"])
     return kv
 
 
