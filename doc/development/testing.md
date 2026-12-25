@@ -209,10 +209,12 @@ a virtual display:
 xvfb-run -a pytest -m needs_wx_app gui/wxpython
 ```
 
-Tests using `wx_app` fail when an event handler raises an exception, which
-wxPython alone would only print, or when the GUI opens a modal dialog, which is
-cancelled. A test which expects this checks and clears the list given by the
-`gui_errors` fixture.
+Tests using `wx_app` fail when an event handler or a `wx.CallAfter` call raises
+an exception, which wxPython alone would only print, or when the GUI opens a
+modal dialog, wizard or popup menu, which is cancelled. A test which expects
+this checks and clears the list given by the `gui_errors` fixture. Create
+windows inside the test or a function-scoped fixture; errors from fixtures with
+a wider scope are not caught.
 
 The `wx.App` and some global settings changed by the GUI modules, such as
 `grass.script.set_raise_on_error()`, stay for the rest of the process. Run the

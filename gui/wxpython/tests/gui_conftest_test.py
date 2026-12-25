@@ -3,7 +3,11 @@
 
 """Tests of the fixtures which report GUI errors"""
 
+import shutil
+import subprocess
+import sys
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
@@ -56,6 +60,38 @@ def test_popup_menu_is_not_shown_and_reported(
 
     assert [str(error) for error in gui_errors] == ["Popup menu: Frame"]
     gui_errors.clear()
+
+
+LEFTOVER_ERROR_TEST = """\
+import wx
+
+
+def test_handler_fails(wx_app):
+    def fail(event):
+        raise ValueError("handler failed")
+
+    frame = wx.Frame(None)
+    frame.Bind(wx.EVT_BUTTON, fail)
+    frame.ProcessEvent(wx.CommandEvent(wx.wxEVT_BUTTON))
+    frame.Destroy()
+"""
+
+
+def test_error_left_in_the_list_fails_the_test(wx_app: wx.App, tmp_path: Path) -> None:
+    """A test which does not clear the errors fails"""
+    shutil.copy(Path(__file__).parents[1] / "conftest.py", tmp_path)
+    (tmp_path / "leftover_test.py").write_text(LEFTOVER_ERROR_TEST)
+
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "leftover_test.py"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 1, result.stdout
+    assert "ValueError: handler failed" in result.stdout
 
 
 @pytest.fixture(scope="class")
