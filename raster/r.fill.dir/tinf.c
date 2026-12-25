@@ -24,8 +24,6 @@ void *(*get_buf)(void);
 void (*put_row)(int, void *);
 double (*slope)(void *, void *, double);
 void (*set_min)(void *);
-void (*set_max)(void *);
-void (*diff)(void *, void *);
 void (*sum)(void *, void *);
 void (*quot)(void *, void *);
 void (*prod)(void *, void *);
@@ -43,8 +41,6 @@ void set_func_pointers(int in_type)
         put_row = put_row_c;
         slope = slope_c;
         set_min = set_min_c;
-        set_max = set_max_c;
-        diff = diff_c;
         sum = sum_c;
         quot = quot_c;
         prod = prod_c;
@@ -61,8 +57,6 @@ void set_func_pointers(int in_type)
         put_row = put_row_f;
         slope = slope_f;
         set_min = set_min_f;
-        set_max = set_max_f;
-        diff = diff_f;
         sum = sum_f;
         quot = quot_f;
         prod = prod_f;
@@ -79,8 +73,6 @@ void set_func_pointers(int in_type)
         put_row = put_row_d;
         slope = slope_d;
         set_min = set_min_d;
-        set_max = set_max_d;
-        diff = diff_d;
         sum = sum_d;
         quot = quot_d;
         prod = prod_d;
@@ -245,38 +237,6 @@ void set_min_f(void *v)
 void set_min_d(void *v)
 {
     *(DCELL *)v = DBL_MIN;
-}
-
-/* initialize memory to a maximum value */
-void set_max_c(void *v)
-{
-    *(CELL *)v = INT_MAX;
-}
-
-void set_max_f(void *v)
-{
-    *(FCELL *)v = FLT_MAX;
-}
-
-void set_max_d(void *v)
-{
-    *(DCELL *)v = DBL_MAX;
-}
-
-/* get the difference between two values, returned in the first pointer */
-void diff_c(void *v1, void *v2)
-{
-    *(CELL *)v1 -= *(CELL *)v2;
-}
-
-void diff_f(void *v1, void *v2)
-{
-    *(FCELL *)v1 -= *(FCELL *)v2;
-}
-
-void diff_d(void *v1, void *v2)
-{
-    *(DCELL *)v1 -= *(DCELL *)v2;
 }
 
 /* get the sum of two values, returned in the first pointer */

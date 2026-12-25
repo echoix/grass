@@ -74,16 +74,16 @@ pointer.  The code to read, write or process a raster file is written
 using the function pointers, not the original function.
 
 For example, tinf.c contains three functions that calculate the
-difference between two values.  These are diff_c (for CELL values)
-diff_f (for FCELL values) and diff_d (for DCELL values).  All three
+sum of two values.  These are sum_c (for CELL values)
+sum_f (for FCELL values) and sum_d (for DCELL values).  All three
 functions have the same prototypes except for their names.  tinf.h
 contains the prototypes for those functions, plus the declaration for a
-function pointer "diff".  When the program runs it checks to see the
+function pointer "sum".  When the program runs it checks to see the
 type of the input raster map, then calls set_func_pointers to assign the
-correct function to the pointer "diff"; if the input is a CELL map then
-"diff" points to diff_c, if it's an FCELL map then "diff" points to
-diff_f and if it's a DCELL map then "diff" points to diff_d.  The rest
-of the code is written using the function pointer diff, rather than the
+correct function to the pointer "sum"; if the input is a CELL map then
+"sum" points to sum_c, if it's an FCELL map then "sum" points to
+sum_f and if it's a DCELL map then "sum" points to sum_d.  The rest
+of the code is written using the function pointer sum, rather than the
 actual function.
 
 This method really works out well for i/o.  Look at the simple method
@@ -92,13 +92,13 @@ operations are also simplified, though the difference isn't as
 outstanding.
 
 Instead of:
-   if(type==CELL)cellvalue1-=cellvalue2;
-   else if(type==FCELL)fcellvalue1-=fcellvalue2;
-   else if(type==DCELL)dcellvalue1-=dcellvalue2;
+   if(type==CELL)cellvalue1+=cellvalue2;
+   else if(type==FCELL)fcellvalue1+=fcellvalue2;
+   else if(type==DCELL)dcellvalue1+=dcellvalue2;
 
 
 one can write just the single line:
-   diff((void *)&value1,(void *)&value2);
+   sum((void *)&value1,(void *)&value2);
 
 This works regardless of the type of value1 and value2, as long as they
 are both the same type.
