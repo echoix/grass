@@ -69,11 +69,13 @@ with
     new = old * scale + shift
 ```
 
-With the *-n* flag, any cell for which any of the corresponding input
-cells are NULL is automatically set to NULL (NULL propagation) and the
-accumulated value is not calculated.
+With the *-n* flag, the accumulated value is not calculated for any cell
+for which any of the corresponding input cells are NULL. Such a cell is
+NULL in the output, or has the value of the **basemap** cell if that
+option is given.
 
-Negative results are set to 0 (zero).
+Negative GDD, Winkler, BEDD and Huglin values are set to 0 (zero) before
+the **basemap** values are added.
 
 Without the *-n* flag, all non-NULL cells are used for calculation.
 
@@ -110,10 +112,10 @@ cat /proc/sys/fs/file-max
 which on modern Linux systems is several 100,000 files.
 
 Use the **-z** flag to analyze large amounts of raster maps without
-hitting open files limit and the *file* option to avoid hitting the size
-limit of command line arguments. Note that the computation using the
-*file* option is slower than with the *input* option. For every single
-row in the output map(s) all input maps are opened and closed. The
+hitting the open files limit, and the *file* option to avoid hitting the
+size limit of command line arguments. With **-z**, all input maps are
+opened and closed for every row of the output map, which makes the
+computation slower. The
 amount of RAM will rise linearly with the number of specified input
 maps. The *input* and *file* options are mutually exclusive: the former
 is a comma separated list of raster map names and the latter is a text
