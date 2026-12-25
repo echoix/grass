@@ -34,7 +34,7 @@ static void setParams(void); /*Fill the paramType structure */
 
 /*Puts the userdefined parameters into easier handable variables */
 static void getParams(char **input, char **output, int *convertNull,
-                      char *nullValue);
+                      char **nullValue);
 
 /* copy content of one file into another (taken form r.in.ascii) */
 static int file_cpy(FILE *, FILE *);
@@ -94,14 +94,15 @@ static void setParams(void)
 
 /*---------------------------------------------------------------------------*/
 
-void getParams(char **input, char **output, int *convertNull, char *nullValue)
+void getParams(char **input, char **output, int *convertNull, char **nullValue)
 {
     *input = param.input->answer;
     *output = param.output->answer;
     *convertNull = (strcmp(param.nv->answer, "none") != 0);
-    if (*convertNull)
-        if (sscanf(param.nv->answer, "%s", nullValue) != 1)
-            fatalError("getParams: NULL-value value invalid");
+    /* Values are read with %s, so they never have surrounding whitespace. */
+    *nullValue = G_chop(G_store(param.nv->answer));
+    if (!**nullValue)
+        fatalError("getParams: NULL-value value invalid");
 
     G_debug(3, "getParams: input: %s, output: %s", *input, *output);
 }
@@ -250,7 +251,8 @@ void asciiToG3d(FILE *fp, RASTER3D_Region *region, int convertNull,
     int x, y, z;
     int col, row, depth;
     double value;
-    char buff[256];
+    /* Large enough for any value written by r3.out.ascii. */
+    char buff[1024];
     int tileX, tileY, tileZ;
 
     Rast3d_get_tile_dimensions_map(map, &tileX, &tileY, &tileZ);
@@ -290,7 +292,7 @@ void asciiToG3d(FILE *fp, RASTER3D_Region *region, int convertNull,
                 if (depthOrder == DEPTH_ORDER_TOP_TO_BOTTOM)
                     depth = region->depths - z - 1;
 
-                if (fscanf(fp, "%s", buff) != 1) {
+                if (fscanf(fp, "%1023s", buff) != 1) {
                     if (feof(fp))
                         G_warning(
                             _("End of file reached while still loading data."));
@@ -298,6 +300,14 @@ void asciiToG3d(FILE *fp, RASTER3D_Region *region, int convertNull,
                             "missing data at col=%d row=%d depth=%d "
                             "last_value=[%.4f]",
                             x + 1, y + 1, z + 1, value);
+                    fatalError("asciiToG3d: read failed");
+                }
+
+                /* A full buffer means that the value may have been cut. */
+                if (strlen(buff) == sizeof(buff) - 1) {
+                    G_warning(_("Value is too long"
+                                " (at col=%d row=%d depth=%d)"),
+                              x + 1, y + 1, z + 1);
                     fatalError("asciiToG3d: read failed");
                 }
 
@@ -340,7 +350,7 @@ int main(int argc, char *argv[])
 {
     char *input, *output;
     int convertNull;
-    char nullValue[256];
+    char *nullValue;
     int useTypeDefault, type, useCompressionDefault, doCompression;
     int usePrecisionDefault, precision, useDimensionDefault, tileX, tileY,
         tileZ;
@@ -367,7 +377,7 @@ int main(int argc, char *argv[])
     if (G_parser(argc, argv))
         exit(EXIT_FAILURE);
 
-    getParams(&input, &output, &convertNull, nullValue);
+    getParams(&input, &output, &convertNull, &nullValue);
     if (!Rast3d_get_standard3d_params(
             &useTypeDefault, &type, &useCompressionDefault, &doCompression,
             &usePrecisionDefault, &precision, &useDimensionDefault, &tileX,
