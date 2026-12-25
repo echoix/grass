@@ -1,4 +1,4 @@
-# Copyright (C) 2026 by the GRASS Development Team
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 """Checks of the WKB buffers of pygrass vector, run in a GRASS session
@@ -141,7 +141,7 @@ def check_no_memory_growth():
         area.to_wkb()
     growth = bytes_in_use() - before
     vector.close()
-    # One leaked buffer per call would be at least 21 bytes + 225 bytes
+    # One leaked buffer per call would be at least 41 bytes + 225 bytes
     assert growth < 200_000, f"{growth} bytes more in use after {calls} calls"
 
 
