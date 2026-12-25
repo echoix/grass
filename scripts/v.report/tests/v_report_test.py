@@ -2,10 +2,13 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Behavior tests for v.report."""
 
+import io
 import math
+import os
 
 import pytest
 
+import grass.script as gs
 from grass.tools import ToolError, Tools
 
 
@@ -103,3 +106,134 @@ def test_no_resource_warnings_in_subprocess(session, vector_map, option):
     tools = Tools(env=env, capture_stderr=True)
     result = tools.v_report(map=vector_map, option=option)
     assert "ResourceWarning" not in (result.stderr or "")
+
+
+# Two areas: cat 1 is a 3x3 square (9 m2) and cat 2 is a 5x2 rectangle
+# (10 m2). The smaller one is listed first, so the descending sort test has
+# to reorder the rows, and 9 and 10 compared as text would not do that.
+AREAS_ASCII = """\
+ORGANIZATION: GRASS Test
+DIGIT DATE: today
+DIGIT NAME: test
+MAP NAME: areas
+MAP DATE: today
+MAP SCALE: 1
+OTHER INFO:
+ZONE: 0
+MAP THRESH: 0.500000
+VERTI:
+B 5
+ 0 0
+ 3 0
+ 3 3
+ 0 3
+ 0 0
+C 1 1
+ 1.5 1.5
+ 1 1
+B 5
+ 20 0
+ 25 0
+ 25 2
+ 20 2
+ 20 0
+C 1 1
+ 22.5 1
+ 1 2
+"""
+
+
+@pytest.fixture(scope="module")
+def areas_session(tmp_path_factory):
+    """Session with two areas of different sizes, with and without an attribute table"""
+    project = tmp_path_factory.mktemp("v_report") / "test"
+    gs.create_project(project)
+    with gs.setup.init(project, env=os.environ.copy()) as grass_session:
+        tools = Tools(session=grass_session)
+        tools.v_in_ascii(
+            input=io.StringIO(AREAS_ASCII), output="areas", format="standard"
+        )
+        tools.v_db_addtable(map="areas", columns="name varchar(10)")
+        tools.v_db_update(map="areas", column="name", value="small", where="cat = 1")
+        tools.v_db_update(map="areas", column="name", value="large", where="cat = 2")
+        tools.v_in_ascii(
+            input=io.StringIO(AREAS_ASCII),
+            output="areas_no_table",
+            format="standard",
+            flags="t",
+        )
+        yield grass_session
+
+
+def report(session, **kwargs):
+    """Run v.report and return its output as a list of lines"""
+    tools = Tools(session=session)
+    return tools.v_report(**kwargs).stdout.splitlines()
+
+
+def test_area_hectares_with_table(areas_session):
+    """Table columns are followed by the computed area, in hectares"""
+    lines = report(areas_session, map="areas", option="area", units="hectares")
+    assert lines[0] == "cat|name|area"
+    rows = [line.split("|") for line in lines[1:]]
+    assert [row[:2] for row in rows] == [["1", "small"], ["2", "large"]]
+    assert [float(row[2]) for row in rows] == pytest.approx([0.0009, 0.001])
+
+
+def test_sort_descending(areas_session):
+    """Rows are ordered by the computed value when sort is given"""
+    lines = report(
+        areas_session,
+        map="areas",
+        option="area",
+        units="meters",
+        sort="desc",
+        flags="c",
+    )
+    assert [line.split("|")[0] for line in lines] == ["2", "1"]
+
+
+def test_percent(areas_session):
+    """Percent is each area's share of the total area"""
+    lines = report(
+        areas_session, map="areas", option="area", units="percent", flags="c"
+    )
+    rows = [line.split("|") for line in lines]
+    assert [row[:2] for row in rows] == [["1", "small"], ["2", "large"]]
+    assert [float(row[-1]) for row in rows] == pytest.approx([900 / 19, 1000 / 19])
+
+
+def test_coordinates(areas_session):
+    """The coor option reports the centroid coordinates"""
+    lines = report(areas_session, map="areas", option="coor", flags="c")
+    rows = [line.split("|") for line in lines]
+    coordinates = [float(v) for row in rows for v in row[2:]]
+    assert coordinates == pytest.approx([1.5, 1.5, 0, 22.5, 1, 0])
+
+
+def test_map_without_table(areas_session):
+    """Without a table, the category is the only leading column"""
+    lines = report(areas_session, map="areas_no_table", option="area", units="hectares")
+    assert lines[0] == "cat|area"
+    rows = [line.split("|") for line in lines[1:]]
+    assert [row[0] for row in rows] == ["1", "2"]
+    assert [float(row[1]) for row in rows] == pytest.approx([0.0009, 0.001])
+
+
+def test_percent_without_table(areas_session):
+    """Percent also works when the map has no table"""
+    lines = report(
+        areas_session, map="areas_no_table", option="area", units="percent", flags="c"
+    )
+    rows = [line.split("|") for line in lines]
+    assert [row[0] for row in rows] == ["1", "2"]
+    assert [float(row[1]) for row in rows] == pytest.approx([900 / 19, 1000 / 19])
+
+
+def test_separator(areas_session):
+    """The separator option is applied to the header and the rows"""
+    lines = report(
+        areas_session, map="areas", option="area", units="hectares", separator="comma"
+    )
+    assert lines[0] == "cat,name,area"
+    assert lines[1].startswith("1,small,")
