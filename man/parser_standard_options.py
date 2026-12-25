@@ -45,7 +45,7 @@ def parse_options(
             elif line.startswith("G_"):
                 diff = count_par_diff(line)
             elif diff > 0:
-                diff -= count_par_diff(line)
+                diff += count_par_diff(line)
             elif res is not None:
                 res.append(line)
 
@@ -267,7 +267,7 @@ class OptTable:
     def csv(self, delimiter=";", endline="\n"):
         """Return a CSV string with the options"""
         csv = []
-        csv.append(delimiter.join(self.columns))
+        csv.append(delimiter.join(["option", *self.columns]))
         for optname, options in self.options:
             opts = [options.get(col, "") for col in self.columns]
             csv.append(
