@@ -12,6 +12,10 @@ grass --tmp-mapset ... --exec pytest).
 
 The session is started by the first gunittest test that runs, so that it does
 not affect the other pytest tests.
+
+All files of a process run in that process, so state kept by the libraries
+loaded in it (e.g., by grass.temporal, grass.lib, or grass.pygrass, such as the
+region of the raster library) carries over to the next file.
 """
 
 import os

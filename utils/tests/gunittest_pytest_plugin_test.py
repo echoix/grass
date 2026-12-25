@@ -46,6 +46,7 @@ def test_files_get_own_mapset_and_environment(pytester, project, monkeypatch):
         "        os.environ['LEAK'] = '1'\n"
         "        gs.run_command('r.mapcalc', expression='leak = 1')\n"
         "        gs.run_command('g.gisenv', set='LEAK=1')\n"
+        "        gs.run_command('g.region', n=10, s=0, e=10, w=0, res=1)\n"
     )
     (suite / "test_b.py").write_text(
         "import os\n"
@@ -56,6 +57,7 @@ def test_files_get_own_mapset_and_environment(pytester, project, monkeypatch):
         "        assert 'LEAK' not in os.environ\n"
         "        assert 'LEAK' not in gs.gisenv()\n"
         "        assert not gs.find_file('leak', element='cell')['name']\n"
+        "        assert gs.region()['rows'] == 1\n"
         "        assert os.getcwd() != os.path.dirname(__file__)\n"
         "        assert open('data/input.txt').read() == 'x'\n"
     )
