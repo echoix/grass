@@ -886,8 +886,8 @@ class KeyboardPage(TitledPage):
         # R# check if raster exists before anything
         if self.col_len == "" and self.row_len == "":
             rastinfo = grast.raster_info(self.parent.startpage.rast)
-            self.col_len = rastinfo["cols"]
-            self.row_len = rastinfo["rows"]
+            self.col_len = str(rastinfo["cols"])
+            self.row_len = str(rastinfo["rows"])
 
         self.ColLentxt.SetValue(self.col_len)
         self.RowLentxt.SetValue(self.row_len)
