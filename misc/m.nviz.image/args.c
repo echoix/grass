@@ -130,7 +130,7 @@ void args_surface(struct GParams *params)
     params->elev_const = G_define_option();
     params->elev_const->key = "elevation_value";
     params->elev_const->key_desc = "value";
-    params->elev_const->type = TYPE_INTEGER;
+    params->elev_const->type = TYPE_DOUBLE;
     params->elev_const->required = NO;
     params->elev_const->multiple = YES;
     params->elev_const->description =
@@ -286,7 +286,7 @@ void args_surface(struct GParams *params)
     params->surface_pos = G_define_option();
     params->surface_pos->key = "surface_position";
     params->surface_pos->key_desc = "x,y,z";
-    params->surface_pos->type = TYPE_INTEGER;
+    params->surface_pos->type = TYPE_DOUBLE;
     params->surface_pos->required = NO;
     params->surface_pos->multiple = YES;
     params->surface_pos->description = _("Surface position");
@@ -616,7 +616,7 @@ void args_volume(struct GParams *params)
     params->volume_pos = G_define_option();
     params->volume_pos->key = "volume_position";
     params->volume_pos->key_desc = "x,y,z";
-    params->volume_pos->type = TYPE_INTEGER;
+    params->volume_pos->type = TYPE_DOUBLE;
     params->volume_pos->required = NO;
     params->volume_pos->multiple = YES;
     params->volume_pos->description = _("Volume position");

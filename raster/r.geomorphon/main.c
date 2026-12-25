@@ -136,14 +136,14 @@ int main(int argc, char **argv)
 
         par_search_radius = G_define_option();
         par_search_radius->key = "search";
-        par_search_radius->type = TYPE_INTEGER;
+        par_search_radius->type = TYPE_DOUBLE;
         par_search_radius->answer = "3";
         par_search_radius->required = YES;
         par_search_radius->description = _("Outer search radius");
 
         par_skip_radius = G_define_option();
         par_skip_radius->key = "skip";
-        par_skip_radius->type = TYPE_INTEGER;
+        par_skip_radius->type = TYPE_DOUBLE;
         par_skip_radius->answer = "0";
         par_skip_radius->required = YES;
         par_skip_radius->description = _("Inner search radius");

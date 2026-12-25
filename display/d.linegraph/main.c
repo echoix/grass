@@ -261,7 +261,7 @@ int main(int argc, char **argv)
     line_width_opt = G_define_option();
     line_width_opt->key = "width";
     line_width_opt->description = _("Width of the lines");
-    line_width_opt->type = TYPE_INTEGER;
+    line_width_opt->type = TYPE_DOUBLE;
     line_width_opt->required = NO;
     line_width_opt->multiple = YES;
 

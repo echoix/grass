@@ -16,8 +16,7 @@
  *
  * Call after G_parser(). The answer must be an integer, optionally with
  * white space around it. Otherwise, the function ends with a fatal error
- * naming the option, also for answers such as 2x which the parser accepts
- * for an integer option.
+ * naming the option, also when the option was not checked by the parser.
  *
  * A positive value is the number of threads. With OpenMP, 0 is the
  * OpenMP default (omp_get_max_threads()), which follows OMP_NUM_THREADS.

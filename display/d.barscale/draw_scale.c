@@ -57,7 +57,7 @@ static const struct scale {
                                   {"5000 mi", 8046720.000, 20000000.},
                               }};
 
-int draw_scale(double east, double north, int length, int seg, int units,
+int draw_scale(double east, double north, double length, int seg, int units,
                char *label_cstm, int style, int text_posn, double width_scale,
                double fontsize)
 {
@@ -117,7 +117,7 @@ int draw_scale(double east, double north, int length, int seg, int units,
     else {
         label = G_malloc(GNAME_MAX);
         size = length / G_meters_to_units_factor(units);
-        snprintf(label, GNAME_MAX, "%d %s", length, label_cstm);
+        snprintf(label, GNAME_MAX, "%.15g %s", length, label_cstm);
     }
 
     line_len =

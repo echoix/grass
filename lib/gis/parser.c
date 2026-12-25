@@ -74,6 +74,7 @@
  * \author Soeren Gebbert added Dec. 2009 WPS process_description document
  */
 
+#include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1330,9 +1331,22 @@ void check_opts(void)
                 check_an_opt(opt->key, opt->type, opt->options, opt->opts,
                              &opt->answer);
             else {
-                for (ans = 0; opt->answers[ans] != NULL; ans++)
+                for (ans = 0; opt->answers[ans] != NULL; ans++) {
+                    /* check_int() and check_double() accept "-", but it stands
+                     * for standard input only as the whole answer */
+                    if (opt->type != TYPE_STRING && opt->answers[1] &&
+                        strcmp(opt->answers[ans], "-") == 0) {
+                        char *err;
+
+                        G_asprintf(&err,
+                                   _("Invalid value <%s> for parameter <%s>"),
+                                   opt->answer, opt->key);
+                        append_error(err);
+                        break;
+                    }
                     check_an_opt(opt->key, opt->type, opt->options, opt->opts,
                                  &opt->answers[ans]);
+                }
             }
         }
 
@@ -1410,7 +1424,9 @@ void check_an_opt(const char *key, int type, const char *options,
 
 int check_int(const char *ans, const char **opts)
 {
-    int d, i;
+    long long d;
+    int i;
+    char *end;
 
     /* "-" is reserved for standard input */
     if (strcmp(ans, "-") == 0)
@@ -1419,7 +1435,15 @@ int check_int(const char *ans, const char **opts)
     if (!ans || !*ans)
         return MISSING_VALUE;
 
-    if (sscanf(ans, "%d", &d) != 1)
+    errno = 0;
+    d = strtoll(ans, &end, 10);
+    if (end == ans || errno == ERANGE)
+        return INVALID_VALUE;
+    /* Trailing white space is allowed, such as the newline of a command
+     * output, like the leading white space which strtoll() skips. */
+    while (isspace((unsigned char)*end))
+        end++;
+    if (*end != '\0')
         return INVALID_VALUE;
 
     if (!opts)
@@ -1427,18 +1451,18 @@ int check_int(const char *ans, const char **opts)
 
     for (i = 0; opts[i]; i++) {
         const char *opt = opts[i];
-        int lo, hi;
+        long long lo, hi;
 
         if (contains(opt, '-')) {
-            if (sscanf(opt, "%d-%d", &lo, &hi) == 2) {
+            if (sscanf(opt, "%lld-%lld", &lo, &hi) == 2) {
                 if (d >= lo && d <= hi)
                     return 0;
             }
-            else if (sscanf(opt, "-%d", &hi) == 1) {
+            else if (sscanf(opt, "-%lld", &hi) == 1) {
                 if (d <= hi)
                     return 0;
             }
-            else if (sscanf(opt, "%d-", &lo) == 1) {
+            else if (sscanf(opt, "%lld-", &lo) == 1) {
                 if (d >= lo)
                     return 0;
             }
@@ -1446,7 +1470,7 @@ int check_int(const char *ans, const char **opts)
                 return BAD_SYNTAX;
         }
         else {
-            if (sscanf(opt, "%d", &lo) == 1) {
+            if (sscanf(opt, "%lld", &lo) == 1) {
                 if (d == lo)
                     return 0;
             }
@@ -1462,6 +1486,7 @@ int check_double(const char *ans, const char **opts)
 {
     double d;
     int i;
+    char *end;
 
     /* "-" is reserved for standard input */
     if (strcmp(ans, "-") == 0)
@@ -1470,8 +1495,22 @@ int check_double(const char *ans, const char **opts)
     if (!ans || !*ans)
         return MISSING_VALUE;
 
-    if (sscanf(ans, "%lf", &d) != 1)
+    d = strtod(ans, &end);
+    if (end == ans)
         return INVALID_VALUE;
+    while (isspace((unsigned char)*end))
+        end++;
+    if (*end != '\0') {
+        double ll;
+
+        /* Coordinates and resolutions, such as 55:58W or 0:02, are double
+         * options too. The parser does not know which ones, so accept them
+         * for any option without a range. */
+        if (!opts && (G_lat_scan(ans, &ll) || G_lon_scan(ans, &ll) ||
+                      G_llres_scan(ans, &ll)))
+            return 0;
+        return INVALID_VALUE;
+    }
 
     if (!opts)
         return 0;

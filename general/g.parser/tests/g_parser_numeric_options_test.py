@@ -15,10 +15,32 @@ SCRIPT = """\
 # % description: Test of numeric options
 # %end
 # %option
+# % key: num
+# % type: integer
+# % options: 0-10
+# % description: Integer with a range
+# %end
+# %option
+# % key: free_num
+# % type: integer
+# % description: Integer without a range
+# %end
+# %option
+# % key: dbl
+# % type: double
+# % options: 0-10
+# % description: Double with a range
+# %end
+# %option
 # % key: pair
 # % type: double
 # % key_desc: x,y
 # % description: Pair of doubles
+# %end
+# %option
+# % key: free_dbl
+# % type: double
+# % description: Double without a range
 # %end
 # %option
 # % key: ipair
@@ -59,6 +81,69 @@ def parse(session, script, option):
     )
 
 
+@pytest.mark.parametrize(
+    "option",
+    [
+        "num=5",
+        "num=+5",
+        "num=0",
+        "num=10",
+        "free_num=-2147483648",
+        "free_num=2147483647",
+        "free_num=4294967295",
+        "free_num=9223372036854775807",
+        "free_num=-",
+        "dbl=0.5",
+        "dbl=1e1",
+        "free_dbl=-1.5e-3",
+        "free_dbl=.5",
+        "pair=1.5,-2e1",
+        "pair=55:58W,33:18:30.5S",
+        "free_dbl=0:02",
+    ],
+)
+def test_valid_numbers_are_accepted(session, script, option):
+    """Well-formed numbers are accepted and passed on as written"""
+    result = parse(session, script, option)
+    assert result.returncode == 0, result.stderr
+    assert f"opt_{option}\n" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "option",
+    [
+        "num=5x",
+        "num=1.5e1",
+        "num=2.5",
+        "num=0x5",
+        "free_num=9223372036854775808",
+        "free_num=-9223372036854775809",
+        "free_num=99999999999999999999",
+        "dbl=0.5.5",
+        "dbl=0.5x",
+        "free_dbl=1,5",
+        "free_dbl=5:x",
+        "dbl=0:02",
+        "free_num= ",
+        "free_dbl= ",
+    ],
+)
+def test_malformed_numbers_are_rejected(session, script, option):
+    """Trailing characters and integers not fitting in 64 bits are invalid"""
+    key, _, value = option.partition("=")
+    result = parse(session, script, option)
+    assert result.returncode != 0
+    assert f"Invalid value <{value}> for parameter <{key}>" in result.stderr
+
+
+@pytest.mark.parametrize("option", ["num=11", "num=-1", "num=4294967297", "dbl=10.5"])
+def test_values_outside_range_are_rejected(session, script, option):
+    """Well-formed numbers outside the declared range are out of range"""
+    result = parse(session, script, option)
+    assert result.returncode != 0
+    assert "out of range" in result.stderr
+
+
 def test_each_value_of_a_tuple_is_checked(session, script):
     """Each item of a key_desc tuple is validated on its own"""
     result = parse(session, script, "pair=1.5,x")
@@ -66,11 +151,14 @@ def test_each_value_of_a_tuple_is_checked(session, script):
     assert "Invalid value <x> for parameter <pair>" in result.stderr
 
 
-def test_valid_tuple_is_accepted(session, script):
-    """A tuple of well-formed numbers is accepted and passed on as written"""
-    result = parse(session, script, "pair=1.5,-2e1")
+@pytest.mark.parametrize(
+    "option",
+    ["num=5 ", "num= 5", "num=5\n", "num=5\r", "free_dbl=1.5 ", "free_dbl=2\n"],
+)
+def test_white_space_around_numbers_is_accepted(session, script, option):
+    """White space around a number, such as a newline from a command, is allowed"""
+    result = parse(session, script, option)
     assert result.returncode == 0, result.stderr
-    assert "opt_pair=1.5,-2e1\n" in result.stdout
 
 
 @pytest.mark.parametrize("option", ["pair=,", "pair=-,5"])
@@ -88,3 +176,11 @@ def test_range_applies_to_every_value_of_a_tuple(session, script):
     result = parse(session, script, "ipair=50,150")
     assert result.returncode != 0
     assert "Value <150> out of range" in result.stderr
+
+
+@pytest.mark.parametrize("option", ["pair=5,-", "pair=1,2,-,-"])
+def test_dash_inside_a_list_is_rejected(session, script, option):
+    """A "-" stands for standard input only as the whole answer"""
+    result = parse(session, script, option)
+    assert result.returncode != 0
+    assert f"Invalid value <{option.partition('=')[2]}>" in result.stderr
