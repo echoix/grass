@@ -9,7 +9,7 @@
 # _() is installed as a builtin.
 
 [environment]
-extra-paths = ["../../python", "."]
+extra-paths = ["../../python"]
 # *GRASS TODO: keep in sync with MIN_PYTHON_VERSION supported*
 python-version = "3.11"
 
@@ -26,5 +26,6 @@ missing-argument = "error"
 unknown-argument = "error"
 too-many-positional-arguments = "error"
 parameter-already-assigned = "error"
+positional-only-parameter-as-kwarg = "error"
 # Report suppressions which are no longer needed.
 unused-ignore-comment = "error"
