@@ -101,6 +101,13 @@ def test_script_long_line_is_ignored(session, tmp_path, length):
     assert "flag_f=1" in result.stdout
 
 
+def test_script_long_last_line_without_newline(session, tmp_path):
+    """A long last line without a newline does not stop the parsing."""
+    result = run_parser(session, tmp_path, HEADING + FLAG + "\n" + "x" * 10000)
+    assert result.returncode == 0, result.stderr
+    assert "flag_f=1" in result.stdout
+
+
 def test_script_long_line_is_not_read_in_chunks(session, tmp_path):
     """The rest of a long line is not read as a heading."""
     long_line = "x" * 4095 + "# %bogus\n"
@@ -122,3 +129,12 @@ def test_script_long_heading_is_an_error(session, tmp_path):
     result = run_parser(session, tmp_path, text)
     assert result.returncode != 0
     assert "Heading too long" in result.stderr
+
+
+def test_script_heading_which_just_fits_the_buffer(session, tmp_path):
+    """A heading of 4095 characters leaves only its newline unread."""
+    description = "# % description: ".ljust(4095, "d")
+    text = "# %module\n" + description + "\n# %end\n" + FLAG + "\n"
+    result = run_parser(session, tmp_path, text)
+    assert result.returncode == 0, result.stderr
+    assert "flag_f=1" in result.stdout
