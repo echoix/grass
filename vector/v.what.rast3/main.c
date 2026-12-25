@@ -144,15 +144,14 @@ int main(int argc, char *argv[])
             "Column type not supported, please use a column with double type"));
 
     /* Read vector points to cache */
-    nlines = Vect_get_num_lines(&Map);
-    /* The number of points in topology can be wrong, so size for all lines.
-     * Note: Some space may be wasted (not a point, outside region or no
-     * category) */
-    Cache_size = nlines;
+    Cache_size = Vect_get_num_primitives(&Map, GV_POINT);
+    /* Note: Some space may be wasted (outside region or no category) */
 
     cache = (struct order *)G_calloc(Cache_size, sizeof(struct order));
 
     point_cnt = outside_cnt = nocat_cnt = 0;
+
+    nlines = Vect_get_num_lines(&Map);
 
     G_debug(1, "Reading %d vector features from map", nlines);
 

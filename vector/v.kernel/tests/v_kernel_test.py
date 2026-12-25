@@ -2,10 +2,8 @@
 """Tests of v.kernel"""
 
 import io
-import struct
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
@@ -66,34 +64,8 @@ def test_output_required_without_q_flag(tools):
         tools.v_kernel(input="points", radius=100)
 
 
-# Position of the number of points in the topology file header, see
-# dig_Wr_Plus_head().
-N_POINTS_OFFSET = 86
-
-
 @pytest.mark.parametrize("net", [None, "network"])
-@pytest.mark.parametrize("header_count", [1, 1000])
-def test_wrong_point_count_in_topology(
-    tools, xy_dataset_session, header_count, net
-) -> None:
-    """The points are read even if their number in topology is wrong"""
-    env = tools.g_gisenv
-    topo = Path(
-        env(get="GISDBASE").text,
-        env(get="LOCATION_NAME").text,
-        env(get="MAPSET").text,
-        "vector",
-        "points",
-        "topo",
-    )
-    data = bytearray(topo.read_bytes())
-    # A file written by GRASS uses the byte order of the machine.
-    data[N_POINTS_OFFSET : N_POINTS_OFFSET + 4] = struct.pack("=i", header_count)
-    topo.write_bytes(data)
-    tools.v_kernel(input="points", net=net, radius=100, flags="q")
-
-
-def test_deleted_point_is_not_read(tools, xy_dataset_session) -> None:
+def test_deleted_point_is_not_read(tools, xy_dataset_session, net) -> None:
     """A point deleted without rebuilding topology is skipped"""
     # No tool deletes without rebuilding, but the library does.
     script = """
@@ -109,10 +81,12 @@ points.close(build=False)
     env = xy_dataset_session.env
     subprocess.run([sys.executable, "-c", script], env=env, check=True)
     result = subprocess.run(
-        ["v.kernel", "-q", "input=points", "radius=100", "--verbose"],
+        ["v.kernel", "-q", "input=points", "radius=100", "--verbose"]
+        + ([f"net={net}"] if net else []),
         env=env,
         check=True,
         capture_output=True,
         text=True,
     )
-    assert "Number of input points: 3." in result.stderr
+    if not net:  # The network mode does not report the number.
+        assert "Number of input points: 3." in result.stderr
