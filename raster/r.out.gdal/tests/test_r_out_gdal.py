@@ -1,10 +1,12 @@
 import os
 
+import numpy as np
 import pytest
 
 from osgeo import gdal
 
 import grass.script as gs
+import grass.script.array as ga
 from grass.tools import Tools
 
 FORMAT_DICT = {
@@ -168,3 +170,30 @@ def test_gtiff_export_with_many_overviews(larger_raster_map):
         assert ds.GetRasterBand(1).GetOverviewCount() == 9, (
             f"Expected 9 overviews, got {ds.GetRasterBand(1).GetOverviewCount()}"
         )
+
+
+@pytest.mark.parametrize(
+    ("file_format", "suffix", "flags"), [("GPKG", "gpkg", "f"), ("GTiff", "tif", "fc")]
+)
+def test_forced_int16_export_round_trip(simple_raster_map, file_format, suffix, flags):
+    """Values and NULL cells are kept when the exported file is imported back"""
+    _, session, tmp_path = simple_raster_map
+    tools = Tools(session=session)
+    source = f"with_nulls_{suffix}"
+    imported = f"imported_{suffix}"
+    output_file = tmp_path / f"{source}.{suffix}"
+    tools.r_mapcalc(expression=f"{source} = if(row() == col(), null(), row() * col())")
+
+    tools.r_out_gdal(
+        flags=flags,
+        input=source,
+        output=output_file,
+        format=file_format,
+        type="Int16",
+    )
+    tools.r_in_gdal(input=output_file, output=imported)
+
+    np.testing.assert_array_equal(
+        ga.array(imported, null=-1, env=session.env),
+        ga.array(source, null=-1, env=session.env),
+    )
