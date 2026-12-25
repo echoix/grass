@@ -49,8 +49,9 @@ def run_parser(session, tmp_path):
     return run
 
 
-def test_long_argument_key(run_parser):
+@pytest.mark.parametrize("value", ["1", ""])
+def test_long_argument_key(run_parser, value):
     """A key=value argument with an over-long key is an invalid parameter."""
-    result = run_parser(MODULE + OPTION_A, "a" * 80 + "=1")
+    result = run_parser(MODULE + OPTION_A, "a" * 80 + "=" + value)
     assert result.returncode == 1
     assert "is not a valid parameter" in result.stderr
