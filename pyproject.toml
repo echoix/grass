@@ -729,6 +729,7 @@ disable = [
     "W1510",  # subprocess-run-check
     "W1514",  # unspecified-encoding
     "W4701",  # modified-iterating-list
+    "W4902",  # deprecated-method, codecs.open() as of Python 3.14
 ]
 
 # deprecated-pragma is disabled by default.
