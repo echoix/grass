@@ -23,10 +23,11 @@ def tools_project_without_wkt_and_srid(tmp_path):
     (permanent / "PROJ_WKT").unlink()
     (permanent / "PROJ_SRID").unlink()
     with gs.setup.init(tmp_path / "old_project", env=os.environ.copy()) as session:
-        yield Tools(session=session)
+        yield Tools(session=session, consistent_return_value=True)
 
 
 def test_projjson_without_srid_and_wkt(tools_project_without_wkt_and_srid):
     """PROJJSON is created from the PROJ_INFO and PROJ_UNITS files"""
     result = tools_project_without_wkt_and_srid.g_proj(flags="p", format="projjson")
+    assert result.text, result.stderr
     assert json.loads(result.text)["type"] == "ProjectedCRS"
