@@ -88,6 +88,19 @@ def test_list_without_values_is_rejected(session, script, option):
     assert f"Missing value for parameter <{key}>" in result.stderr
 
 
+def test_empty_first_argument_of_a_list_is_rejected(session, tmp_path):
+    """An empty argument without the option name gives a list no values"""
+    path = tmp_path / "list_option.py"
+    path.write_text(
+        "# %module\n# % description: Test of a list option\n# %end\n"
+        "# %option\n# % key: names\n# % type: string\n# % multiple: yes\n"
+        "# % description: List of names\n# %end\n"
+    )
+    result = parse(session, path, "")
+    assert result.returncode != 0
+    assert "Missing value for parameter <names>" in result.stderr
+
+
 def test_dash_as_first_value_of_a_tuple_is_rejected(session, script):
     """A "-" stands for standard input only as a whole answer"""
     result = parse(session, script, "pair=-,5")

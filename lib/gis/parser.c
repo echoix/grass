@@ -1323,9 +1323,10 @@ void check_opts(void)
         if (opt->answer) {
             int is_tuple = opt->key_desc && strchr(opt->key_desc, ',');
 
-            /* A list of only commas has no values, so a tool would read a
-             * NULL first value. */
-            if ((opt->multiple || is_tuple) && *opt->answer &&
+            /* A list of only commas, or an empty first argument without the
+             * option name, has no values, so a tool would read a NULL first
+             * value. An empty default answer is not counted. */
+            if ((opt->multiple || is_tuple) && (*opt->answer || opt->count) &&
                 !opt->answers[0]) {
                 char *err;
 
