@@ -1,8 +1,11 @@
 """Tests of r.timestamp"""
 
+import os
+
 import pytest
 
-from grass.tools import ToolError
+import grass.script as gs
+from grass.tools import ToolError, Tools
 
 
 def test_no_timestamp_by_default(session_tools, raster):
@@ -114,3 +117,44 @@ def test_set_and_read_timezone_on_range(session_tools, raster):
     session_tools.r_timestamp(map=raster, date=date)
     result = session_tools.r_timestamp(map=raster)
     assert result.text == "18 Feb 2005 10:30:00 +0100 / 20 Jul 2007 20:30:00 +0100"
+
+
+@pytest.fixture
+def other_mapset_tools(tmp_path):
+    """Tools in a mapset with a raster which also exists in PERMANENT
+
+    The two rasters have different timestamps.
+    """
+    project = tmp_path / "project"
+    gs.create_project(project)
+    with gs.setup.init(project, env=os.environ.copy()) as session:
+        tools = Tools(session=session)
+        tools.r_mapcalc(expression="dem = 1")
+        tools.r_timestamp(map="dem", date="1 jan 2000")
+        tools.g_mapset(mapset="other", flags="c")
+        tools.r_mapcalc(expression="dem = 1")
+        tools.r_timestamp(map="dem", date="2 feb 2002")
+        yield tools
+
+
+def test_read_from_another_mapset(other_mapset_tools):
+    result = other_mapset_tools.r_timestamp(map="dem@PERMANENT")
+    assert result.text == "1 Jan 2000"
+
+
+@pytest.mark.parametrize("date", ["none", "3 mar 2003"])
+def test_modify_in_another_mapset_is_refused(other_mapset_tools, date):
+    """Neither the given map nor the same-named current one is modified"""
+    with pytest.raises(ToolError, match="not found in current mapset"):
+        other_mapset_tools.r_timestamp(map="dem@PERMANENT", date=date)
+
+    assert other_mapset_tools.r_timestamp(map="dem@PERMANENT").text == "1 Jan 2000"
+    assert other_mapset_tools.r_timestamp(map="dem@other").text == "2 Feb 2002"
+
+
+def test_modify_with_current_mapset_in_name(other_mapset_tools):
+    other_mapset_tools.r_timestamp(map="dem@other", date="4 apr 2004")
+    assert other_mapset_tools.r_timestamp(map="dem").text == "4 Apr 2004"
+    other_mapset_tools.r_timestamp(map="dem@other", date="none")
+    with pytest.raises(ToolError):
+        other_mapset_tools.r_timestamp(map="dem")
