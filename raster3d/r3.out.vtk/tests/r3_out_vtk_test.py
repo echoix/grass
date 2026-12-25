@@ -9,6 +9,7 @@ from io import StringIO
 import pytest
 
 import grass.script as gs
+from grass.exceptions import CalledModuleError
 from grass.tools import Tools
 
 
@@ -39,3 +40,11 @@ def test_vectormaps_are_inputs_not_new_vector_outputs(session, tmp_path):
     # One vector per cell, with the x, y and z maps in this order.
     rows = [line.split() for line in lines[start + 1 : start + 28]]
     assert [[float(value) for value in row] for row in rows] == [[1, 2, 3]] * 27
+
+
+def test_missing_vectormaps_raster_is_named_as_raster(session, tmp_path):
+    with (
+        Tools(session=session) as tools,
+        pytest.raises(CalledModuleError, match="3D raster map <missing> not found"),
+    ):
+        tools.r3_out_vtk(output=tmp_path / "out.vtk", vectormaps="x,y,missing")
