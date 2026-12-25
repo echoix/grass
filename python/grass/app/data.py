@@ -13,6 +13,7 @@ This is not a stable part of the API. Use at your own risk.
 import os
 import tempfile
 import getpass
+import struct
 import subprocess
 import sys
 import time
@@ -361,7 +362,18 @@ def lock_mapset(
     return lockfile
 
 
-def unlock_mapset(mapset_path):
-    """Unlock a mapset"""
+def unlock_mapset(mapset_path, *, process_id=None):
+    """Unlock a mapset
+
+    With *process_id*, the lock is removed only if that process holds it, so that
+    a session does not remove the lock of a session which took the mapset over.
+    """
     lockfile = os.path.join(mapset_path, ".gislock")
+    if process_id is not None:
+        try:
+            # The lock program writes the process ID as a C int.
+            if Path(lockfile).read_bytes() != struct.pack("i", process_id):
+                return
+        except FileNotFoundError:
+            return
     gs.try_remove(lockfile)
