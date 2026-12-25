@@ -23,8 +23,6 @@
 #include <grass/glocale.h>
 #include "local_proto.h"
 
-/* two less than lib/gis/put_title.c  Rast_put_cell_title()
-   if only one less a newline gets appended in the cats file. bug? */
 #define MAX_TITLE_LEN 1022
 
 int main(int argc, char *argv[])
