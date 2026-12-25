@@ -348,8 +348,22 @@ def lock_mapset(
                     lock_info=lock_info
                 )
             )
-            gs.try_remove(lockfile)
-    elif ret != 0:
+            try:
+                Path(lockfile).unlink(missing_ok=True)
+            except OSError as error:
+                raise MapsetLockingException(
+                    _("Unable to remove lock file '{name}': {error}").format(
+                        name=lockfile, error=error
+                    )
+                ) from error
+            ret, lockfile = acquire_mapset_lock(
+                mapset_path,
+                timeout=0,
+                message_callback=message_callback,
+                process_id=process_id,
+                env=env,
+            )
+    if ret != 0 and not msg:
         msg = _(
             "Unable to properly access lock file '{name}' or run the lock program.\n"
             "Please resolve this with your system administrator. "
