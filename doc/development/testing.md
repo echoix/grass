@@ -7,7 +7,7 @@ it.
 
 GRASS has two testing frameworks. Use _pytest_ for everything new. Use the
 older _grass.gunittest_ framework when the test needs the North Carolina
-sample dataset, which is not currently possible with _pytest_.
+sample dataset, which _pytest_ tests in `tests` directories cannot use yet.
 
 The two live side by side in the source tree: _pytest_ tests go into a
 `tests` directory next to the code they test, _grass.gunittest_ tests into a
@@ -52,6 +52,42 @@ The test files are not executable, so `--exec` needs `python` in front of
 the file name, and some of them load data files by relative path, so run them
 from their own directory. The North Carolina sample dataset used above is
 available from <https://grass.osgeo.org/sampledata/north_carolina/>.
+
+To run these tests with `pytest` instead, point `GRASS_TEST_PROJECT` to the
+sample project. A temporary mapset is created for each worker process and
+emptied after each test file, and each file runs in a temporary directory with
+a copy of its `data` directory:
+
+```bash
+GRASS_TEST_PROJECT=~/grassdata/nc_spm_08_grass7 pytest raster/r.slope.aspect/testsuite
+```
+
+To run them in parallel with _pytest-xdist_, add `--dist loadfile`, because the
+tests of some files depend on running in order in one process:
+
+```bash
+GRASS_TEST_PROJECT=~/grassdata/nc_spm_08_grass7 pytest -n auto --dist loadfile raster/r.slope.aspect/testsuite
+```
+
+Run them separately from the tests in `tests` directories, because the session
+stays active until the end of the run.
+
+Without `GRASS_TEST_PROJECT`, the current GRASS session is used, such as the
+one started by `grass --exec`, so the files share one mapset and cannot be run
+in parallel. Each file still runs in its own temporary directory, and the
+environment variables are still restored after it.
+
+Unlike the _grass.gunittest_ runner, `pytest` runs the test files of a process
+one after another in that process. Tests of code which keeps state in the
+process, such as _grass.temporal_, _grass.lib_, and _grass.pygrass_ (e.g., the
+raster library caches the computational region), can be affected by the files
+run before them, and can even crash the process, so use the runner for those.
+
+The runner is also needed for what `pytest` does not collect here: shell (`.sh`)
+tests, doctests added by `load_tests`, and test files whose names do not match
+the `python_files` patterns in `pyproject.toml`. `pytest` does not read the
+`exclude` list in `.gunittest.cfg`, so it also runs files which the runner
+skips.
 
 ## Writing pytest tests
 

@@ -37,7 +37,10 @@ mcda (MC)
 
 
 class TestToolboxesMetadata(TestCase):
-    url = "file://" + os.path.abspath("data")
+    @classmethod
+    def setUpClass(cls):
+        # Not a class attribute, because the working directory at import may differ.
+        cls.url = "file://" + os.path.abspath("data")
 
     @xfail_windows
     def test_listing(self):

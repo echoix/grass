@@ -34,14 +34,16 @@ class TestModuleDownloadFromDifferentSources(TestCase):
     Based on test_addons_modules.py bym Vaclav Petras <wenzeslaus gmail com>
     """
 
-    # MS Windows install function requires absolute paths
-    install_prefix = Path("gextension_test_install_path").absolute()
-
-    files = [
-        install_prefix / "scripts" / "r.example.plus",
-        install_prefix / "docs" / "html" / "r.example.plus.html",
-        install_prefix / "docs" / "mkdocs" / "source" / "r.example.plus.md",
-    ]
+    @classmethod
+    def setUpClass(cls):
+        # MS Windows install function requires absolute paths. Not class
+        # attributes, because the working directory at import may differ.
+        cls.install_prefix = Path("gextension_test_install_path").absolute()
+        cls.files = [
+            cls.install_prefix / "scripts" / "r.example.plus",
+            cls.install_prefix / "docs" / "html" / "r.example.plus.html",
+            cls.install_prefix / "docs" / "mkdocs" / "source" / "r.example.plus.md",
+        ]
 
     def setUp(self):
         """Make sure we are not dealing with some old files"""
