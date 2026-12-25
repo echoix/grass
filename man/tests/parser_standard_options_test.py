@@ -261,8 +261,8 @@ def test_option_table_columns_are_sorted_union():
 def test_option_table_csv_rows():
     """Check that missing values are empty and the delimiter is configurable"""
     table = pso.OptTable([("A", {"key": "k", "type": "t"}), ("B", {"key": "l"})])
-    rows = table.csv(delimiter="|").splitlines()[1:]
-    assert rows == ["A|k|t", "B|l|"]
+    rows = table.csv(delimiter="|").splitlines()
+    assert rows == ["option|key|type", "A|k|t", "B|l|"]
 
 
 def test_option_table_html():

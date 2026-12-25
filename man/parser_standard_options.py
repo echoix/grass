@@ -267,7 +267,7 @@ class OptTable:
     def csv(self, delimiter=";", endline="\n"):
         """Return a CSV string with the options"""
         csv = []
-        csv.append(delimiter.join(self.columns))
+        csv.append(delimiter.join(["option", *self.columns]))
         for optname, options in self.options:
             opts = [options.get(col, "") for col in self.columns]
             csv.append(
