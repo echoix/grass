@@ -905,9 +905,9 @@ pythonVersion = "3.11"
 
 # Type checkers find the generated code (grass.lib, in the build or install
 # tree) from outside the repository, so no machine-specific paths are needed
-# here. See the "Type checking" section in doc/development/testing.md.
-venvPath = "."
-venv = ".venv"
+# here. venvPath and venv are not set, because they make pyright ignore the
+# PYTHONPATH of a GRASS session. See the "Type checking" section in
+# doc/development/testing.md.
 
 [tool.ty.environment]
 # *GRASS TODO: keep in sync with MIN_PYTHON_VERSION supported*
