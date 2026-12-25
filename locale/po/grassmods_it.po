@@ -256,7 +256,7 @@ msgid "Executes any SQL statement."
 msgstr "Esegue qualsiasi istruzione SQL."
 
 msgid "For SELECT statements use 'db.select'."
-msgstr "Per i comandi SELECT utilizzare 'db. select'."
+msgstr "Per i comandi SELECT utilizzare 'db.select'."
 
 msgid "SQL statement"
 msgstr "Istruzione SQL"
@@ -5021,7 +5021,7 @@ msgid "Generates spectral signatures for land cover types in an image using a cl
 msgstr "Genera firme spettrali per copertura del suolo in un'immagine usando algoritmi di clustering."
 
 msgid "The resulting signature file is used as input for i.maxlik, to generate an unsupervised image classification."
-msgstr "Il file delle firme spettrali di output è usato come input di i. maxlik, per generare una classificazione non supervisionata dell'immagine"
+msgstr "Il file delle firme spettrali di output è usato come input di i.maxlik, per generare una classificazione non supervisionata dell'immagine"
 
 msgid "Name for output file containing result signatures"
 msgstr "Nome per file di output contente le firme risultanti"
