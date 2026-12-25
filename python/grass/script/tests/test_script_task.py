@@ -3,7 +3,7 @@ import os
 import pytest
 
 import grass.script as gs
-from grass.script.task import grassTask
+from grass.script.task import command_info, grassTask
 
 
 @pytest.fixture
@@ -52,3 +52,10 @@ def test_v_clip_from_scripts(xy_session_patched_env):
     actual = " ".join(task.get_cmd())
     expected = "v.clip -r input=map_name clip=clip_map_name output=output_map_name"
     assert actual == expected
+
+
+def test_command_info_usage_shows_single_short_flag(xy_session_patched_env):
+    """A tool with only one single-letter flag has it in the usage"""
+    usage = command_info("g.tempfile")["usage"]
+
+    assert usage.startswith("g.tempfile pid=integer [-d] ")
