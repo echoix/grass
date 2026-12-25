@@ -23,6 +23,21 @@ def xy_dataset_session(tmp_path):
         yield session
 
 
+@pytest.fixture(autouse=True, scope="module")
+def restore_environ_after_module():
+    """Give each test file the environment it would get in its own process
+
+    The gunittest tests were written to run in a separate process per file.
+    Some, e.g. test_v_to_db.py, call TestCase.use_temp_region() without
+    removing it, which leaves WIND_OVERRIDE pointing to a region that does not
+    exist in the next file's project.
+    """
+    saved = os.environ.copy()
+    yield
+    os.environ.clear()
+    os.environ.update(saved)
+
+
 def _win32_longpath(path):
     """
     Helper function to add the long path prefix for Windows, so that shutil.copytree
