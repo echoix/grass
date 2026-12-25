@@ -22,13 +22,13 @@ def profile_session(xy_dataset_session):
         flags="n",
     )
     tools.v_in_ascii(
-        input=StringIO("2|1|1|7|2.5|007\n5|1|2|8|1.4|b\n"),
+        input=StringIO("2|1|1|7|2.5|007|3\n5|1|2|8|1.4|b|4\n"),
         output="points",
         separator="pipe",
         cat=3,
         columns=(
             "x double precision, y double precision, cat integer, "
-            "int_col integer, dbl_col double precision, txt_col text"
+            "int_col integer, dbl_col double precision, txt_col text, small_col smallint"
         ),
     )
     tools.v_db_addcolumn(map="points", columns="date_col date")
@@ -52,9 +52,11 @@ def test_json_attribute_types(profile_session):
         attributes = feature["attributes"]
         assert type(attributes["int_col"]) is int
         assert type(attributes["dbl_col"]) is float
+        assert type(attributes["small_col"]) is int
         assert isinstance(attributes["txt_col"], str)
         assert attributes["date_col"] == "2026-01-02"
     assert features[0]["attributes"]["int_col"] == 7
     assert features[0]["attributes"]["dbl_col"] == pytest.approx(2.5)
     assert features[0]["attributes"]["txt_col"] == "007"
+    assert features[0]["attributes"]["small_col"] == 3
     assert features[1]["attributes"]["dbl_col"] == pytest.approx(1.4)
