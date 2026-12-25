@@ -32,14 +32,16 @@ def test_failed_query_selects_nothing(
     monkeypatch.setattr(
         vselect.gs, "vector_what", Mock(side_effect=ScriptError("failed"))
     )
-    select = Mock()
-    select.GetSelectedMap.return_value = "roads"
-    select.mapWin.GetMap.return_value = SimpleNamespace(
+    giface = Mock()
+    giface.GetMapWindow().GetMap.return_value = SimpleNamespace(
         region={"e": 10, "w": 0}, width=100
     )
-    select.QuerySelectedMap = lambda: vselect.VectorSelectBase.QuerySelectedMap(select)
+    select = vselect.VectorSelectBase(parent=None, giface=giface)
+    monkeypatch.setattr(select, "GetSelectedMap", lambda: "roads")
+    add_info = Mock()
+    monkeypatch.setattr(select, "AddVecInfo", add_info)
 
-    vselect.VectorSelectBase._onMapClickHandler(select, "mouse")
+    select._onMapClickHandler("mouse")
 
     error.assert_called_once()
-    select.AddVecInfo.assert_not_called()
+    add_info.assert_not_called()
