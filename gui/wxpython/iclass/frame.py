@@ -1640,20 +1640,3 @@ class MapManager:
             idx = self.toolbar.choice.FindString(name)
             if idx != wx.NOT_FOUND:
                 self.toolbar.choice.SetString(idx, alias)
-
-
-def test():
-    app = wx.App()
-
-    frame = wx.Frame(
-        parent=None,
-        size=globalvar.MAP_WINDOW_SIZE,
-        title=_("Supervised Classification Tool"),
-    )
-    frame = IClassMapDisplay(parent=frame)  # ty: ignore[missing-argument]
-    frame.Show()
-    app.MainLoop()
-
-
-if __name__ == "__main__":
-    test()

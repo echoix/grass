@@ -1,0 +1,30 @@
+# Type checking of the wxPython GUI, run with:
+#   ty check --project gui/wxpython --python <environment with wxPython>
+# It is kept apart from pyproject.toml because the GUI needs other settings
+# than the rest of the Python code.
+#
+# Only rules which report calls that fail at run time are enabled. The other
+# rules produce mostly false positives here: the code supports both wxPython
+# Classic and Phoenix, uses optional dependencies, and the translation function
+# _() is installed as a builtin.
+
+[environment]
+extra-paths = ["../../python", "."]
+# *GRASS TODO: keep in sync with MIN_PYTHON_VERSION supported*
+python-version = "3.11"
+
+[src]
+exclude = [
+    "docs",
+    # Manual test scripts which use APIs that no longer exist.
+    "mapdisp/test_mapdisp.py",
+]
+
+[rules]
+all = "ignore"
+missing-argument = "error"
+unknown-argument = "error"
+too-many-positional-arguments = "error"
+parameter-already-assigned = "error"
+# Report suppressions which are no longer needed.
+unused-ignore-comment = "error"

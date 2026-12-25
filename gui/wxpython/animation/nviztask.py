@@ -15,7 +15,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 import xml.etree.ElementTree as ET
 
 from core.workspace import ProcessWorkspaceFile
-from core.gcmd import RunCommand, GException
+from core.gcmd import GException
 from core.utils import GetLayerNameFromCmd
 from grass.script import task as gtask
 from core.settings import UserSettings
@@ -333,19 +333,3 @@ class NvizTask:
 
     def GetRegion(self):
         return self.region
-
-
-def test():
-    nviz = NvizTask("/home/anna/testy/nviz/t12.gxw")  # ty: ignore[too-many-positional-arguments]
-    # nviz = NvizState('/home/anna/testy/nviz/t3.gxw')
-
-    # cmd = nviz.GetCommand()
-    cmds = nviz.GetCommandSeries(["aspect", "elevation"], "color_map")
-    for cmd in cmds:
-        print(cmd)
-        returncode, message = RunCommand(getErrorMsg=True, prog=cmd[0], **cmd[1])
-        print(returncode, message)
-
-
-if __name__ == "__main__":
-    test()

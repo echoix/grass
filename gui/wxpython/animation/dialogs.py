@@ -2098,14 +2098,6 @@ def testAnimInput():
     dlg.Show()
 
 
-def testAnimEdit():
-    anim = AnimationData()
-    anim.SetDefaultValues(animationIndex=0, windowIndex=0)
-
-    dlg = EditDialog(parent=None, animationData=[anim])  # ty: ignore[missing-argument]
-    dlg.Show()
-
-
 def testExport():
     dlg = ExportDialog(parent=None, temporal=TemporalMode.TEMPORAL, timeTick=200)
     if dlg.ShowModal() == wx.ID_OK:
