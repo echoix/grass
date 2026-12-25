@@ -22,9 +22,9 @@
  *
  * Returns a pointer to a string containing the user's login name.
  *
- * Uses the USERNAME (Windows only), LOGNAME or USER environment
- * variable. If none is set, the name comes from the password file (not on
- * Windows).
+ * Uses the first non-empty of the USERNAME (Windows only), LOGNAME and USER
+ * environment variables. If there is none, the name comes from the password
+ * file (not on Windows).
  *
  * \return pointer to string ("anonymous" by default)
  */
