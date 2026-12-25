@@ -26,5 +26,5 @@ def test_fill_pit_resolves_flat_area(session_tools, session_in_mapset):
 
     filled = ga.array("filled", null=np.nan, env=session_in_mapset.env)
     np.testing.assert_array_equal(filled, np.full((5, 6), 9))
-    direction = ga.array("direction", null=np.nan, env=session_in_mapset.env)
-    assert not np.isnan(direction).any()
+    direction = ga.array("direction", null=0, env=session_in_mapset.env)
+    assert (direction > 0).all()
