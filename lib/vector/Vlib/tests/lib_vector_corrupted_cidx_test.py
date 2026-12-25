@@ -39,6 +39,16 @@ def header(n_types):
     return data
 
 
+def complete_file(n_types):
+    """Category index file which is wrong at most in its number of types"""
+    data = header(n_types)
+    size = len(data) + 4  # the offset of the categories ends the header
+    data += struct.pack(INT, size)
+    data = data[:5] + struct.pack(INT, size) + data[9:]  # header size
+    data += struct.pack(INT, 3) + struct.pack(INT, 1) * 2  # category, type, id
+    return data
+
+
 @pytest.fixture
 def tools_and_cidx(tmp_path):
     """Tools with the point map named points and the path of its cidx file"""
@@ -72,10 +82,18 @@ def test_file_without_offset_of_field_is_refused(tools_and_cidx, n_types):
         tools.v_extract(input="points", output="extracted")
 
 
+def test_as_many_types_as_a_field_can_hold_are_read(tools_and_cidx):
+    """The file used to test the limit is otherwise readable"""
+    tools, cidx = tools_and_cidx
+    with open(cidx, "wb") as file:
+        file.write(complete_file(MAX_TYPES))
+    tools.v_extract(input="points", output="extracted")
+
+
 def test_more_types_than_a_field_can_hold_are_refused(tools_and_cidx):
     """The types do not fit into the field structure"""
     tools, cidx = tools_and_cidx
     with open(cidx, "wb") as file:
-        file.write(header(MAX_TYPES + 1))
+        file.write(complete_file(MAX_TYPES + 1))
     with pytest.raises(CalledModuleError, match="category index"):
         tools.v_extract(input="points", output="extracted")
