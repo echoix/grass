@@ -20,18 +20,21 @@ jobs:
 
     strategy:
       matrix:
-        os:
-          - ubuntu-24.04
-        python-version:
-          - "3.11"
-          - "3.13"
-        config:
-          - ubuntu-24.04
-        # Build without optional features using one Python version
         include:
           - os: ubuntu-24.04
             python-version: "3.11"
+            config: ubuntu-24.04
+            compiler: gcc
+          # Build without optional features
+          - os: ubuntu-24.04
+            python-version: "3.11"
             config: ubuntu-24.04_without_x
+            compiler: gcc
+          # The Clang build also collects C and C++ coverage.
+          - os: ubuntu-24.04
+            python-version: "3.13"
+            config: ubuntu-24.04
+            compiler: clang
       fail-fast: true
 
     runs-on: ${{ matrix.os }}
@@ -41,6 +44,7 @@ jobs:
       PYTHONWARNINGS: always
       # renovate: datasource=pypi depName=wxPython
       WXPYTHON_VERSION: "4.3.2"
+      LLVM_COVERAGE: ${{ matrix.compiler == 'clang' }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,6 +69,13 @@ jobs:
           sudo apt-get update -y
           xargs -a <(awk '! /^ *(#|$)/' ".github/workflows/apt.txt" ".github/workflows/apt_wxgui.txt") -r -- \
               sudo apt-get install -y --no-install-recommends --no-install-suggests
+          if [[ "${LLVM_COVERAGE}" == "true" ]]; then
+              sudo apt-get install -y --no-install-recommends --no-install-suggests \
+                  clang \
+                  libclang-rt-dev \
+                  libomp-dev \
+                  llvm
+          fi
 
       - uses: rui314/setup-mold@339e96b4ff1f3bd865856ba4cbbe8818a7acb038 # v1
         background: true
@@ -108,7 +119,22 @@ jobs:
 
       - name: Build
         run: |
+          if [[ "${LLVM_COVERAGE}" == "true" ]]; then
+              flags="-fprofile-instr-generate -fcoverage-mapping"
+              # Without atomic counters, threads of OpenMP loops lose counts.
+              flags="${flags} -fprofile-update=atomic"
+              export CC=clang CXX=clang++
+              # Ubuntu's GCC enables _FORTIFY_SOURCE by default, Clang does not.
+              export CFLAGS="-O2 -D_FORTIFY_SOURCE=3 ${flags}"
+              export CXXFLAGS="${CFLAGS}"
+              # Without -L, configure does not find libomp and picks libgomp.
+              LDFLAGS="${flags} -L$(llvm-config --libdir)"
+              export LDFLAGS
+          fi
           ".github/workflows/build_${MATRIX_CONFIG}.sh" "${HOME}/install"
+          # Set after the build, which already runs the tools. %4m merges
+          # the profiles of all runs of a binary into a pool of 4 files.
+          echo "LLVM_PROFILE_FILE=${RUNNER_TEMP}/llvm-profiles/%4m.profraw" >> "${GITHUB_ENV}"
         env:
           MATRIX_CONFIG: ${{ matrix.config }}
 
@@ -244,6 +270,21 @@ jobs:
           verbose: true
           flags: pytest-python-${{ matrix.python-version }}${{ matrix.config != matrix.os && '-minimum' || '' }}
           name: pytest-python-${{ matrix.python-version }}${{ matrix.config != matrix.os && '-minimum' || '' }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+      # Exported after the upload above, so that it does not pick up this file.
+      - name: Export C and C++ coverage
+        if: env.LLVM_COVERAGE == 'true'
+        run: |
+          utils/llvm_coverage_export.sh "${RUNNER_TEMP}/llvm-profiles" \
+              "${HOME}/install" coverage-llvm.lcov
+      - name: Upload C and C++ coverage to Codecov
+        if: env.LLVM_COVERAGE == 'true'
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: coverage-llvm.lcov
+          disable_search: true
+          flags: pytest-c-cpp
+          name: pytest-c-cpp
           token: ${{ secrets.CODECOV_TOKEN }}
       - name: Make python-only code coverage test report available
         if: ${{ !cancelled() }}

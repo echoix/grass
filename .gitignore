@@ -87,6 +87,7 @@ lib/*/latex/
 .coverage
 .coverage.*
 coverage.xml
+*.profraw
 
 # Ignore project-local git worktree directories created by AI coding
 # agent workflows (e.g. Claude Code)
