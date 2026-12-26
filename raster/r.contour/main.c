@@ -296,6 +296,10 @@ double *getlevels(struct Option *levels, struct Option *max, struct Option *min,
             }
         }
     }
+    else if (Rast_is_d_null_value(&zmin)) {
+        G_warning(_("Input raster map has no non-NULL cells"));
+        lev = NULL;
+    }
     else { /* step */
 
         dstep = atof(step->answer);
