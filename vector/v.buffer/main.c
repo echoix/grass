@@ -630,6 +630,17 @@ int main(int argc, char *argv[])
             if (!(ltype & type))
                 continue;
 
+            /* A NaN or infinite vertex breaks the spatial index */
+            for (i = 0; i < Points->n_points; i++) {
+                if (!isfinite(Points->x[i]) || !isfinite(Points->y[i]))
+                    break;
+            }
+            if (i < Points->n_points) {
+                G_warning(_("Feature %d has non-finite coordinates, skipping"),
+                          line);
+                continue;
+            }
+
             if (field > 0 && !Vect_cats_in_constraint(Cats, field, cat_list))
                 continue;
 
