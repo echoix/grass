@@ -4,6 +4,7 @@
 """Test the distance statistics of v.univar -d"""
 
 import io
+import os
 
 import grass.script as gs
 from grass.tools import Tools
@@ -13,7 +14,7 @@ def test_all_pairs_are_measured(tmp_path):
     """Three points give three distances, including those to the last point"""
     project = tmp_path / "project"
     gs.create_project(project)
-    with gs.setup.init(project) as session:
+    with gs.setup.init(project, env=os.environ.copy()) as session:
         tools = Tools(session=session)
         tools.v_in_ascii(input=io.StringIO("0|0\n1|0\n3|0\n"), output="points")
 
