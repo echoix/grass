@@ -4,12 +4,13 @@
 """Tests of v.in.ogr with empty points"""
 
 import os
+from pathlib import Path
 
 import grass.script as gs
 from grass.tools import Tools
 
 
-def test_empty_point_is_skipped(tmp_path):
+def test_empty_point_is_skipped(tmp_path: Path) -> None:
     """An empty point is reported and not imported as a point at (0, 0)"""
     csv = tmp_path / "points.csv"
     csv.write_text('id,WKT\n1,"POINT EMPTY"\n2,"POINT (1 2)"\n')
