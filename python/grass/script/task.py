@@ -104,9 +104,17 @@ class grassTask:
         """
         if not self.label:
             return self.description
-        if full:
-            return self.label + " " + self.description
-        return self.label
+        if not full or not self.description:
+            return self.label
+        # A label may lack the sentence-ending period. One is added only
+        # after an ASCII letter or digit. No assumption is made about other
+        # characters, so a label ending with punctuation or with a
+        # non-ASCII character, as translated labels may, is left as it is.
+        # Keep this in sync with G__usage_markdown in lib/gis/parser_md.c,
+        # which joins the two the same way.
+        last = self.label[-1]
+        separator = ". " if last.isascii() and last.isalnum() else " "
+        return self.label + separator + self.description
 
     def get_keywords(self):
         """Get module's keywords"""
@@ -460,7 +468,7 @@ def get_interface_description(cmd):
                 cmd = os.path.splitext(cmd)[0]
 
             if cmd == "d.rast3d":
-                sys.path.insert(0, os.path.join(os.getenv("GISBASE"), "gui", "scripts"))
+                sys.path.insert(0, os.getenv("GRASS_GUISCRIPTDIR"))
 
             p = Popen(
                 [sys.executable, get_real_command(cmd), "--interface-description"],
@@ -492,7 +500,7 @@ def get_interface_description(cmd):
     desc = convert_xml_to_utf8(cmdout)
     return desc.replace(
         b"grass-interface.dtd",
-        os.path.join(os.getenv("GISBASE"), "gui", "xml", "grass-interface.dtd").encode(
+        os.path.join(os.getenv("GRASS_GUIRESDIR"), "xml", "grass-interface.dtd").encode(
             "utf-8"
         ),
     )
