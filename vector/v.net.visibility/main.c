@@ -276,7 +276,8 @@ void process_line(struct line_pnts *sites, struct Point **points,
 
         if (i == 0) {
             (*points)[*index_point].line1 = NULL;
-            (*points)[*index_point].line2 = &((*lines)[*index_line]);
+            (*points)[*index_point].line2 =
+                n > 1 ? &((*lines)[*index_line]) : NULL;
         }
         else if (i == n - 1) {
             (*points)[*index_point].line1 = &((*lines)[(*index_line) - 1]);
