@@ -2101,9 +2101,17 @@ class AbstractSpaceTimeDataset(AbstractDataset):
             start, end = map.get_temporal_extent_as_tuple()
 
             if self.is_time_absolute():
-                start = increment_datetime_by_string(start, gran)
-                if end is not None:
-                    end = increment_datetime_by_string(end, gran)
+                try:
+                    start = increment_datetime_by_string(start, gran)
+                    if end is not None:
+                        end = increment_datetime_by_string(end, gran)
+                except ValueError as error:
+                    # For example, one month after January 31
+                    self.msgr.fatal(
+                        _("Unable to shift map <{map}> by {gran}: {error}").format(
+                            map=map.get_id(), gran=gran, error=error
+                        )
+                    )
             elif self.is_time_relative():
                 start += int(gran)
                 if end is not None:
