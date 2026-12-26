@@ -313,7 +313,7 @@ void select_from_geometry(void)
             if (!ok)
                 continue;
         }
-        for (j = i + 1; j < nlines; j++) {
+        for (j = i + 1; j <= nlines; j++) {
             /* get distance to this object */
             double val = 0.0;
 

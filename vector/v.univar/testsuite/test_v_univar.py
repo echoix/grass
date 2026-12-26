@@ -90,21 +90,21 @@ mean of absolute values: 6190.76"""
     def test_flagd(self):
         """Testing flag d with map hospitals"""
         univar_string = """number of primitives: 160
-number of non zero distances: 12561
+number of non zero distances: 12720
 number of zero distances: 0
 minimum: 9.16773
-maximum: 760776
-range: 760767
-sum: 2.69047e+09
-mean: 214193
-mean of absolute values: 214193
-population standard deviation: 128505
-population variance: 1.65136e+10
-population coefficient of variation: 0.599953
-sample standard deviation: 128511
-sample variance: 1.6515e+10
-kurtosis: 0.277564
-skewness: 0.801646"""
+maximum: 762800
+range: 762790
+sum: 2.75087e+09
+mean: 216263
+mean of absolute values: 216263
+population standard deviation: 130236
+population variance: 1.69614e+10
+population coefficient of variation: 0.602211
+sample standard deviation: 130241
+sample variance: 1.69627e+10
+kurtosis: 0.315965
+skewness: 0.813401"""
         v_univar = SimpleModule("v.univar", map="hospitals", column="CITY", flags="d")
         v_univar.run()
         self.assertLooksLike(actual=v_univar.outputs.stdout, reference=univar_string)
