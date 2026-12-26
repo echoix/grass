@@ -257,9 +257,10 @@ int reumann_witkam(struct line_pnts *Points, double thresh, int with_z)
             point_subtract(x2, x1, &sub);
             subd = point_dist2(sub);
 
-            Points->x[count] = x0.x;
-            Points->y[count] = x0.y;
-            Points->z[count] = x0.z;
+            /* The new corridor starts at the previous point, so keep it */
+            Points->x[count] = x1.x;
+            Points->y[count] = x1.y;
+            Points->z[count] = x1.z;
             count++;
         }
     }
