@@ -529,7 +529,8 @@ int edit_colors(int argc, char **argv, int type, const char *maptype,
     if (flag.n->answer)
         Rast_invert_colors(&colors);
 
-    if (flag.e->answer) {
+    /* There is nothing to equalize if all cells have the same value */
+    if (flag.e->answer && min < max) {
         if (has_fcell_type && !has_cell_type) {
             struct FP_stats fpstats;
 
