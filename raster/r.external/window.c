@@ -32,8 +32,8 @@ void setup_window(struct Cell_head *cellhd, GDALDatasetH hDS, int *flip)
             *flip |= FLIP_V;
         }
 
-        /* The origin is the first pixel, which is the southern or eastern
-         * edge of a flipped dataset. */
+        /* The origin is the outer corner of the first pixel, so it is on the
+         * southern or eastern edge of a flipped dataset. */
         cellhd->north =
             adfGeoTransform[3] + MAX(adfGeoTransform[5], 0) * cellhd->rows;
         cellhd->ns_res = fabs(adfGeoTransform[5]);

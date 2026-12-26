@@ -4,6 +4,7 @@
 """Tests of r.external with bottom-up and right-to-left rasters"""
 
 import os
+from pathlib import Path
 
 import pytest
 
@@ -11,7 +12,7 @@ import grass.script as gs
 from grass.tools import Tools
 
 
-def write_vrt(path, geotransform):
+def write_vrt(path: Path, geotransform: str) -> None:
     """Write a GDAL raster with 2 rows and 3 columns holding values 1 to 6"""
     path.with_suffix(".bin").write_bytes(bytes(range(1, 7)))
     path.write_text(
@@ -35,7 +36,9 @@ def write_vrt(path, geotransform):
     ],
     ids=["north_up", "bottom_up", "right_to_left"],
 )
-def test_extent_and_values(tmp_path, geotransform, expected_rows):
+def test_extent_and_values(
+    tmp_path: Path, geotransform: str, expected_rows: list[str]
+) -> None:
     """All orientations of the same extent are linked in the same place"""
     project = tmp_path / "project"
     gs.create_project(project)
