@@ -2,6 +2,7 @@
 """Tests of v.kernel"""
 
 import io
+import shutil
 import subprocess
 import sys
 
@@ -80,8 +81,10 @@ points.close(build=False)
 """
     env = xy_dataset_session.env
     subprocess.run([sys.executable, "-c", script], env=env, check=True)
+    # With env=, Windows does not search the PATH of the session.
+    v_kernel = shutil.which("v.kernel", path=env["PATH"])
     result = subprocess.run(
-        ["v.kernel", "-q", "input=points", "radius=100", "--verbose"]
+        [v_kernel, "-q", "input=points", "radius=100", "--verbose"]
         + ([f"net={net}"] if net else []),
         env=env,
         check=True,
