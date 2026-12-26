@@ -294,7 +294,8 @@ int geom(OGRGeometryH hGeomAny, struct Map_info *Map, int field, int cat,
     eType = wkbFlatten(OGR_G_GetGeometryType(hGeom));
 
     if (eType == wkbPoint) {
-        if ((np = OGR_G_GetPointCount(hGeom)) == 0) {
+        /* The point count of an empty point is 1, so it can't be used. */
+        if (OGR_G_IsEmpty(hGeom)) {
             G_warning(_("Skipping empty geometry feature %d"), cat);
             return 0;
         }
