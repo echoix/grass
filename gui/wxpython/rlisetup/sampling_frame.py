@@ -262,7 +262,7 @@ class RLiSetupMapPanel(wx.Panel):
             self.catId += 1
 
         region_settings = grass.parse_command("g.region", flags="p", delimiter=":")
-        pname = polyfile.name.split("/")[-1]
+        pname = os.path.basename(polyfile.name)
         tmpraster = "rast_" + pname
         tmpvector = "vect_" + pname
         wx.BeginBusyCursor()
