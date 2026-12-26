@@ -148,8 +148,10 @@ int main(int argc, char *argv[])
 
     /* Starting driver and open db for edgedetection interpolation table */
     field = Vect_get_field(&In, F_INTERPOLATION);
-    /*if (field == NULL)
-       G_fatal_error (_("Cannot read field info")); */
+    if (field == NULL)
+        G_fatal_error(_("Vector map <%s> has no database link for layer %d. "
+                        "Use an output of v.lidar.edgedetection."),
+                      in_opt->answer, F_INTERPOLATION);
 
     driver = db_start_driver_open_database(field->driver, field->database);
     if (driver == NULL)
