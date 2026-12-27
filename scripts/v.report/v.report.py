@@ -174,7 +174,8 @@ def main():
             if len(rec) > 0:
                 res = rec[0] + r2[1:]
             elif flags["d"]:
-                res = [r2[0]] + [""] * (ncols - 1) + r2[1:]
+                res = [""] * ncols + r2[1:]
+                res[catcol] = r2[0]
             else:
                 continue
             records3.append(res)
