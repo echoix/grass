@@ -430,6 +430,10 @@ int add_geometry_ogr(struct Plus_head *plus, struct Format_info_ogr *ogr_info,
     switch (eType) {
     case wkbPoint:
         G_debug(4, "Point");
+        /* Coordinates of an empty point are NaN. Keep in sync with
+         * cache_feature() in read_ogr.c. */
+        if (OGR_G_IsEmpty(hGeom))
+            break;
 
         ogr_info->cache.lines_types[0] = GV_POINT;
         Vect_reset_line(ogr_info->cache.lines[0]);

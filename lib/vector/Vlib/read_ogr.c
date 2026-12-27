@@ -272,6 +272,9 @@ int cache_feature(struct Map_info *Map, OGRGeometryH hGeom, int ftype)
     switch (type) {
     case wkbPoint:
         G_debug(4, "Point");
+        /* Coordinates of an empty point are NaN. */
+        if (OGR_G_IsEmpty(hGeom))
+            return 0;
         Vect_append_point(ogr_info->cache.lines[line], OGR_G_GetX(hGeom, 0),
                           OGR_G_GetY(hGeom, 0), OGR_G_GetZ(hGeom, 0));
         ogr_info->cache.lines_types[line] = GV_POINT;
