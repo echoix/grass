@@ -1,4 +1,3 @@
-#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -7,6 +6,7 @@
 #include <grass/glocale.h>
 #include "local_proto.h"
 
+#define DOT        '.' /* for determining data type -tw */
 #define INT        "int"
 #define FLOAT      "float"
 #define DOUBLE     "double"
@@ -270,24 +270,15 @@ int file_scan(FILE *fd)
 {
     long curpos;
     char tmpbuf[TMPBUFSIZE];
-    size_t size, i;
-    int prev = 0, prev2 = 0; /* the two characters before the current one */
+    size_t size;
 
     if ((curpos = G_ftell(fd)) == -1)
         return -1;
     /* The chunk is not null-terminated, so search only the bytes read */
     while ((size = fread(tmpbuf, sizeof(char), TMPBUFSIZE, fd)) > 0) {
-        for (i = 0; i < size; i++) {
-            int c = (unsigned char)tmpbuf[i];
-
-            /* A decimal point or an exponent, such as in 1e-3 */
-            if (c == '.' || ((prev == 'e' || prev == 'E') && isdigit(prev2) &&
-                             (isdigit(c) || c == '-' || c == '+'))) {
-                G_fseek(fd, curpos - 1L, SEEK_SET);
-                return 0;
-            }
-            prev2 = prev;
-            prev = c;
+        if (memchr(tmpbuf, DOT, size) != NULL) {
+            G_fseek(fd, curpos - 1L, SEEK_SET);
+            return 0;
         }
     }
     if (ferror(fd))

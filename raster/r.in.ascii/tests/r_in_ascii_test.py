@@ -112,14 +112,3 @@ def test_type_detection_ignores_header(session, cols):
     tools.r_in_ascii(input=io.StringIO(text), output="ascii")
 
     assert tools.r_info(map="ascii", format="json")["datatype"] == "CELL"
-
-
-@pytest.mark.parametrize("value", ["1e-3", "2E5", "-3e+2"])
-def test_type_detection_of_exponent(session, value):
-    """A value with an exponent and no decimal point is floating point"""
-    tools = Tools(session=session)
-    text = f"north: 1\nsouth: 0\neast: 2\nwest: 0\nrows: 1\ncols: 2\n1 {value}\n"
-
-    tools.r_in_ascii(input=io.StringIO(text), output="ascii")
-
-    assert tools.r_info(map="ascii", format="json")["datatype"] == "DCELL"
