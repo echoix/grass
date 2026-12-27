@@ -80,3 +80,11 @@ def test_count_after_delete_without_build(session):
         [sys.executable, "-c", DELETE_FIRST_FEATURE], env=session.env, check=True
     )
     assert number_of_points(session) == 2
+
+
+def test_header_count_after_delete_without_build(session):
+    """v.info reads the number from the header, without loading the lines"""
+    subprocess.run(
+        [sys.executable, "-c", DELETE_FIRST_FEATURE], env=session.env, check=True
+    )
+    assert Tools(session=session).v_info(map="points", format="json")["points"] == 2
