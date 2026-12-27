@@ -66,7 +66,7 @@
 # % key: encoding
 # % type: string
 # % label: Encoding value for attribute data
-# % descriptions: Overrides encoding interpretation, useful when importing DBF tables
+# % description: Overrides encoding interpretation, useful when importing DBF tables
 # % guisection: Output
 # %end
 
