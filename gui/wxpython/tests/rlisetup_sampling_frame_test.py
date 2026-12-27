@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+import grass.script as gs
 from grass.tools import Tools
 
 pytest.importorskip("wx")
@@ -40,9 +41,22 @@ def test_drawn_region_is_written_to_raster(
     )
     panel = SimpleNamespace(catId=1)
 
-    area = sampling_frame.RLiSetupMapPanel.writeArea(
-        panel, [(2, 2), (8, 2), (8, 8), (2, 8), (2, 2)], "sample"
-    )
+    try:
+        area = sampling_frame.RLiSetupMapPanel.writeArea(
+            panel, [(2, 2), (8, 2), (8, 8), (2, 8), (2, 2)], "sample"
+        )
+    finally:
+        # writeArea() sets WIND_OVERRIDE in os.environ and does not unset it.
+        gs.del_temp_region()
 
     assert area.raster == "sample"
     assert tools.r_univar(map="sample", format="json")["n"] == 36
+
+
+@pytest.mark.parametrize(("name", "exists"), [("present", True), ("absent", False)])
+def test_check_map_exists(gui_session: SessionHandle, name: str, exists: bool) -> None:
+    """Sample areas are not created over existing raster maps"""
+    Tools(session=gui_session).r_mapcalc(expression="present = 1", overwrite=True)
+    from rlisetup.functions import checkMapExists
+
+    assert checkMapExists(name) is exists
