@@ -643,7 +643,8 @@ def finish(*, env=None, start_time=None, unlock=False):
     since the session started.
 
     The function does not check whether the mapset is locked or not, but *unlock* can be
-    provided to unlock the mapset.
+    provided to unlock the mapset. The lock is removed only if it is held by the
+    process given by the ``GIS_LOCK`` variable of the session.
     """
     if not env:
         env = os.environ

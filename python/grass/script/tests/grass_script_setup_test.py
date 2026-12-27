@@ -535,3 +535,31 @@ def test_grass_exec_keeps_lock_of_another_process(tmp_path):
         [grass, mapset, "--exec", sys.executable, "-c", take_over], check=True
     )
     assert lock_file.exists()
+
+
+@pytest.mark.skipif(
+    sys.platform.startswith("win"), reason="Locking is disabled on Windows"
+)
+def test_finish_removes_its_own_lock(tmp_path):
+    """Check that ending a session removes the lock which it holds"""
+    project = tmp_path / "test"
+    gs.create_project(project)
+    lock_file = project / "PERMANENT" / ".gislock"
+    with gs.setup.init(project, env=os.environ.copy(), lock=True):
+        assert lock_file.exists()
+    assert not lock_file.exists()
+
+
+@pytest.mark.skipif(
+    sys.platform.startswith("win"), reason="Locking is disabled on Windows"
+)
+def test_grass_exec_removes_its_own_lock(tmp_path):
+    """Check that the grass command removes the lock which it holds"""
+    project = tmp_path / "test"
+    gs.create_project(project)
+    mapset = project / "PERMANENT"
+    lock_file = mapset / ".gislock"
+    check = f"import os, sys; sys.exit(not os.path.exists({str(lock_file)!r}))"
+    grass = shutil.which("grass")
+    subprocess.run([grass, mapset, "--exec", sys.executable, "-c", check], check=True)
+    assert not lock_file.exists()
