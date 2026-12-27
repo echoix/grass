@@ -12,7 +12,11 @@ from grass.script import Popen, append_node_pid, legalize_vector_name, resolve_n
 from grass.pygrass.gis import Mapset, Location
 from grass.pygrass.gis.region import Region
 from grass.pygrass.modules import Module
-from grass.pygrass.utils import get_mapset_raster, findmaps
+from grass.pygrass.utils import (
+    get_mapset_raster,
+    get_mapset_vector,
+    findmaps,
+)
 
 from grass.pygrass.modules.grid.split import (
     split_region_tiles,
@@ -648,12 +652,15 @@ class GridModule:
 
     def define_mapset_inputs(self):
         """Add the mapset information to the input maps"""
+        finders = {"raster": get_mapset_raster, "vector": get_mapset_vector}
         for inmap in self.module.inputs:
             inm = self.module.inputs[inmap]
-            if inm.type in {"raster", "vector"} and inm.value:
-                if "@" not in inm.value:
-                    mset = get_mapset_raster(inm.value)
-                    inm.value += "@%s" % mset
+            find = finders.get(inm.typedesc)
+            if not find or not inm.value:
+                continue
+            names = inm.value if inm.multiple else [inm.value]
+            names = [n if "@" in n else f"{n}@{find(n)}" for n in names]
+            inm.value = names if inm.multiple else names[0]
 
     def run(self, patch=True, clean=True):
         """Run the GRASS command
