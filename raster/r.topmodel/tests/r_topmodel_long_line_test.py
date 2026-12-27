@@ -88,4 +88,5 @@ def run_topmodel(tools, tmp_path, comment):
 def test_line_longer_than_the_buffer(session_tools, tmp_path):
     """A very long comment line must not overflow the line buffer"""
     expected = run_topmodel(session_tools, tmp_path, "short")
-    assert run_topmodel(session_tools, tmp_path, "x" * 5000) == expected
+    # The rest of the line looks like data, so it changes the result if it is read.
+    assert run_topmodel(session_tools, tmp_path, "1 2 " * 1250) == expected

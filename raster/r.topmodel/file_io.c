@@ -23,7 +23,7 @@ void get_line(FILE *fp, char *buffer)
 
 void read_input(void)
 {
-    char buf[1024];
+    char buf[BUF_SIZE];
     FILE *fp;
     int i;
 
