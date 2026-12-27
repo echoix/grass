@@ -275,6 +275,11 @@ int main(int argc, char *argv[])
     else
         bytes = 8;
 
+    /* Converting NaN to an integer is undefined behavior */
+    if (as_integer && Rast_is_d_null_value(&null_val))
+        G_fatal_error(_("%s=%s requires floating point output"), parm.null->key,
+                      parm.null->answer);
+
     if (!as_integer && bytes < 4)
         G_fatal_error(_("Floating-point output requires bytes=4 or bytes=8"));
 
