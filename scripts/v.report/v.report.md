@@ -16,6 +16,9 @@ ignored. If you wish to spatially limit the statistics, a map subset
 must be created with *v.in.region* and *v.overlay*, and then run
 *v.report* on the new map.
 
+With **units**=`percent`, each value is the percentage of the total of all
+reported rows. If the total is zero, all percentages are zero.
+
 ## EXAMPLE
 
 North Carolina sample dataset:

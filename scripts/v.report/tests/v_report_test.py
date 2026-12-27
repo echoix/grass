@@ -140,3 +140,15 @@ def test_percent_of_zero_total(percent_tools: Tools) -> None:
         map="point", option="length", units="percent", flags="c"
     )
     assert result.text.split("|")[-1] == "0.0"
+
+
+def test_percent_with_feature_without_record(percent_tools: Tools) -> None:
+    """A feature without a table record keeps its percentage with -d"""
+    percent_tools.g_copy(vector="lines,unrecorded")
+    percent_tools.db_execute(sql="DELETE FROM unrecorded WHERE cat = 2")
+
+    result = percent_tools.v_report(
+        map="unrecorded", option="length", units="percent", flags="d"
+    )
+
+    assert sorted(result.text.splitlines()[1:]) == ["2||25.0", "3||75.0"]
