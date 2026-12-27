@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+"""Tests for v.net.alloc with a turntable"""
+
+import subprocess
+from io import StringIO
+
+import pytest
+
+from grass.tools import Tools
+
+# Two lines, with a center (category 1) and two other nodes in layer 2
+NETWORK = """\
+L 2 1
+0 0
+10 0
+1 1
+L 2 1
+10 0
+20 0
+1 2
+P 1 1
+0 0
+2 1
+P 1 1
+10 0
+2 2
+P 1 1
+20 0
+2 3
+"""
+
+
+@pytest.mark.parametrize("method", ["from", "to"])
+def test_turntable(xy_dataset_session, method):
+    """The array of nodes is not written past its end"""
+    tools = Tools(session=xy_dataset_session)
+    tools.v_in_ascii(
+        input=StringIO(NETWORK), output="net", format="standard", flags="n"
+    )
+    tools.v_db_addtable(map="net", columns="a integer")
+    tools.v_net(
+        input="net",
+        output="turntable",
+        operation="turntable",
+        arc_layer=1,
+        node_layer=2,
+        turn_layer=3,
+        turn_cat_layer=4,
+    )
+    # Make glibc check the end of each allocation when it is freed. Without
+    # this, the write past the end goes unnoticed. Other systems ignore it.
+    env = xy_dataset_session.env.copy()
+    env["GLIBC_TUNABLES"] = "glibc.malloc.check=3"
+    env["LD_PRELOAD"] = "libc_malloc_debug.so.0"
+    subprocess.run(
+        [
+            "v.net.alloc",
+            "input=turntable",
+            "output=result",
+            "center_cats=1",
+            "arc_layer=1",
+            "node_layer=2",
+            "turn_layer=3",
+            "turn_cat_layer=4",
+            f"method={method}",
+            "-t",
+        ],
+        env=env,
+        check=True,
+    )
+    assert tools.v_info(map="result", format="json")["lines"] == 2

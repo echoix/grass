@@ -24,7 +24,7 @@ int alloc_from_centers_loop_tt(struct Map_info *Map, NODE *Nodes,
 
     nlines = Vect_get_num_lines(Map);
 
-    for (i = 2; i <= (nlines * 2 + 2); i++) {
+    for (i = 2; i < nlines * 2 + 2; i++) {
         Nodes[i].center = -1; /* NOTE: first two items of Nodes are not used */
         Nodes[i].cost = -1;
         Nodes[i].edge = 0;
@@ -101,7 +101,7 @@ int alloc_to_centers_loop_tt(struct Map_info *Map, NODE *Nodes, CENTER *Centers,
 
     nlines = Vect_get_num_lines(Map);
 
-    for (i = 2; i <= (nlines * 2 + 2); i++) {
+    for (i = 2; i < nlines * 2 + 2; i++) {
         Nodes[i].center = -1; /* NOTE: first two items of Nodes are not used */
         Nodes[i].cost = -1;
         Nodes[i].edge = 0;
