@@ -116,6 +116,7 @@ def getLocationTree(gisdbase, location, queue, mapsets=None, lazy=False):
             maps_dict[each] = []
     if lazy:
         queue.put((maps_dict, None))
+        gs.try_remove(tmp_gisrc_file)
         return
     try:
         maplist = gs.read_command(
