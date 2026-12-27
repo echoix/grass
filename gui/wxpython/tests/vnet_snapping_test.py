@@ -47,8 +47,9 @@ def test_declined_overwrite_deactivates_snapping(
     nodes.snapping.emit.assert_called_once_with(evt="deactivated")
 
 
+@pytest.mark.parametrize("layer_names", [["1", "2"], []], ids=["layers", "none"])
 def test_refilling_layer_lists_keeps_snapping(
-    gui_session: SessionHandle, monkeypatch: pytest.MonkeyPatch
+    gui_session: SessionHandle, layer_names: list[str]
 ) -> None:
     """Snapping is not validated while the layer lists are empty"""
     from vnet import dialogs
@@ -59,7 +60,7 @@ def test_refilling_layer_lists_keeps_snapping(
     dialog.vnet_mgr.IsSnappingActive.return_value = True
     dialog.OnNLayerSel = lambda event: dialogs.VNETDialog.OnNLayerSel(dialog, event)
     layers = MagicMock()
-    layers.GetItems.return_value = ["1", "2"]
+    layers.GetItems.return_value = layer_names
     # A real list sends a selection event when InsertLayers() resets its value.
     layers.InsertLayers.side_effect = lambda vector: dialog.OnNLayerSel(None)
     dialog.inputData = {
@@ -76,5 +77,5 @@ def test_refilling_layer_lists_keeps_snapping(
 
     dialogs.VNETDialog.OnVectSel(dialog, None)
 
-    # Once before the lists are cleared and once after they are filled.
+    # Once before the lists are cleared and once after they are filled or left empty.
     assert dialog.vnet_mgr.Snapping.call_count == 2

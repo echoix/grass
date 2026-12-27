@@ -765,6 +765,8 @@ class VNETDialog(wx.Dialog):
             for sel in ["arc_column", "arc_backward_column", "node_column"]:
                 self.inputData[sel].SetValue("")
             self.refillingLayers = False
+            # Turns snapping off, as there is no layer to take nodes from.
+            self.OnNLayerSel(event)
             return
         if itemsLen == 1:
             self.inputData["arc_layer"].SetSelection(0)
