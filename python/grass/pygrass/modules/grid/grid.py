@@ -650,7 +650,13 @@ class GridModule:
         """Add the mapset information to the input maps"""
         for inmap in self.module.inputs:
             inm = self.module.inputs[inmap]
-            if inm.type in {"raster", "vector"} and inm.value:
+            if self.move and inm.typedesc in {"raster", "vector"} and inm.value:
+                # The copies are in the current mapset of the other project.
+                if inm.multiple:
+                    inm.value = [value.split("@")[0] for value in inm.value]
+                else:
+                    inm.value = inm.value.split("@")[0]
+            elif inm.type in {"raster", "vector"} and inm.value:
                 if "@" not in inm.value:
                     mset = get_mapset_raster(inm.value)
                     inm.value += "@%s" % mset
