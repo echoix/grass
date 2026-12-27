@@ -2105,8 +2105,9 @@ class AbstractSpaceTimeDataset(AbstractDataset):
                     start = increment_datetime_by_string(start, gran)
                     if end is not None:
                         end = increment_datetime_by_string(end, gran)
-                except ValueError as error:
-                    # For example, one month after January 31
+                except (ValueError, OverflowError) as error:
+                    # For example, one month after January 31 or a date
+                    # after the year 9999
                     self.msgr.fatal(
                         _("Unable to shift map <{map}> by {gran}: {error}").format(
                             map=map.get_id(), gran=gran, error=error

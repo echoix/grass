@@ -20,12 +20,13 @@ def tools(tmp_path):
         yield Tools(session=session)
 
 
-def test_shift_to_nonexistent_day_is_an_error(tools):
-    """One month after January 31 stops with an error and changes nothing"""
+@pytest.mark.parametrize("granularity", ["1 month", "9000000 days"])
+def test_shift_to_nonexistent_date_is_an_error(tools, granularity):
+    """A shift to a date which does not exist fails and changes nothing"""
     tools.r_mapcalc(expression="a = 1")
     tools.t_create(output="series", title="title", description="description")
     tools.t_register(input="series", maps="a", start="2024-01-31", end="2024-02-01")
     with pytest.raises(ToolError, match="Unable to shift map"):
-        tools.t_shift(input="series", granularity="1 month")
-    info = tools.t_info(input="series", format="shell").keyval
-    assert info["start_time"] == "'2024-01-31 00:00:00'"
+        tools.t_shift(input="series", granularity=granularity)
+    info = tools.t_info(input="series", format="json")
+    assert info["start_time"] == "2024-01-31 00:00:00"
