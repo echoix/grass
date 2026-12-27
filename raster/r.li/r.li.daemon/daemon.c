@@ -381,8 +381,10 @@ int parseSetup(char *path, struct list *l, struct g_area *g, char *raster)
                 /* current sample area (subset of total sample area) */
                 g->rl = sa_rl;
                 g->cl = sa_cl;
+                g->sf_x = sf_x;
+                g->sf_y = sf_y;
                 g->count = 1;
-                g->maskname = maskname;
+                g->maskname = G_store(maskname);
 
                 int res = disposeAreas(l, g, strtok(NULL, "\n"));
                 close(setup);
