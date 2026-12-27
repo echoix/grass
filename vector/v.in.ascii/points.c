@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -351,6 +352,7 @@ int points_to_bin(FILE *ascii, int rowlen, struct Map_info *Map,
     char *buf, buf2[4000];
     int cat = 0;
     int row = 0;
+    int n_skipped = 0;
     struct line_pnts *Points;
     struct line_cats *Cats;
     dbString sql, val;
@@ -428,6 +430,13 @@ int points_to_bin(FILE *ascii, int rowlen, struct Map_info *Map,
         else
             cat++;
 
+        /* The spatial index cannot hold such a point. */
+        if (!isfinite(x) || !isfinite(y) || !isfinite(z)) {
+            n_skipped++;
+            G_free_tokens(tokens);
+            continue;
+        }
+
         Vect_reset_line(Points);
         Vect_reset_cats(Cats);
 
@@ -490,6 +499,11 @@ int points_to_bin(FILE *ascii, int rowlen, struct Map_info *Map,
         G_free_tokens(tokens);
     }
     G_percent(nrows, nrows, 2);
+    if (n_skipped > 0)
+        G_warning(n_("Skipped %d point with NaN or infinite coordinates",
+                     "Skipped %d points with NaN or infinite coordinates",
+                     n_skipped),
+                  n_skipped);
     Vect_destroy_line_struct(Points);
     Vect_destroy_cats_struct(Cats);
     G_free(buf);

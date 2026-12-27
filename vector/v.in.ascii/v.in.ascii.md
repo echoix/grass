@@ -33,6 +33,9 @@ explicitly declared along with the geometry columns using the
 
 Use the **-z** flag to convert ASCII data into a 3D vector map.
 
+In the point format, rows with NaN or infinite coordinates are skipped
+with a warning.
+
 In special cases of data import, such as the import of large LIDAR
 datasets (millions of data points), it may be necessary to disable
 topology support (vector level 1) due to memory constraints. This is
