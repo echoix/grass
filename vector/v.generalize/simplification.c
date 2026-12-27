@@ -227,6 +227,9 @@ int reumann_witkam(struct line_pnts *Points, double thresh, int with_z)
     double subd, diffd, sp, dist;
     int n;
 
+    /* A previous iteration may have left identical consecutive points, which
+     * do not define a corridor */
+    Vect_line_prune(Points);
     n = Points->n_points;
 
     if (n < 3)
@@ -248,8 +251,9 @@ int reumann_witkam(struct line_pnts *Points, double thresh, int with_z)
         diffd = point_dist2(diff);
         sp = point_dot(diff, sub);
         dist = (diffd * subd - sp * sp) / subd;
-        /* if the point is out of the threshlod-sausage, store it and calculate
-         * all variables which do not change for each line-point calculation */
+        /* If the point is out of the corridor, keep the previous point, start
+         * a new corridor there, and calculate all variables which do not
+         * change for each line-point calculation */
         if (dist > thresh) {
 
             point_assign(Points, i - 1, with_z, &x1, 0);
@@ -257,7 +261,6 @@ int reumann_witkam(struct line_pnts *Points, double thresh, int with_z)
             point_subtract(x2, x1, &sub);
             subd = point_dist2(sub);
 
-            /* The new corridor starts at the previous point, so keep it */
             Points->x[count] = x1.x;
             Points->y[count] = x1.y;
             Points->z[count] = x1.z;
