@@ -61,12 +61,15 @@ int main(int argc, char *argv[])
     else
         mapset = G_find_raster(name, "");
 
-    /* A qualified name is found even in another mapset. */
-    if (mapset == NULL || (modify && strcmp(mapset, G_mapset()) != 0)) {
+    if (mapset == NULL) {
         G_fatal_error(_("Raster map <%s> not found %s"), name,
                       modify ? "in current mapset" : "");
         exit(EXIT_FAILURE);
     }
+    /* A qualified name is found even in another mapset. */
+    if (modify && strcmp(mapset, G_mapset()) != 0)
+        G_fatal_error(_("Raster map <%s@%s> is not in the current mapset"),
+                      name, mapset);
 
     if (!modify) {
         if (G_read_raster_timestamp(name, mapset, &ts) == 1) {

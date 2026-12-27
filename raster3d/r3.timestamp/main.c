@@ -67,11 +67,14 @@ int main(int argc, char *argv[])
     else
         mapset = G_find_raster3d(name, "");
 
-    /* A qualified name is found even in another mapset. */
-    if (mapset == NULL || (modify && strcmp(mapset, G_mapset()) != 0)) {
+    if (mapset == NULL) {
         G_fatal_error(_("3D raster map <%s> not found"), name);
         exit(EXIT_FAILURE);
     }
+    /* A qualified name is found even in another mapset. */
+    if (modify && strcmp(mapset, G_mapset()) != 0)
+        G_fatal_error(_("3D raster map <%s> is not in the current mapset"),
+                      name);
 
     if (!modify) {
         if (G_read_raster3d_timestamp(name, mapset, &ts) == 1) {

@@ -145,7 +145,7 @@ def test_read_from_another_mapset(other_mapset_tools):
 @pytest.mark.parametrize("date", ["none", "3 mar 2003"])
 def test_modify_in_another_mapset_is_refused(other_mapset_tools, date):
     """Neither the given map nor the same-named current one is modified"""
-    with pytest.raises(ToolError, match="not found in current mapset"):
+    with pytest.raises(ToolError, match="is not in the current mapset"):
         other_mapset_tools.r_timestamp(map="dem@PERMANENT", date=date)
 
     assert other_mapset_tools.r_timestamp(map="dem@PERMANENT").text == "1 Jan 2000"

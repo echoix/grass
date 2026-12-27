@@ -30,7 +30,7 @@ def other_mapset_tools(tmp_path: Path) -> Iterator[Tools]:
 def test_modify_in_another_mapset_is_refused(
     other_mapset_tools: Tools, date: str
 ) -> None:
-    with pytest.raises(ToolError, match="not found"):
+    with pytest.raises(ToolError, match="is not in the current mapset"):
         other_mapset_tools.r3_timestamp(map="volume@PERMANENT", date=date)
 
     result = other_mapset_tools.r3_timestamp(map="volume@PERMANENT")
