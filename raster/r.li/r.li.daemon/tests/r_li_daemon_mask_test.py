@@ -62,6 +62,23 @@ def test_mask_limits_the_sample_area(tools: Tools, config_dir: Path) -> None:
     assert result == half
 
 
+def test_moving_window_with_mask_reaches_the_last_row(
+    tools: Tools, config_dir: Path
+) -> None:
+    """The last row of windows has its own result, also with a mask"""
+    tools.r_mapcalc(expression="last_row = if(row() == 10, col(), 0)")
+    (config_dir / "last_row").write_text(
+        "SAMPLINGFRAME 0|0|1|1\nMASKEDSAMPLEAREA -1|-1|0.3|0.3|ones\nMOVINGWINDOW\n"
+    )
+
+    tools.r_li_richness(input="last_row", config="last_row", output="last_row_window")
+
+    # Zero and three column numbers in the last row of windows, zero elsewhere.
+    stats = tools.r_univar(map="last_row_window", format="json")
+    assert stats["max"] == 4
+    assert stats["sum"] == 8 * 4 + 7 * 8
+
+
 def test_moving_window_with_mask(tools: Tools, config_dir: Path) -> None:
     """The name of the mask is kept for all windows"""
     for name, area in (
