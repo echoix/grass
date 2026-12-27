@@ -29,6 +29,6 @@ def test_start_point_not_in_a_cell(session_in_mapset, capfd, outside):
         overwrite=True,
     )
 
-    assert "outside the current region" in capfd.readouterr().err
+    assert "Starting point 2 is outside the current region" in capfd.readouterr().err
     stats = tools.r_stats(input="path", flags="cn", format="json")
     assert [(c["categories"][0]["category"], c["count"]) for c in stats] == [(1, 5)]

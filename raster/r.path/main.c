@@ -288,7 +288,7 @@ int main(int argc, char **argv)
             if (start_row < 0 || start_row >= nrows || start_col < 0 ||
                 start_col >= ncols) {
                 G_warning(_("Starting point %d is outside the current region"),
-                          i + 1);
+                          i / 2 + 1);
                 continue;
             }
             npoints++;
