@@ -1,0 +1,7 @@
+_("Exports a raster map as GRASS specific archive file")
+_("raster")
+_("export")
+_("copying")
+_("Name of raster map to pack up")
+_("Name for output file (default is <input>.pack)")
+_("Switch the compression off")

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests of option value descriptions and GUI dependencies in g.parser
 
 g.parser translates each value description separately (see translate.c),
@@ -5,11 +8,13 @@ so without a translation, the interface must be the same as written.
 The header is the same in Python and shell scripts.
 """
 
+import importlib.util
 import os
 import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import pytest
 
@@ -91,3 +96,30 @@ def test_value_descriptions(parameter):
 def test_guidependency(parameter):
     """GUI dependency is a list of option keys, kept as written."""
     assert parameter.findtext("guidependency").strip() == "input,maps"
+
+
+def test_extractor_agrees_with_g_parser(session, monkeypatch):
+    """The strings extracted for translation are the ones g.parser translates"""
+    root = Path(__file__).parents[3]
+    spec = importlib.util.spec_from_file_location(
+        "grass_tool_header_pot", root / "utils" / "grass_tool_header_pot.py"
+    )
+    extractor = importlib.util.module_from_spec(spec)
+    # The dataclasses of the module look it up by name.
+    monkeypatch.setitem(sys.modules, spec.name, extractor)
+    spec.loader.exec_module(extractor)
+
+    files = extractor.find_tool_files(str(root))
+    assert files
+    for path in files:
+        result = subprocess.run(
+            [shutil.which("g.parser", path=session.env["PATH"]), "-t", path],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+            env=session.env,
+        )
+        expected = {line.strip() for line in result.stdout.splitlines()} - {""}
+        extracted = {message.msgid.strip() for message in extractor.extract([path])}
+        assert extracted == expected, path

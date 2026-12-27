@@ -1,0 +1,7 @@
+_("Merges several space time datasets into a single space time dataset.")
+_("temporal")
+_("time management")
+_("merge")
+_("time")
+_("inputs")
+_("Required")

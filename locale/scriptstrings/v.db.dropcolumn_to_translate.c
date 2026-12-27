@@ -1,0 +1,5 @@
+_("Drops a column from the attribute table connected to a given vector map.")
+_("vector")
+_("attribute table")
+_("database")
+_("Name of attribute column(s) to drop")

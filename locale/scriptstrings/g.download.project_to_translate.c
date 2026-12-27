@@ -1,0 +1,8 @@
+_("Download GRASS project from the web")
+_("Get GRASS project from an URL or file path")
+_("general")
+_("data")
+_("download")
+_("import")
+_("URL of the archive with a project to be downloaded")
+_("URL of ZIP, TAR.GZ, or other similar archive")

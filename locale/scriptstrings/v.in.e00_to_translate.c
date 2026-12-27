@@ -1,0 +1,5 @@
+_("Imports E00 file into a vector map.")
+_("vector")
+_("import")
+_("E00")
+_("Name of input E00 file")

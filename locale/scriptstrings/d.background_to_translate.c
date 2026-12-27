@@ -1,0 +1,8 @@
+_("Fills the graphics display frame with user defined color.")
+_("display")
+_("graphics")
+_("background")
+_("fill")
+_("erase")
+_("Background color")
+_("Either a standard color name or R:G:B triplet")

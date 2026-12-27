@@ -1,0 +1,6 @@
+_("Prints a graph of the correlation between raster maps (in pairs).")
+_("display")
+_("statistics")
+_("raster")
+_("diagram")
+_("correlation")

@@ -1,0 +1,7 @@
+_("Adds one or more columns to the attribute table connected to a given vector map.")
+_("vector")
+_("attribute table")
+_("database")
+_("Layer number where to add column(s)")
+_("Name and type of the new column(s) ('name type [,name type, ...]')")
+_("Types depend on database backend, but all support VARCHAR(), INT, DOUBLE PRECISION and DATE. Example: 'label varchar(250), value integer'")

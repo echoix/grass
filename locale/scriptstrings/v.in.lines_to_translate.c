@@ -1,0 +1,7 @@
+_("Imports ASCII x,y[,z] coordinates as a series of lines.")
+_("vector")
+_("import")
+_("line")
+_("point")
+_("Create a 3D line from 3 column data")
+_("Name of input file (or \"-\" to read from stdin)")

@@ -1,0 +1,5 @@
+_("Sets color rules based on stddev from a raster map's mean value.")
+_("raster")
+_("color table")
+_("Color using standard deviation bands")
+_("Force center at zero")

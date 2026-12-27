@@ -1,0 +1,5 @@
+_("Imports geonames.org country files into a vector points map.")
+_("vector")
+_("import")
+_("gazetteer")
+_("Name of uncompressed geonames file (with .txt extension)")

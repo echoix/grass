@@ -1,0 +1,8 @@
+_("Creates a copy of a space time raster dataset.")
+_("temporal")
+_("copy")
+_("time")
+_("input")
+_("Required")
+_("Also copy maps of the space-time dataset")
+_("By default the old maps are only registered in the new dataset.")

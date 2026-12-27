@@ -1,0 +1,8 @@
+_("Prints available semantic label information used for multispectral data.")
+_("general")
+_("imagery")
+_("semantic label")
+_("image collections")
+_("Semantic label search pattern (examples: L, S2, .*_2, S2_1)")
+_("Operation to be performed")
+_("Print extended metadata information")

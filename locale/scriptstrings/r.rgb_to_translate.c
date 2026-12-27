@@ -1,0 +1,8 @@
+_("Splits a raster map into red, green and blue maps.")
+_("raster")
+_("RGB")
+_("separate")
+_("split")
+_("Red channel raster map name")
+_("Green channel raster map name")
+_("Blue channel raster map name")

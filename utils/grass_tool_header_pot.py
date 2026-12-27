@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Extract translatable strings from the interface headers of tools to a POT file.
 
 Python and shell tools declare their interface in specially formatted
