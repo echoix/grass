@@ -173,7 +173,7 @@ int main(int argc, char *argv[])
              G_mapset(), GV_DIRECTORY, output);
     G_debug(2, "Delete '%s'", buf);
     if (unlink(buf) == -1) {
-        G_fatal_error(_("Unable to delete <%s>."), buf);
+        G_fatal_error(_("Unable to delete file '%s'."), buf);
     }
 
     /* create frmt file */

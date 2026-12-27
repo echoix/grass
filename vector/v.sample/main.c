@@ -183,7 +183,7 @@ int main(int argc, char **argv)
     db_set_string(&sql, buf);
 
     if (db_execute_immediate(Driver, &sql) != DB_OK)
-        G_fatal_error(_("Unable to create table <%s>."), db_get_string(&sql));
+        G_fatal_error(_("Unable to create table: '%s'."), db_get_string(&sql));
 
     if (db_create_index2(Driver, Fi->table, Fi->key) != DB_OK)
         G_warning(_("Cannot create index"));

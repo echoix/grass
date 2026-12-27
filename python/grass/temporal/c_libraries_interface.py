@@ -879,7 +879,7 @@ def _read_vector_info(name, mapset):
         with_topo = False
         if libvector.Vect_open_old2(byref(Map), name, mapset, "1") < 1:
             logger.error(
-                _("Unable to open vector map <%s>"),
+                _("Unable to open vector map <%s>."),
                 libvector.Vect_get_full_name(byref(Map)),
             )
             return None

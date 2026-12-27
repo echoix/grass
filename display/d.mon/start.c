@@ -80,7 +80,7 @@ char *start(const char *name, const char *output, int width, int height,
                             "overwritten."),
                           output_name);
                 if (0 != unlink(output_name))
-                    G_fatal_error(_("Unable to delete <%s>."), output_name);
+                    G_fatal_error(_("Unable to delete file '%s'."), output_name);
             }
         }
     }

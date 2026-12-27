@@ -591,7 +591,7 @@ int main(int argc, char *argv[])
         db_set_error_handler_driver(driver);
 
         if (db_execute_immediate(driver, &sql) != DB_OK) {
-            G_fatal_error(_("Unable to create table <%s>."),
+            G_fatal_error(_("Unable to create table: '%s'."),
                           db_get_string(&sql));
         }
         count = 1;

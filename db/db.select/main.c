@@ -534,7 +534,7 @@ void parse_command_line(int argc, char **argv)
     // Check for mutually exclusive options
     if (parms.format == JSON) {
         fatal_error_option_value_excludes_option(
-            format, fs, _("Separator is part of the format."));
+            format, fs, _("Separator is part of the format"));
         fatal_error_option_value_excludes_option(
             format, vs, _("Vertical separator is part of the format"));
         fatal_error_option_value_excludes_option(

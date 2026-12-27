@@ -90,7 +90,7 @@ def vector_layer_db(map, layer, env=None):
     try:
         f = vector_db(map, env=env)[int(layer)]
     except KeyError:
-        fatal(_("Database connection not defined for layer %s") % layer, env=env)
+        fatal(_("Database connection not defined for layer <%s>.") % layer, env=env)
 
     return f
 

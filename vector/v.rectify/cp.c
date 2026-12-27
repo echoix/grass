@@ -362,7 +362,7 @@ int get_control_points(char *group, char *pfile, int order, int use3d,
                _("Not enough memory to solve for transformation equation"));
         break;
     case -3:
-        strcat(msg, _("Invalid order"));
+        strcat(msg, _("Invalid order."));
         break;
     default:
         break;

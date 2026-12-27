@@ -110,9 +110,9 @@ def main():
         # In version 9, -g may be removed.
         gs.verbose(
             _(
-                "Flag 'g' is deprecated and will be removed in a future "
-                "release. Please use format=shell instead."
-            )
+                "Flag '%s' is deprecated and will be removed in a "
+                "future release. Please use format=%s instead."
+            ) % ("g", "shell")
         )
 
     desc_table = gs.db_describe(table, database=database, driver=driver)

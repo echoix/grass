@@ -200,7 +200,7 @@ int main(int argc, char **argv)
             _("Column names are always included"));
         fatal_error_option_value_excludes_option(
             options.format, options.fsep,
-            _("Separator is part of the format."));
+            _("Separator is part of the format"));
         fatal_error_option_value_excludes_option(
             options.format, options.nullval,
             _("Null value is part of the format"));

@@ -83,9 +83,9 @@ def main():
     if flags["g"]:
         gs.warning(
             _(
-                "Flag 'g' is deprecated and will be removed in a future "
-                "release. Please use format=shell instead.",
-            ),
+                "Flag '%s' is deprecated and will be removed in a "
+                "future release. Please use format=%s instead."
+            ) % ("g", "shell"),
         )
 
     if format_ == "json" and (history or system):
