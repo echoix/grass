@@ -28,18 +28,23 @@ def utils(gui_session: SessionHandle) -> ModuleType:
 
 
 @pytest.mark.parametrize(
-    ("value", "expected"),
+    ("value", "precision", "expected"),
     [
-        (10.5, "10:30:00.000"),
-        (9.9999999999, "10:00:00.000"),
-        (10.016666666, "10:01:00.000"),
+        (10.5, 3, "10:30:00.000"),
+        (9.9999999999, 3, "10:00:00.000"),
+        (9.9999999999, 2, "10:00:00.00"),
+        (10.016666666, 3, "10:01:00.000"),
+        (10.00277775, 3, "10:00:10.000"),
+        (10.00277775, 0, "10:00:10"),
     ],
 )
 def test_seconds_are_rounded_before_splitting(
-    utils: ModuleType, value: float, expected: str
+    utils: ModuleType, value: float, precision: int, expected: str
 ) -> None:
-    """Rounding never produces 60 seconds or 60 minutes"""
-    assert utils.Deg2DMS(value, value) == f"{expected}E; {expected}N"
+    """Rounding never produces 60 seconds or three digits of seconds"""
+    result = utils.Deg2DMS(value, value, precision=precision)
+
+    assert result == f"{expected}E; {expected}N"
 
 
 @pytest.mark.parametrize("longitude", ["", "14:30:", "14:", "14::"])
