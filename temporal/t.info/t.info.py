@@ -85,7 +85,8 @@ def main():
             _(
                 "Flag '%s' is deprecated and will be removed in a "
                 "future release. Please use format=%s instead."
-            ) % ("g", "shell"),
+            )
+            % ("g", "shell"),
         )
 
     if format_ == "json" and (history or system):

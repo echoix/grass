@@ -91,7 +91,8 @@ def main():
             _(
                 "Flag '%s' is deprecated and will be removed in a "
                 "future release. Please use format=%s instead."
-            ) % ("g", "shell")
+            )
+            % ("g", "shell")
         )
 
     passflags = None
