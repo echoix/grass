@@ -3,9 +3,13 @@
 """Behavior tests for v.report."""
 
 import math
+import os
+from io import StringIO
+from pathlib import Path
 
 import pytest
 
+import grass.script as gs
 from grass.tools import ToolError, Tools
 
 
@@ -69,6 +73,24 @@ def test_line_length_without_table(session):
     fields = lines[1].split("|")
     assert int(fields[0]) == 1
     assert float(fields[1]) == pytest.approx(math.sqrt(2.0) * 100.0, rel=1e-6)
+
+
+def test_category_without_record_is_in_key_column(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    gs.create_project(project)
+    with gs.setup.init(project, env=os.environ.copy()) as session:
+        tools = Tools(session=session)
+        tools.v_in_ascii(input=StringIO("0|0\n1|1\n"), output="points")
+        tools.db_connect(flags="d")
+        tools.db_execute(sql="CREATE TABLE points (name text, cat integer)")
+        tools.db_execute(sql="INSERT INTO points VALUES ('known', 1)")
+        tools.v_db_connect(map="points", table="points", key="cat")
+
+        result = tools.v_report(map="points", option="coor", flags="d")
+
+    lines = result.text.splitlines()
+    assert lines[0].split("|")[:2] == ["name", "cat"]
+    assert lines[2].split("|")[:2] == ["", "2"]
 
 
 def test_missing_vector_map_fails(session):
