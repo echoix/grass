@@ -245,7 +245,10 @@ int main(int argc, char *argv[])
                 _("Unable to read category file of 3D raster map <%s>"),
                 map_opt->answer);
 
-        Rast3d_write_cats(infile, &cats);
+        if (Rast3d_write_cats(infile, &cats) < 0)
+            G_fatal_error(
+                _("Unable to write category file of 3D raster map <%s>"),
+                infile);
         G_message(_("cats table for [%s] set to %s"), infile, map_opt->answer);
         Rast_free_cats(&cats);
     }
