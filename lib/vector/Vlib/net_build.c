@@ -842,6 +842,8 @@ int Vect_net_build_graph(struct Map_info *Map, int ltype, int afield,
 
     for (i = 1; i <= nlines; i++) {
         G_percent(i, nlines, 1); /* must be before any continue */
+        if (!Vect_line_alive(Map, i))
+            continue;
         dofw = dobw = 1;
         type = Vect_read_line(Map, Points, Cats, i);
         if (!(type & ltype & (GV_LINE | GV_BOUNDARY)))
