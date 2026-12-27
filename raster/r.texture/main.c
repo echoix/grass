@@ -192,8 +192,9 @@ int main(int argc, char *argv[])
                 const char *measure_name = parm.measure->answers[i];
                 int n = find_measure(measure_name);
 
+                if (!measure_menu[n].useme)
+                    dim.n_measures++;
                 measure_menu[n].useme = 1;
-                dim.n_measures++;
             }
         }
     }
