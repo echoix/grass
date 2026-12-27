@@ -199,6 +199,11 @@ int main(int argc, char *argv[])
             }
         }
     }
+    /* The parser accepts method=, which holds no measure */
+    if (!dim.n_measures)
+        G_fatal_error(
+            _("Nothing to compute. Use at least one textural measure."));
+
     measure_idx = G_malloc(dim.n_measures * sizeof(int));
     j = 0;
     for (i = 0; measure_menu[i].name; i++) {
