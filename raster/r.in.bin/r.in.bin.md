@@ -52,6 +52,9 @@ If you use the **-s** flag, the highest bit is the sign bit. If this is
 1, the data is negative, and the data interval is half of the unsigned
 (not exactly).
 
+The flag applies to integer data of any size given by **bytes**. It has no
+effect on floating-point data (**-f** or **-d**).
+
 ## EXAMPLES
 
 ### GTOPO30 DEM
@@ -92,7 +95,7 @@ DEM](http://www.ngdc.noaa.gov/mgg/image/2minrelief.html) data (here full
 data set):
 
 ```sh
-r.in.bin ETOPO2.dos.bin out=ETOPO2min r=5400 c=10800 n=90 s=-90 w=-180 e=180 bytes=2
+r.in.bin -s ETOPO2.dos.bin out=ETOPO2min r=5400 c=10800 n=90 s=-90 w=-180 e=180 bytes=2
 r.colors ETOPO2min rules=terrain
 ```
 
