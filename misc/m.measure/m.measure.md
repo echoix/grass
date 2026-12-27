@@ -2,8 +2,8 @@
 
 *m.measure* provides the user with a way to measure the lengths and
 areas of lines and polygons. Areas can be stated in acres, hectares,
-square miles, square feet, square meters and square kilometers. When **units** is `acres` or
-`hectares`, lengths are in meters.
+square miles, square feet, square meters and square kilometers. When
+**units** is `acres` or `hectares`, lengths are in meters.
 
 ## EXAMPLES
 
