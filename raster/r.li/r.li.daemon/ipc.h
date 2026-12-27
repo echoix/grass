@@ -45,6 +45,8 @@ typedef struct fields_area {
  * \member <i>y</i> y coordinate of upper left corner <br>
  * \member <i>rl</i> area length in rows <br>
  * \member <i>cl</i> area length in columns <br>
+ * \member <i>mask_x</i> column of the mask cell for the upper left corner <br>
+ * \member <i>mask_y</i> row of the mask cell for the upper left corner <br>
  * \member <i>mask</i> name of area mask <br>
  */
 typedef struct fields_maskedarea {
@@ -53,6 +55,8 @@ typedef struct fields_maskedarea {
     int y;
     int rl;
     int cl;
+    int mask_x;
+    int mask_y;
     char mask[GNAME_MAX];
 } fields_maskedarea;
 

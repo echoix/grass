@@ -76,3 +76,26 @@ def test_moving_window_with_mask(tools: Tools, config_dir: Path) -> None:
     stats = tools.r_univar(map="difference", format="json")
     assert stats["n"] > 0
     assert stats["min"] == stats["max"] == 0
+
+
+def test_moving_window_uses_the_shape_of_the_mask(
+    tools: Tools, config_dir: Path
+) -> None:
+    """A small mask drawn at one place is applied to every window"""
+    tools.r_mapcalc(expression="cells = row() * 10 + col()")
+    tools.g_region(n=7, s=4, e=8, w=5)
+    # A cross of 5 cells in a window of 3 by 3 cells.
+    tools.r_mapcalc(
+        expression="cross = if(abs(row() - 2) + abs(col() - 2) <= 1, 1, null())"
+    )
+    tools.g_region(raster="cells")
+    (config_dir / "cross").write_text(
+        "SAMPLINGFRAME 0|0|1|1\nMASKEDSAMPLEAREA -1|-1|0.3|0.3|cross\nMOVINGWINDOW\n"
+    )
+
+    tools.r_li_richness(input="cells", config="cross", output="cross_window")
+
+    # All cells of the map differ, so each of the 8 by 8 windows has 5 values.
+    stats = tools.r_univar(map="cross_window", format="json")
+    assert stats["max"] == 5
+    assert stats["sum"] == 5 * 8 * 8

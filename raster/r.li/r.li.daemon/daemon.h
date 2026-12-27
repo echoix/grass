@@ -214,9 +214,12 @@ void worker_end(void);
  * \param raster the name of current raster file
  * \param rl the length in rows of sample area
  * \param cl the length in cols of sample area
+ * \param mask_x column of the mask cell for the upper left corner of the area
+ * \param mask_y row of the mask cell for the upper left corner of the area
  * \return the name of mask raster file to use
  */
-char *mask_preprocessing(char *mask, char *raster, struct area_entry *ad);
+char *mask_preprocessing(char *mask, char *raster, struct area_entry *ad,
+                         int mask_x, int mask_y);
 
 /**
  * \brief writes the output for a raster file
