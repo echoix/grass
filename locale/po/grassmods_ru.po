@@ -4790,10 +4790,10 @@ msgid "The output data will overflow. Reflectance > 100%%"
 msgstr ""
 
 msgid "Performs atmospheric correction using the 6S algorithm."
-msgstr "Выполняет атмосферную коррекцию с помощью алгоритма 6S (Second Simulation of Satellite Signal in the Solar Spectrum."
+msgstr ""
 
 msgid "6S - Second Simulation of Satellite Signal in the Solar Spectrum."
-msgstr ")."
+msgstr ""
 
 msgid "atmospheric correction"
 msgstr ""
@@ -10402,7 +10402,7 @@ msgid "Rebuilds topology on all vector maps in the current mapset."
 msgstr "Перестраивает топологию на всех векторных картах в текущем наборе."
 
 msgid "Adds missing centroids to closed boundaries."
-msgstr "Добавляет отсутствующие центроиды к ближайшим границам."
+msgstr ""
 
 msgid "centroid"
 msgstr ""
@@ -16458,7 +16458,7 @@ msgid "File <%s> created"
 msgstr ""
 
 msgid "Converts 3 GRASS raster layers (R,G,B) to a PPM image file."
-msgstr "Конвертирует трёхмерные растровые слои GRASS (R,G,B) в файл изображения PPM."
+msgstr ""
 
 msgid "Name for new PPM file. (use '-' for stdout)"
 msgstr ""
@@ -20882,7 +20882,7 @@ msgid "Use the native resolution and extent of the raster map, instead of the cu
 msgstr ""
 
 msgid "Calculates univariate statistics from the non-null cells of a raster map."
-msgstr "Вычисляет одномерную статистику из ненулевых ячеек трёхмерной растровой карты."
+msgstr ""
 
 msgid "Statistics include number of cells counted, minimum and maximum cell values, range, arithmetic mean, population variance, standard deviation, coefficient of variation, and sum."
 msgstr "Статистика включает подсчёт количества ячеек, минимальных и максимальных значений ячеек, диапазона, среднего арифметического, дисперсии совокупности, стандартного отклонения, коэффициента неравномерности и суммы."

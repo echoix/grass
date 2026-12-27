@@ -15376,7 +15376,7 @@ msgid "Calculates coefficient of variation of patch area on a raster map"
 msgstr ""
 
 msgid "Calculates range of patch area size on a raster map"
-msgstr "。"
+msgstr ""
 
 msgid "Calculates standard deviation of patch area a raster map"
 msgstr ""
@@ -31540,7 +31540,7 @@ msgid "Column (%s) already exists in the table. Please specify different geometr
 msgstr ""
 
 msgid "Converts GRASS x,y,z points to POV-Ray x,z,y format."
-msgstr "将GRASS x,y,z点数据导出为POV-Ray x,y,z格式数据。"
+msgstr ""
 
 msgid "Name for output POV file"
 msgstr ""

@@ -16576,7 +16576,7 @@ msgid "VRML"
 msgstr ""
 
 msgid "Exports a raster map to the Virtual Reality Modeling Language (VRML)."
-msgstr "Raster haritayı Virtual Reality Modeling Language (VRML) e ver.  ???????????????????????"
+msgstr ""
 
 msgid "Name of input color map"
 msgstr ""
@@ -26905,7 +26905,7 @@ msgid "triangulation"
 msgstr ""
 
 msgid "Creates a Delaunay triangulation from an input vector map containing points or centroids."
-msgstr "Nokta veya ağırlık merkezlerini içeren girdi vektör haritadan Delaunay üçgenlemesi oluşturur.           "
+msgstr "Nokta veya ağırlık merkezlerini içeren girdi vektör haritadan Delaunay üçgenlemesi oluşturur."
 
 msgid "Use only points in current region"
 msgstr "Geçerli bölgedeki sadece noktaları kullan"
@@ -29535,7 +29535,7 @@ msgid "Border width (only for ps.map output)"
 msgstr ""
 
 msgid "Creates paint labels for a vector map from attached attributes."
-msgstr "Bağlı özniteliklerden vektör harita için etiketler oluşturur.                      "
+msgstr "Bağlı özniteliklerden vektör harita için etiketler oluşturur."
 
 msgid "If not given the name of the input map is used"
 msgstr ""

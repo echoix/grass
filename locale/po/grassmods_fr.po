@@ -148,7 +148,7 @@ msgid "Copy a table."
 msgstr "Copier une table."
 
 msgid "Either 'from_table' (optionally with 'where') can be used or 'select' option, but not 'from_table' and 'select' at the same time."
-msgstr "Soit 'depuis_table' (en option avec 'where') peut être utilisé ou l'option 'select', mais pas 'depuis_table' et 'select' en même temps."
+msgstr "Soit 'from_table' (en option avec 'where') peut être utilisé ou l'option 'select', mais pas 'from_table' et 'select' en même temps."
 
 msgid "Input driver name"
 msgstr "Nom du pilote source"
@@ -243,7 +243,7 @@ msgid "Error while executing: '%s'"
 msgstr "Erreur lors de l'exécution : «%s »"
 
 msgid "Executes any SQL statement."
-msgstr "Exécute n'importe qu'elle requête SQL."
+msgstr "Exécute n'importe quelle instruction SQL."
 
 msgid "For SELECT statements use 'db.select'."
 msgstr "Pour une requête SELECT utiliser 'db.select'."

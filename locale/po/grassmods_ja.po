@@ -3417,7 +3417,7 @@ msgid "search"
 msgstr "検索"
 
 msgid "Lists available GRASS data base files of the user-specified data type optionally using the search pattern."
-msgstr "ユーザーが検索オプションを使って指定したデータ型の、現在使用できるGRASSデータベースファイルの一覧を表示 "
+msgstr "ユーザーが検索オプションを使って指定したデータ型の、現在使用できるGRASSデータベースファイルの一覧を表示"
 
 msgid "Map name search pattern (default: all)"
 msgstr "マップ名検索パターン (デフォルト: 全て)"
@@ -9021,7 +9021,7 @@ msgid "Direction in degrees CCW from east"
 msgstr ""
 
 msgid "Cost surface"
-msgstr "表層断面図 "
+msgstr ""
 
 msgid "Name for output drain vector map"
 msgstr ""
@@ -9515,7 +9515,7 @@ msgid "Use colors from color tables for NULL values"
 msgstr ""
 
 msgid "Produces tilings of the source projection for use in the destination region and projection."
-msgstr "使用中の領域と投影法でタイルを作成する "
+msgstr "使用中の領域と投影法でタイルを作成する"
 
 msgid "tiling"
 msgstr "タイル"
@@ -10547,7 +10547,7 @@ msgid "Layer number where to add new attribute table"
 msgstr ""
 
 msgid "Drops a column from the attribute table connected to a given vector map."
-msgstr "ベクトルマップに接続された属性テーブルの列名を変更します"
+msgstr ""
 
 msgid "Name of attribute column(s) to drop"
 msgstr ""
@@ -12175,7 +12175,7 @@ msgid "clumps"
 msgstr ""
 
 msgid "Recategorizes data in a raster map by grouping cells that form physically discrete areas into unique categories."
-msgstr "物理的離散領域をグルーピングすることによってデータを再分類する "
+msgstr "物理的離散領域をグルーピングすることによってデータを再分類する"
 
 msgid "Title for output raster map"
 msgstr ""
@@ -12235,7 +12235,7 @@ msgid "Renumbering remaining %d clumps..."
 msgstr ""
 
 msgid "Tabulates the mutual occurrence (coincidence) of categories for two raster map layers."
-msgstr "２つのラスターマップのカテゴリー関係（一致）表を作成します "
+msgstr "２つのラスターマップのカテゴリー関係（一致）表を作成します"
 
 msgid "Name of first input raster map"
 msgstr ""
@@ -12451,7 +12451,7 @@ msgid "(%i/%i) Reading map <%s>..."
 msgstr ""
 
 msgid "Combines red, green and blue raster maps into a single composite raster map."
-msgstr "コンポジットラスターマップに R,G,Bラスターマップを合成する "
+msgstr "コンポジットラスターマップに R,G,Bラスターマップを合成する"
 
 msgid "Number of levels to be used for each component"
 msgstr ""
@@ -12480,7 +12480,7 @@ msgid "compression"
 msgstr ""
 
 msgid "Compresses and decompresses raster maps."
-msgstr "ラスターマップの圧縮/解凍 "
+msgstr "ラスターマップの圧縮/解凍"
 
 msgid "Name of existing raster map(s)"
 msgstr ""
@@ -12668,7 +12668,7 @@ msgid "cost allocation"
 msgstr ""
 
 msgid "Creates a raster map showing the cumulative cost of moving between different geographic locations on an input raster map whose cell category values represent cost."
-msgstr "異なるロケーションの移動コストを各セルの情報として表現したラスターマップを作成する "
+msgstr "異なるロケーションの移動コストを各セルの情報として表現したラスターマップを作成する"
 
 msgid "Name of input raster map containing grid cell cost information"
 msgstr ""
@@ -12845,7 +12845,7 @@ msgid "Warning, ignoring point outside window: %g, %g"
 msgstr ""
 
 msgid "Outputs a covariance/correlation matrix for user-specified raster map layer(s)."
-msgstr "ラスターマップの共分散と相関を求めます "
+msgstr "ラスターマップの共分散と相関を求めます"
 
 msgid "Print correlation matrix"
 msgstr "相関行列を出力 "
@@ -12859,7 +12859,7 @@ msgid "%s: STEP 1 ... "
 msgstr "%s: ステップ 1 ...   "
 
 msgid "Creates a cross product of the category values from multiple raster map layers."
-msgstr "カテゴリー値を掛け合わせて新たなラスターマップを作成します "
+msgstr "カテゴリー値を掛け合わせて新たなラスターマップを作成します"
 
 #, c-format
 msgid "Names of 2-%d input raster maps"
@@ -13269,7 +13269,7 @@ msgid "depressions"
 msgstr ""
 
 msgid "Filters and generates a depressionless elevation map and a flow direction map from a given elevation raster map."
-msgstr "標高レイヤーから 凹地のない標高マップと流方向マップを作成 "
+msgstr "標高レイヤーから 凹地のない標高マップと流方向マップを作成"
 
 msgid "Name for output depressionless elevation raster map"
 msgstr ""
@@ -14126,7 +14126,7 @@ msgid "Error reading data"
 msgstr "色相データ読み込み中のエラー"
 
 msgid "Import a binary raster file into a GRASS raster map layer."
-msgstr "バイナリーファイルをラスターマップとしてインポート "
+msgstr "バイナリーファイルをラスターマップとしてインポート"
 
 msgid "Import as floating-point data (default: integer)"
 msgstr "浮動小数点データをインポート "
@@ -14278,7 +14278,7 @@ msgid "Input seems to be NOAA/AVHRR data which needs to be georeferenced with th
 msgstr ""
 
 msgid "Imports raster data into a GRASS raster map using GDAL library."
-msgstr "GDALでGRASSマップレイヤーにラスターデータをインポート "
+msgstr "GDALでGRASSマップレイヤーにラスターデータをインポート"
 
 msgid "Name of raster file to be imported"
 msgstr ""
@@ -15842,7 +15842,7 @@ msgid "focal statistics"
 msgstr ""
 
 msgid "Makes each cell category value a function of the category values assigned to the cells around it, and stores new cell values in an output raster map layer."
-msgstr "各セルのカテゴリーで近傍点解析を行い，ラスターマップに新しいセルを作成します "
+msgstr "各セルのカテゴリーで近傍点解析を行い，ラスターマップに新しいセルを作成します"
 
 msgid "Neighborhood operation"
 msgstr "近傍操作"
@@ -16071,7 +16071,7 @@ msgid "World File = %s"
 msgstr "ワールド ファイル = %s "
 
 msgid "Exports a GRASS raster to a binary array."
-msgstr "バイナリアレイとしてエクスポート "
+msgstr "バイナリアレイとしてエクスポート"
 
 msgid "Name for output binary map (use output=- for stdout)"
 msgstr "出力するバイナリマップファイル名"
@@ -16216,7 +16216,7 @@ msgid "Supported formats:\n"
 msgstr ""
 
 msgid "Exports GRASS raster maps into GDAL supported formats."
-msgstr "GDAL用フォーマットへのラスターマップのエクスポート "
+msgstr "GDAL用フォーマットへのラスターマップのエクスポート"
 
 msgid "List supported output formats"
 msgstr ""
@@ -16400,7 +16400,7 @@ msgid "Exports GRASS raster map to GRIDATB.FOR map file (TOPMODEL)."
 msgstr ""
 
 msgid "Exports a GRASS raster to a binary MAT-File."
-msgstr "MAT-Fileへエクスポート "
+msgstr "MAT-Fileへエクスポート"
 
 msgid "Name for output binary MAT file"
 msgstr ""
@@ -16780,7 +16780,7 @@ msgid "patching"
 msgstr ""
 
 msgid "Creates a composite raster map layer by using known category values from one (or more) map layer(s) to fill in areas of \"no data\" in another map layer."
-msgstr "別のレイヤーによってデータが存在しないエリアのカテゴリー情報を挿入し、合成ラスターマップレイヤーを作成する "
+msgstr "別のレイヤーによってデータが存在しないエリアのカテゴリー情報を挿入し、合成ラスターマップレイヤーを作成する"
 
 msgid "Name of raster maps to be patched together"
 msgstr ""
@@ -17664,7 +17664,7 @@ msgid "When finished type \"end\"."
 msgstr "終了したら \"end\"と打ち込みます.  "
 
 msgid "Sets the boundary definitions for a raster map."
-msgstr "ラスターマップの境界を定義 "
+msgstr "ラスターマップの境界を定義"
 
 msgid "Set from current region"
 msgstr ""
@@ -18118,7 +18118,7 @@ msgid "RST"
 msgstr "RST"
 
 msgid "Reinterpolates and optionally computes topographic analysis from input raster map to a new raster map (possibly with different resolution) using regularized spline with tension and smoothing."
-msgstr "再補間およびオプションで入力ラスターマップから新しいラスターマップに異なる解像度の（おそらく）張力と平滑化でスプライン正則化を使って地形解析します "
+msgstr "再補間およびオプションで入力ラスターマップから新しいラスターマップに異なる解像度の（おそらく）張力と平滑化でスプライン正則化を使って地形解析します"
 
 msgid "Desired east-west resolution"
 msgstr "東西の格子間隔 "
@@ -18263,7 +18263,7 @@ msgid "Using %d thread(s), %d buffered output rows"
 msgstr ""
 
 msgid "Resamples raster map layers to a coarser grid using aggregation."
-msgstr "疎グリッドの集成使用したラスターレイヤーの再サンプリング "
+msgstr "疎グリッドの集成使用したラスターレイヤーの再サンプリング"
 
 msgid "Aggregation method"
 msgstr ""
@@ -18272,7 +18272,7 @@ msgid "Weight according to area (slower)"
 msgstr ""
 
 msgid "GRASS raster map layer data resampling capability."
-msgstr "ラスターマップレイヤーの再サンプリング機能 "
+msgstr "ラスターマップレイヤーの再サンプリング機能"
 
 msgid "Name of an input layer"
 msgstr ""
@@ -18313,7 +18313,7 @@ msgid "Rescale %s[%d,%d] to %s[%d,%d]"
 msgstr "%s[%d,%d] から %s[%d,%d] へ縮尺を変更"
 
 msgid "Rescales the range of category values in a raster map layer."
-msgstr "ラスターマップのカテゴリー値の範囲を変更します "
+msgstr "ラスターマップのカテゴリー値の範囲を変更します"
 
 #, c-format
 msgid "Rescale %s[%ld,%ld] to %s[%ld,%ld]"
@@ -18554,7 +18554,7 @@ msgid "Interpolate map <%s> at position %g in interval (%g;%g)"
 msgstr ""
 
 msgid "Makes each output cell value a function of the values assigned to the corresponding cells in the input raster map layers."
-msgstr "各出力のセルの値の値を入力ラスターマップレイヤーに対応するセルに割り当てられた関数を作成 "
+msgstr "各出力のセルの値の値を入力ラスターマップレイヤーに対応するセルに割り当てられた関数を作成"
 
 msgid "Input file with one raster map name and optional one weight per line, field separator between name and weight is | (pipe)"
 msgstr ""
@@ -20208,7 +20208,7 @@ msgid "Updating the number of categories for [%s]..."
 msgstr ""
 
 msgid "Update raster map statistics"
-msgstr "ラスターマップ統計の更新 "
+msgstr "ラスターマップ統計の更新"
 
 #, c-format
 msgid "Statistics for <%s> updated"
@@ -20227,7 +20227,7 @@ msgid ""
 msgstr ""
 
 msgid "Allows creation and/or modification of raster map layer support files."
-msgstr "ラスターマップサポートファイルの作成・更新 "
+msgstr "ラスターマップサポートファイルの作成・更新"
 
 msgid "Text to append to the next line of the map's metadata file"
 msgstr "マップのメタデータファイルに追加する次のラインのテキスト "
@@ -30029,7 +30029,7 @@ msgid "More than one record in LR table"
 msgstr "一つ以上の記録が LR 表にあります"
 
 msgid "Creates points/segments from input lines, linear reference system and positions read from stdin or a file."
-msgstr "入力された線分や線形参照システム、ファイルや標準入力のポイントから新しいポイント/セグメントを作成 "
+msgstr "入力された線分や線形参照システム、ファイルや標準入力のポイントから新しいポイント/セグメントを作成"
 
 msgid "Output vector map where segments will be written"
 msgstr ""
@@ -33371,7 +33371,7 @@ msgid "Can be used for reverse transformation, to store height of points"
 msgstr ""
 
 msgid "Performs transformation of 2D vector features to 3D."
-msgstr "2Dベクトルデータを3Dに変換します "
+msgstr "2Dベクトルデータを3Dに変換します"
 
 #, c-format
 msgid "Either '%s' or '%s' parameter have to be used"

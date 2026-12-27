@@ -4797,7 +4797,7 @@ msgid "brightness temperature"
 msgstr "temperatura de brillo"
 
 msgid "Calculates Top of Atmosphere Radiance/Reflectance/Brightness Temperature from ASTER DN."
-msgstr "Calcula la temperatura de la radiancia/reflectancia/brillo en el tope de la atmósfera a partir del Número digital (DN) ASTER,"
+msgstr "Calcula la temperatura de la radiancia/reflectancia/brillo en el tope de la atmósfera a partir del Número digital (DN) ASTER."
 
 msgid "Names of ASTER DN layers (15 layers)"
 msgstr "Nombres de capas ASTER DN (15 capas)"
@@ -4888,7 +4888,7 @@ msgid "Performs atmospheric correction using the 6S algorithm."
 msgstr "Realiza corrección atmosférica utilizando el algoritmo 6S."
 
 msgid "6S - Second Simulation of Satellite Signal in the Solar Spectrum."
-msgstr "- Second Simulation of Satellite Signal in the Solar Spectrum."
+msgstr ""
 
 msgid "atmospheric correction"
 msgstr "corrección atmosférica"
@@ -20126,7 +20126,7 @@ msgid "Calculates solar elevation, solar azimuth, and sun hours."
 msgstr "Calcula la elevación solar, el azimut solar, y las horas de sol."
 
 msgid "Solar elevation: the angle between the direction of the geometric center of the sun's apparent disk and the (idealized) horizon. Solar azimuth: the angle from due north in clockwise direction."
-msgstr "Elevación solar: el ángulo entre la dirección del centro geométrico del disco solar aparente y el horizonte (idealizado). Azimut solar: el ángulo desde el norte en sentido de las manecillas del reloj,"
+msgstr "Elevación solar: el ángulo entre la dirección del centro geométrico del disco solar aparente y el horizonte (idealizado). Azimut solar: el ángulo desde el norte en sentido de las manecillas del reloj."
 
 msgid "Output raster map with solar elevation angle"
 msgstr "Genera mapa ráster con el ángulo de elevación solar"

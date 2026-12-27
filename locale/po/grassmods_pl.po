@@ -12251,7 +12251,7 @@ msgid "Renumbering remaining %d clumps..."
 msgstr ""
 
 msgid "Tabulates the mutual occurrence (coincidence) of categories for two raster map layers."
-msgstr "Przeskalowanie zakresu wartości kategorii w warstwie mapy rastrowej."
+msgstr ""
 
 msgid "Name of first input raster map"
 msgstr ""
@@ -32411,7 +32411,7 @@ msgid "Cannot insert new record: '%s'"
 msgstr "Nie można wstawić nowego rekordu: '%s'"
 
 msgid "Random location perturbations of vector points."
-msgstr "Losowe rozrzucenie punktów wektorowych "
+msgstr "Losowe rozrzucenie punktów wektorowych"
 
 msgid "Distribution of perturbation"
 msgstr ""

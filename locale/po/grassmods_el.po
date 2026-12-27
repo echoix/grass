@@ -7203,7 +7203,7 @@ msgid "Mapset <%s> in target location <%s> - "
 msgstr ""
 
 msgid "Transforms raster maps from RGB (Red-Green-Blue) color space to HIS (Hue-Intensity-Saturation) color space."
-msgstr "Μετατρέπει ψηφιδωτούς χάρτες από χρωματικό χώρο RGB (Red-Green-Blue) σε HIS (Hue-Intensity-Saturation) "
+msgstr "Μετατρέπει ψηφιδωτούς χάρτες από χρωματικό χώρο RGB (Red-Green-Blue) σε HIS (Hue-Intensity-Saturation)"
 
 msgid "Name of input raster map (red)"
 msgstr "Όνομα εισαγώμενου ράστερ χάρτη  (red)"
@@ -28039,7 +28039,7 @@ msgid "Unable to insert new record: %s"
 msgstr ""
 
 msgid "Creates new vector (points) map from database table containing coordinates."
-msgstr "Δημιουργία νέο διανυσματικό χάρτη (σημειακό) απο μια βάση δεδομένων που περιέχει συντεταγμένες/"
+msgstr "Δημιουργία νέο διανυσματικό χάρτη (σημειακό) απο μια βάση δεδομένων που περιέχει συντεταγμένες."
 
 msgid "Input table name"
 msgstr ""

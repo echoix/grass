@@ -5421,7 +5421,7 @@ msgid "net radiation"
 msgstr ""
 
 msgid "Net radiation approximation (Bastiaanssen, 1995)."
-msgstr "Approssimazione del flusso di calore del suolo (Bastiaanssen, 1995)."
+msgstr ""
 
 msgid "Name of albedo raster map [0.0;1.0]"
 msgstr ""
@@ -5619,7 +5619,7 @@ msgid "Fast Fourier Transform"
 msgstr ""
 
 msgid "Fast Fourier Transform (FFT) for image processing."
-msgstr "Trasformazione Fast Fourier IFFT) per il processamento di immagini"
+msgstr "Trasformazione Fast Fourier (FFT) per il processamento di immagini"
 
 msgid "Name for output real part arrays stored as raster map"
 msgstr ""
@@ -9011,7 +9011,7 @@ msgid "Units of distance"
 msgstr "Unità della distanza"
 
 msgid "Sets color rules based on stddev from a raster map's mean value."
-msgstr "Imposta le regole di colore sulla base della stddev del valore medio della mappa. "
+msgstr "Imposta le regole di colore sulla base della stddev del valore medio della mappa."
 
 msgid "Color using standard deviation bands"
 msgstr "Colora usando le bande di deviazione standard"
@@ -9071,7 +9071,7 @@ msgid "The input raster map is a cost surface (direction surface must also be sp
 msgstr ""
 
 msgid "Fills no-data areas in raster maps using spline interpolation."
-msgstr "Riempi aree senza dati di un raster usando interpolazione spline. "
+msgstr "Riempi aree senza dati di un raster usando interpolazione spline."
 
 msgid "surface"
 msgstr "superficie"
@@ -10061,7 +10061,7 @@ msgid "Suppress printing of column names"
 msgstr ""
 
 msgid "Performs spatio-temporal mapcalc expressions on temporally sampled maps of space time raster datasets."
-msgstr "Esegue espressioni mapcalc spazio temporali sulle mappe del dataset spazio temporale 3D ."
+msgstr ""
 
 msgid "Spatio-temporal mapcalc expression"
 msgstr ""
@@ -10255,7 +10255,7 @@ msgid "Order the space time dataset by category"
 msgstr ""
 
 msgid "Performs r3.mapcalc expressions on maps of sampled space time 3D raster datasets."
-msgstr "Esegue espressioni di r3.mapcalc sulle mappe del dataset spazio temporale 3D "
+msgstr "Esegue espressioni di r3.mapcalc sulle mappe del dataset spazio temporale 3D"
 
 msgid "r3.mapcalc expression applied to each time step of the sampled data"
 msgstr ""
@@ -10479,7 +10479,7 @@ msgid "Lists registered maps of a space time vector dataset."
 msgstr "Mostra le mappe registrate di un dataset spazio temporale vettoriale."
 
 msgid "Observes specific locations in a space time raster dataset over a period of time using vector points."
-msgstr "Esamina posizioni specifiche in un dataset spazio temporale raster lungo un periodo di tempo usando punti vettoriali. "
+msgstr "Esamina posizioni specifiche in un dataset spazio temporale raster lungo un periodo di tempo usando punti vettoriali."
 
 msgid "Name of the new created vector map that stores the sampled values in different layers"
 msgstr ""
@@ -12884,7 +12884,7 @@ msgid "%s: STEP 1 ... "
 msgstr "%s: STEP 1 ... "
 
 msgid "Creates a cross product of the category values from multiple raster map layers."
-msgstr "Crea un prodotto incrociato dai valori delle categorie di più raster. "
+msgstr "Crea un prodotto incrociato dai valori delle categorie di più raster."
 
 #, c-format
 msgid "Names of 2-%d input raster maps"
@@ -13893,7 +13893,7 @@ msgid "Unable to create the linear equation system"
 msgstr "Impossibile creare e risolvere il sistema di equazioni lineari"
 
 msgid "Generates red, green and blue (RGB) raster map layers combining hue, intensity and saturation (HIS) values from user-specified input raster map layers."
-msgstr "Genera un raster rosso, verde e blu combinando i valori di colore, intensità e saturazione (HIS) da un raster di input specificato dall'utente. "
+msgstr "Genera un raster rosso, verde e blu combinando i valori di colore, intensità e saturazione (HIS) da un raster di input specificato dall'utente."
 
 msgid "Name of output layer to be used for red"
 msgstr ""
@@ -15439,7 +15439,7 @@ msgid "Unable to get projection key values of current location"
 msgstr "Impossibile ottenere i valori della proiezione della location corrente"
 
 msgid "Calculates contrast weighted edge density index on a raster map"
-msgstr "Calcola l'indice di densità dei bordi pesato sull'area su un raster"
+msgstr ""
 
 msgid "landscape structure analysis"
 msgstr ""
@@ -17380,7 +17380,7 @@ msgid "quantile"
 msgstr "quantili"
 
 msgid "Compute quantiles using two passes."
-msgstr "Calcola quantili utilizzando due raster."
+msgstr ""
 
 msgid "Number of quantiles"
 msgstr "Numero di quantili"
@@ -19419,7 +19419,7 @@ msgid "Writing output maps"
 msgstr ""
 
 msgid "Compute category quantiles using two passes."
-msgstr "Calcola le categorie dei quantili utilizzando due raster."
+msgstr ""
 
 msgid "Resultant raster map(s)"
 msgstr ""
@@ -28855,7 +28855,7 @@ msgid "Skipping unsupported geometry type '%s'"
 msgstr ""
 
 msgid "Imports vector data into a GRASS vector map using OGR library."
-msgstr "Importa dati raster in una mappa vettoriale di GRASS usando la libreria OGR."
+msgstr ""
 
 msgid ""
 "Examples:\n"
@@ -30601,7 +30601,7 @@ msgid "connectivity"
 msgstr ""
 
 msgid "Computes vertex connectivity between two sets of nodes in the network."
-msgstr "Connette due set di nodi sulla rete."
+msgstr ""
 
 msgid "Set1 category values"
 msgstr "Valori di categoria di set1"

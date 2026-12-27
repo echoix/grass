@@ -31423,7 +31423,7 @@ msgid "Column (%s) already exists in the table. Please specify different geometr
 msgstr ""
 
 msgid "Converts GRASS x,y,z points to POV-Ray x,z,y format."
-msgstr "GRASS x,y,z pontok konvertálása POV-Ray x,y,z formátumba."
+msgstr ""
 
 msgid "Name for output POV file"
 msgstr ""

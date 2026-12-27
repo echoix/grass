@@ -3287,7 +3287,7 @@ msgid "Outputs and modifies the user's current GRASS variable settings."
 msgstr "Sai e modifica as atuais variáveis de usuário do GRASS."
 
 msgid "Prints all defined GRASS variables if no option is given."
-msgstr "Imprime todas as variáveis ​​GRASS definidas se nenhuma opção for fornecida."
+msgstr "Imprime todas as variáveis GRASS definidas se nenhuma opção for fornecida."
 
 msgid "GRASS variable to get"
 msgstr "Variável do GRASS para capturar"
@@ -14745,7 +14745,7 @@ msgid "Cannot open file %s for reading"
 msgstr ""
 
 msgid "Imports a binary MAT-File(v4) to a GRASS raster."
-msgstr "Importa un archivo binario MAT(v4) a un ráster de GRASS."
+msgstr ""
 
 msgid "Name of input MAT-File(v4)"
 msgstr ""
