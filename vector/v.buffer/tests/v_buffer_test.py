@@ -5,12 +5,19 @@
 
 from io import StringIO
 
+import pytest
+
 from grass.tools import Tools
 
 
-def test_features_without_finite_coordinates_are_skipped(xy_dataset_session):
+@pytest.mark.parametrize("native", [False, True])
+def test_features_without_finite_coordinates_are_skipped(xy_dataset_session, native):
     """Features with no finite vertex are skipped, other features are buffered"""
-    tools = Tools(session=xy_dataset_session)
+    env = xy_dataset_session.env.copy()
+    if native:
+        # Use the native algorithm also when GRASS is built with GEOS.
+        env["GRASS_VECTOR_BUFFER"] = "1"
+    tools = Tools(session=xy_dataset_session, env=env)
     # Two points and a line without a finite vertex, then a point and a line
     # with one NaN vertex, which can be buffered.
     # The point format of v.in.ascii cannot be used to import such coordinates.
