@@ -446,8 +446,10 @@ class VisibleMapset:
         :param mapsets: a list of mapset's names
         :type mapsets: list
         """
+        # The search path is for reading, so keep mapsets of other users. List
+        # them before opening the file, which empties it.
+        ms = self.location.mapsets(permissions=False)
         with open(self.spath, "w") as f:
-            ms = self.location.mapsets()
             for m in mapsets:
                 if m in ms:
                     f.write(m)
