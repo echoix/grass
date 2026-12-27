@@ -233,6 +233,10 @@ void construct_visibility(struct Point *points, int num_points,
     struct Point *p_infinity, *p_ninfinity;
     int i;
 
+    /* For example, an empty map; the code below needs a first point */
+    if (num_points == 0)
+        return;
+
     p_ninfinity = (struct Point *)G_malloc(sizeof(struct Point));
     p_infinity = (struct Point *)G_malloc(sizeof(struct Point));
 
