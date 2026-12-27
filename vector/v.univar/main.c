@@ -45,6 +45,7 @@
 static void select_from_geometry(void);
 static void select_from_database(void);
 static void summary(void);
+static void set_number_or_null(G_JSON_Object *, const char *, double);
 
 enum OutputFormat { PLAIN, SHELL, JSON };
 
@@ -579,6 +580,17 @@ void select_from_database(void)
     Vect_destroy_line_struct(Points);
 }
 
+/* JSON has no NaN or infinity, which are the results of dividing by zero, for
+ * example in the sample variance of a single value. */
+static void set_number_or_null(G_JSON_Object *object, const char *key,
+                               double value)
+{
+    if (isfinite(value))
+        G_json_object_set_number(object, key, value);
+    else
+        G_json_object_set_null(object, key);
+}
+
 void summary(void)
 {
     G_JSON_Value *root_value;
@@ -649,15 +661,15 @@ void summary(void)
                                              pop_stdev);
                     G_json_object_set_number(root_object, "population_variance",
                                              pop_variance);
-                    G_json_object_set_number(root_object,
-                                             "population_coeff_variation",
-                                             pop_coeff_variation);
-                    G_json_object_set_number(root_object, "sample_stddev",
-                                             sample_stdev);
-                    G_json_object_set_number(root_object, "sample_variance",
-                                             sample_variance);
-                    G_json_object_set_number(root_object, "kurtosis", kurtosis);
-                    G_json_object_set_number(root_object, "skewness", skewness);
+                    set_number_or_null(root_object,
+                                       "population_coeff_variation",
+                                       pop_coeff_variation);
+                    set_number_or_null(root_object, "sample_stddev",
+                                       sample_stdev);
+                    set_number_or_null(root_object, "sample_variance",
+                                       sample_variance);
+                    set_number_or_null(root_object, "kurtosis", kurtosis);
+                    set_number_or_null(root_object, "skewness", skewness);
                 }
             }
         }
