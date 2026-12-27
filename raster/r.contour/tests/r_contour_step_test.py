@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+"""Tests for the step option of r.contour"""
+
+import subprocess
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "options",
+    [["step=-1"], ["step=0"], ["step=0", "minlevel=1", "maxlevel=3"]],
+)
+def test_step_must_be_positive(session_tools, session_in_mapset, options):
+    """A step which is zero or negative is an error"""
+    session_tools.r_mapcalc(expression="a = row() + 0.5")
+    # Run with a time limit because a negative step used to loop forever.
+    result = subprocess.run(
+        ["r.contour", "input=a", "output=contours", *options],
+        env=session_in_mapset.env,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    assert result.returncode != 0
+    assert "step value is not allowed" in result.stderr
