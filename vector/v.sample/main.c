@@ -206,6 +206,9 @@ int main(int argc, char **argv)
 
         G_percent(line, nlines, 2);
 
+        if (!Vect_line_alive(&In, line))
+            continue;
+
         type = Vect_read_line(&In, Points, Cats, line);
         if (!(type & GV_POINT))
             continue;

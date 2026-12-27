@@ -682,6 +682,9 @@ int main(int argc, char *argv[])
     if (!do_all) {
         nlines = Vect_get_num_lines(&From);
         for (i = 1; i <= nlines; i++) {
+            if (!Vect_line_alive(&From, i))
+                continue;
+
             ftype = Vect_read_line(&From, NULL, FCats, i);
 
             /* This keeps also categories of areas for future (if area s in
