@@ -82,6 +82,21 @@ def test_bridges_and_articulation_points(session: Tools) -> None:
     assert ["2", "0"] in [line.split() for line in points.splitlines()]
 
 
+def test_connectivity(session: Tools) -> None:
+    """The node between the two sets is reported, not its neighbor"""
+    session.v_net_connectivity(
+        input="net",
+        output="connectivity",
+        arc_column="cost",
+        set1_cats="2",
+        set2_cats="1",
+    )
+    points = session.v_out_ascii(
+        input="connectivity", format="standard", layer="-1", output="-"
+    ).text
+    assert ["2", "0"] in [line.split() for line in points.splitlines()]
+
+
 def test_distance(session: Tools) -> None:
     """The distance from the node with the largest id is computed"""
     session.v_net_distance(
