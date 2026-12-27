@@ -19,7 +19,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-
 @pytest.fixture
 def tools(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[Tools]:
     """Session with an elevation raster in PERMANENT"""
@@ -50,3 +49,21 @@ def test_move_qualified_input(tools: Tools, tmp_path: Path) -> None:
     grid.run()
 
     assert tools.r_univar(map="slope", format="json")["n"] > 0
+
+
+def test_move_same_name_in_two_mapsets(tools: Tools, tmp_path: Path) -> None:
+    """Copies of maps with the same name would replace each other"""
+    tools.g_mapset(flags="c", mapset="work")
+    tools.g_region(n=10, s=0, e=10, w=0, res=1)
+    tools.r_mapcalc(expression="elevation = 100")
+
+    with pytest.raises(ValueError, match="different mapsets"):
+        GridModule(
+            "r.mapcalc.simple",
+            expression="A + B",
+            a="elevation@PERMANENT",
+            b="elevation@work",
+            output="total",
+            processes=2,
+            move=str(tmp_path / "moved" / "project"),
+        )
