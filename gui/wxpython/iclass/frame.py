@@ -56,6 +56,12 @@ except ImportError as e:
     haveIClass = False
     errMsg = _("Loading imagery lib failed.\n%s") % e
 
+try:
+    from iclass.digit import IClassVDigit, IClassVDigitWindow
+except ImportError as e:
+    haveIClass = False
+    errMsg = _("Loading vector digitizer failed.\n%s") % e
+
 import grass.script as gs
 from core import globalvar
 from core.gcmd import GError, GMessage, RunCommand
@@ -77,7 +83,6 @@ from iclass.dialogs import (
     IClassMapDialog,
     IClassSignatureFileDialog,
 )
-from iclass.digit import IClassVDigit, IClassVDigitWindow
 from iclass.plots import PlotPanel
 from iclass.statistics import StatisticsData
 from iclass.toolbars import (

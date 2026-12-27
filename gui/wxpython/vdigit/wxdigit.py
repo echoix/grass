@@ -166,8 +166,9 @@ try:
         QUERY_LENGTH,
         QUERY_DANGLE,
     )
-except (ImportError, OSError, TypeError) as e:
-    print("wxdigit.py: {}".format(e), file=sys.stderr)
+except (OSError, TypeError) as e:
+    # The users of this module expect ImportError when it can't be used.
+    raise ImportError(str(e)) from e
 from grass.pydispatch.signal import Signal
 from vdigit.wxdisplay import DisplayDriver, GetLastError
 
