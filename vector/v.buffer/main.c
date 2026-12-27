@@ -630,6 +630,9 @@ int main(int argc, char *argv[])
             if (!(ltype & type))
                 continue;
 
+            if (field > 0 && !Vect_cats_in_constraint(Cats, field, cat_list))
+                continue;
+
             /* A NaN or infinite vertex breaks the spatial index */
             for (i = 0; i < Points->n_points; i++) {
                 if (!isfinite(Points->x[i]) || !isfinite(Points->y[i]))
@@ -640,9 +643,6 @@ int main(int argc, char *argv[])
                           line);
                 continue;
             }
-
-            if (field > 0 && !Vect_cats_in_constraint(Cats, field, cat_list))
-                continue;
 
             Vect_reset_cats(CCats);
             for (i = 0; i < Cats->n_cats; i++) {
