@@ -22,6 +22,7 @@
 #include <pdal/io/LasReader.hpp>
 #include <pdal/io/LasHeader.hpp>
 #include <pdal/Options.hpp>
+#include <pdal/pdal_features.hpp>
 #include <pdal/filters/ReprojectionFilter.hpp>
 #include <pdal/filters/StreamCallbackFilter.hpp>
 #if defined(__clang__)
@@ -396,6 +397,12 @@ int main(int argc, char *argv[])
         if (input_srs_opt->answer)
             o4.add<std::string>("in_srs", input_srs_opt->answer);
         o4.add<std::string>("out_srs", proj_wkt);
+#if PDAL_VERSION_MAJOR > 2 || \
+    (PDAL_VERSION_MAJOR == 2 && PDAL_VERSION_MINOR >= 3)
+        // By default PDAL leaves out, without an error, points which cannot be
+        // transformed, for example when a PROJ grid fails to download.
+        o4.add("error_on_failure", true);
+#endif
         reprojection_filter.setOptions(o4);
         reprojection_filter.setInput(*reader);
         last_stage = &reprojection_filter;
@@ -550,7 +557,12 @@ int main(int argc, char *argv[])
 
     // set the callback and run the actual processing
     stream_filter.setCallback(cb);
-    stream_filter.execute(point_table);
+    try {
+        stream_filter.execute(point_table);
+    }
+    catch (const std::exception &err) {
+        G_fatal_error(_("PDAL error: %s"), err.what());
+    }
 
     // not building topology by default
     Vect_close(&output_vector);

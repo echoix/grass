@@ -179,6 +179,12 @@ void get_reprojected_extent(pdal::SpatialReference &spatial_reference,
         pdal::Options reproject_options;
         reproject_options.add("in_srs", spatial_reference.getWKT());
         reproject_options.add("out_srs", location_projection_as_wkt(false));
+#if PDAL_VERSION_MAJOR > 2 || \
+    (PDAL_VERSION_MAJOR == 2 && PDAL_VERSION_MINOR >= 3)
+        // The default keeps the untransformed coordinates of the failed
+        // points, which would end up in the extent.
+        reproject_options.add("error_on_failure", true);
+#endif
         reproject->setOptions(std::move(reproject_options));
         reproject->setInput(reader);
         reproject->prepare(table);
