@@ -1,7 +1,0 @@
-_("Imports SPOT VGT NDVI data into a raster map.")
-_("imagery")
-_("import")
-_("NDVI")
-_("SPOT")
-_("Also import quality map (SM status map layer) and filter NDVI map")
-_("Name of input SPOT VGT NDVI HDF file")

@@ -1,6 +1,0 @@
-_("Views BMP images from the PNG driver.")
-_("display")
-_("graphics")
-_("raster")
-_("Name of input image file")
-_("Percentage of CPU time to use")

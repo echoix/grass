@@ -1,7 +1,0 @@
-_("Renames a space time dataset")
-_("temporal")
-_("map management")
-_("rename")
-_("time")
-_("input")
-_("Required")

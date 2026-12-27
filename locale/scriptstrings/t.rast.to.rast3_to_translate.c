@@ -1,7 +1,0 @@
-_("Converts a space time raster dataset into a 3D raster map.")
-_("temporal")
-_("conversion")
-_("raster")
-_("raster3d")
-_("voxel")
-_("time")

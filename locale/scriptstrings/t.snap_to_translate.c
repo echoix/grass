@@ -1,8 +1,0 @@
-_("Snaps temporally the maps of a space time dataset.")
-_("temporal")
-_("time management")
-_("snapping")
-_("time")
-_("Name of an existing space time dataset")
-_("input")
-_("Required")

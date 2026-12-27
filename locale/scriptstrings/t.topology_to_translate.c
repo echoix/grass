@@ -1,8 +1,0 @@
-_("Lists temporal topology of a space time dataset.")
-_("temporal")
-_("topology")
-_("time")
-_("input")
-_("Required")
-_("Print temporal topological relationships and exit")
-_("Print spatio-temporal topological relationships and exit")

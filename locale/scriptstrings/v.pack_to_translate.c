@@ -1,7 +1,0 @@
-_("Exports a vector map as GRASS specific archive file")
-_("vector")
-_("export")
-_("copying")
-_("Name of vector map to pack up")
-_("Name for output file (default is <input>.pack)")
-_("Switch the compression off")

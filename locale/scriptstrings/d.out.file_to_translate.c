@@ -1,8 +1,0 @@
-_("Saves the contents of the active display monitor to a graphics file.")
-_("display")
-_("export")
-_("output")
-_("Name for output file")
-_("Graphics file format")
-_("Width and height of output image")
-_("Images")

@@ -1,6 +1,0 @@
-_("Renames a column in the attribute table connected to a given vector map.")
-_("vector")
-_("attribute table")
-_("database")
-_("rename")
-_("Old and new name of the column (old,new)")

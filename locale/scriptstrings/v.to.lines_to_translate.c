@@ -1,8 +1,0 @@
-_("Converts vector polygons or points to lines.")
-_("vector")
-_("geometry")
-_("area")
-_("line")
-_("point")
-_("Method used for point interpolation")
-_("Area")

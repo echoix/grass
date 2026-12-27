@@ -1,7 +1,0 @@
-_("Manages semantic label information assigned to a single raster map or to a list of raster maps.")
-_("general")
-_("imagery")
-_("semantic label")
-_("image collections")
-_("Name of semantic label identifier (example: S2_1)")
-_("Operation to be performed")

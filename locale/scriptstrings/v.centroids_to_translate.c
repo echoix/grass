@@ -1,7 +1,0 @@
-_("Adds missing centroids to closed boundaries.")
-_("vector")
-_("centroid")
-_("area")
-_("Action to be taken")
-_("Category number starting value")
-_("Category increment")

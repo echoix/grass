@@ -1,8 +1,0 @@
-_("Exports a raster map to a text file as x,y,z values based on cell centers.")
-_("raster")
-_("export")
-_("output")
-_("ASCII")
-_("conversion")
-_("Name for output file (if omitted or \"-\" output to stdout)")
-_("Include no data values")

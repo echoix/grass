@@ -1,5 +1,0 @@
-_("Creates/modifies the color table associated with each raster map of the space time raster dataset.")
-_("temporal")
-_("color table")
-_("raster")
-_("time")
