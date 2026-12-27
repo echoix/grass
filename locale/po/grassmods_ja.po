@@ -13820,7 +13820,7 @@ msgid "groundwater flow"
 msgstr ""
 
 msgid "Numerical calculation program for transient, confined and unconfined groundwater flow in two dimensions."
-msgstr "２層による非定常流 被圧/負圧地下水流の数値解析"
+msgstr ""
 
 msgid "Please provide river_head, river_leak and river_bed maps"
 msgstr ""
@@ -27019,7 +27019,7 @@ msgid "At least one point is really inside the area!"
 msgstr ""
 
 msgid "Finds the nearest element in vector map 'to' for elements in vector map 'from'."
-msgstr "ベクトルマップの２点に一番近いエレメントを探す"
+msgstr ""
 
 msgid "Name of existing vector map (from)"
 msgstr "存在するベクトルマップ名 (from)"
