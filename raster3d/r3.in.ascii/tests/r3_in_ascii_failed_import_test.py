@@ -56,3 +56,14 @@ def test_failed_import_creates_no_map(session_tools: Tools) -> None:
         import_values(session_tools, "1 2\n3 x\n")
 
     assert not session_tools.g_list(type="raster_3d", format="json").json
+
+
+def test_failed_import_leaves_no_temporary_files(
+    session_tools: Tools, tmp_path: Path
+) -> None:
+    """Neither the data file nor the tile cache file is left behind"""
+    with pytest.raises(ToolError, match="read failed"):
+        import_values(session_tools, "1 2\n3 x\n")
+
+    temporary = tmp_path / "project" / "PERMANENT" / ".tmp"
+    assert not [path for path in temporary.rglob("*") if path.is_file()]

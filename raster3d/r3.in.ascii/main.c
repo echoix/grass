@@ -66,6 +66,9 @@ void fatalError(char *errorMsg)
         RASTER3D_Map *new_map = map;
         char path[GPATH_MAX];
 
+        /* Also removes the tile cache file, which can be large. */
+        if (new_map->useCache)
+            Rast3d_dispose_cache(new_map);
         /* Windows cannot delete an open file. */
         close(new_map->data_fd);
         unlink(new_map->tempName);
@@ -397,8 +400,9 @@ int main(int argc, char *argv[])
     /*Create the new RASTER3D Map */
     asciiToG3d(fp, &region, convertNull, nullValue);
 
+    /* A failed close leaves the map partly freed, so do not discard it. */
     if (!Rast3d_close(map))
-        fatalError(_("Unable to close 3D raster map"));
+        Rast3d_fatal_error("%s", _("Unable to close 3D raster map"));
 
     /* write input name to map history */
     Rast3d_read_history(output, G_mapset(), &history);
