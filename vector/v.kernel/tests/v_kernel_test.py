@@ -91,5 +91,7 @@ points.close(build=False)
         capture_output=True,
         text=True,
     )
-    if not net:  # The network mode does not report the number.
+    # The network mode takes the number from topology, which the library
+    # does not update in memory on deletion.
+    if not net:
         assert "Number of input points: 3." in result.stderr
