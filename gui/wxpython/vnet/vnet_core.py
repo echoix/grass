@@ -1024,10 +1024,12 @@ class SnappingNodes(wx.EvtHandler):
 
         if not haveCtypes:
             GMessage(
-                parent=self,
+                parent=self.mapWin,
                 message=_("Unable to use ctypes. \n")
                 + _("Snapping mode can not be activated."),
             )
+            # Release the snapping button and the other listeners.
+            self.snapping.emit(evt="deactivated")
             return -1
 
         if not activate:
