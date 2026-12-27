@@ -402,15 +402,8 @@ class RLiSetupMapPanel(wx.Panel):
             )
             ret = dlg.ShowModal()
             if ret == wx.ID_YES:
-                grass.use_temp_region()
-                grass.run_command(
-                    "g.region",
-                    n=region["n"],
-                    s=region["s"],
-                    e=region["e"],
-                    w=region["w"],
-                )
-                tregion = grass.region()
+                with RegionManager(**region):
+                    tregion = grass.region()
                 self.sampleFrameChanged.emit(region=tregion)
                 self.mapWindow.ClearLines()
                 item = self._registeredGraphics.GetItem(0)
