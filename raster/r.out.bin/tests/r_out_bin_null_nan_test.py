@@ -18,10 +18,11 @@ def tools(session_tools):
     return session_tools
 
 
-def test_integer_output_is_rejected(tools, tmp_path):
+@pytest.mark.parametrize("null", ["nan", "inf"])
+def test_integer_output_is_rejected(tools, tmp_path, null):
     output = tmp_path / "a.bin"
     with pytest.raises(CalledModuleError, match="requires floating point output"):
-        tools.r_out_bin(input="a", output=output, null="nan")
+        tools.r_out_bin(input="a", output=output, null=null)
     assert not output.exists()
 
 
