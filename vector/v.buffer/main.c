@@ -633,13 +633,14 @@ int main(int argc, char *argv[])
             if (field > 0 && !Vect_cats_in_constraint(Cats, field, cat_list))
                 continue;
 
-            /* A NaN or infinite vertex breaks the spatial index */
+            /* GEOS ignores NaN and infinite vertices of a line, but a point,
+             * or a line with no other vertices, can't be buffered */
             for (i = 0; i < Points->n_points; i++) {
-                if (!isfinite(Points->x[i]) || !isfinite(Points->y[i]))
+                if (isfinite(Points->x[i]) && isfinite(Points->y[i]))
                     break;
             }
-            if (i < Points->n_points) {
-                G_warning(_("Feature %d has non-finite coordinates, skipping"),
+            if (i == Points->n_points) {
+                G_warning(_("Feature %d has no finite coordinates, skipping"),
                           line);
                 continue;
             }
