@@ -184,8 +184,9 @@ static int outside(const struct Cell_head *cur_hd,
 static void snap_to_grid(struct Cell_head *cur_hd,
                          const struct Cell_head *ref_hd)
 {
-    int lidx = (int)floor(Rast_easting_to_col(cur_hd->west, ref_hd));
-    int ridx = (int)floor(Rast_easting_to_col(cur_hd->east, ref_hd));
+    /* Not Rast_easting_to_col(), which wraps an east edge of 180 to -180 */
+    int lidx = (int)floor((cur_hd->west - ref_hd->west) / ref_hd->ew_res);
+    int ridx = (int)floor((cur_hd->east - ref_hd->west) / ref_hd->ew_res);
     int bidx = (int)floor(Rast_northing_to_row(cur_hd->south, ref_hd));
     int tidx = (int)floor(Rast_northing_to_row(cur_hd->north, ref_hd));
 

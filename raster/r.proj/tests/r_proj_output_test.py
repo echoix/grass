@@ -1,7 +1,10 @@
 """Pytest for r.proj output flags, with two list tests and two print tests."""
 
+import os
+
 import pytest
 
+import grass.script as gs
 from grass.tools import Tools
 
 SRC_PROJECT = "src4326"
@@ -60,3 +63,23 @@ def test_print_json(session_3857):
     assert bounds["south"] == pytest.approx(4865942.279503176)
     assert bounds["west"] == pytest.approx(-11131949.079327356)
     assert bounds["east"] == pytest.approx(-11020629.588534083)
+
+
+def test_global_input_not_trimmed_at_antimeridian(tmp_path):
+    """A global lat-lon map is not cut to one column when trimming the input."""
+    gs.create_project(tmp_path / "src", epsg="4326")
+    with gs.setup.init(tmp_path / "src", env=os.environ.copy()) as session:
+        tools = Tools(session=session)
+        tools.g_region(n=90, s=-90, w=-180, e=180, res=1)
+        tools.r_mapcalc(expression="world = 1")
+    gs.create_project(tmp_path / "dst", proj4="+proj=moll +datum=WGS84")
+    with gs.setup.init(tmp_path / "dst", env=os.environ.copy()) as session:
+        tools = Tools(session=session)
+        region = {"n": 9000000, "s": -9000000, "w": -18000000, "e": 18000000}
+        counts = []
+        for name, flags in (("trimmed", ""), ("full", "n")):
+            tools.g_region(**region, res=100000)
+            tools.r_proj(project="src", input="world", output=name, flags=flags)
+            tools.g_region(raster=name)
+            counts.append(tools.r_univar(map=name, format="json")["n"])
+    assert counts[0] == counts[1]

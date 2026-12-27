@@ -531,7 +531,9 @@ int GPJ_init_transform(const struct pj_info *info_in,
         /* get pj_area */
         /* do it here because get_pj_area() will use
          * the PROJ definition for simple transformation to the
-         * ll equivalent and we need to do unit conversion */
+         * ll equivalent and we need to do unit conversion.
+         * It fails e.g. for a region extending beyond the globe. The area only
+         * helps to select the operation, so go on without it then. */
         if (get_pj_area(info_in, &xmin, &xmax, &ymin, &ymax)) {
             pj_area = proj_area_create();
             proj_area_set_bbox(pj_area, xmin, ymin, xmax, ymax);
@@ -539,8 +541,6 @@ int GPJ_init_transform(const struct pj_info *info_in,
         else {
             G_warning(_("Unable to determine area of interest for '%s'"),
                       info_in->def);
-
-            return -1;
         }
 
         G_debug(1, "source proj string: %s", info_in->def);
@@ -700,8 +700,9 @@ int GPJ_init_transform(const struct pj_info *info_in,
         /* now use the current region as area of interest */
         operation_ctx =
             proj_create_operation_factory_context(PJ_DEFAULT_CTX, NULL);
-        proj_operation_factory_context_set_area_of_interest(
-            PJ_DEFAULT_CTX, operation_ctx, xmin, ymin, xmax, ymax);
+        if (pj_area)
+            proj_operation_factory_context_set_area_of_interest(
+                PJ_DEFAULT_CTX, operation_ctx, xmin, ymin, xmax, ymax);
         proj_operation_factory_context_set_spatial_criterion(
             PJ_DEFAULT_CTX, operation_ctx,
             PROJ_SPATIAL_CRITERION_PARTIAL_INTERSECTION);
