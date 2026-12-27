@@ -334,7 +334,7 @@ void process_boundary(struct line_pnts *sites, struct Point **points,
 
         if (i == n - 2) {
             (*lines)[*index_line].p1 = &((*points)[(*index_point) - 1]);
-            (*lines)[*index_line].p2 = &((*points)[(*index_point) - n + 2]);
+            (*lines)[*index_line].p2 = &((*points)[(*index_point) - n + 1]);
         }
         else {
             (*lines)[*index_line].p1 = &((*points)[(*index_point) - 1]);

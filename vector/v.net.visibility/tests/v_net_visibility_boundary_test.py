@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+"""Tests for v.net.visibility with boundaries"""
+
+import subprocess
+from io import StringIO
+
+import pytest
+
+from grass.tools import Tools
+
+
+TRIANGLE_AND_PENTAGON = """\
+B 4
+-0.129 -0.467
+0.708 -0.416
+-0.228 0.682
+-0.129 -0.467
+B 5
+2.476 0.733
+3.35 -0.514
+3.392 -0.092
+2.799 0.4
+2.476 0.733
+"""
+
+QUADRILATERAL_AND_PENTAGON = """\
+B 5
+-2.97 262.68
+-3.78 258.7
+3.1 257.47
+3.8 258.75
+-2.97 262.68
+B 6
+176.0 90.05
+176.07 89.27
+178.02 86.52
+178.93 86.15
+183.17 87.56
+176.0 90.05
+"""
+
+
+@pytest.mark.parametrize(
+    ("boundaries", "edges"),
+    [(TRIANGLE_AND_PENTAGON, 13), (QUADRILATERAL_AND_PENTAGON, 21)],
+)
+def test_separate_boundaries(xy_dataset_session, boundaries, edges):
+    """The last segment of a boundary ends at its first vertex"""
+    tools = Tools(session=xy_dataset_session)
+    tools.v_in_ascii(
+        input=StringIO(boundaries), output="areas", format="standard", flags="n"
+    )
+    # Run with a time limit because a wrong segment makes the tool loop forever.
+    subprocess.run(
+        ["v.net.visibility", "input=areas", "output=visibility"],
+        env=xy_dataset_session.env,
+        check=True,
+        timeout=60,
+    )
+    assert tools.v_info(map="visibility", format="json")["lines"] == edges
