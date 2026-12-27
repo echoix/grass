@@ -80,35 +80,6 @@ int find_neighbors_LL(EW *ewptr, NEIGHBOR *nbr_head, int row, int col,
     return 0;
 }
 
-/************************************************************************/
-/*      This function exhausts all possible nearest neighhbors          */
-/*      within the row indexed by the ew search pointer                 */
-
-int exhaust_search_LL(EW *ewptr, NEIGHBOR *nbr_head, int row, int col)
-{
-    double distance;
-
-    while (ewptr->walive) { /* search active */
-        distance = distance_LL(row, col, ewptr->west);
-
-        if (!replace_neighbor(&ewptr->west, nbr_head, distance))
-            break; /* curtail search in this direction */
-        else
-            extend_west(ewptr);
-    }
-
-    while (ewptr->ealive) { /* search active */
-        distance = distance_LL(row, col, ewptr->east);
-
-        if (!replace_neighbor(&ewptr->east, nbr_head, distance))
-            break; /* curtail search in this direction */
-        else
-            extend_east(ewptr);
-    }
-
-    return 0;
-}
-
 int extend_west(EW *ewptr)
 {
     if (ewptr->west->prior != ewptr->east)
