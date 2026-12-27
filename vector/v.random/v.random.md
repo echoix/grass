@@ -93,12 +93,12 @@ Calculating geometric distances between 40 primitives...
 minimum: 334.889
 maximum: 18351.9
 range: 18017
-sum: 5.38425e+06
-mean: 7266.2
-mean of absolute values: 7266.2
-population standard deviation: 3563.95
+sum: 5.6389e+06
+mean: 7229.36
+mean of absolute values: 7229.36
+population standard deviation: 3523.76
 [...]
-skewness: 0.34703
+skewness: 0.362207
 ```
 
 ![Random points with different X, Y, and Z coordinates](vrandom_z.png)  
