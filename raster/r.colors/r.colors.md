@@ -34,7 +34,9 @@ value range which includes them is scaled with its values shifted so
 that the minimum becomes 1. The color rules keep the original values of
 the raster; only the spacing of the steps is affected by the shift.
 
-The **-e** and **-g** flags are not mutually exclusive.
+The **-e** and **-g** flags are not mutually exclusive. For floating
+point maps, however, using both requires a value range which does not
+include zero.
 
 **offset** and **scale** modify color rules to match the values of a
 raster map using the formula *new_value = (old_value + offset) x scale*.

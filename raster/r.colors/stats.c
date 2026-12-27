@@ -68,7 +68,7 @@ void get_fp_stats(struct maps_info *input_maps, struct FP_stats *statf,
     statf->flip = 0;
 
     if (statf->geometric) {
-        if (min * max < 0)
+        if (min * max <= 0)
             G_fatal_error(
                 _("Unable to use logarithmic scaling if range includes zero"));
 
