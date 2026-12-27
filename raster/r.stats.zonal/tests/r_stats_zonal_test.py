@@ -3,17 +3,25 @@
 
 """Tests for r.stats.zonal"""
 
+import numpy as np
 import pytest
 
 
-def test_kurtosis_methods_agree(session_tools):
-    """The one-pass kurtosis gives the same result as the two-pass one"""
-    session_tools.r_mapcalc(expression="base = 1")
-    session_tools.r_mapcalc(expression="cover = row() * col()")
-    results = {}
-    for method in ("kurtosis", "kurtosis2"):
-        session_tools.r_stats_zonal(
-            base="base", cover="cover", method=method, output=method
-        )
-        results[method] = session_tools.r_univar(map=method, format="json")["mean"]
-    assert results["kurtosis"] == pytest.approx(results["kurtosis2"])
+@pytest.mark.parametrize("method", ["kurtosis", "kurtosis2"])
+def test_kurtosis_per_zone(session_tools, method):
+    """Excess kurtosis of each zone, computed in one pass or in two"""
+    session_tools.r_mapcalc(expression="base = if(col() <= 3, 1, 2)")
+    session_tools.r_mapcalc(expression="cover = (6 * row() + col() - 17) ^ 2")
+    session_tools.r_stats_zonal(
+        base="base", cover="cover", method=method, output="result"
+    )
+    result = session_tools.r_mapcalc_simple(expression="A", a="result", output=np.array)
+    # The same cells as in the maps above
+    base = np.tile([1, 1, 1, 2, 2, 2], (5, 1))
+    cover = np.arange(-10.0, 20.0).reshape(5, 6) ** 2
+    for zone in (1, 2):
+        values = cover[base == zone]
+        # The tool divides the mean fourth power by the sample variance squared
+        fourth_moment = np.mean((values - values.mean()) ** 4)
+        expected = fourth_moment / values.var(ddof=1) ** 2 - 3
+        assert result[base == zone] == pytest.approx(expected)
