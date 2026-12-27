@@ -32,6 +32,13 @@ METHOD_KEY = b"method"
 METHODS = b"nearest,bilinear"
 AT_KEY = b"at"
 G_define_module().contents.description = String(DESCRIPTION)
+if sys.argv[1] == "emptyfirst":
+    # An argument without a key belongs to the first option.
+    first = G_define_option().contents
+    first.key = String(b"first")
+    first.type = TYPE_STRING
+    first.options = String(b"test1")
+    first.description = String(DESCRIPTION)
 option = G_define_option().contents
 option.key = String(KEY)
 option.type = TYPE_STRING
@@ -106,6 +113,11 @@ def test_abbreviated_option_value_is_expanded(xy_session_for_module):
     assert recreate(xy_session_for_module, "method=near") == (
         'testmod method="nearest"'
     )
+
+
+def test_empty_first_argument_is_left_out(xy_session_for_module):
+    """An empty value matches the allowed value but stays out of the command"""
+    assert recreate(xy_session_for_module, "", program="emptyfirst") == "emptyfirst"
 
 
 def test_values_checked_against_a_range_are_kept(xy_session_for_module):
