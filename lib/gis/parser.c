@@ -1328,8 +1328,7 @@ void check_opts(void)
                              &opt->answer);
                 /* G_recreate_command() reads answers[0], which needs the
                  * expansion of an abbreviated value too */
-                if (opt->answer != given && opt->answers &&
-                    opt->answers[0])
+                if (opt->answer != given && opt->answers && opt->answers[0])
                     opt->answers[0] = opt->answer;
             }
             else {
