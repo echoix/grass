@@ -404,7 +404,8 @@ const char *G_get_units_name(int units, int plural, int square)
 int G_units(const char *units_name)
 {
     if (units_name == NULL) {
-        return G_units(G_database_unit_name(1));
+        /* Not by name, which is translated and not known for all units. */
+        return G_database_unit();
     }
 
     if (strcasecmp(units_name, "meter") == 0 ||

@@ -90,10 +90,15 @@ int G_database_unit(void)
         else if (strcasecmp(name, "mile") == 0 ||
                  strcasecmp(name, "miles") == 0)
             units = U_MILES;
-        else if (strcasecmp(name, "foot") == 0 || strcasecmp(name, "feet") == 0)
+        /* PROJ's names of the units are stored for projects in feet. */
+        else if (strcasecmp(name, "foot") == 0 ||
+                 strcasecmp(name, "feet") == 0 ||
+                 strcasecmp(name, "International Foot") == 0)
             units = U_FEET;
         else if (strcasecmp(name, "foot_us") == 0 ||
-                 strcasecmp(name, "foot_uss") == 0)
+                 strcasecmp(name, "foot_uss") == 0 ||
+                 strcasecmp(name, "US survey foot") == 0 ||
+                 strcasecmp(name, "U.S. Surveyor's Foot") == 0)
             units = U_USFEET;
         else if (strcasecmp(name, "degree") == 0 ||
                  strcasecmp(name, "degrees") == 0)
