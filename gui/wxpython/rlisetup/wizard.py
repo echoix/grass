@@ -420,7 +420,7 @@ class RLIWizard:
                 cl = float(abs_cl) / float(cols)
                 sarea = str(x) + "|" + str(y) + "|" + str(rl) + "|" + str(cl)
                 if self.samplingareapage.samplingtype == SamplingType.MUNITSR:
-                    fil.write("SQUAREAREA %s\n" % sarea)
+                    fil.write("SAMPLEAREA %s\n" % sarea)
                 elif self.samplingareapage.samplingtype == SamplingType.MUNITSC:
                     fil.write("MASKEDSAMPLEAREA %s" % sarea)
                     fil.write("|%s\n" % self.msAreaList[0].raster)
@@ -455,7 +455,7 @@ class RLIWizard:
                     + "|"
                     + marea.raster
                 )
-                fil.write("SQUAREAREA %s\n" % maskArea)
+                fil.write("MASKEDSAMPLEAREA %s\n" % maskArea)
         elif self.samplingareapage.samplingtype == SamplingType.VECT:
             for marea in self.msAreaList:
                 fil.write(marea)
