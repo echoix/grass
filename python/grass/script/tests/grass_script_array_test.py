@@ -142,3 +142,29 @@ class TestArray3dDtypeAutoDetection:
         """Empty 3D array without mapname should default to float64."""
         arr = garray.array3d(env=session_3d.env)
         assert arr.dtype == np.float64
+
+
+@pytest.mark.parametrize("dtype", [np.int8, np.int16, np.int32])
+def test_write_keeps_negative_integers(session_3x4, dtype):
+    """Negative values survive writing an integer array to a raster map."""
+    env = session_3x4.env
+    arr = garray.array(dtype=dtype, env=env)
+    arr[...] = -1
+    arr[0, 0] = np.iinfo(dtype).min + 1
+    arr.write("negative_map")
+
+    result = garray.array(mapname="negative_map", env=env)
+    np.testing.assert_array_equal(result, arr)
+
+
+@pytest.mark.parametrize("dtype", [np.int8, np.int16, np.int32])
+def test_write_3d_keeps_negative_integers(session_3d, dtype):
+    """Negative values survive writing an integer array to a 3D raster map."""
+    env = session_3d.env
+    arr = garray.array3d(dtype=dtype, env=env)
+    arr[...] = -1
+    arr[0, 0, 0] = np.iinfo(dtype).min + 1
+    arr.write("negative_3d")
+
+    result = garray.array3d(mapname="negative_3d", dtype=np.int32, env=env)
+    np.testing.assert_array_equal(result, arr)

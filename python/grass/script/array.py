@@ -233,7 +233,8 @@ class array(np.memmap):
 
             if size not in {1, 2, 4}:
                 raise ValueError(_("Invalid integer size <%d>") % size)
-            flags = None
+            # Without -s, r.in.bin reads the values as unsigned.
+            flags = "s" if kind == "i" else None
         else:
             raise ValueError(_("Invalid kind <%s>") % kind)
 
@@ -357,7 +358,8 @@ class array3d(np.memmap):
         elif kind in "biu":
             if size not in {1, 2, 4, 8}:
                 raise ValueError(_("Invalid integer size <%d>") % size)
-            flags = "i"
+            # Without -s, r3.in.bin reads the values as unsigned.
+            flags = "is" if kind == "i" else "i"
         else:
             raise ValueError(_("Invalid kind <%s>") % kind)
 
