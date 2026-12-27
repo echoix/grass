@@ -275,8 +275,8 @@ int main(int argc, char *argv[])
     else
         bytes = 8;
 
-    /* Converting NaN to an integer is undefined behavior */
-    if (as_integer && Rast_is_d_null_value(&null_val))
+    /* Converting NaN or infinity to an integer is undefined behavior */
+    if (as_integer && !isfinite(null_val))
         G_fatal_error(_("%s=%s requires floating point output"), parm.null->key,
                       parm.null->answer);
 
