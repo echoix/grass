@@ -20,13 +20,21 @@ def tools(tmp_path):
         yield Tools(session=session)
 
 
-@pytest.mark.parametrize("granularity", ["1 month", "9000000 days"])
-def test_shift_to_nonexistent_date_is_an_error(tools, granularity):
+@pytest.mark.parametrize(
+    ("granularity", "failing_map"), [("1 month", "b"), ("9000000 days", "a")]
+)
+def test_shift_to_nonexistent_date_is_an_error(tools, granularity, failing_map):
     """A shift to a date which does not exist fails and changes nothing"""
+    # With the shift by one month, only the second map can't be shifted
     tools.r_mapcalc(expression="a = 1")
+    tools.r_mapcalc(expression="b = 2")
     tools.t_create(output="series", title="title", description="description")
-    tools.t_register(input="series", maps="a", start="2024-01-31", end="2024-02-01")
-    with pytest.raises(ToolError, match="a@PERMANENT"):
+    tools.t_register(input="series", maps="a", start="2024-01-01", end="2024-01-02")
+    tools.t_register(input="series", maps="b", start="2024-01-31", end="2024-02-01")
+    with pytest.raises(ToolError, match=f"{failing_map}@PERMANENT"):
         tools.t_shift(input="series", granularity=granularity)
-    info = tools.t_info(input="series", format="json")
-    assert info["start_time"] == "2024-01-31 00:00:00"
+    maps = tools.t_rast_list(input="series", format="json")["data"]
+    assert [item["start_time"] for item in maps] == [
+        "2024-01-01 00:00:00",
+        "2024-01-31 00:00:00",
+    ]
