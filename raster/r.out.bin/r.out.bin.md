@@ -27,6 +27,9 @@ r.out.bin input=grass.raster output=- | xyz2grd -R....  -ZTLf -
 The example uses the GMT program xyz2grd with the -ZTLf flag indicating
 that a float array was output.
 
+The value `nan` for **null** can be used only with floating-point output (a
+floating-point raster map or the **-f** flag).
+
 ## SEE ALSO
 
 *[r.in.bin](r.in.bin.md), [r.in.ascii](r.in.ascii.md),

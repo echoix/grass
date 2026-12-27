@@ -6,8 +6,10 @@
 import math
 import struct
 
+import numpy as np
 import pytest
 
+import grass.script.array as garray
 from grass.exceptions import CalledModuleError
 
 
@@ -24,6 +26,19 @@ def test_integer_output_is_rejected(tools, tmp_path, null):
     with pytest.raises(CalledModuleError, match="requires floating point output"):
         tools.r_out_bin(input="a", output=output, null=null)
     assert not output.exists()
+
+
+def test_integer_output_of_floating_point_map_is_rejected(tools, tmp_path):
+    tools.r_mapcalc(expression="d = if(col() == 1, 1.5, null())", overwrite=True)
+
+    with pytest.raises(CalledModuleError, match="requires floating point output"):
+        tools.r_out_bin(input="d", output=tmp_path / "d.bin", null="nan", flags="i")
+
+
+def test_array_of_integer_map_is_rejected(tools, session_in_mapset):
+    """A CELL map gives an integer array, which cannot hold NaN"""
+    with pytest.raises(CalledModuleError):
+        garray.array("a", null=np.nan, env=session_in_mapset.env)
 
 
 def test_floating_point_output_keeps_nan(tools, tmp_path):
