@@ -1,6 +1,7 @@
 """Tests for g.mapset switching, creation, and error handling"""
 
 import os
+import struct
 import sys
 
 import pytest
@@ -179,3 +180,17 @@ def test_switch_to_locked_mapset(tmp_path):
         tools_b = Tools(session=session_b)
         with pytest.raises(CalledModuleError, match="active GRASS session"):
             tools_b.g_mapset(mapset="locked_one")
+
+
+@pytest.mark.skipif(
+    sys.platform.startswith("win"), reason="Locking is disabled on Windows"
+)
+def test_switch_keeps_lock_of_another_process(session, tmp_path):
+    """A session which took over the old mapset keeps its lock"""
+    lock_file = tmp_path / "test" / "test1" / ".gislock"
+    other_lock = struct.pack("i", os.getpid() + 1)
+    lock_file.write_bytes(other_lock)
+
+    Tools(session=session).g_mapset(mapset="test2")
+
+    assert lock_file.read_bytes() == other_lock
