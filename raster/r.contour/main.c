@@ -138,7 +138,7 @@ int main(int argc, char *argv[])
                       levels->key, step->key);
     }
     /* step is not used with levels */
-    if (!levels->answers && atof(step->answer) <= 0)
+    if (!levels->answers && !(atof(step->answer) > 0))
         G_fatal_error(_("This step value is not allowed"));
 
     name = map->answer;

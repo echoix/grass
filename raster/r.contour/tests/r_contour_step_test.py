@@ -10,10 +10,10 @@ import pytest
 
 @pytest.mark.parametrize(
     "options",
-    [["step=-1"], ["step=0"], ["step=0", "minlevel=1", "maxlevel=3"]],
+    [["step=-1"], ["step=nan"], ["step=0"], ["step=0", "minlevel=1", "maxlevel=3"]],
 )
 def test_step_must_be_positive(session_tools, session_in_mapset, options):
-    """A step which is zero or negative is an error"""
+    """A step which is not a positive number is an error"""
     session_tools.r_mapcalc(expression="a = row() + 0.5")
     # Run with a time limit because a negative step used to loop forever.
     result = subprocess.run(
