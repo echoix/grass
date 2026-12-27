@@ -44,4 +44,7 @@ def test_failed_query_selects_nothing(
     select._onMapClickHandler("mouse")
 
     error.assert_called_once()
+    # The real dialog accepts only a window or None as its parent.
+    assert error.call_args.kwargs["parent"] is giface.GetMapWindow()
+    assert "roads" in error.call_args.kwargs["message"]
     add_info.assert_not_called()
