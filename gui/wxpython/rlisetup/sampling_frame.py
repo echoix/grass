@@ -14,6 +14,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 @author Anna Petrasova <kratochanna gmail.com>
 """
 
+import math
 import os
 
 import wx
@@ -311,17 +312,18 @@ class RLiSetupMapPanel(wx.Panel):
         mouse = self.mapWindow.mouse
         p1 = mouse["begin"]
         p2 = mouse["end"]
-        dist, (north, east) = self.mapWindow.Distance(p1, p2, False)
-        circle = Circle(p1, dist)
+        radius = math.dist(p1, p2)  # in pixels
         self.mapWindow.ClearLines()
         self.mapWindow.pdcTmp.SetBrush(wx.Brush(wx.CYAN, wx.TRANSPARENT))
         pen = wx.Pen(colour=wx.RED, width=2)
         self.mapWindow.pdcTmp.SetPen(pen)
-        self.mapWindow.pdcTmp.DrawCircle(
-            circle.point[0], circle.point[1], circle.radius
-        )
+        self.mapWindow.pdcTmp.DrawCircle(p1[0], p1[1], radius)
         self._registeredGraphics.Draw()
-        self.createCircle(circle)
+        # r.circle and the sample unit size need the radius in map units.
+        map_radius = math.dist(
+            self.mapWindow.Pixel2Cell(p1), self.mapWindow.Pixel2Cell(p2)
+        )
+        self.createCircle(Circle(p1, map_radius))
 
     def createCircle(self, c):
         dlg = wx.TextEntryDialog(
