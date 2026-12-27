@@ -123,6 +123,12 @@ int main(int argc, char **argv)
         units_name = G_get_units_name(G_units(units->answer), 1, 0);
         sq_units_name = G_get_units_name(G_units(units->answer), 1, 1);
     }
+    /* Acres and hectares are units of area only. The length factor is 1 for
+     * them, so the length is in meters and not in the map units which
+     * G_get_units_name() names. */
+    if (G_units(units->answer) == U_ACRES ||
+        G_units(units->answer) == U_HECTARES)
+        units_name = G_get_units_name(U_METERS, 1, 0);
     f = G_meters_to_units_factor(G_units(units->answer));
     sq_f = G_meters_to_units_factor_sq(G_units(units->answer));
 

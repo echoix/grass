@@ -2,7 +2,8 @@
 
 *m.measure* provides the user with a way to measure the lengths and
 areas of lines and polygons. Areas can be stated in acres, hectares,
-square miles, square feet, square meters and square kilometers.
+square miles, square feet, square meters and square kilometers. When
+**units** is `acres` or `hectares`, lengths are in meters.
 
 ## EXAMPLES
 
@@ -33,9 +34,9 @@ Area:    1000000.000000 square meters
 # script style output:
 m.measure -g units=hectares \
   coordinates=922000,2106000,923000,2106000,923000,2107000,922000,2107000
-units=meters,square meters
+units=meters,hectares
 length=3000.000000
-area=1000000.000000
+area=100.000000
 ```
 
 Measuring length and area using Python (JSON output):
