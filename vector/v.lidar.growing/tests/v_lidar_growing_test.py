@@ -16,3 +16,4 @@ def test_input_without_interpolation_table_is_an_error(xy_dataset_session):
     tools.v_in_ascii(input=StringIO("1|1|1\n2|2|2\n"), output="points", z=3, flags="z")
     with pytest.raises(ToolError, match=r"v\.lidar\.edgedetection"):
         tools.v_lidar_growing(input="points", output="grown", first="points")
+    assert not tools.g_list(type="vector", pattern="grown", format="json")

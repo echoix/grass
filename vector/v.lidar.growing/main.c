@@ -130,6 +130,13 @@ int main(int argc, char *argv[])
     if (Vect_open_old(&In, in_opt->answer, mapset) < 1)
         G_fatal_error(_("Unable to open vector map <%s>"), in_opt->answer);
 
+    /* Check before the output is created or overwritten */
+    field = Vect_get_field(&In, F_INTERPOLATION);
+    if (field == NULL)
+        G_fatal_error(_("Vector map <%s> has no database link for layer %d. "
+                        "Use an output of v.lidar.edgedetection."),
+                      in_opt->answer, F_INTERPOLATION);
+
     Vect_set_open_level(1); /* WITHOUT TOPOLOGY */
     if (Vect_open_old(&First, first_opt->answer, mapset) < 1)
         G_fatal_error(_("Unable to open vector map <%s>"), first_opt->answer);
@@ -147,12 +154,6 @@ int main(int argc, char *argv[])
     Vect_hist_command(&Out);
 
     /* Starting driver and open db for edgedetection interpolation table */
-    field = Vect_get_field(&In, F_INTERPOLATION);
-    if (field == NULL)
-        G_fatal_error(_("Vector map <%s> has no database link for layer %d. "
-                        "Use an output of v.lidar.edgedetection."),
-                      in_opt->answer, F_INTERPOLATION);
-
     driver = db_start_driver_open_database(field->driver, field->database);
     if (driver == NULL)
         G_fatal_error(_("No database connection for driver <%s> is defined. "
