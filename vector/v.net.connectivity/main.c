@@ -32,7 +32,7 @@ int main(int argc, char *argv[])
     int afield, nfield, mask_type;
     struct varray *varray_set1, *varray_set2;
     dglGraph_s *graph;
-    int i, nnodes, *flow, total_flow, nedges;
+    int i, nnodes, *flow, total_flow, nedges, max_node;
     struct ilist *set1_list, *set2_list, *cut;
     int *node_costs;
 
@@ -172,6 +172,8 @@ int main(int argc, char *argv[])
 
     graph = Vect_net_get_graph(&In);
 
+    max_node = NetA_max_node_id(graph);
+
     /*build new graph */
     if (ncol->answer) {
         node_costs = (int *)G_calloc(nnodes + 1, sizeof(int));
@@ -200,8 +202,15 @@ int main(int argc, char *argv[])
     total_flow = NetA_min_cut(graph, set1_list, set2_list, flow, cut);
 
     /*TODO: copy old points */
-    for (i = 0; i < cut->n_values; i++)
+    for (i = 0; i < cut->n_values; i++) {
+        /* Larger ids are lines which connect the sets directly */
+        if (cut->value[i] > max_node) {
+            G_warning(_("The sets are directly connected by a line, which "
+                        "removing nodes cannot separate"));
+            continue;
+        }
         NetA_add_point_on_node(&In, &Out, cut->value[i], Cats);
+    }
 
     Vect_destroy_list(cut);
 
