@@ -26,7 +26,7 @@ def test_shift_to_nonexistent_date_is_an_error(tools, granularity):
     tools.r_mapcalc(expression="a = 1")
     tools.t_create(output="series", title="title", description="description")
     tools.t_register(input="series", maps="a", start="2024-01-31", end="2024-02-01")
-    with pytest.raises(ToolError, match="Unable to shift map"):
+    with pytest.raises(ToolError, match="a@PERMANENT"):
         tools.t_shift(input="series", granularity=granularity)
     info = tools.t_info(input="series", format="json")
     assert info["start_time"] == "2024-01-31 00:00:00"
