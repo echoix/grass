@@ -296,7 +296,10 @@ double *getlevels(struct Option *levels, struct Option *max, struct Option *min,
             }
         }
     }
-    else if (Rast_is_d_null_value(&zmin)) {
+    else if (Rast_is_d_null_value(&zmin) && !(min->answer && max->answer)) {
+        /* With both limits given, the levels don't depend on the data */
+        if (atof(step->answer) == 0)
+            G_fatal_error(_("This step value is not allowed"));
         G_warning(_("Input raster map has no non-NULL cells"));
         lev = NULL;
     }
