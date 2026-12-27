@@ -12,16 +12,22 @@ import grass.script as gs
 from grass.tools import Tools
 
 
+EXTENT = [220, 200, 130, 100, 10, 10]
+# Rows and columns are used when the extent is not computed.
+CELLS = [2, 0, 3, 0, 1, 1]
+
+
 @pytest.mark.parametrize(
-    "geotransform",
+    ("geotransform", "expected"),
     [
-        "100, 10, 0, 220, 0, -10",  # north-up
-        "100, 10, 0, 200, 0, 10",  # bottom-up
-        "130, -10, 0, 220, 0, -10",  # right-to-left
+        ("100, 10, 0, 220, 0, -10", EXTENT),
+        ("100, 10, 0, 200, 0, 10", EXTENT),
+        ("130, -10, 0, 220, 0, -10", EXTENT),
+        ("100, 10, 1, 220, 1, -10", CELLS),
     ],
-    ids=["north_up", "bottom_up", "right_to_left"],
+    ids=["north_up", "bottom_up", "right_to_left", "rotated"],
 )
-def test_default_region(tmp_path: Path, geotransform: str) -> None:
+def test_default_region(tmp_path: Path, geotransform: str, expected: list) -> None:
     """All orientations of the same extent give the same default region"""
     raster = tmp_path / "input.vrt"
     raster.write_text(
@@ -39,4 +45,4 @@ def test_default_region(tmp_path: Path, geotransform: str) -> None:
         region = gs.region(env=session.env)
 
     keys = ("n", "s", "e", "w", "nsres", "ewres")
-    assert [region[key] for key in keys] == [220, 200, 130, 100, 10, 10]
+    assert [region[key] for key in keys] == expected
