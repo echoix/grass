@@ -104,6 +104,21 @@ def test_shortest_path_with_turntable(
     assert length == 20
 
 
+@pytest.mark.parametrize(
+    ("tool", "parameters"),
+    [("v_net_alloc", {}), ("v_net_iso", {"costs": 15})],
+)
+def test_allocation(
+    session: gs.setup.SessionHandle, tool: str, parameters: dict[str, int]
+) -> None:
+    delete_line(session, "network", 2)
+    tools = Tools(session=session)
+
+    getattr(tools, tool)(input="network", output="zones", center_cats="1", **parameters)
+
+    assert tools.v_info(map="zones", flags="t", format="json")["lines"] >= 1
+
+
 def shortest_path_length(
     session: gs.setup.SessionHandle, tmp_path: Path, **parameters
 ) -> float:
