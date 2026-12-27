@@ -330,8 +330,16 @@ int main(int argc, char *argv[])
                     line++;
                     /* The rest of a cut line would be read as another point. */
                     if (!opt.coords->answers && !opt.points->answers &&
-                        !strchr(buffer, '\n') && !feof(stdin))
-                        G_fatal_error(_("Input line %d is too long"), line);
+                        strlen(buffer) == sizeof(buffer) - 1 &&
+                        buffer[sizeof(buffer) - 2] != '\n') {
+                        /* The buffer is full, but the line may end here. */
+                        int c = getc(stdin);
+
+                        if (c != '\n' && c != EOF)
+                            G_fatal_error(_("Input line %d is too long (the "
+                                            "limit is %d characters)"),
+                                          line, (int)sizeof(buffer) - 1);
+                    }
                     if ((!opt.coords->answers && !opt.points->answers &&
                          (strncmp(buffer, "end\n", 4) == 0 ||
                           strncmp(buffer, "exit\n", 5) == 0)) ||

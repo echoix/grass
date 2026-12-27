@@ -44,3 +44,13 @@ def test_last_line_without_newline(tools: Tools) -> None:
     result = tools.run_cmd(["r.what", "map=ones"], input="0.5 0.5")
 
     assert result.text == "0.5|0.5||1"
+
+
+@pytest.mark.parametrize("end", ["", "\n"])
+def test_line_which_just_fits(tools: Tools, end: str) -> None:
+    """A line of 1023 characters is accepted, with or without a newline"""
+    line = "0.5" + " " * 1017 + "0.5" + end
+
+    result = tools.run_cmd(["r.what", "map=ones"], input=line)
+
+    assert result.text == "0.5|0.5||1"
