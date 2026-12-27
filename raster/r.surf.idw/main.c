@@ -60,8 +60,6 @@ int find_neighbors_LL(EW *, NEIGHBOR *, int, int, int, int *);
 /* function pointer */
 int (*locate_neighbors)(EW *, NEIGHBOR *, int, int, int, int *);
 
-/* function pointer */
-
 double offset_distance(int);
 double offset_distance_LL(int);
 double (*check_offset)(int); /* function pointer */
