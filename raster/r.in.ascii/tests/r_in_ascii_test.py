@@ -102,6 +102,9 @@ def test_type_detection_in_large_file(session, tmp_path, last_value, datatype):
     assert info["datatype"] == datatype
 
 
+# Without a bounded search, leftover header text on the stack was searched after
+# the data. Whether it is reached depends on the data length and on reading from
+# stdin, so several lengths around one which showed the problem are used.
 @pytest.mark.parametrize("cols", [695, 700, 705, 715, 720, 725])
 def test_type_detection_ignores_header(session, cols):
     """A decimal point in the header does not make an integer grid DCELL."""
