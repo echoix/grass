@@ -40,7 +40,7 @@ def delete_line(session: gs.setup.SessionHandle, name: str, line: int) -> None:
 
 @pytest.fixture
 def session(tmp_path: Path) -> Iterator[gs.setup.SessionHandle]:
-    """Session with a network of three lines and a point with a node cost
+    """Session with a network of three lines and two points with node costs
 
     Deleting the line to 5 5 also leaves a dead node at its far end.
     """
@@ -51,7 +51,7 @@ def session(tmp_path: Path) -> Iterator[gs.setup.SessionHandle]:
         tools.v_in_ascii(
             input=StringIO(
                 "L 2 1\n0 0\n10 0\n1 1\nL 2 1\n0 0\n5 5\n1 2\n"
-                "L 2 1\n10 0\n20 0\n1 3\nP 1 1\n10 0\n2 1\n"
+                "L 2 1\n10 0\n20 0\n1 3\nP 1 1\n10 0\n2 1\nP 1 1\n20 0\n2 2\n"
             ),
             output="network",
             format="standard",
@@ -105,18 +105,35 @@ def test_shortest_path_with_turntable(
 
 
 @pytest.mark.parametrize(
-    ("tool", "parameters"),
-    [("v_net_alloc", {}), ("v_net_iso", {"costs": 15})],
+    ("tool", "parameters", "categories"),
+    # Zones of v.net.iso: line 1, and line 2 split at the cost of 15.
+    [("v_net_alloc", {}, "1 1"), ("v_net_iso", {"costs": 15}, "1 1 2")],
 )
 def test_allocation(
-    session: gs.setup.SessionHandle, tool: str, parameters: dict[str, int]
+    session: gs.setup.SessionHandle,
+    tool: str,
+    parameters: dict[str, int],
+    categories: str,
 ) -> None:
-    delete_line(session, "network", 2)
+    delete_line(session, "network", 3)
     tools = Tools(session=session)
 
     getattr(tools, tool)(input="network", output="zones", center_cats="1", **parameters)
 
-    assert tools.v_info(map="zones", flags="t", format="json")["lines"] >= 1
+    output = tools.v_category(input="zones", option="print", type="line").text
+    assert sorted(output.split()) == categories.split()
+
+
+def test_flow(session: gs.setup.SessionHandle) -> None:
+    delete_line(session, "network", 1)
+    tools = Tools(session=session)
+
+    tools.v_net_flow(
+        input="network", output="flow", cut="cut", source_cats="1", sink_cats="2"
+    )
+
+    info = tools.v_info(map="flow", flags="t", format="json")
+    assert (info["lines"], info["points"]) == (2, 2)
 
 
 def shortest_path_length(
