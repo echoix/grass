@@ -299,6 +299,16 @@ def copy_vectors(vectors, gisrc_src, gisrc_dst):
     vpck = Module("v.pack")
     vupck = Module("v.unpack")
 
+    # The copied VAR file can point to a database which both mapsets share,
+    # where unpacking would replace the tables of the input maps.
+    env["GISRC"] = gisrc_dst
+    Module(
+        "db.connect",
+        driver="sqlite",
+        database="$GISDBASE/$LOCATION_NAME/$MAPSET/sqlite/sqlite.db",
+        env_=env,
+    )
+
     for vect in vectors:
         vect_clean = vect.split("@")[0]
         file_dst = os.path.join(path_dst, name_template % vect_clean)
