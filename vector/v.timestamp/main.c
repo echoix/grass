@@ -60,14 +60,15 @@ int main(int argc, char *argv[])
     else
         mapset = G_find_vector(name, "");
 
-    if (mapset == NULL) {
+    /* A qualified name is found even in another mapset. */
+    if (mapset == NULL || (modify && strcmp(mapset, G_mapset()) != 0)) {
         G_fatal_error(_("Vector map <%s> not found %s"), name,
                       modify ? "in current mapset" : "");
         exit(EXIT_FAILURE);
     }
 
     if (!modify) {
-        if (G_read_vector_timestamp(name, layer->answer, "", &ts) == 1) {
+        if (G_read_vector_timestamp(name, layer->answer, mapset, &ts) == 1) {
             G_write_timestamp(stdout, &ts);
             exit(EXIT_SUCCESS);
         }
@@ -75,14 +76,17 @@ int main(int argc, char *argv[])
             exit(EXIT_FAILURE);
     }
     if (strcmp(date->answer, "none") == 0) {
-        G_remove_vector_timestamp(name, layer->answer);
+        if (G_remove_vector_timestamp(name, layer->answer) < 0)
+            G_fatal_error(_("Unable to remove timestamp of vector map <%s>"),
+                          name);
         exit(EXIT_SUCCESS);
     }
 
     if (G_scan_timestamp(&ts, date->answer) != 1)
         G_fatal_error("Timestamp format is invalid");
 
-    G_write_vector_timestamp(name, layer->answer, &ts);
+    if (G_write_vector_timestamp(name, layer->answer, &ts) != 1)
+        G_fatal_error(_("Unable to write timestamp of vector map <%s>"), name);
 
     exit(EXIT_SUCCESS);
 }
