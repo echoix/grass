@@ -491,8 +491,7 @@ static void set_gdal_region(GDALDatasetH hDS)
     cellhd.rows3 = cellhd.rows;
     cellhd.cols3 = cellhd.cols;
 
-    if (GDALGetGeoTransform(hDS, adfGeoTransform) == CE_None &&
-        adfGeoTransform[5] < 0.0) {
+    if (GDALGetGeoTransform(hDS, adfGeoTransform) == CE_None) {
         if (adfGeoTransform[2] != 0.0 || adfGeoTransform[4] != 0.0) {
             /* Map is rotated. Calculation of north/south extents and
              * resolution more complicated.
@@ -501,11 +500,15 @@ static void set_gdal_region(GDALDatasetH hDS)
             return;
         }
 
-        cellhd.north = adfGeoTransform[3];
+        /* The origin is the outer corner of the first pixel, so it is on the
+         * southern or eastern edge of a bottom-up or right-to-left dataset. */
+        cellhd.north =
+            adfGeoTransform[3] + MAX(adfGeoTransform[5], 0) * cellhd.rows;
         cellhd.ns_res = fabs(adfGeoTransform[5]);
         cellhd.south = cellhd.north - cellhd.ns_res * cellhd.rows;
-        cellhd.west = adfGeoTransform[0];
-        cellhd.ew_res = adfGeoTransform[1];
+        cellhd.west =
+            adfGeoTransform[0] + MIN(adfGeoTransform[1], 0) * cellhd.cols;
+        cellhd.ew_res = fabs(adfGeoTransform[1]);
         cellhd.east = cellhd.west + cellhd.cols * cellhd.ew_res;
 
         cellhd.ns_res3 = cellhd.ns_res;
