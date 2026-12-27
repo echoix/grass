@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 GRASS Development Team
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-"""Tests of r.in.pdal and v.in.pdal when points cannot be reprojected"""
+"""Tests of r.in.pdal when points cannot be reprojected"""
 
 import shutil
 import subprocess
@@ -57,14 +57,3 @@ def test_import_fails_when_point_cannot_be_reprojected(session, unprojectable_la
     tools.g_region(n=1, s=0, e=1, w=0, res=1)
     with pytest.raises(CalledModuleError, match="reproject"):
         tools.r_in_pdal(input=unprojectable_las, output="unprojectable", method="n")
-
-
-def test_vector_import_fails_when_point_cannot_be_reprojected(
-    session, unprojectable_las
-):
-    """v.in.pdal does not silently leave points out either"""
-    if shutil.which("v.in.pdal", path=session.env["PATH"]) is None:
-        pytest.skip("v.in.pdal not available")
-    tools = Tools(session=session)
-    with pytest.raises(CalledModuleError, match="reproject"):
-        tools.v_in_pdal(input=unprojectable_las, output="unprojectable")

@@ -561,6 +561,9 @@ int main(int argc, char *argv[])
         stream_filter.execute(point_table);
     }
     catch (const std::exception &err) {
+        // Do not leave a map with only some of the points.
+        Vect_close(&output_vector);
+        Vect_delete(out_opt->answer);
         G_fatal_error(_("PDAL error: %s"), err.what());
     }
 
