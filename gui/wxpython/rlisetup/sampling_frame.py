@@ -319,11 +319,12 @@ class RLiSetupMapPanel(wx.Panel):
         self.mapWindow.pdcTmp.SetPen(pen)
         self.mapWindow.pdcTmp.DrawCircle(p1[0], p1[1], radius)
         self._registeredGraphics.Draw()
-        # r.circle and the sample unit size need the radius in map units.
-        map_radius = math.dist(
-            self.mapWindow.Pixel2Cell(p1), self.mapWindow.Pixel2Cell(p2)
+        # r.circle needs the radius in meters.
+        coordinates = [*self.mapWindow.Pixel2Cell(p1), *self.mapWindow.Pixel2Cell(p2)]
+        measured = grass.parse_command(
+            "m.measure", coordinates=coordinates, units="meters", format="json"
         )
-        self.createCircle(Circle(p1, map_radius))
+        self.createCircle(Circle(p1, measured["length"]))
 
     def createCircle(self, c):
         dlg = wx.TextEntryDialog(
