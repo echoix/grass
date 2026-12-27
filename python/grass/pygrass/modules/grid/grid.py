@@ -731,7 +731,8 @@ class GridModule:
             Path(self.gisrc_dst).unlink()
             self.gisrc_dst = None
             sht.rmtree(os.path.join(self.move, "PERMANENT"))
-            sht.rmtree(os.path.join(self.move, self.mset.name))
+            if self.mset.name != "PERMANENT":
+                sht.rmtree(os.path.join(self.move, self.mset.name))
 
     def patch(self):
         """Patch the final results."""
