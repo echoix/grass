@@ -4,7 +4,7 @@
  * AUTHOR(S):    Roman Waupotitsch, Michael Shapiro, Helena Mitasova,
  *               Bill Brown, Lubos Mitas, Jaro Hofierka
  *
- * PURPOSE:      Explicitly create the 3D NULL-value bitmap file.
+ * PURPOSE:      Manages NULL-values of given 3D raster map.
  *
  * SPDX-FileCopyrightText: 2005 GRASS Development Team
  * SPDX-License-Identifier: GPL-2.0-or-later
@@ -35,7 +35,7 @@ static void setParams(void)
 {
     params.map = G_define_standard_option(G_OPT_R3_MAP);
     params.map->description =
-        _("3D raster map for which to modify null values");
+        _("Name of 3D raster map for which to edit null values");
 
     params.setNull = G_define_option();
     params.setNull->key = "setnull";
@@ -44,6 +44,7 @@ static void setParams(void)
     params.setNull->required = NO;
     params.setNull->multiple = YES;
     params.setNull->description = _("List of cell values to be set to NULL");
+    params.setNull->guisection = _("Modify");
 
     params.null = G_define_option();
     params.null->key = "null";
@@ -51,6 +52,7 @@ static void setParams(void)
     params.null->required = NO;
     params.null->multiple = NO;
     params.null->description = _("The value to replace the null value by");
+    params.null->guisection = _("Modify");
 }
 
 /*--------------------------------------------------------------------------*/
@@ -64,7 +66,8 @@ static void getParams(char **name, d_Mask **maskRules, int *changeNull,
     *changeNull = (params.null->answer != NULL);
     if (*changeNull)
         if (sscanf(params.null->answer, "%lf", newNullVal) != 1)
-            Rast3d_fatal_error(_("Illegal value for null"));
+            Rast3d_fatal_error(_("%s is illegal entry for null"),
+                               params.null->answer);
 }
 
 /*-------------------------------------------------------------------------*/
@@ -164,7 +167,7 @@ int main(int argc, char **argv)
     G_add_keyword(_("null data"));
     G_add_keyword(_("no-data"));
     G_add_keyword(_("voxel"));
-    module->description = _("Explicitly create the 3D NULL-value bitmap file.");
+    module->description = _("Manages NULL-values of given 3D raster map.");
 
     setParams();
     if (G_parser(argc, argv))
