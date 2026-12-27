@@ -3,6 +3,8 @@
 
 """Tests of r.path with start points at the edges of the region"""
 
+from io import StringIO
+
 import pytest
 
 from grass.tools import Tools
@@ -32,3 +34,21 @@ def test_start_point_not_in_a_cell(session_in_mapset, capfd, outside):
     assert "Starting point 2 is outside the current region" in capfd.readouterr().err
     stats = tools.r_stats(input="path", flags="cn", format="json")
     assert [(c["categories"][0]["category"], c["count"]) for c in stats] == [(1, 5)]
+
+
+def test_vector_start_point_on_the_edge(session_in_mapset):
+    """A start point of a vector map on the south edge is skipped"""
+    tools = Tools(session=session_in_mapset)
+    tools.g_region(n=5, s=0, e=5, w=0, res=1)
+    tools.r_mapcalc(expression="direction = if(col() == 1, 0, 180)", overwrite=True)
+    tools.v_in_ascii(input=StringIO("4.5|2.5\n4.5|0"), output="points")
+
+    tools.r_path(
+        input="direction",
+        format="degree",
+        raster_path="vector_path",
+        start_points="points",
+    )
+
+    stats = tools.r_stats(input="vector_path", flags="cn", format="json")
+    assert [c["count"] for c in stats] == [5]
