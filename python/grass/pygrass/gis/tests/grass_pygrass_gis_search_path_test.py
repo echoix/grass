@@ -37,3 +37,8 @@ def test_add_keeps_default_search_path(
     visible.add("other")
 
     assert visible.read() == ["user", "PERMANENT", "other"]
+
+    visible.reset()
+    visible.extend(["other"])
+
+    assert visible.read() == ["user", "PERMANENT", "other"]

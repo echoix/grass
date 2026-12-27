@@ -486,9 +486,8 @@ class VisibleMapset:
         :type mapsets: list
         """
         final = self.read()
-        final.extend(
-            [m for m in mapsets if m in self.location.mapsets() and m not in final]
-        )
+        existing = self.location.mapsets(permissions=False)
+        final.extend([m for m in mapsets if m in existing and m not in final])
         self._write(final)
 
     def reset(self):
