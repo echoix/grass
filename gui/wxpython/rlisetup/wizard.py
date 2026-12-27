@@ -361,7 +361,7 @@ class RLIWizard:
             self._value_for_circle(self.msAreaList[0].radius)
             cl = float(self.CIR_CL) / float(self.rasterinfo["cols"])
             rl = float(self.CIR_RL) / float(self.rasterinfo["rows"])
-            fil.write("SAMPLEAREA -1|-1|%r|%r" % (rl, cl))
+            fil.write("MASKEDSAMPLEAREA -1|-1|%r|%r" % (rl, cl))
             fil.write("|%s" % self.msAreaList[0].raster)
             fil.write("\nMOVINGWINDOW\n")
         # KUNITSC = samplingtype=units, regionbox=keyboard, shape=circle

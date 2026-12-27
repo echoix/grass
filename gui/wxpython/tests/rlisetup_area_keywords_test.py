@@ -71,3 +71,25 @@ def test_drawn_areas_are_read_by_r_li(
     (config_dir / "areas").write_text(config.getvalue())
     env = {**gui_session.env, "GRASS_CONFIG_DIR": str(tmp_path)}
     Tools(env=env).r_li_patchnum(input="data", config="areas", output="patches")
+
+
+def test_moving_circle_is_written_with_its_mask(gui_session: SessionHandle) -> None:
+    """r.li reads the mask of a sample area only with MASKEDSAMPLEAREA"""
+    from rlisetup.functions import SamplingType
+    from rlisetup.wizard import RLIWizard
+
+    wizard = SimpleNamespace(
+        getSamplingType=lambda: SamplingType.MMVWINC,
+        rasterinfo={"rows": 10, "cols": 10},
+        msAreaList=[SimpleNamespace(radius=3, raster="circle")],
+        CIR_RL=7,
+        CIR_CL=7,
+        _value_for_circle=lambda radius: None,
+    )
+    config = StringIO()
+
+    RLIWizard._write_area(wizard, config)
+
+    assert config.getvalue() == (
+        "MASKEDSAMPLEAREA -1|-1|0.7|0.7|circle\nMOVINGWINDOW\n"
+    )
