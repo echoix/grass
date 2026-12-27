@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import pytest
 
@@ -40,5 +40,41 @@ def test_declined_overwrite_deactivates_snapping(
 
     nodes.ComputeNodes(True)
 
+    # parent is a required argument of the real dialog.
+    assert dialog.call_args.kwargs["parent"] is nodes.mapWin
+
     nodes.data.SetSnapping.assert_called_with(False)
     nodes.snapping.emit.assert_called_once_with(evt="deactivated")
+
+
+def test_refilling_layer_lists_keeps_snapping(
+    gui_session: SessionHandle, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Snapping is not validated while the layer lists are empty"""
+    from vnet import dialogs
+
+    dialog = MagicMock()
+    dialog.refillingLayers = False
+    dialog._parseMapStr.return_value = ("roads", "PERMANENT")
+    dialog.vnet_mgr.IsSnappingActive.return_value = True
+    dialog.OnNLayerSel = lambda event: dialogs.VNETDialog.OnNLayerSel(dialog, event)
+    layers = MagicMock()
+    layers.GetItems.return_value = ["1", "2"]
+    # A real list sends a selection event when InsertLayers() resets its value.
+    layers.InsertLayers.side_effect = lambda vector: dialog.OnNLayerSel(None)
+    dialog.inputData = {
+        key: layers if key.endswith("_layer") else MagicMock()
+        for key in (
+            "input",
+            "arc_layer",
+            "node_layer",
+            "arc_column",
+            "arc_backward_column",
+            "node_column",
+        )
+    }
+
+    dialogs.VNETDialog.OnVectSel(dialog, None)
+
+    # Once before the lists are cleared and once after they are filled.
+    assert dialog.vnet_mgr.Snapping.call_count == 2

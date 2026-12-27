@@ -103,6 +103,7 @@ class VNETDialog(wx.Dialog):
         self.tmp_result = None
 
         self.defIsecTurnsHndlrReg = False
+        self.refillingLayers = False
 
         # get attribute table columns only with numbers (for cost columns in
         # vnet analysis)
@@ -745,6 +746,9 @@ class VNETDialog(wx.Dialog):
         vectMapName, mapSet = self._parseMapStr(self.inputData["input"].GetValue())
         vectorMap = vectMapName + "@" + mapSet
 
+        # Refilling the lists sends selection events while the layers are
+        # still missing, which must not turn snapping off.
+        self.refillingLayers = True
         # , 'turn_layer', 'turn_cat_layer']:
         for sel in ["arc_layer", "node_layer"]:
             self.inputData[sel].Clear()
@@ -760,6 +764,7 @@ class VNETDialog(wx.Dialog):
             self.inputData["node_layer"].SetValue("")
             for sel in ["arc_column", "arc_backward_column", "node_column"]:
                 self.inputData[sel].SetValue("")
+            self.refillingLayers = False
             return
         if itemsLen == 1:
             self.inputData["arc_layer"].SetSelection(0)
@@ -779,6 +784,7 @@ class VNETDialog(wx.Dialog):
             self._createInputDbMgrPage()
             self._updateInputDbMgrPage(show=True)
 
+        self.refillingLayers = False
         self.OnALayerSel(event)
         self.OnNLayerSel(event)
 
@@ -817,7 +823,7 @@ class VNETDialog(wx.Dialog):
     def OnNLayerSel(self, event):
         """When node layer from vector map is selected, populates corresponding column
         select"""
-        if self.vnet_mgr.IsSnappingActive():
+        if not self.refillingLayers and self.vnet_mgr.IsSnappingActive():
             self.vnet_mgr.Snapping(activate=True)
 
         self.inputData["node_column"].InsertColumns(
