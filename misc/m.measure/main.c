@@ -35,7 +35,7 @@ int main(int argc, char **argv)
 
     double *x, *y;
     double length, area, f, sq_f;
-    int i, npoints;
+    int i, npoints, unit;
     const char *units_name, *sq_units_name;
     enum OutputFormat format;
     G_JSON_Value *root_value = NULL;
@@ -123,8 +123,12 @@ int main(int argc, char **argv)
         units_name = G_get_units_name(G_units(units->answer), 1, 0);
         sq_units_name = G_get_units_name(G_units(units->answer), 1, 1);
     }
-    f = G_meters_to_units_factor(G_units(units->answer));
-    sq_f = G_meters_to_units_factor_sq(G_units(units->answer));
+    unit = G_units(units->answer);
+    sq_f = G_meters_to_units_factor_sq(unit);
+    /* Acres and hectares are only for areas, lengths are in map units then. */
+    if (unit == U_ACRES || unit == U_HECTARES)
+        unit = G_database_unit();
+    f = G_meters_to_units_factor(unit);
 
     G_debug(1, "using '%s (%f) %s (%f)'", units_name, f, sq_units_name, sq_f);
 

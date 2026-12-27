@@ -30,3 +30,21 @@ def test_default_units_are_feet(tmp_path, epsg, unit):
     assert result["units"] == {"length": unit, "area": f"square {unit}"}
     assert result["length"] == pytest.approx(341.421356)
     assert result["area"] == pytest.approx(5000)
+
+
+@pytest.mark.parametrize("epsg", ["2264", "2222"], ids=["us_foot", "foot"])
+def test_area_only_units_keep_length_in_feet(tmp_path, epsg):
+    """With units=acres, the length was in meters and labeled "feet"."""
+    project = tmp_path / "project"
+    gs.create_project(project, epsg=epsg)
+    with gs.setup.init(project, env=os.environ.copy()) as session:
+        tools = Tools(session=session)
+
+        result = tools.m_measure(
+            coordinates=[0, 0, 100, 0, 100, 100, 0, 0], units="acres", format="json"
+        )
+
+    assert result["units"]["length"] == ("US feet" if epsg == "2264" else "feet")
+    assert result["units"]["area"] == "acres"
+    assert result["length"] == pytest.approx(341.421356)
+    assert result["area"] == pytest.approx(5000 / 43560, rel=1e-5)

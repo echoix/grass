@@ -253,8 +253,7 @@ const char *G_get_units_name(int units, int plural, int square)
                        // GTC: localized area units
                        : _("acre");
         else
-            return G_get_units_name(G_units(G_database_unit_name(1)), plural,
-                                    square);
+            return G_get_units_name(G_database_unit(), plural, square);
         break;
 
     case U_HECTARES:
@@ -265,8 +264,7 @@ const char *G_get_units_name(int units, int plural, int square)
                        // GTC: localized area units
                        : _("hectare");
         else
-            return G_get_units_name(G_units(G_database_unit_name(1)), plural,
-                                    square);
+            return G_get_units_name(G_database_unit(), plural, square);
         break;
 
     case U_MILES:
