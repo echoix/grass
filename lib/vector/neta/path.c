@@ -44,7 +44,7 @@ int NetA_distance_from_points(dglGraph_s *graph, struct ilist *from, int *dst,
     int have_node_costs;
     dglInt32_t ncost;
 
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
     dglEdgesetTraverser_s et;
 
     /* initialize costs and edge list */
@@ -143,7 +143,7 @@ int NetA_distance_to_points(dglGraph_s *graph, struct ilist *to, int *dst,
     int have_node_costs;
     dglInt32_t ncost;
 
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
 
     /* initialize costs and edge list */
     for (i = 1; i <= nnodes; i++) {
@@ -250,7 +250,7 @@ int NetA_find_path(dglGraph_s *graph, int from, int to, int *edges,
     int have_node_costs;
     dglInt32_t ncost;
 
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = MAX(NetA_max_node_id(graph), MAX(from, to));
     prev = (dglInt32_t **)G_calloc(nnodes + 1, sizeof(dglInt32_t *));
     queue = (dglInt32_t *)G_calloc(nnodes + 1, sizeof(dglInt32_t));
     vis = (char *)G_calloc(nnodes + 1, sizeof(char));

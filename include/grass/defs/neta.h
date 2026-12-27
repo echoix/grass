@@ -21,6 +21,7 @@ int NetA_min_cut(dglGraph_s *graph, struct ilist *source_list,
 int NetA_split_vertices(dglGraph_s *in, dglGraph_s *out, int *node_costs);
 
 /*utils.c */
+int NetA_max_node_id(dglGraph_s *graph);
 void NetA_add_point_on_node(struct Map_info *In, struct Map_info *Out, int node,
                             struct line_cats *Cats);
 void NetA_points_to_nodes(struct Map_info *In, struct ilist *point_list);

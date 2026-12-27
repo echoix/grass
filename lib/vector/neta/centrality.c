@@ -23,17 +23,17 @@
 /*!
    \brief Computes degree centrality measure.
 
-   Array degree has to be properly initialised to nnodes+1 elements
+   Array degree is indexed by node id and needs an element for the largest one.
 
    \param graph input graph
    \param[out] degree array of degrees
  */
 void NetA_degree_centrality(dglGraph_s *graph, double *degree)
 {
-    int i;
+    int i, max_id = NetA_max_node_id(graph);
     double nnodes = dglGet_NodeCount(graph);
 
-    for (i = 1; i <= nnodes; i++)
+    for (i = 1; i <= max_id; i++)
         degree[i] =
             dglNodeGet_OutDegree(graph, dglGetNode(graph, (dglInt32_t)i)) /
             nnodes;
@@ -56,7 +56,7 @@ int NetA_eigenvector_centrality(dglGraph_s *graph, int iterations, double error,
     int i, iter, nnodes;
     double *tmp;
 
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
     tmp = (double *)G_calloc(nnodes + 1, sizeof(double));
     if (!tmp) {
         G_fatal_error(_("Out of memory"));
@@ -65,7 +65,7 @@ int NetA_eigenvector_centrality(dglGraph_s *graph, int iterations, double error,
 
     error *= error;
     for (i = 1; i <= nnodes; i++)
-        eigenvector[i] = 1;
+        eigenvector[i] = dglGetNode(graph, i) ? 1 : 0;
     for (iter = 0; iter < iterations; iter++) {
         for (i = 1; i <= nnodes; i++)
             tmp[i] = 0;
@@ -131,7 +131,7 @@ int NetA_betweenness_closeness(dglGraph_s *graph, double *betweenness,
     dglHeap_s heap;
     struct ilist **prev;
 
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
 
     dst = (dglInt32_t *)G_calloc(nnodes + 1, sizeof(dglInt32_t));
     prev = (struct ilist **)G_calloc(nnodes + 1, sizeof(struct ilist *));

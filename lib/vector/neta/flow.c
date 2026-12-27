@@ -55,7 +55,11 @@ int NetA_flow(dglGraph_s *graph, struct ilist *source_list,
     int have_node_costs;
     dglInt32_t ncost;
 
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
+    for (i = 0; i < source_list->n_values; i++)
+        nnodes = MAX(nnodes, source_list->value[i]);
+    for (i = 0; i < sink_list->n_values; i++)
+        nnodes = MAX(nnodes, sink_list->value[i]);
     nlines = dglGet_EdgeCount(graph) /
              2; /*each line corresponds to two edges. One in each direction */
     queue = (dglInt32_t *)G_calloc(nnodes + 3, sizeof(dglInt32_t));
@@ -182,7 +186,9 @@ int NetA_min_cut(dglGraph_s *graph, struct ilist *source_list,
     char *visited;
     int begin, end, total_flow;
 
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
+    for (i = 0; i < source_list->n_values; i++)
+        nnodes = MAX(nnodes, source_list->value[i]);
     queue = (dglInt32_t *)G_calloc(nnodes + 3, sizeof(dglInt32_t));
     visited = (char *)G_calloc(nnodes + 3, sizeof(char));
     if (!queue || !visited) {
