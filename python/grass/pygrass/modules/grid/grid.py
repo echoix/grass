@@ -652,6 +652,18 @@ class GridModule:
 
     def define_mapset_inputs(self):
         """Add the mapset information to the input maps"""
+        if self.move:
+            # The inputs are copied to another project, so the mapsets where
+            # they are found here must not be added.
+            return
+
+        def add_mapset(name, find):
+            if "@" in name:
+                return name
+            mapset = find(name)
+            # Not every value is a map, for example a basename.
+            return f"{name}@{mapset}" if mapset else name
+
         finders = {"raster": get_mapset_raster, "vector": get_mapset_vector}
         for inmap in self.module.inputs:
             inm = self.module.inputs[inmap]
@@ -659,7 +671,8 @@ class GridModule:
             if not find or not inm.value:
                 continue
             names = inm.value if inm.multiple else [inm.value]
-            names = [n if "@" in n else f"{n}@{find(n)}" for n in names]
+            # Several maps can also be given as one string.
+            names = [add_mapset(n, find) for name in names for n in name.split(",")]
             inm.value = names if inm.multiple else names[0]
 
     def run(self, patch=True, clean=True):
