@@ -63,3 +63,26 @@ def test_empty_points_are_skipped_in_topology(session, tmp_path):
     assert info["points"] == 3
     assert (info["west"], info["east"], info["south"], info["north"]) == (1, 5, 2, 6)
     assert point_coordinates(tools, "points") == [["1", "2"], ["3", "4"], ["5", "6"]]
+
+
+@pytest.mark.skipif(not shutil.which("ogr2ogr"), reason="ogr2ogr is not available")
+@pytest.mark.parametrize(
+    ("empty", "line", "expected"),
+    [
+        ("LINESTRING EMPTY", "LINESTRING (1 2, 3 4)", {"lines": 1}),
+        ("POLYGON EMPTY", "POLYGON ((1 2, 3 2, 3 4, 1 2))", {"areas": 1}),
+    ],
+    ids=["line", "polygon"],
+)
+def test_empty_lines_and_polygons_are_skipped(session, tmp_path, empty, line, expected):
+    """Empty lines and polygons were registered without coordinates."""
+    csv = tmp_path / "points.csv"
+    csv.write_text(f'WKT,name\n"{empty}",a\n"{line}",b\n')
+    path = tmp_path / "points.gpkg"
+    subprocess.run(["ogr2ogr", str(path), str(csv)], check=True)
+
+    link(session, path)
+
+    info = gs.vector_info("points", env=session.env)
+    assert {key: info[key] for key in expected} == expected
+    assert (info["west"], info["south"]) == (1, 2)
