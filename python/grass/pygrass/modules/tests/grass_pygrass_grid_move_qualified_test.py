@@ -13,7 +13,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 import grass.script as gs
-from grass.pygrass.modules.grid import grid
 from grass.tools import Tools
 
 if TYPE_CHECKING:
@@ -27,7 +26,13 @@ def run_grid(env: dict[str, str], arguments: str) -> None:
         "from grass.pygrass.modules.grid import GridModule\n"
         f"GridModule({arguments}, processes=2).run()"
     )
-    subprocess.run([sys.executable, "-c", code], env=env, check=True)
+    subprocess.run(
+        [sys.executable, "-c", code],
+        env=env,
+        check=True,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
 
 
 @pytest.fixture
@@ -63,9 +68,21 @@ def test_move_qualified_input(
     assert tools.r_univar(map="slope", format="json")["n"] > 0
 
 
-def test_move_same_name_in_two_mapsets() -> None:
+def test_move_same_name_in_two_mapsets(
+    tools: Tools, tools_env: dict[str, str], tmp_path: Path
+) -> None:
     """Copies of maps with the same name would replace each other"""
-    maps = ["elevation@PERMANENT", "elevation@work"]
+    tools.g_mapset(flags="c", mapset="work")
+    tools.g_region(n=10, s=0, e=10, w=0, res=1)
+    tools.r_mapcalc(expression="elevation = 100")
+    move = tmp_path / "moved" / "project"
 
-    with pytest.raises(ValueError, match="different mapsets"):
-        grid.check_unique_names(maps, lambda name: None)
+    with pytest.raises(subprocess.CalledProcessError) as error:
+        run_grid(
+            tools_env,
+            "'r.mapcalc.simple', expression='A + B', a='elevation@PERMANENT', "
+            f"b='elevation@work', output='total', move={str(move)!r}",
+        )
+
+    assert "different mapsets" in error.value.stderr
+    assert not move.exists()

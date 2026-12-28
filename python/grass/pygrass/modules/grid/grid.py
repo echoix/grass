@@ -522,12 +522,14 @@ class GridModule:
         self.n_mset, self.gisrc_dst = None, None
         self.estimate_tile_size()
         if self.move:
+            rasters = list(select(self.module.inputs, "raster"))
+            vectors = list(select(self.module.inputs, "vector"))
+            check_unique_names(rasters, get_mapset_raster)
+            check_unique_names(vectors, get_mapset_vector)
             self.n_mset = copy_mapset(self.mset, self.move)
             self.gisrc_dst = write_gisrc(
                 self.n_mset.gisdbase, self.n_mset.location, self.n_mset.name
             )
-            rasters = list(select(self.module.inputs, "raster"))
-            check_unique_names(rasters, get_mapset_raster)
             if rasters:
                 copy_rasters(
                     rasters,
@@ -536,8 +538,6 @@ class GridModule:
                     processes=self.processes,
                     region=self.region,
                 )
-            vectors = list(select(self.module.inputs, "vector"))
-            check_unique_names(vectors, get_mapset_vector)
             if vectors:
                 copy_vectors(vectors, self.gisrc_src, self.gisrc_dst)
             groups = list(select(self.module.inputs, "group"))
