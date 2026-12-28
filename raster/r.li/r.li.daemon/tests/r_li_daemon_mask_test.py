@@ -97,7 +97,8 @@ def test_moving_window_uses_the_shape_of_the_mask(
     )
     tools.g_region(raster="cells")
     (config_dir / "cross").write_text(
-        "SAMPLINGFRAME 0|0|1|1\nMASKEDSAMPLEAREA -1|-1|0.3|0.3|cross\nMOVINGWINDOW\n"
+        "SAMPLINGFRAME 0|0|1|1\nMASKEDSAMPLEAREA -1|-1|0.3|0.3|cross\nMOVINGWINDOW\n",
+        newline="\n",
     )
 
     tools.r_li_richness(input="cells", config="cross", output="cross_window")
