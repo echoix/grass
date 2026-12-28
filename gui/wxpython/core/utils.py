@@ -29,9 +29,7 @@ from grass.script import core as grass
 from grass.script import task as gtask
 from grass.app.runtime import get_grass_config_dir_for_version
 
-from core.gcmd import RunCommand
 from core.debug import Debug
-from core.globalvar import wxPythonPhoenix
 
 
 if TYPE_CHECKING:
@@ -71,6 +69,8 @@ def GetTempfile(pref=None):
 
     :return: Path to file name (string) or None
     """
+    from core.gcmd import RunCommand  # noqa: PLC0415
+
     ret = RunCommand("g.tempfile", read=True, pid=os.getpid())
 
     tempfile = ret.splitlines()[0].strip()
@@ -287,6 +287,8 @@ def ListOfMapsets(get="ordered"):
     :return: list of mapsets
     :return: [] on error
     """
+    from core.gcmd import RunCommand  # noqa: PLC0415
+
     if get in {"all", "ordered"}:
         ret = RunCommand("g.mapsets", read=True, quiet=True, flags="l", sep="newline")
         if not ret:
@@ -320,6 +322,8 @@ def ListSortLower(list):
 
 def GetVectorNumberOfLayers(vector):
     """Get list of all vector layers"""
+    from core.gcmd import RunCommand  # noqa: PLC0415
+
     layers = []
     if not vector:
         return layers
@@ -510,6 +514,8 @@ def ReadEpsgCodes():
 
     :return: dictionary of EPSG code
     """
+    from core.gcmd import RunCommand  # noqa: PLC0415
+
     epsgCodeDict = {}
 
     ret = RunCommand("g.proj", read=True, list_codes="EPSG")
@@ -530,6 +536,8 @@ def ReprojectCoordinates(coord, projOut, projIn=None, flags=""):
 
     :return: reprojected coordinates (returned as tuple)
     """
+    from core.gcmd import RunCommand  # noqa: PLC0415
+
     coors = RunCommand(
         "m.proj",
         flags=flags,
@@ -590,6 +598,8 @@ def GetListOfMapsets(dbase, location, selectable=False):
 
     :return: list of mapsets - sorted (PERMANENT first)
     """
+    from core.gcmd import RunCommand  # noqa: PLC0415
+
     listOfMapsets = []
 
     if selectable:
@@ -616,6 +626,8 @@ def GetListOfMapsets(dbase, location, selectable=False):
 
 def GetColorTables():
     """Get list of color tables"""
+    from core.gcmd import RunCommand  # noqa: PLC0415
+
     ret = RunCommand("r.colors", read=True, flags="l")
     if not ret:
         return []
@@ -1016,6 +1028,7 @@ def PilImageToWxImage(pilImage: PIL.Image.Image, copyAlpha: bool = True) -> wx.I
 
     Based on http://wiki.wxpython.org/WorkingWithImages
     """
+    from core.globalvar import wxPythonPhoenix  # noqa: PLC0415
     from gui_core.wrap import EmptyImage
 
     hasAlpha = pilImage.mode[-1] == "A"

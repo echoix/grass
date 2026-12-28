@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 GRASS Development Team
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-"""Tests of helper functions in core.utils which do not need a wx.App"""
+"""Tests of helper functions in core.utils which need neither wxPython nor a wx.App"""
 
 from __future__ import annotations
 
@@ -15,8 +15,6 @@ if TYPE_CHECKING:
     from types import ModuleType
 
     from grass.script.setup import SessionHandle
-
-pytest.importorskip("wx")
 
 
 @pytest.fixture(scope="module")
