@@ -94,6 +94,10 @@ int V1_open_old_ogr(struct Map_info *Map, int update)
     G_debug(2, "OGR layer %d opened", layer);
 
     ogr_info->layer = Ogr_layer;
+    /* The filter applies to building topology and to sequential reading. */
+    if (ogr_info->where)
+        OGR_L_SetAttributeFilter(ogr_info->layer, ogr_info->where);
+
     if (update && OGR_L_TestCapability(ogr_info->layer, OLCTransactions) &&
         (OGR_L_StartTransaction(ogr_info->layer) != OGRERR_NONE)) {
         OGR_DS_Destroy(Ogr_ds);
