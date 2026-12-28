@@ -125,12 +125,16 @@ int calculate(int fd, struct area_entry *ad, double *result)
         }
 
         for (i = 0; i < ad->cl; i++) {
+            /* The row is cached and later areas read it too, so change a copy.
+             */
+            CELL value = buf[i + ad->x];
+
             if (masked && mask_buf[i] == 0) {
-                Rast_set_c_null_value(&buf[i + ad->x], 1);
+                Rast_set_c_null_value(&value, 1);
             }
-            if (!(Rast_is_c_null_value(&buf[i + ad->x]))) {
+            if (!(Rast_is_c_null_value(&value))) {
                 area++;
-                somma = somma + buf[i + ad->x];
+                somma = somma + value;
             }
         }
     }
@@ -183,12 +187,16 @@ int calculateD(int fd, struct area_entry *ad, double *result)
         }
 
         for (i = 0; i < ad->cl; i++) {
+            /* The row is cached and later areas read it too, so change a copy.
+             */
+            DCELL value = buf[i + ad->x];
+
             if (masked && mask_buf[i] == 0) {
-                Rast_set_d_null_value(&buf[i + ad->x], 1);
+                Rast_set_d_null_value(&value, 1);
             }
-            if (!(Rast_is_d_null_value(&buf[i + ad->x]))) {
+            if (!(Rast_is_d_null_value(&value))) {
                 area++;
-                somma = somma + buf[i + ad->x];
+                somma = somma + value;
             }
         }
     }
@@ -241,12 +249,16 @@ int calculateF(int fd, struct area_entry *ad, double *result)
         }
 
         for (i = 0; i < ad->cl; i++) {
+            /* The row is cached and later areas read it too, so change a copy.
+             */
+            FCELL value = buf[i + ad->x];
+
             if (masked && mask_buf[i] == 0) {
-                Rast_set_f_null_value(&buf[i + ad->x], 1);
+                Rast_set_f_null_value(&value, 1);
             }
-            if (!(Rast_is_f_null_value(&buf[i + ad->x]))) {
+            if (!(Rast_is_f_null_value(&value))) {
                 area++;
-                somma = somma + buf[i + ad->x];
+                somma = somma + value;
             }
         }
     }
