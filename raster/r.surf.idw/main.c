@@ -440,7 +440,14 @@ int exhaust(EW **ewptr, /* double-indirection !! */
     if (*neighbors >= npoints &&
         (*check_offset)(abs((int)(row - (*ewptr)->start->y))) >=
             head->next->distance) {
-        *ewptr = NULL;
+        EW *next = (*ewptr)->next;
+
+        /* The north search starts at or south of the cell, so the row after
+         * the first one can be nearer. */
+        if (next && next->start->y < row && (*ewptr)->start->y > row)
+            *ewptr = next;
+        else
+            *ewptr = NULL;
         return 0;
     }
 
