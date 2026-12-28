@@ -332,17 +332,20 @@ class WorkspaceManager:
             if gxwXml.displays[i]["viewMode"] != "3d":
                 continue
             mapdisplay[i].AddNviz()
-            self.lmgr.nvizUpdateState(
+            if not mapdisplay[i].MapWindow3D:
+                # The 3D view is not available, the display stays in 2D.
+                continue
+            self.lmgr.nviz.UpdateState(
                 view=gxwXml.nviz_state["view"],
                 iview=gxwXml.nviz_state["iview"],
                 light=gxwXml.nviz_state["light"],
             )
             mapdisplay[i].MapWindow3D.constants = gxwXml.nviz_state["constants"]
             for idx, constant in enumerate(mapdisplay[i].MapWindow3D.constants):
-                mapdisplay[i].MapWindow3D.AddConstant(constant, i + 1)
+                mapdisplay[i].MapWindow3D.AddConstant(constant, idx + 1)
             for page in ("view", "light", "fringe", "constant", "cplane"):
-                self.lmgr.nvizUpdatePage(page)
-            self.lmgr.nvizUpdateSettings()
+                self.lmgr.nviz.UpdatePage(page)
+            self.lmgr.nviz.UpdateSettings()
             mapdisplay[i].toolbars["map"].combo.SetSelection(1)
 
         #
