@@ -26,6 +26,8 @@ ALL_CFLAGS = $(LFS_CFLAGS) $(EXTRA_CFLAGS) $(NLS_CFLAGS) $(DEFS) $(EXTRA_INC) $(
 # %m signature and merge their profiles, so each one needs a file name of its own.
 ifdef LLVM_PROFILE_DIR
 ALL_CFLAGS += -fprofile-instr-generate=$(LLVM_PROFILE_DIR)/%c$(notdir $(CURDIR))_$*-%4m.profraw
+# The continuous mode of %c needs this, except on macOS.
+ALL_CFLAGS += $(if $(findstring darwin,$(ARCH)),,-mllvm -runtime-counter-relocation)
 endif
 
 compiler_x = $(1) $(2) $(ALL_CFLAGS) -o $@ -c $<

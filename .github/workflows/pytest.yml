@@ -121,11 +121,10 @@ jobs:
         run: |
           if [[ "${LLVM_COVERAGE}" == "true" ]]; then
               flags="-fprofile-instr-generate -fcoverage-mapping"
-              # Continuous mode also counts processes which skip the exit handlers,
-              # such as multiprocessing children. Counters are not atomic: threads
-              # can lose counts, but atomic ones make tools many times slower.
-              flags="${flags} -mllvm -runtime-counter-relocation"
-              # Compiles a profile file name of its own into each program.
+              # Compiles a profile file name of its own into each program, in
+              # continuous mode, which also counts processes skipping the exit
+              # handlers, such as multiprocessing children. Counters are not atomic:
+              # threads can lose counts, but atomic ones make tools much slower.
               export LLVM_PROFILE_DIR="${RUNNER_TEMP}/llvm-profiles"
               export CC=clang CXX=clang++
               # Ubuntu's GCC enables _FORTIFY_SOURCE by default, Clang does not.
