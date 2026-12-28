@@ -423,6 +423,36 @@ class MapPanel(SingleMapPanel, MainPageBase):
             )
             return
 
+        # Create the GL window before changing the rest of the display, which has to
+        # stay usable in 2D when that fails.
+        first_time = not self.MapWindow3D
+        if first_time:
+            try:
+                self.MapWindow3D = GLWindow(
+                    self,
+                    giface=self._giface,
+                    id=wx.ID_ANY,
+                    frame=self,
+                    Map=self.Map,
+                    tree=self.tree,
+                    lmgr=self._layerManager,
+                )
+            except (SystemError, wx.wxAssertionError) as error:
+                # wxPython raises SystemError caused by the failed wxWidgets check.
+                self.toolbars["map"].combo.SetValue(_("2D view"))
+                GError(
+                    parent=self,
+                    message=_(
+                        "Unable to switch to 3D display mode.\n"
+                        "OpenGL is not available on this display, or it does not "
+                        "support the depth buffer value set in GUI Settings dialog "
+                        "> tab Map Display > Advanced.\n"
+                        "Switching back to 2D display mode.\n\nDetails: {}"
+                    ).format(error.__cause__ or error),
+                    showTraceback=False,
+                )
+                return
+
         # here was disabling 3D for other displays, now done on starting3dMode
 
         self.toolbars["map"].Enable2D(False)
@@ -466,17 +496,7 @@ class MapPanel(SingleMapPanel, MainPageBase):
         )
         self.SetStatusText(_("Please wait, loading data..."), 0)
 
-        # create GL window
-        if not self.MapWindow3D:
-            self.MapWindow3D = GLWindow(
-                self,
-                giface=self._giface,
-                id=wx.ID_ANY,
-                frame=self,
-                Map=self.Map,
-                tree=self.tree,
-                lmgr=self._layerManager,
-            )
+        if first_time:
             self._setUpMapWindow(self.MapWindow3D)
             self.MapWindow3D.mapQueried.connect(self.Query)
             self._switchMapWindow(self.MapWindow3D)
