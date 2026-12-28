@@ -280,9 +280,10 @@ int file_scan(FILE *fd)
         for (i = 0; i < size; i++) {
             int c = (unsigned char)tmpbuf[i];
 
-            /* A decimal point or an exponent, such as in 1e-3 */
-            if (c == '.' || ((prev == 'e' || prev == 'E') && isdigit(prev2) &&
-                             (isdigit(c) || c == '-' || c == '+'))) {
+            /* A decimal point or a negative exponent, such as in 1e-3. A
+             * positive exponent gives a whole number, such as 2e5. */
+            if (c == '.' ||
+                (c == '-' && (prev == 'e' || prev == 'E') && isdigit(prev2))) {
                 G_fseek(fd, curpos - 1L, SEEK_SET);
                 return 0;
             }
