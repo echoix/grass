@@ -28,6 +28,7 @@ import copy
 import wx
 
 from core import utils
+from core.conversions import DMS2Deg, Deg2DMS
 from core.gcmd import RunCommand
 from core.settings import UserSettings
 from gui_core.wrap import TextCtrl, Menu, NewId
@@ -547,7 +548,7 @@ class SbGoTo(SbItem):
             projOut = RunCommand("g.proj", flags="fp", format="proj4", read=True)
             proj = projIn.split(" ")[0].split("=")[1]
             if proj in {"ll", "latlong", "longlat"}:
-                e, n = utils.DMS2Deg(e, n)
+                e, n = DMS2Deg(e, n)
                 proj, coord1 = utils.ReprojectCoordinates(
                     coord=(e, n), projIn=projIn, projOut=projOut, flags="d"
                 )
@@ -559,7 +560,7 @@ class SbGoTo(SbItem):
                 )
                 e, n = coord1
         elif self.mapFrame.GetMap().projinfo["proj"] == "ll":
-            e, n = utils.DMS2Deg(e, n)
+            e, n = DMS2Deg(e, n)
         else:
             e, n = float(e), float(n)
         return e, n
@@ -583,7 +584,7 @@ class SbGoTo(SbItem):
             if self.mapFrame.GetMap().projinfo["proj"] == "ll" and format == "DMS":
                 self.SetValue(
                     "%s"
-                    % utils.Deg2DMS(
+                    % Deg2DMS(
                         region["center_easting"],
                         region["center_northing"],
                         precision=precision,
@@ -627,10 +628,10 @@ class SbGoTo(SbItem):
             if not coord:
                 raise SbException(_("Error in projection (check the settings)"))
             if proj in {"ll", "latlong", "longlat"} and format == "DMS":
-                return "%s" % utils.Deg2DMS(coord[0], coord[1], precision=precision)
+                return "%s" % Deg2DMS(coord[0], coord[1], precision=precision)
             return "%.*f; %.*f" % (precision, coord[0], precision, coord[1])
         if self.mapFrame.GetMap().projinfo["proj"] == "ll" and format == "DMS":
-            return "%s" % utils.Deg2DMS(
+            return "%s" % Deg2DMS(
                 region["center_easting"],
                 region["center_northing"],
                 precision=precision,
@@ -786,7 +787,7 @@ class SbCoordinates(SbTextItem):
         """
         if not useDefinedProjection:
             if self.mapFrame.GetMap().projinfo["proj"] == "ll" and format == "DMS":
-                return utils.Deg2DMS(e, n, precision=precision)
+                return Deg2DMS(e, n, precision=precision)
             return "%.*f; %.*f" % (precision, e, precision, n)
         settings = UserSettings.Get(group="projection", key="statusbar", subkey="proj4")
         if not settings:
@@ -799,7 +800,7 @@ class SbCoordinates(SbTextItem):
             raise SbException(_("Error in projection (check the settings)"))
         e, n = coord
         if proj in {"ll", "latlong", "longlat"} and format == "DMS":
-            return utils.Deg2DMS(e, n, precision=precision)
+            return Deg2DMS(e, n, precision=precision)
         return "%.*f; %.*f" % (precision, e, precision, n)
 
 
@@ -879,13 +880,13 @@ class SbRegionExtent(SbTextItem):
             )
             if coord1 and coord2:
                 if proj in {"ll", "latlong", "longlat"} and format == "DMS":
-                    w, s = utils.Deg2DMS(
+                    w, s = Deg2DMS(
                         coord1[0], coord1[1], string=False, precision=precision
                     )
-                    e, n = utils.Deg2DMS(
+                    e, n = Deg2DMS(
                         coord2[0], coord2[1], string=False, precision=precision
                     )
-                    ewres, nsres = utils.Deg2DMS(
+                    ewres, nsres = Deg2DMS(
                         abs(coord3[0]) - abs(coord4[0]),
                         abs(coord3[1]) - abs(coord4[1]),
                         string=False,
@@ -910,13 +911,9 @@ class SbRegionExtent(SbTextItem):
             raise SbException(_("Error in projection (check the settings)"))
 
         if self.mapFrame.GetMap().projinfo["proj"] == "ll" and format == "DMS":
-            w, s = utils.Deg2DMS(
-                region["w"], region["s"], string=False, precision=precision
-            )
-            e, n = utils.Deg2DMS(
-                region["e"], region["n"], string=False, precision=precision
-            )
-            ewres, nsres = utils.Deg2DMS(
+            w, s = Deg2DMS(region["w"], region["s"], string=False, precision=precision)
+            e, n = Deg2DMS(region["e"], region["n"], string=False, precision=precision)
+            ewres, nsres = Deg2DMS(
                 region["ewres"], region["nsres"], string=False, precision=precision
             )
             return self._formatRegion(w=w, s=s, e=e, n=n, ewres=ewres, nsres=nsres)

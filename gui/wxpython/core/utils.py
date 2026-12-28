@@ -29,8 +29,6 @@ from grass.script import core as grass
 from grass.script import task as gtask
 from grass.app.runtime import get_grass_config_dir_for_version
 
-# Callers import these from here.
-from core.conversions import DMS2Deg, Deg2DMS, ListOfCatsToRange  # noqa: F401
 from core.gcmd import RunCommand
 from core.debug import Debug
 from core.globalvar import wxPythonPhoenix
