@@ -73,7 +73,8 @@ def test_moving_window_with_mask_reaches_the_last_row(
     """The last row of windows has its own result, also with a mask"""
     tools.r_mapcalc(expression="last_row = if(row() == 10, col(), 0)")
     (config_dir / "last_row").write_text(
-        "SAMPLINGFRAME 0|0|1|1\nMASKEDSAMPLEAREA -1|-1|0.3|0.3|ones\nMOVINGWINDOW\n"
+        "SAMPLINGFRAME 0|0|1|1\nMASKEDSAMPLEAREA -1|-1|0.3|0.3|ones\nMOVINGWINDOW\n",
+        newline="\n",
     )
 
     tools.r_li_richness(input="last_row", config="last_row", output="last_row_window")
