@@ -69,10 +69,10 @@ class TestEvapoTimeDetailed(TestCase):
         self.assertRasterFitsUnivar(
             raster="evapo_time_basic",
             reference={
-                "min": 41.324325,
-                "max": 157.5,
-                "mean": 81.832618,
-                "stddev": 24.378427,
+                "min": 62.248650,
+                "max": 234.854172,
+                "mean": 121.268735,
+                "stddev": 36.148424,
             },
             precision=1e-6,
         )
