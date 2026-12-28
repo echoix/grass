@@ -108,7 +108,10 @@ int execute_texture(CELL **data, struct dimensions *dim,
     {
 #pragma omp for schedule(static, 1) ordered
         for (row = first_row; row < last_row; row++) {
-            trow = row % threads; /* Obtain thread row id */
+            trow = 0;
+#if defined(_OPENMP)
+            trow = omp_get_thread_num(); /* Index of the thread's buffers */
+#endif
             G_percent(row, nrows, 2);
 
             /* initialize the output row */
