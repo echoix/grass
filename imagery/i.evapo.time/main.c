@@ -20,6 +20,14 @@
 
 #define MAXFILES 400
 
+/* The ETo maps are indexed with a day of year taken from the input data. */
+static void check_eto_index(int index, int count)
+{
+    if (index < 0 || index >= count)
+        G_fatal_error(_("ETo map number %d is needed, but only %d are given"),
+                      index + 1, count);
+}
+
 int main(int argc, char *argv[])
 {
     struct Cell_head cellhd; /*region+header info */
@@ -246,6 +254,7 @@ int main(int argc, char *argv[])
                     Rast_set_d_null_value(&outrast[col], 1);
                 else {
                     doy[i] = d1[i] - etodoy + 1;
+                    check_eto_index((int)doy[i], nfiles2);
                     if (Rast_is_d_null_value(&d2[(int)doy[i]]) ||
                         d2[(int)doy[i]] == 0)
                         Rast_set_d_null_value(&outrast[col], 1);
@@ -306,8 +315,12 @@ int main(int argc, char *argv[])
                         bfr = (int)DOYbeforeETa[i];
                         aft = (int)DOYafterETa[i];
                         sum[i] = 0.0;
-                        for (j = bfr; j < aft; j++)
-                            sum[i] += d2[(int)(j - etodoy + 1)];
+                        for (j = bfr; j < aft; j++) {
+                            int k = (int)(j - etodoy + 1);
+
+                            check_eto_index(k, nfiles2);
+                            sum[i] += d2[k];
+                        }
                     }
                 }
             }

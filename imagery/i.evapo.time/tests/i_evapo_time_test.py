@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+import os
+
+import pytest
+
+import grass.script as gs
+from grass.exceptions import CalledModuleError
+from grass.tools import Tools
+
+
+@pytest.fixture
+def session(tmp_path):
+    project = tmp_path / "project"
+    gs.create_project(project)
+    with gs.setup.init(project, env=os.environ.copy()) as session:
+        yield session
+
+
+@pytest.mark.parametrize(
+    ("last_eta_doy", "end_period"),
+    [(5000, 125), (122, 900)],
+    ids=["eta_doy", "end_period"],
+)
+def test_day_without_eto_map(session, last_eta_doy, end_period):
+    """Days not covered by the ETo maps give an error, not an invalid read."""
+    tools = Tools(session=session)
+    tools.g_region(n=1, s=0, e=1, w=0, res=1)
+    tools.r_mapcalc(expression="eta_1 = 1")
+    tools.r_mapcalc(expression="eta_2 = 1")
+    tools.r_mapcalc(expression="doy_1 = 120")
+    tools.r_mapcalc(expression=f"doy_2 = {last_eta_doy}")
+    eto = [f"eto_{i}" for i in range(6)]
+    for name in eto:
+        tools.r_mapcalc(expression=f"{name} = 10")
+
+    with pytest.raises(CalledModuleError, match="ETo map number"):
+        tools.i_evapo_time(
+            eta="eta_1,eta_2",
+            eta_doy="doy_1,doy_2",
+            eto=eto,
+            eto_doy_min=120,
+            start_period=120,
+            end_period=end_period,
+            output="et",
+        )
