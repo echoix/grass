@@ -44,6 +44,8 @@
 
 static void select_from_geometry(void);
 static void select_from_database(void);
+static void keep_value(double);
+static int cmp_double(const void *, const void *);
 static void summary(void);
 
 enum OutputFormat { PLAIN, SHELL, JSON };
@@ -55,6 +57,9 @@ struct line_cats *Cats;
 struct field_info *Fi;
 dbDriver *Driver;
 dbCatValArray Cvarr;
+/* Values of the features counted, for the percentiles */
+static double *values = NULL;
+static int nvalues_alloc = 0;
 int otype, ofield;
 int compatible = 1; /* types are compatible: point+centroid or line+boundary
                        or area */
@@ -379,6 +384,22 @@ void select_from_geometry(void)
     Vect_destroy_line_struct(iPoints);
 }
 
+static void keep_value(double val)
+{
+    if (count == nvalues_alloc) {
+        nvalues_alloc += 1000 + nvalues_alloc;
+        values = G_realloc(values, nvalues_alloc * sizeof(double));
+    }
+    values[count] = val;
+}
+
+static int cmp_double(const void *a, const void *b)
+{
+    double x = *(const double *)a, y = *(const double *)b;
+
+    return (x > y) - (x < y);
+}
+
 void select_from_database(void)
 {
     int nrec, ctype, nlines, line, nareas, area;
@@ -460,6 +481,7 @@ void select_from_database(void)
                     val = catval->val.d;
                 }
 
+                keep_value(val);
                 count++;
 
                 if (first) {
@@ -542,6 +564,7 @@ void select_from_database(void)
                         val = catval->val.d;
                     }
 
+                    keep_value(val);
                     count++;
 
                     if (first) {
@@ -742,31 +765,15 @@ void summary(void)
         qpos_75 = (int)(count * 0.75 - 0.5);
         qpos_perc = (int)(count * perc / 100. - 0.5);
 
-        if (db_CatValArray_sort_by_value(&Cvarr) != DB_OK)
-            G_fatal_error(_("Cannot sort the key/value array"));
+        qsort(values, count, sizeof(double), cmp_double);
 
-        if (Cvarr.ctype == DB_C_TYPE_INT) {
-            quartile_25 = (Cvarr.value[qpos_25]).val.i;
-            if (count % 2) /* odd */
-                median = (Cvarr.value[(int)(count / 2)]).val.i;
-            else /* even */
-                median = ((Cvarr.value[count / 2 - 1]).val.i +
-                          (Cvarr.value[count / 2]).val.i) /
-                         2.0;
-            quartile_75 = (Cvarr.value[qpos_75]).val.i;
-            quartile_perc = (Cvarr.value[qpos_perc]).val.i;
-        }
-        else { /* must be DB_C_TYPE_DOUBLE */
-            quartile_25 = (Cvarr.value[qpos_25]).val.d;
-            if (count % 2) /* odd */
-                median = (Cvarr.value[(int)(count / 2)]).val.d;
-            else /* even */
-                median = ((Cvarr.value[count / 2 - 1]).val.d +
-                          (Cvarr.value[count / 2]).val.d) /
-                         2.0;
-            quartile_75 = (Cvarr.value[qpos_75]).val.d;
-            quartile_perc = (Cvarr.value[qpos_perc]).val.d;
-        }
+        quartile_25 = values[qpos_25];
+        if (count % 2) /* odd */
+            median = values[count / 2];
+        else /* even */
+            median = (values[count / 2 - 1] + values[count / 2]) / 2.0;
+        quartile_75 = values[qpos_75];
+        quartile_perc = values[qpos_perc];
 
         if (format == JSON) {
             G_json_object_set_number(root_object, "first_quartile",
