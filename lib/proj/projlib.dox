@@ -126,6 +126,7 @@ default: cmd
  - GPJ_wkt_to_grass()
 
  - GPJ_init_transform()
+ - GPJ_init_transform_optional_area()
 
  - GPJ_transform()
 

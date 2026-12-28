@@ -543,9 +543,6 @@ int main(int argc, char **argv)
         exit(EXIT_SUCCESS);
     }
 
-    /* The output region may extend beyond the globe. */
-    GPJ_allow_unknown_area();
-
     /* Cut non-overlapping parts of input map */
     if (!nocrop->answer) {
         /* reproject current region from output to input */
@@ -559,7 +556,8 @@ int main(int argc, char **argv)
         if (pipeline->answer) {
             tproj.def = G_store(pipeline->answer);
         }
-        if (GPJ_init_transform(&oproj, &iproj, &tproj) < 0)
+        /* The output region may extend beyond the globe. */
+        if (GPJ_init_transform_optional_area(&oproj, &iproj, &tproj) < 0)
             G_fatal_error(_("Unable to initialize coordinate transformation"));
 
         /* switch to input location */
@@ -603,7 +601,7 @@ int main(int argc, char **argv)
         if (pipeline->answer) {
             tproj.def = G_store(pipeline->answer);
         }
-        if (GPJ_init_transform(&iproj, &oproj, &tproj) < 0)
+        if (GPJ_init_transform_optional_area(&iproj, &oproj, &tproj) < 0)
             G_fatal_error(_("Unable to initialize coordinate transformation"));
 
         /* switch to output location */
@@ -684,7 +682,7 @@ int main(int argc, char **argv)
     if (pipeline->answer) {
         tproj.def = G_store(pipeline->answer);
     }
-    if (GPJ_init_transform(&oproj, &iproj, &tproj) < 0)
+    if (GPJ_init_transform_optional_area(&oproj, &iproj, &tproj) < 0)
         G_fatal_error(_("Unable to initialize coordinate transformation"));
 
     if (strcmp(interpol->answer, "nearest") == 0) {

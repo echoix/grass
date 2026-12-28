@@ -36,21 +36,6 @@
         }                         \
     } while (0)
 
-static int allow_unknown_area = 0;
-
-/*!
- * \brief Let GPJ_init_transform() succeed without an area of interest
- *
- * The area of interest is the current region in latitude-longitude, which
- * cannot be determined e.g. for a region extending beyond the globe. By
- * default, GPJ_init_transform() fails then. A caller of this function has to
- * handle coordinates which cannot be transformed and are not finite.
- */
-void GPJ_allow_unknown_area(void)
-{
-    allow_unknown_area = 1;
-}
-
 int get_pj_area(const struct pj_info *iproj, double *xmin, double *xmax,
                 double *ymin, double *ymax)
 {
@@ -398,43 +383,11 @@ PJ *get_pj_object(const struct pj_info *in_gpj, char **in_defstr)
     return in_pj;
 }
 
-/**
- * \brief Create a PROJ transformation object to transform coordinates
- *        from an input SRS to an output SRS
- *
- * After the transformation has been initialized with this function,
- * coordinates can be transformed from input SRS to output SRS with
- * GPJ_transform() and direction = PJ_FWD, and back from output SRS to
- * input SRS with direction = OJ_INV.
- * If coordinates should be transformed between the input SRS and its
- * latlong equivalent, an uninitialized info_out with
- * info_out->pj = NULL can be passed to the function. In this case,
- * coordinates will be transformed between the input SRS and its
- * latlong equivalent, and for PROJ 5+, the transformation object is
- * created accordingly
- *
- * PROJ 5+:
- *   info_in->pj must not be null
- *   if info_out->pj is null, assume info_out to be the ll equivalent
- *   of info_in
- *   create info_trans as conversion from info_in to its ll equivalent
- *   NOTE: this is the inverse of the logic of PROJ 5 which by default
- *         converts from ll to a given SRS, not from a given SRS to ll
- *         thus PROJ 5+ itself uses an inverse transformation in the
- *         first step of the pipeline for proj_create_crs_to_crs()
- *   if info_trans->def is not NULL, this pipeline definition will be
- *   used to create a transformation object
- *
- * \param info_in pointer to pj_info struct for input co-ordinate system
- * \param info_out pointer to pj_info struct for output co-ordinate system
- * \param info_trans pointer to pj_info struct for a transformation object (PROJ
- *5+)
- *
- * \return 1 on success, -1 on failure
- **/
-int GPJ_init_transform(const struct pj_info *info_in,
-                       const struct pj_info *info_out,
-                       struct pj_info *info_trans)
+/* See GPJ_init_transform(). The area of interest only helps to select the
+ * operation, so it can be missing if area_required is 0. */
+static int init_transform(const struct pj_info *info_in,
+                          const struct pj_info *info_out,
+                          struct pj_info *info_trans, int area_required)
 {
     if (info_in->pj == NULL)
         G_fatal_error(_("Input coordinate system is NULL"));
@@ -555,8 +508,7 @@ int GPJ_init_transform(const struct pj_info *info_in,
             G_warning(_("Unable to determine area of interest for '%s'"),
                       info_in->def);
 
-            /* The area only helps to select the operation. */
-            if (!allow_unknown_area)
+            if (area_required)
                 return -1;
         }
 
@@ -854,6 +806,69 @@ int GPJ_init_transform(const struct pj_info *info_in,
     }
 
     return 1;
+}
+
+/**
+ * \brief Create a PROJ transformation object to transform coordinates
+ *        from an input SRS to an output SRS
+ *
+ * After the transformation has been initialized with this function,
+ * coordinates can be transformed from input SRS to output SRS with
+ * GPJ_transform() and direction = PJ_FWD, and back from output SRS to
+ * input SRS with direction = OJ_INV.
+ * If coordinates should be transformed between the input SRS and its
+ * latlong equivalent, an uninitialized info_out with
+ * info_out->pj = NULL can be passed to the function. In this case,
+ * coordinates will be transformed between the input SRS and its
+ * latlong equivalent, and for PROJ 5+, the transformation object is
+ * created accordingly
+ *
+ * PROJ 5+:
+ *   info_in->pj must not be null
+ *   if info_out->pj is null, assume info_out to be the ll equivalent
+ *   of info_in
+ *   create info_trans as conversion from info_in to its ll equivalent
+ *   NOTE: this is the inverse of the logic of PROJ 5 which by default
+ *         converts from ll to a given SRS, not from a given SRS to ll
+ *         thus PROJ 5+ itself uses an inverse transformation in the
+ *         first step of the pipeline for proj_create_crs_to_crs()
+ *   if info_trans->def is not NULL, this pipeline definition will be
+ *   used to create a transformation object
+ *
+ * \param info_in pointer to pj_info struct for input co-ordinate system
+ * \param info_out pointer to pj_info struct for output co-ordinate system
+ * \param info_trans pointer to pj_info struct for a transformation object (PROJ
+ *5+)
+ *
+ * \return 1 on success, -1 on failure
+ **/
+int GPJ_init_transform(const struct pj_info *info_in,
+                       const struct pj_info *info_out,
+                       struct pj_info *info_trans)
+{
+    return init_transform(info_in, info_out, info_trans, 1);
+}
+
+/**
+ * \brief Like GPJ_init_transform(), but the area of interest is optional
+ *
+ * GPJ_init_transform() fails if the current region has no valid extent in
+ * latitude-longitude, e.g. because it extends beyond the globe. This function
+ * gives a warning and lets PROJ select the operation without the area. The
+ * caller has to handle coordinates which cannot be transformed and are not
+ * finite.
+ *
+ * \param info_in pointer to pj_info struct for input co-ordinate system
+ * \param info_out pointer to pj_info struct for output co-ordinate system
+ * \param info_trans pointer to pj_info struct for a transformation object
+ *
+ * \return 1 on success, -1 on failure
+ **/
+int GPJ_init_transform_optional_area(const struct pj_info *info_in,
+                                     const struct pj_info *info_out,
+                                     struct pj_info *info_trans)
+{
+    return init_transform(info_in, info_out, info_trans, 0);
 }
 
 /* TODO: rename pj_ to GPJ_ to avoid symbol clash with PROJ lib */
