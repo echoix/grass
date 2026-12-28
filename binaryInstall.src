@@ -304,6 +304,11 @@ if [ $? -eq 1 ] ; then
     exit
 fi
 
+# The Python package was configured with the paths of the build directory.
+RESOURCE_PATHS=$DESTDIR/etc/python/grass/app/resource_paths.py
+sed -e "s#^GRASS_PREFIX = .*#GRASS_PREFIX = \"$DESTDIR\"#" \
+    $RESOURCE_PATHS > $RESOURCE_PATHS.new && mv $RESOURCE_PATHS.new $RESOURCE_PATHS
+
 echo "Creating the locks directory for monitors..."
 SERVERNAME=`uname -n | sed -e "s/\..*//"`
 
@@ -319,7 +324,7 @@ echo""
 
 echo "Generating display font configuration file..."
 
-GISBASE="$DESTDIR" GISRC=junk LD_LIBRARY_PATH_VAR="${DESTDIR}/lib:$LD_LIBRARY_PATH_VAR" "${DESTDIR}/bin/g.mkfontcap" --overwrite
+GISBASE="$DESTDIR" GRASS_ETCDIR="$DESTDIR/etc" GRASS_FONTSDIR="$DESTDIR/fonts" GISRC=junk LD_LIBRARY_PATH_VAR="${DESTDIR}/lib:$LD_LIBRARY_PATH_VAR" "${DESTDIR}/bin/g.mkfontcap" --overwrite
 
 echo""
 
