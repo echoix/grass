@@ -136,6 +136,43 @@ def test_flow(session: gs.setup.SessionHandle) -> None:
     assert (info["lines"], info["points"]) == (2, 2)
 
 
+def test_shortest_path_with_turntable_takes_detour(
+    session: gs.setup.SessionHandle, tmp_path: Path
+) -> None:
+    """The turns to and from a deleted line are not part of the graph"""
+    tools = Tools(session=session)
+    # A straight route of three lines and a detour around the middle one.
+    tools.v_in_ascii(
+        input=StringIO(
+            "L 2 1\n0 0\n5 0\n1 1\nL 2 1\n5 0\n15 0\n1 2\n"
+            "L 2 1\n15 0\n20 0\n1 3\nL 3 1\n5 0\n10 12\n15 0\n1 4\n"
+        ),
+        output="detour",
+        format="standard",
+        flags="n",
+    )
+    tools.v_db_addtable(map="detour")
+    tools.v_net(
+        input="detour",
+        output="turns",
+        operation="turntable",
+        turn_layer=3,
+        turn_cat_layer=4,
+    )
+    # v.net writes the lines in another order: the middle one is line 3.
+    delete_line(session, "turns", 3)
+
+    length = shortest_path_length(
+        session,
+        tmp_path,
+        input="turns",
+        flags="t",
+        turn_layer=3,
+        turn_cat_layer=4,
+    )
+    assert length == pytest.approx(36)
+
+
 def shortest_path_length(
     session: gs.setup.SessionHandle, tmp_path: Path, **parameters
 ) -> float:
