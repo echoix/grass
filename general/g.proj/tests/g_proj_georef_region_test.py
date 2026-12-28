@@ -46,3 +46,23 @@ def test_default_region(tmp_path: Path, geotransform: str, expected: list) -> No
 
     keys = ("n", "s", "e", "w", "nsres", "ewres")
     assert [region[key] for key in keys] == expected
+
+
+def test_rotated_geographic_region_is_readable(tmp_path: Path) -> None:
+    """The region of a rotated lat-lon raster stays within the range of degrees"""
+    raster = tmp_path / "input.vrt"
+    raster.write_text(
+        '<VRTDataset rasterXSize="300" rasterYSize="200">'
+        "<SRS>EPSG:4326</SRS>"
+        "<GeoTransform>10, 0.01, 0.001, 50, 0.001, -0.01</GeoTransform>"
+        '<VRTRasterBand dataType="Byte" band="1"/>'
+        "</VRTDataset>"
+    )
+    gs.create_project(tmp_path / "source")
+    with gs.setup.init(tmp_path / "source", env=os.environ.copy()) as session:
+        Tools(session=session).g_proj(georef=raster, project="new", format="plain")
+
+    with gs.setup.init(tmp_path / "new", env=os.environ.copy()) as session:
+        region = gs.region(env=session.env)
+
+    assert (region["n"], region["e"]) == (1, 1)

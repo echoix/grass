@@ -508,7 +508,8 @@ static void set_gdal_region(GDALDatasetH hDS)
         cellhd.ns_res3 = cellhd.ns_res;
         cellhd.ew_res3 = cellhd.ew_res;
     }
-    else {
+    else if (!OSRIsGeographic(GDALGetSpatialRef(hDS))) {
+        /* Numbers of rows and columns can exceed the range of degrees. */
         cellhd.north = cellhd.rows;
         cellhd.east = cellhd.cols;
     }
