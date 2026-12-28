@@ -48,3 +48,16 @@ def test_area_only_units_keep_length_in_feet(tmp_path, epsg):
     assert result["units"]["area"] == "acres"
     assert result["length"] == pytest.approx(341.421356)
     assert result["area"] == pytest.approx(5000 / 43560, rel=1e-5)
+
+
+def test_area_only_units_give_length_in_meters_in_latlon(tmp_path):
+    """With units=acres, the length in meters was labeled "degrees"."""
+    project = tmp_path / "project"
+    gs.create_project(project, epsg="4326")
+    with gs.setup.init(project, env=os.environ.copy()) as session:
+        tools = Tools(session=session)
+
+        result = tools.m_measure(coordinates=[0, 0, 0, 1], units="acres", format="json")
+
+    assert result["units"]["length"] == "meters"
+    assert result["length"] == pytest.approx(110574, rel=1e-4)

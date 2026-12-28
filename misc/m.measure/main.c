@@ -115,19 +115,19 @@ int main(int argc, char **argv)
     }
 
     /* determine units */
-    if (G_projection() == PROJECTION_LL && !units->answer) {
-        units_name = G_get_units_name(U_METERS, 1, 0);
-        sq_units_name = G_get_units_name(U_METERS, 1, 1);
-    }
-    else {
-        units_name = G_get_units_name(G_units(units->answer), 1, 0);
-        sq_units_name = G_get_units_name(G_units(units->answer), 1, 1);
-    }
     unit = G_units(units->answer);
+    if (G_projection() == PROJECTION_LL && !units->answer)
+        unit = U_METERS;
+    sq_units_name = G_get_units_name(unit, 1, 1);
     sq_f = G_meters_to_units_factor_sq(unit);
-    /* Acres and hectares are only for areas, lengths are in map units then. */
-    if (unit == U_ACRES || unit == U_HECTARES)
+    /* Acres and hectares are only for areas, lengths are in map units then,
+     * or in meters in latitude-longitude. */
+    if (unit == U_ACRES || unit == U_HECTARES) {
         unit = G_database_unit();
+        if (unit == U_DEGREES)
+            unit = U_METERS;
+    }
+    units_name = G_get_units_name(unit, 1, 0);
     f = G_meters_to_units_factor(unit);
 
     G_debug(1, "using '%s (%f) %s (%f)'", units_name, f, sq_units_name, sq_f);
