@@ -668,6 +668,10 @@ int next_Area(int parsed, struct list *l, struct g_area *g, msg *m)
         }
     }
     else {
+        /* For a moving window, rows and cols count window positions, so
+         * the window can be larger than that. */
+        if (parsed != MVWIN && (g->cl > g->cols || g->rl > g->rows))
+            return 0;
         return next(g, m);
     }
 }
