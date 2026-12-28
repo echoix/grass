@@ -17,7 +17,7 @@
 
 #define KEY(x) (strcmp(key, x) == 0)
 
-static char *help[] = {"color       color"
+static char *help[] = {"color       color",
                        "rgbcolumn   column",
                        "width       #",
                        "cwidth      #",
@@ -27,7 +27,7 @@ static char *help[] = {"color       color"
                        "coffset     #",
                        "masked      [y|n]",
                        "style       solid|dashed|dotted|dashdotted|[0|1]...",
-                       "linecap     butt|round|extended_butt"
+                       "linecap     butt|round|extended_butt",
                        "line_cat    #",
                        "acolor      r g b",
                        "label       label",

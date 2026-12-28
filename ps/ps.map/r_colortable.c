@@ -25,7 +25,7 @@ static char *help[] = {"where      x y",
                        "fontsize   fontsize",
                        "color      color",
                        "nodata     Y|n",
-                       "tickbar    y|N"
+                       "tickbar    y|N",
                        "discrete   y|n"
                        ""};
 
