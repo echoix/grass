@@ -16,17 +16,17 @@
 #include <stdio.h>
 #include <string.h>
 
-int format_double(double v, char *buf, int n)
+int format_double(double v, char *buf, size_t size, int n)
 {
     char fmt[15];
     int k;
 
     snprintf(fmt, sizeof(fmt), "%%%d.2lf", n);
-    snprintf(buf, sizeof(20), fmt, v);
+    snprintf(buf, size, fmt, v);
 
     for (k = n; (ssize_t)strlen(buf) > n; k--) {
         snprintf(fmt, sizeof(fmt), "%%%d.%dg", n, k);
-        snprintf(buf, sizeof(20), fmt, v);
+        snprintf(buf, size, fmt, v);
     }
 
     return 0;

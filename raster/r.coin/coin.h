@@ -46,7 +46,7 @@ extern char *fill, *midline;
 int check_report_size(void);
 
 /* format.c */
-int format_double(double, char *, int);
+int format_double(double, char *, size_t, int);
 
 /* inter.c */
 int interactive_version(void);

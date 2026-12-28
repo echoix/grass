@@ -66,7 +66,7 @@ int print_area(double value)
 {
     char buf[20];
 
-    format_double(value, buf, 9);
+    format_double(value, buf, sizeof(buf), 9);
     fprintf(dumpfile, " %9s |", buf);
 
     return 0;
