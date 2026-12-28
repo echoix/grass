@@ -529,7 +529,7 @@ class GridModule:
             check_unique_names(vectors, get_mapset_vector)
             # These directories are removed after the computation.
             for name in ("PERMANENT", self.mset.name):
-                if os.path.exists(os.path.join(self.move, name)):
+                if Path(self.move, name).exists():
                     msg = f"The directory <{self.move}> already contains a mapset"
                     raise RuntimeError(msg)
             self.n_mset = copy_mapset(self.mset, self.move)
