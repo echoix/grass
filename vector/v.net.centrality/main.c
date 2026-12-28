@@ -279,7 +279,7 @@ int main(int argc, char *argv[])
                       Vect_get_full_name(&In));
 
     graph = Vect_net_get_graph(&In);
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = Vect_get_num_nodes(&In);
 
     deg = closeness = betw = eigen = NULL;
 
@@ -361,7 +361,7 @@ int main(int argc, char *argv[])
         }
         max_cat++;
         for (i = 1; i <= nnodes; i++)
-            if (!covered[i]) {
+            if (!covered[i] && Vect_node_alive(&In, i)) {
                 Vect_reset_cats(Cats);
                 Vect_cat_set(Cats, 1, max_cat);
                 NetA_add_point_on_node(&In, &Out, i, Cats);

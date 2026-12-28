@@ -45,6 +45,31 @@ void NetA_add_point_on_node(struct Map_info *In, struct Map_info *Out, int node,
     Vect_destroy_line_struct(Points);
 }
 
+/*!
+   \brief Get the largest node id in the graph
+
+   Node ids can be larger than the number of nodes because a node with no
+   edge in the graph leaves a gap. Arrays indexed by node id need one element
+   more than the returned value.
+
+   \param graph input graph
+
+   \return largest node id, 0 for an empty graph
+ */
+int NetA_max_node_id(dglGraph_s *graph)
+{
+    dglNodeTraverser_s nt;
+    dglInt32_t *node;
+    int max_id = 0;
+
+    dglNode_T_Initialize(&nt, graph);
+    for (node = dglNode_T_First(&nt); node; node = dglNode_T_Next(&nt))
+        max_id = MAX(max_id, dglNodeGet_Id(graph, node));
+    dglNode_T_Release(&nt);
+
+    return max_id;
+}
+
 /* Returns the list of all points with the given category and field */
 /*void NetA_get_points_by_category(struct Map_info *In, int field, int cat,
  * struct ilist *point_list)

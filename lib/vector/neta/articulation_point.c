@@ -18,6 +18,8 @@
 #include <grass/vector.h>
 #include <grass/glocale.h>
 #include <grass/dgl/graph.h>
+#include <grass/neta.h>
+
 #include "local.h"
 
 /*!
@@ -51,7 +53,7 @@ int NetA_articulation_points(dglGraph_s *directed,
     int i, time;
 
     neta_undirected_copy(directed, graph);
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
     current = (dglEdgesetTraverser_s *)G_calloc(nnodes + 1,
                                                 sizeof(dglEdgesetTraverser_s));
     tin = (int *)G_calloc(nnodes + 1, sizeof(int));

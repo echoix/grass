@@ -55,7 +55,11 @@ int NetA_flow(dglGraph_s *graph, struct ilist *source_list,
     int have_node_costs;
     dglInt32_t ncost;
 
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
+    for (i = 0; i < source_list->n_values; i++)
+        nnodes = MAX(nnodes, source_list->value[i]);
+    for (i = 0; i < sink_list->n_values; i++)
+        nnodes = MAX(nnodes, sink_list->value[i]);
     nlines = dglGet_EdgeCount(graph) /
              2; /*each line corresponds to two edges. One in each direction */
     queue = (dglInt32_t *)G_calloc(nnodes + 3, sizeof(dglInt32_t));
@@ -182,7 +186,9 @@ int NetA_min_cut(dglGraph_s *graph, struct ilist *source_list,
     char *visited;
     int begin, end, total_flow;
 
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
+    for (i = 0; i < source_list->n_values; i++)
+        nnodes = MAX(nnodes, source_list->value[i]);
     queue = (dglInt32_t *)G_calloc(nnodes + 3, sizeof(dglInt32_t));
     visited = (char *)G_calloc(nnodes + 3, sizeof(char));
     if (!queue || !visited) {
@@ -262,7 +268,7 @@ int NetA_min_cut(dglGraph_s *graph, struct ilist *source_list,
    \param out to graph
    \param node_costs list of node costs
 
-   \return number of undirected edges in the graph
+   \return largest edge id in the out graph
    \return -1 on failure
  */
 int NetA_split_vertices(dglGraph_s *in, dglGraph_s *out, int *node_costs)
@@ -275,14 +281,15 @@ int NetA_split_vertices(dglGraph_s *in, dglGraph_s *out, int *node_costs)
 
     dglInitialize(out, (dglByte_t)1, (dglInt32_t)0, (dglInt32_t)0, opaqueset);
     dglNode_T_Initialize(&nt, in);
-    edge_cnt = 0;
+    /* The edge between the two halves of a node gets the node id, so that a cut
+     * edge identifies the node. Ids of the other edges follow. */
+    edge_cnt = NetA_max_node_id(in);
     dglInt32_t max_node_cost = 0;
 
     for (cur_node = dglNode_T_First(&nt); cur_node;
          cur_node = dglNode_T_Next(&nt)) {
         dglInt32_t v = dglNodeGet_Id(in, cur_node);
 
-        edge_cnt++;
         dglInt32_t cost = 1;
 
         if (node_costs)
@@ -292,8 +299,8 @@ int NetA_split_vertices(dglGraph_s *in, dglGraph_s *out, int *node_costs)
             continue;
         if (cost > max_node_cost)
             max_node_cost = cost;
-        dglAddEdge(out, 2 * v - 1, 2 * v, cost, edge_cnt);
-        dglAddEdge(out, 2 * v, 2 * v - 1, (dglInt32_t)0, -edge_cnt);
+        dglAddEdge(out, 2 * v - 1, 2 * v, cost, v);
+        dglAddEdge(out, 2 * v, 2 * v - 1, (dglInt32_t)0, -v);
     }
     dglNode_T_Release(&nt);
     dglNode_T_Initialize(&nt, in);

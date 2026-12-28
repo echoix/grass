@@ -31,7 +31,7 @@ struct segment {
 
 double *stop_x, *stop_y, *stop_z;
 int *stop_ids, *route_ids;
-int *found, *stop_node, *edges, nnodes;
+int *found, *stop_node, *edges, nnodes, nedges;
 struct ilist **lines;
 dglGraph_s *graph;
 
@@ -185,7 +185,7 @@ void write_subroute(struct segment *seg, struct line_pnts *line, int line_id)
     Points = Vect_new_line_struct();
     list = Vect_new_list();
 
-    for (i = 0; i < nnodes; i++)
+    for (i = 0; i < nedges; i++)
         edges[i] = 0;
     for (i = 0; i < lines[r]->n_values; i++)
         edges[lines[r]->value[i]] = 1;
@@ -384,7 +384,9 @@ int main(int argc, char *argv[])
         stop_node = (int *)G_calloc(timetable.stops, sizeof(int));
         lines =
             (struct ilist **)G_calloc(timetable.routes, sizeof(struct ilist *));
-        edges = (int *)G_calloc(nnodes + 1, sizeof(int));
+        /* Indexed by line id. */
+        nedges = Vect_get_num_lines(&In) + 1;
+        edges = (int *)G_calloc(nedges, sizeof(int));
         if (!edges || !stop_node || !lines)
             G_fatal_error(_("Out of memory"));
         for (i = 0; i < timetable.routes; i++)
