@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from typing import TYPE_CHECKING
 
 import pytest
@@ -21,7 +22,9 @@ if TYPE_CHECKING:
 @pytest.fixture(scope="module")
 def config_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Directory where r.li looks for configurations and writes results"""
-    path = tmp_path_factory.mktemp("config") / ".grass8" / "r.li"
+    # The names which G_config_path() uses inside GRASS_CONFIG_DIR.
+    name = {"win32": "GRASS8", "darwin": "Library/GRASS8"}.get(sys.platform, ".grass8")
+    path = tmp_path_factory.mktemp("config") / name / "r.li"
     path.mkdir(parents=True)
     return path
 
@@ -34,7 +37,9 @@ def tools(
     project = tmp_path_factory.mktemp("r_li") / "project"
     gs.create_project(project)
     with gs.setup.init(project, env=os.environ.copy()) as session:
-        env = {**session.env, "GRASS_CONFIG_DIR": str(config_dir.parent.parent)}
+        # config_dir is <GRASS_CONFIG_DIR>/<name>/r.li, where name can have two parts.
+        base = config_dir.parents[2 if sys.platform == "darwin" else 1]
+        env = {**session.env, "GRASS_CONFIG_DIR": str(base)}
         tools = Tools(env=env)
         tools.g_region(n=10, s=0, e=10, w=0, res=1)
         tools.r_mapcalc(expression="data = (row() / 3 + col() / 3) % 2")
@@ -45,7 +50,7 @@ def tools(
 
 def patch_number(tools: Tools, config_dir: Path, name: str, areas: str) -> str:
     """Run r.li.patchnum on the sample areas and return its text output"""
-    (config_dir / name).write_text(f"SAMPLINGFRAME 0|0|1|1\n{areas}\n")
+    (config_dir / name).write_text(f"SAMPLINGFRAME 0|0|1|1\n{areas}\n", newline="\n")
     tools.r_li_patchnum(input="data", config=name, output=name)
     result = config_dir / "output" / name
     return result.read_text().split("|")[-1].strip()
@@ -85,7 +90,9 @@ def test_moving_window_with_mask(tools: Tools, config_dir: Path) -> None:
         ("window", "SAMPLEAREA -1|-1|0.3|0.3"),
         ("masked_window", "MASKEDSAMPLEAREA -1|-1|0.3|0.3|ones"),
     ):
-        (config_dir / name).write_text(f"SAMPLINGFRAME 0|0|1|1\n{area}\nMOVINGWINDOW\n")
+        (config_dir / name).write_text(
+            f"SAMPLINGFRAME 0|0|1|1\n{area}\nMOVINGWINDOW\n", newline="\n"
+        )
         tools.r_li_patchnum(input="data", config=name, output=name)
 
     difference = "difference = window - masked_window"
