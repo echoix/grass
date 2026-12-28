@@ -15,6 +15,7 @@ from grass.gunittest.case import TestCase
 from grass.gunittest.main import test
 
 
+@unittest.skipUnless(shutil.which("v.out.lidar"), "Needs v.out.lidar")
 class BasicTest(TestCase):
     """Test case for watershed module
 
