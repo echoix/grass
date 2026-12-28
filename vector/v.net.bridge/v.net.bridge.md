@@ -6,7 +6,9 @@
 
 Bridge in a network is an edge/line whose removal would disconnect the
 (sub-)network. A node is an articulation point if its removal would
-disconnect the (sub-)network. For more information and formal
+disconnect the (sub-)network. The direction of lines is not considered, so
+a line which can only be traversed one way still connects its nodes. For more
+information and formal
 definitions check the wikipedia entries:
 [bridge](https://en.wikipedia.org/wiki/Bridge_%28graph_theory%29) and
 [articulation point](https://en.wikipedia.org/wiki/Cut_vertex).
