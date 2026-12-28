@@ -19,6 +19,7 @@
 #include <grass/glocale.h>
 #include <grass/dbmi.h>
 #include <grass/neta.h>
+#include "local.h"
 
 /*!
    \brief Writes point
@@ -42,6 +43,31 @@ void NetA_add_point_on_node(struct Map_info *In, struct Map_info *Out, int node,
     Vect_append_point(Points, x, y, z);
     Vect_write_line(Out, GV_POINT, Points, Cats);
     Vect_destroy_line_struct(Points);
+}
+
+/*!
+   \brief Get the largest node id in the graph
+
+   Node ids can be larger than the number of nodes because a node with no
+   edge in the graph leaves a gap. Arrays indexed by node id need one element
+   more than the returned value.
+
+   \param graph input graph
+
+   \return largest node id, 0 for an empty graph
+ */
+int NetA_max_node_id(dglGraph_s *graph)
+{
+    dglNodeTraverser_s nt;
+    dglInt32_t *node;
+    int max_id = 0;
+
+    dglNode_T_Initialize(&nt, graph);
+    for (node = dglNode_T_First(&nt); node; node = dglNode_T_Next(&nt))
+        max_id = MAX(max_id, dglNodeGet_Id(graph, node));
+    dglNode_T_Release(&nt);
+
+    return max_id;
 }
 
 /* Returns the list of all points with the given category and field */
@@ -288,4 +314,36 @@ int NetA_initialise_varray(struct Map_info *In, int layer, int mask_type,
 
         return ni;
     }
+}
+
+/* Copy a graph with every edge added in both directions. Whether a line or a
+ * node splits a network does not depend on the direction of one-way lines. */
+void neta_undirected_copy(dglGraph_s *in, dglGraph_s *out)
+{
+    dglInt32_t opaqueset[16] = {360000, 0, 0, 0, 0, 0, 0, 0,
+                                0,      0, 0, 0, 0, 0, 0, 0};
+    dglNodeTraverser_s nt;
+    dglInt32_t *node;
+
+    dglInitialize(out, (dglByte_t)1, (dglInt32_t)0, (dglInt32_t)0, opaqueset);
+    dglNode_T_Initialize(&nt, in);
+    for (node = dglNode_T_First(&nt); node; node = dglNode_T_Next(&nt)) {
+        dglInt32_t from = dglNodeGet_Id(in, node);
+        dglEdgesetTraverser_s et;
+        dglInt32_t *edge;
+
+        dglEdgeset_T_Initialize(&et, in, dglNodeGet_OutEdgeset(in, node));
+        for (edge = dglEdgeset_T_First(&et); edge;
+             edge = dglEdgeset_T_Next(&et)) {
+            dglInt32_t to = dglNodeGet_Id(in, dglEdgeGet_Tail(in, edge));
+            dglInt32_t id = dglEdgeGet_Id(in, edge);
+
+            dglAddEdge(out, from, to, (dglInt32_t)1, id);
+            dglAddEdge(out, to, from, (dglInt32_t)1, -id);
+        }
+        dglEdgeset_T_Release(&et);
+    }
+    dglNode_T_Release(&nt);
+    if (dglFlatten(out) < 0)
+        G_fatal_error(_("GngFlatten error"));
 }

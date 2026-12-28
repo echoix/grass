@@ -38,6 +38,7 @@
 #include <grass/vector.h>
 #include <grass/glocale.h>
 #include <grass/dgl/graph.h>
+#include <grass/neta.h>
 
 /*!
    \brief Computes weakly connected components
@@ -65,7 +66,7 @@ int NetA_weakly_connected_components(dglGraph_s *graph, int *component)
     }
 
     components = 0;
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
     stack = (dglInt32_t *)G_calloc(nnodes + 1, sizeof(dglInt32_t));
     if (!stack) {
         G_fatal_error(_("Out of memory"));
@@ -173,7 +174,7 @@ int NetA_strongly_connected_components(dglGraph_s *graph, int *component)
     }
 
     components = 0;
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
     stack = (dglInt32_t *)G_calloc(nnodes + 1, sizeof(dglInt32_t));
     order = (dglInt32_t *)G_calloc(nnodes + 1, sizeof(dglInt32_t));
     processed = (int *)G_calloc(nnodes + 1, sizeof(int));

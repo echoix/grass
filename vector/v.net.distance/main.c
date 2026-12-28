@@ -264,6 +264,9 @@ int main(int argc, char *argv[])
 
     G_message(_("Distances to 'to' features ..."));
 
+    /* Nodes not in the graph may be left untouched below. */
+    for (i = 1; i <= nnodes; i++)
+        dst[i] = -1;
     NetA_distance_to_points(graph, nodest, dst, nxt);
 
     /* Create table */
