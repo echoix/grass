@@ -39,6 +39,18 @@ static int is_double(char *str)
     return 1;
 }
 
+/* NaN and infinite coordinates cannot be stored in the spatial index. */
+static int is_non_finite(char *str)
+{
+    char *tail;
+    double value;
+
+    G_chop(str);
+    value = strtod(str, &tail);
+
+    return tail != str && *tail == '\0' && !isfinite(value);
+}
+
 /* Analyse points ascii file. Determine number of columns and column types.
  * ascii_tmp: write copy of tempfile to ascii_tmp:
  * rowlength: maximum row length
@@ -75,6 +87,7 @@ int points_analyse(FILE *ascii_in, FILE *ascii, char *fs, char *td,
     double easting = .0;
     char xtoken[256] = {0}, ytoken[256] = {0}, *sav_buf;
     int skip = FALSE, skipped = 0;
+    int n_non_finite = 0;
 
     buflen = 4000;
     buf = (char *)G_malloc(buflen);
@@ -148,6 +161,15 @@ int points_analyse(FILE *ascii_in, FILE *ascii, char *fs, char *td,
                           ntokens, xcol, ycol, zcol);
                 G_fatal_error(_("Broken row %d: '%s'"), row, buf);
             }
+        }
+
+        /* Skip the row before it can decide a column type. */
+        if (is_non_finite(tokens[xcol]) || is_non_finite(tokens[ycol]) ||
+            (zcol >= 0 && is_non_finite(tokens[zcol]))) {
+            n_non_finite++;
+            G_free_tokens(tokens);
+            row++;
+            continue;
         }
 
         len = strlen(buf) + 1;
@@ -327,6 +349,12 @@ int points_analyse(FILE *ascii_in, FILE *ascii, char *fs, char *td,
 
     G_free(buf);
 
+    if (n_non_finite > 0)
+        G_warning(n_("Skipped %d point with NaN or infinite coordinates",
+                     "Skipped %d points with NaN or infinite coordinates",
+                     n_non_finite),
+                  n_non_finite);
+
     if (region_flag)
         G_message(n_("Skipping %d of %d row falling outside of current region",
                      "Skipping %d of %d rows falling outside of current region",
@@ -352,7 +380,6 @@ int points_to_bin(FILE *ascii, int rowlen, struct Map_info *Map,
     char *buf, buf2[4000];
     int cat = 0;
     int row = 0;
-    int n_skipped = 0;
     struct line_pnts *Points;
     struct line_cats *Cats;
     dbString sql, val;
@@ -430,13 +457,6 @@ int points_to_bin(FILE *ascii, int rowlen, struct Map_info *Map,
         else
             cat++;
 
-        /* The spatial index cannot hold such a point. */
-        if (!isfinite(x) || !isfinite(y) || !isfinite(z)) {
-            n_skipped++;
-            G_free_tokens(tokens);
-            continue;
-        }
-
         Vect_reset_line(Points);
         Vect_reset_cats(Cats);
 
@@ -499,11 +519,6 @@ int points_to_bin(FILE *ascii, int rowlen, struct Map_info *Map,
         G_free_tokens(tokens);
     }
     G_percent(nrows, nrows, 2);
-    if (n_skipped > 0)
-        G_warning(n_("Skipped %d point with NaN or infinite coordinates",
-                     "Skipped %d points with NaN or infinite coordinates",
-                     n_skipped),
-                  n_skipped);
     Vect_destroy_line_struct(Points);
     Vect_destroy_cats_struct(Cats);
     G_free(buf);

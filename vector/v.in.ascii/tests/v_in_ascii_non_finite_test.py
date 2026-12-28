@@ -21,4 +21,20 @@ def test_non_finite_coordinates_are_skipped(xy_session):
     info = gs.vector_info("points", env=xy_session.env)
     assert (info["west"], info["east"]) == (0, 11)
     categories = tools.v_category(input="points", option="print").text.split()
-    assert categories[0] == "4"
+    assert categories[0] == "1"
+
+
+def test_non_finite_rows_do_not_decide_column_types(xy_session):
+    """A skipped row neither changes a column type nor makes it invalid"""
+    tools = Tools(session=xy_session)
+    tools.db_connect(flags="d")
+
+    tools.v_in_ascii(
+        input=StringIO("1|2|a\nnan|nan|b\n"),
+        output="typed",
+        columns="x integer, y integer, name varchar(10)",
+    )
+
+    assert tools.v_db_select(map="typed", columns="x,y,name", flags="c").text == (
+        "1|2|a"
+    )
