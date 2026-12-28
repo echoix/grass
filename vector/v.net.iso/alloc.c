@@ -16,7 +16,7 @@ int alloc_from_centers_loop_tt(struct Map_info *Map, NODE *Nodes,
     int cat;
     struct line_cats *Cats;
     struct line_pnts *Points;
-    double cost, n1cost, n2cost;
+    double cost, n1cost;
     int ret;
 
     Cats = Vect_new_cats_struct();
@@ -39,9 +39,6 @@ int alloc_from_centers_loop_tt(struct Map_info *Map, NODE *Nodes,
 
         for (line = 1; line <= nlines; line++) {
             G_debug(5, "  node1 = %d line = %d", node1, line);
-            Vect_net_get_node_cost(Map, line, &n2cost);
-            /* closed, left it as not attached */
-
             if (Vect_read_line(Map, Points, Cats, line) < 0)
                 continue;
             if (Vect_get_line_type(Map, line) != GV_LINE)
@@ -93,7 +90,7 @@ int alloc_to_centers_loop_tt(struct Map_info *Map, NODE *Nodes, CENTER *Centers,
     int cat;
     struct line_cats *Cats;
     struct line_pnts *Points;
-    double cost, n1cost, n2cost;
+    double cost, n1cost;
     int ret;
 
     Cats = Vect_new_cats_struct();
@@ -109,9 +106,6 @@ int alloc_to_centers_loop_tt(struct Map_info *Map, NODE *Nodes, CENTER *Centers,
 
     for (line = 1; line <= nlines; line++) {
         G_debug(5, "  line = %d", line);
-        Vect_net_get_node_cost(Map, line, &n2cost);
-        /* closed, left it as not attached */
-
         if (Vect_read_line(Map, Points, Cats, line) < 0)
             continue;
         if (Vect_get_line_type(Map, line) != GV_LINE)
