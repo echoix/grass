@@ -18,8 +18,6 @@ if TYPE_CHECKING:
 
 pytest.importorskip("wx")
 
-pytestmark = pytest.mark.needs_solo_run
-
 
 @pytest.fixture(scope="module")
 def utils(gui_session: SessionHandle) -> ModuleType:
