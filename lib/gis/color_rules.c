@@ -306,7 +306,7 @@ struct colorinfo *get_colorinfo(int *nrules)
             if (*buf == '#')
                 continue;
 
-            if (sscanf(buf, "%s %[^\n]", value, color) != 2)
+            if (sscanf(buf, "%79s %79[^\n]", value, color) != 2)
                 continue;
 
             if (G_strcasecmp(value, "default") == 0) {

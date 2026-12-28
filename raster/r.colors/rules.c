@@ -90,7 +90,7 @@ int check_percent_rule(const char *path)
         if (*buf == '#')
             continue;
 
-        if (sscanf(buf, "%s %[^\n]", value, color) != 2)
+        if (sscanf(buf, "%79s %79[^\n]", value, color) != 2)
             continue;
 
         if (sscanf(value, "%lf%c", &x, &c) == 2 && c == '%') {
@@ -182,7 +182,7 @@ static int read_rule(void *closure, DCELL min, DCELL max, DCELL *val, int *r,
             continue;
         }
 
-        if (sscanf(buf, "%s %[^\n]", value, color) == 2) {
+        if (sscanf(buf, "%79s %79[^\n]", value, color) == 2) {
             if (sscanf(value, "%lf%c", &x, &c) == 2 && c == '%') {
                 rule_is_percent = 1;
             }

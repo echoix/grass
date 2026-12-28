@@ -61,7 +61,7 @@ int Rast_parse_color_rule(DCELL min, DCELL max, const char *buf, DCELL *val,
 
     *norm = *nval = *dflt = 0;
 
-    if (sscanf(buf, "%s %[^\n]", value, color) != 2)
+    if (sscanf(buf, "%79s %79[^\n]", value, color) != 2)
         return CR_ERROR_RULE_SYNTAX;
 
     /* we don't allow 'none' color here (ret == 2) */
