@@ -20,3 +20,11 @@ def test_long_rule_is_rejected(session_tools):
         session_tools.r_colors(
             map="raster", rules=io.StringIO("1" * 500 + " " + "red" * 200 + "\n")
         )
+
+
+def test_long_value_is_not_split(session_tools):
+    """The end of a long value was read as the color"""
+    session_tools.r_mapcalc(expression="raster = row()")
+
+    with pytest.raises(CalledModuleError):
+        session_tools.r_colors(map="raster", rules=io.StringIO("1" * 79 + "red\n"))
