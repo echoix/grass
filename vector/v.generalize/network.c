@@ -158,6 +158,10 @@ int graph_generalization(struct Map_info *In, struct Map_info *Out,
         int front, back, j;
 
         G_percent(i, g.vertices - 1, 1);
+        /* Features which are not in the network have no neighbors, and a
+         * search from each of them would be slow. */
+        if (g.degree[i] == 0)
+            continue;
         front = 0;
         back = 1;
         queue[front] = i;
