@@ -58,6 +58,17 @@ if TYPE_CHECKING:
     from wx.adv import WizardEvent
 
 
+def relative_size(region, rasterinfo):
+    """Rows and columns of a drawn region as parts of the raster map
+
+    They are counted in cells of the raster map, whose resolution can differ
+    from the one the region was drawn in.
+    """
+    rows = round((region["n"] - region["s"]) / float(rasterinfo["nsres"]))
+    cols = round((region["e"] - region["w"]) / float(rasterinfo["ewres"]))
+    return rows / float(rasterinfo["rows"]), cols / float(rasterinfo["cols"])
+
+
 class RLIWizard:
     """
     !Start wizard here and finish wizard here
@@ -352,19 +363,12 @@ class RLIWizard:
             fil.write("\nMOVINGWINDOW\n")
         # MMVWINR = samplingtype moving, regionbox=mouse, shape=rectangle
         elif samtype == SamplingType.MMVWINR:
-            cl = float(self.msAreaList[0]["cols"]) / float(self.rasterinfo["cols"])
-            rl = float(self.msAreaList[0]["rows"]) / float(self.rasterinfo["rows"])
+            rl, cl = relative_size(self.msAreaList[0], self.rasterinfo)
             fil.write("SAMPLEAREA -1|-1|%r|%r" % (rl, cl))
             fil.write("\nMOVINGWINDOW\n")
         # MMVWINR = samplingtype moving, regionbox=mouse, shape=circle
         elif samtype == SamplingType.MMVWINC:
-            region = self.msAreaList[0].region
-            # The window is counted in cells of the raster map, whose
-            # resolution can differ from the one the circle was drawn in.
-            cols = round((region["e"] - region["w"]) / float(self.rasterinfo["ewres"]))
-            rows = round((region["n"] - region["s"]) / float(self.rasterinfo["nsres"]))
-            cl = cols / float(self.rasterinfo["cols"])
-            rl = rows / float(self.rasterinfo["rows"])
+            rl, cl = relative_size(self.msAreaList[0].region, self.rasterinfo)
             fil.write("MASKEDSAMPLEAREA -1|-1|%r|%r" % (rl, cl))
             fil.write("|%s" % self.msAreaList[0].raster)
             fil.write("\nMOVINGWINDOW\n")
@@ -410,24 +414,19 @@ class RLIWizard:
             s_w = rastregion["w"]
             rows = float(self.rasterinfo["rows"])
             cols = float(self.rasterinfo["cols"])
-            for tregion in self.msAreaList:
-                if self.samplingareapage.samplingtype == SamplingType.MUNITSC:
-                    tregion = tregion.region
-                abs_y = abs(round((float(s_n) - tregion["n"]) / tregion["nsres"]))
-                abs_x = abs(round((float(s_w) - tregion["w"]) / tregion["ewres"]))
-                abs_rl = abs(round((tregion["n"] - tregion["s"]) / tregion["nsres"]))
-                abs_cl = abs(round((tregion["e"] - tregion["w"]) / tregion["ewres"]))
-
-                x = float(abs_x) / float(cols)
-                y = float(abs_y) / float(rows)
-                rl = float(abs_rl) / float(rows)
-                cl = float(abs_cl) / float(cols)
-                sarea = str(x) + "|" + str(y) + "|" + str(rl) + "|" + str(cl)
-                if self.samplingareapage.samplingtype == SamplingType.MUNITSR:
-                    fil.write("SAMPLEAREA %s\n" % sarea)
-                elif self.samplingareapage.samplingtype == SamplingType.MUNITSC:
-                    fil.write("MASKEDSAMPLEAREA %s" % sarea)
-                    fil.write("|%s\n" % self.msAreaList[0].raster)
+            nsres = float(self.rasterinfo["nsres"])
+            ewres = float(self.rasterinfo["ewres"])
+            for area in self.msAreaList:
+                is_circle = self.samplingareapage.samplingtype == SamplingType.MUNITSC
+                tregion = area.region if is_circle else area
+                x = abs(round((tregion["w"] - s_w) / ewres)) / cols
+                y = abs(round((s_n - tregion["n"]) / nsres)) / rows
+                rl, cl = relative_size(tregion, self.rasterinfo)
+                sarea = f"{x}|{y}|{rl}|{cl}"
+                if is_circle:
+                    fil.write(f"MASKEDSAMPLEAREA {sarea}|{area.raster}\n")
+                else:
+                    fil.write(f"SAMPLEAREA {sarea}\n")
 
         elif self.samplingareapage.samplingtype == SamplingType.REGIONS:
             rows = float(self.rasterinfo["rows"])

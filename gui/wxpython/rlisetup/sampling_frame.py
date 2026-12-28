@@ -386,6 +386,8 @@ class RLiSetupMapPanel(wx.Panel):
         # the extent of the circle and not of the whole region.
         RunCommand("r.circle", overwrite=True, **circle_options)
         region = grass.region()
+        # The next circle is drawn in the region of the user again.
+        grass.del_temp_region()
         return MaskedArea(region, rasterName, circle.radius)
 
     def _rectangleDrawn(self):
