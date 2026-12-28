@@ -18,6 +18,7 @@
 #include <grass/vector.h>
 #include <grass/glocale.h>
 #include <grass/dgl/graph.h>
+#include "local.h"
 
 /*!
    \brief Get number of bridges in the graph.
@@ -29,8 +30,10 @@
 
    \return number of bridges, -1 on error
  */
-int NetA_compute_bridges(dglGraph_s *graph, struct ilist *bridge_list)
+int NetA_compute_bridges(dglGraph_s *directed, struct ilist *bridge_list)
 {
+    dglGraph_s undirected;
+    dglGraph_s *graph = &undirected;
     int nnodes;
     int bridges = 0;
 
@@ -46,6 +49,7 @@ int NetA_compute_bridges(dglGraph_s *graph, struct ilist *bridge_list)
     int stack_size;
     int i, time;
 
+    neta_undirected_copy(directed, graph);
     nnodes = dglGet_NodeCount(graph);
     current = (dglEdgesetTraverser_s *)G_calloc(nnodes + 1,
                                                 sizeof(dglEdgesetTraverser_s));
@@ -140,5 +144,6 @@ int NetA_compute_bridges(dglGraph_s *graph, struct ilist *bridge_list)
     G_free(parent);
     G_free(stack);
     G_free(current_edge);
+    dglRelease(graph);
     return bridges;
 }

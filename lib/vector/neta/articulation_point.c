@@ -18,6 +18,7 @@
 #include <grass/vector.h>
 #include <grass/glocale.h>
 #include <grass/dgl/graph.h>
+#include "local.h"
 
 /*!
    \brief Get number of articulation points in the graph
@@ -28,8 +29,11 @@
    \return number of points
    \return -1 on error
  */
-int NetA_articulation_points(dglGraph_s *graph, struct ilist *articulation_list)
+int NetA_articulation_points(dglGraph_s *directed,
+                             struct ilist *articulation_list)
 {
+    dglGraph_s undirected;
+    dglGraph_s *graph = &undirected;
     int nnodes;
     int points = 0;
 
@@ -46,6 +50,7 @@ int NetA_articulation_points(dglGraph_s *graph, struct ilist *articulation_list)
     int stack_size;
     int i, time;
 
+    neta_undirected_copy(directed, graph);
     nnodes = dglGet_NodeCount(graph);
     current = (dglEdgesetTraverser_s *)G_calloc(nnodes + 1,
                                                 sizeof(dglEdgesetTraverser_s));
@@ -154,5 +159,6 @@ int NetA_articulation_points(dglGraph_s *graph, struct ilist *articulation_list)
     G_free(stack);
     G_free(current_edge);
     G_free(mark);
+    dglRelease(graph);
     return points;
 }
