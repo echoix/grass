@@ -22,7 +22,7 @@ from core.gcmd import RunCommand, GMessage, GError
 from core.debug import Debug
 from mapwin.buffered import BufferedMapWindow
 from core.settings import UserSettings
-from core.utils import ListOfCatsToRange
+from core.conversions import ListOfCatsToRange
 from core.units import ConvertValue as UnitsConvertValue
 from core.globalvar import QUERYLAYER
 from vdigit.dialogs import (

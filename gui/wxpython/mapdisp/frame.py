@@ -35,7 +35,8 @@ from core.debug import Debug
 from core.gcmd import GError, GMessage, RunCommand
 from core.giface import Notification
 from core.settings import UserSettings
-from core.utils import GetLayerNameFromCmd, ListOfCatsToRange
+from core.conversions import ListOfCatsToRange
+from core.utils import GetLayerNameFromCmd
 from gui_core.dialogs import GetImageHandlers, ImageSizeDialog
 from gui_core.forms import GUI
 from gui_core.mapdisp import FrameMixin, SingleMapPanel
