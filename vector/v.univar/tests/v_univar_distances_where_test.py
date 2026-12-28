@@ -22,8 +22,13 @@ def test_distances_only_between_selected_features(tmp_path):
             columns="x double, y double, selected int",
         )
 
+        # A category of another layer does not select a feature.
+        tools.v_category(
+            input="points", output="layers", option="add", cat=1, step=0, layer=2
+        )
+
         result = tools.v_univar(
-            map="points",
+            map="layers",
             type="point",
             where="selected = 1",
             flags="d",

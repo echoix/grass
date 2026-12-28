@@ -257,7 +257,8 @@ static int has_cat_in_array(const struct line_cats *cats_of_line,
     int i;
 
     for (i = 0; i < cats_of_line->n_cats; i++) {
-        if (Vect_cat_in_array(cats_of_line->cat[i], cats, ncats))
+        if (cats_of_line->field[i] == ofield &&
+            Vect_cat_in_array(cats_of_line->cat[i], cats, ncats))
             return TRUE;
     }
     return FALSE;
