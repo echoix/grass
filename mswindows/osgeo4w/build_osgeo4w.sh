@@ -27,8 +27,8 @@ mkdir -p mswindows/osgeo4w/lib
 rm -f $OSGEO4W_ROOT_MSYS/lib/libpq.a
 cp -uv $OSGEO4W_ROOT_MSYS/lib/libpq.lib mswindows/osgeo4w/lib/libpq.lib
 
-CFLAGS="-O2 $CFLAGS -pipe" \
-CXXFLAGS="-O2 $CXXFLAGS -pipe" \
+CFLAGS="$CFLAGS -pipe" \
+CXXFLAGS="$CXXFLAGS -pipe" \
 ./configure \
     --bindir=${OSGEO4W_ROOT_MSYS}/bin \
     --enable-largefile \
