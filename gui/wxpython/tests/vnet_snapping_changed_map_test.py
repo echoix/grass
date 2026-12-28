@@ -43,9 +43,11 @@ def test_changed_nodes_map(
 
     vnet_core.SnappingNodes.ComputeNodes(nodes, activate=True)
 
+    assert dialog.call_args.kwargs["parent"] is nodes.mapWin
     nodes.tmp_maps.DeleteTmpMap.assert_not_called()
     if answer == "ID_NO":
         nodes.tmp_maps.RemoveFromTmpMaps.assert_called_once_with(nodes.snapPts)
         assert "inputMap" not in nodes.snapData
+        nodes.ComputeNodes.assert_called_once_with(False)
     else:
         nodes.snapping.emit.assert_called_once_with(evt="computing_points")

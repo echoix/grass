@@ -1085,7 +1085,9 @@ class SnappingNodes(wx.EvtHandler):
 
             if ret == wx.ID_NO:
                 # Keep the changes of the user, the map is not temporary anymore.
-                self.snapPts.DeleteRenderLayer()
+                # Turn snapping off first: it removes the layer of the map only
+                # while the map is still in the list.
+                self.ComputeNodes(False)
                 self.tmp_maps.RemoveFromTmpMaps(self.snapPts)
                 return -1
 
