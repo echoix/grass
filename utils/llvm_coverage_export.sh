@@ -6,6 +6,9 @@
 # -fprofile-instr-generate -fcoverage-mapping and export the C and C++
 # coverage as an lcov file.
 #
+# Set LLVM_PROFILE_DIR to PROFILE_DIR when building, and leave LLVM_PROFILE_FILE
+# unset, so that each program writes its own profile files.
+#
 # Usage: llvm_coverage_export.sh PROFILE_DIR INSTALL_DIR OUTPUT_FILE
 
 set -euo pipefail
@@ -49,7 +52,7 @@ fi
 # build directories.
 export_coverage() {
     llvm-cov export -format=lcov -instr-profile="$2" \
-        -ignore-filename-regex='^/(opt|usr)/|/(conda-|miniconda|micromamba)|/(bin|dist|OBJ)\.[^/]+/' \
+        -ignore-filename-regex='^/(opt|usr)/|/(conda-|miniconda|micromamba)|/(bin|dist|OBJ)\.[^/]+/|/output/lib/[^/]+/include/' \
         "$1"
 }
 

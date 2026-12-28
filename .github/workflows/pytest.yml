@@ -121,8 +121,12 @@ jobs:
         run: |
           if [[ "${LLVM_COVERAGE}" == "true" ]]; then
               flags="-fprofile-instr-generate -fcoverage-mapping"
-              # Without atomic counters, threads of OpenMP loops lose counts.
-              flags="${flags} -fprofile-update=atomic"
+              # Continuous mode also counts processes which skip the exit handlers,
+              # such as multiprocessing children. Counters are not atomic: threads
+              # can lose counts, but atomic ones make tools many times slower.
+              flags="${flags} -mllvm -runtime-counter-relocation"
+              # Compiles a profile file name of its own into each program.
+              export LLVM_PROFILE_DIR="${RUNNER_TEMP}/llvm-profiles"
               export CC=clang CXX=clang++
               # Ubuntu's GCC enables _FORTIFY_SOURCE by default, Clang does not.
               export CFLAGS="-O2 -D_FORTIFY_SOURCE=3 ${flags}"
@@ -132,9 +136,8 @@ jobs:
               export LDFLAGS
           fi
           ".github/workflows/build_${MATRIX_CONFIG}.sh" "${HOME}/install"
-          # Set after the build, which already runs the tools. %4m merges
-          # the profiles of all runs of a binary into a pool of 4 files.
-          echo "LLVM_PROFILE_FILE=${RUNNER_TEMP}/llvm-profiles/%4m.profraw" >> "${GITHUB_ENV}"
+          # The build already runs some tools. Leave their counts out.
+          rm -rf "${RUNNER_TEMP}/llvm-profiles"
         env:
           MATRIX_CONFIG: ${{ matrix.config }}
 
