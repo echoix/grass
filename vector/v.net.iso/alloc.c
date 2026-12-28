@@ -121,11 +121,11 @@ int alloc_to_centers_loop_tt(struct Map_info *Map, NODE *Nodes, CENTER *Centers,
                     Centers[center].cat);
 
             for (i = 0; i < 2; i++) {
-                if (i == 1)
-                    cat *= -1;
-
-                ret = Vect_net_ttb_shortest_path(Map, cat, 1, node1, 0,
-                                                 tucfield, NULL, &cost);
+                /* The path does not include the starting arc, so the cost
+                 * for one end of the line starts with the arc towards it */
+                ret =
+                    Vect_net_ttb_shortest_path(Map, i == 0 ? -cat : cat, 1,
+                                               node1, 0, tucfield, NULL, &cost);
                 if (ret == -1) {
                     continue;
                 } /* node unreachable */
