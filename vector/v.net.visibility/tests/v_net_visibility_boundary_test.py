@@ -60,3 +60,21 @@ def test_separate_boundaries(xy_dataset_session, boundaries, edges):
         timeout=60,
     )
     assert tools.v_info(map="visibility", format="json")["lines"] == edges
+
+
+def test_added_point_sees_past_last_segment(xy_dataset_session):
+    """With the visibility option, the last segment was not an obstacle"""
+    tools = Tools(session=xy_dataset_session)
+    tools.v_in_ascii(
+        input=StringIO("B 5\n0 0\n4 1\n5 5\n1 4\n0 0\n"),
+        output="area",
+        format="standard",
+        flags="n",
+    )
+    tools.v_net_visibility(input="area", output="graph")
+
+    tools.v_net_visibility(
+        input="area", output="visibility", visibility="graph", coordinates=[6, -2]
+    )
+
+    assert tools.v_info(map="visibility", format="json")["lines"] == 7
