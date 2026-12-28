@@ -206,7 +206,8 @@ int main(int argc, char *argv[])
         /* Larger ids are lines which connect the sets directly */
         if (cut->value[i] > max_node) {
             G_warning(_("The sets are directly connected by a line, which "
-                        "removing nodes cannot separate"));
+                        "removing nodes cannot separate. The output contains "
+                        "only the nodes which cut the other paths."));
             continue;
         }
         NetA_add_point_on_node(&In, &Out, cut->value[i], Cats);
