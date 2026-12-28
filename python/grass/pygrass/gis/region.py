@@ -6,7 +6,6 @@ Created on Fri May 25 12:57:10 2012
 
 import ctypes
 import grass.lib.gis as libgis
-import grass.lib.raster as libraster
 import grass.script as gs
 
 from grass.pygrass.errors import GrassError
@@ -453,6 +452,8 @@ class Region:
         mapset = get_mapset_raster(raster_name)
 
         if mapset:
+            import grass.lib.raster as libraster
+
             libraster.Rast_get_cellhd(raster_name, mapset, self.byref())
 
     def set_raster_region(self):
@@ -465,6 +466,8 @@ class Region:
         The Raster library C function :c:func:`Rast_set_window()` is called.
 
         """
+        import grass.lib.raster as libraster
+
         libraster.Rast_set_window(self.byref())
 
     def get_current(self):

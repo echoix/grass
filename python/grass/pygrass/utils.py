@@ -11,7 +11,6 @@ from grass.script import utils as grassutils
 # flake8: noqa: E402
 libgis.G_gisinit("")
 
-import grass.lib.raster as libraster
 from grass.lib.ctypes_preamble import String
 from grass.pygrass.errors import GrassError
 
@@ -203,6 +202,8 @@ def coor2pixel(coord, region):
     True
 
     """
+    import grass.lib.raster as libraster
+
     (east, north) = coord
     return (
         libraster.Rast_northing_to_row(north, region.byref()),
@@ -221,6 +222,8 @@ def pixel2coor(pixel, region):
     True
 
     """
+    import grass.lib.raster as libraster
+
     (col, row) = pixel
     return (
         libraster.Rast_row_to_northing(row, region.byref()),
