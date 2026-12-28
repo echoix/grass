@@ -6,12 +6,15 @@
 from __future__ import annotations
 
 import os
+from io import StringIO
+from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest import mock
 
 import pytest
 
 import grass.script as gs
+from grass.tools import Tools
 
 pytest.importorskip("wx")
 
@@ -45,3 +48,50 @@ def test_circle_radius_is_in_meters(
     panel.mapWindow.pdcTmp.DrawCircle.assert_called_once_with(0, 0, 50)
     radius = panel.createCircle.call_args.args[0].radius
     assert radius == pytest.approx(500 * 0.3048, rel=1e-4)
+
+
+def test_click_without_dragging_makes_no_circle(gui_session: SessionHandle) -> None:
+    """A radius of zero asks to draw again"""
+    from rlisetup import sampling_frame
+
+    panel = mock.Mock()
+    panel.mapWindow.mouse = {"begin": (3, 4), "end": (3, 4)}
+
+    sampling_frame.RLiSetupMapPanel._radiusDrawn(panel, 0, 0)
+
+    panel.nextCircle.assert_called_once_with(next=False)
+    panel.createCircle.assert_not_called()
+
+
+def test_drawn_circle_map_has_the_extent_of_the_circle(
+    gui_session: SessionHandle,
+) -> None:
+    """The mask and the moving window size match, whatever the raster resolution"""
+    from rlisetup import sampling_frame, wizard
+    from rlisetup.functions import SamplingType
+
+    tools = Tools(session=gui_session, overwrite=True)
+    tools.g_region(n=100, s=0, e=100, w=0, res=10)
+    panel = mock.Mock()
+    panel.mapWindow.Pixel2Cell = lambda point: point
+
+    try:
+        area = sampling_frame.RLiSetupMapPanel.writeCircle(
+            panel, sampling_frame.Circle((55, 55), 20), "circle"
+        )
+    finally:
+        gs.del_temp_region()
+
+    info = tools.r_info(map="circle", format="json")
+    assert info["east"] - info["west"] == area.region["e"] - area.region["w"] < 100
+
+    config = StringIO()
+    setup = SimpleNamespace(
+        getSamplingType=lambda: SamplingType.MMVWINC,
+        rasterinfo={"rows": 100, "cols": 100, "nsres": 1, "ewres": 1},
+        msAreaList=[area],
+    )
+    wizard.RLIWizard._write_area(setup, config)
+
+    cells = int(area.region["e"] - area.region["w"])
+    assert config.getvalue().startswith(f"SAMPLEAREA -1|-1|{cells / 100!r}|")

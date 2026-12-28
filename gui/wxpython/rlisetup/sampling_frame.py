@@ -313,6 +313,10 @@ class RLiSetupMapPanel(wx.Panel):
         p1 = mouse["begin"]
         p2 = mouse["end"]
         radius = math.dist(p1, p2)  # in pixels
+        if not radius:
+            # A click without dragging would give an empty circle.
+            self.nextCircle(next=False)
+            return
         self.mapWindow.ClearLines()
         self.mapWindow.pdcTmp.SetBrush(wx.Brush(wx.CYAN, wx.TRANSPARENT))
         pen = wx.Pen(colour=wx.RED, width=2)
@@ -369,15 +373,18 @@ class RLiSetupMapPanel(wx.Panel):
 
     def writeCircle(self, circle, rasterName):
         coords = self.mapWindow.Pixel2Cell(circle.point)
-        RunCommand(
-            "r.circle",
-            output=rasterName,
-            max=circle.radius,
-            coordinate=coords,
-            flags="b",
-        )
+        circle_options = {
+            "output": rasterName,
+            "max": circle.radius,
+            "coordinate": coords,
+            "flags": "b",
+        }
+        RunCommand("r.circle", **circle_options)
         grass.use_temp_region()
         grass.run_command("g.region", zoom=rasterName)
+        # r.li reads a mask from its upper left corner, so the map must have
+        # the extent of the circle and not of the whole region.
+        RunCommand("r.circle", overwrite=True, **circle_options)
         region = grass.region()
         return MaskedArea(region, rasterName, circle.radius)
 

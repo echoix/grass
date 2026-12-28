@@ -359,8 +359,12 @@ class RLIWizard:
         # MMVWINR = samplingtype moving, regionbox=mouse, shape=circle
         elif samtype == SamplingType.MMVWINC:
             region = self.msAreaList[0].region
-            cl = float(region["cols"]) / float(self.rasterinfo["cols"])
-            rl = float(region["rows"]) / float(self.rasterinfo["rows"])
+            # The window is counted in cells of the raster map, whose
+            # resolution can differ from the one the circle was drawn in.
+            cols = round((region["e"] - region["w"]) / float(self.rasterinfo["ewres"]))
+            rows = round((region["n"] - region["s"]) / float(self.rasterinfo["nsres"]))
+            cl = cols / float(self.rasterinfo["cols"])
+            rl = rows / float(self.rasterinfo["rows"])
             fil.write("SAMPLEAREA -1|-1|%r|%r" % (rl, cl))
             fil.write("|%s" % self.msAreaList[0].raster)
             fil.write("\nMOVINGWINDOW\n")
