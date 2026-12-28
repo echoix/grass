@@ -83,11 +83,10 @@ def test_moving_circle_is_written_with_its_mask(gui_session: SessionHandle) -> N
 
     wizard = SimpleNamespace(
         getSamplingType=lambda: SamplingType.MMVWINC,
-        rasterinfo={"rows": 10, "cols": 10},
-        msAreaList=[SimpleNamespace(radius=3, raster="circle")],
-        CIR_RL=7,
-        CIR_CL=7,
-        _value_for_circle=lambda radius: None,
+        rasterinfo={"rows": 10, "cols": 10, "nsres": 1, "ewres": 1},
+        msAreaList=[
+            SimpleNamespace(region={"n": 8, "s": 1, "e": 8, "w": 1}, raster="circle")
+        ],
     )
     config = StringIO()
 
