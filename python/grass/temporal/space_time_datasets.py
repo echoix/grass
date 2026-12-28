@@ -1079,6 +1079,7 @@ class VectorDataset(AbstractMapDataset):
         check, dates = self.ciface.read_vector_timestamp(
             self.get_name(),
             self.get_mapset(),
+            self.get_layer(),
         )
 
         if check < 1:
@@ -1136,7 +1137,9 @@ class VectorDataset(AbstractMapDataset):
         if self.get_readonly():
             return False
 
-        check = self.ciface.remove_vector_timestamp(self.get_name(), self.get_mapset())
+        check = self.ciface.remove_vector_timestamp(
+            self.get_name(), self.get_mapset(), self.get_layer()
+        )
 
         if check == -1:
             self.msgr.error(
