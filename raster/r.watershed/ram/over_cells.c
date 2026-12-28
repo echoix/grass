@@ -41,7 +41,8 @@ int overland_cells(int row, int col, CELL basin_num, CELL haf_num,
                    CELL *hih_ele G_UNUSED)
 {
     int r, c, rr, cc, next_r, next_c;
-    int top = 0, idx;
+    int top = 0;
+    size_t idx;
 
     /* put root on stack */
     ocs[top].row = row;
