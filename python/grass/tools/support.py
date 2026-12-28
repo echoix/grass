@@ -22,22 +22,11 @@ from __future__ import annotations
 import itertools
 import json
 import shutil
+import sys
 from io import StringIO
 from collections import namedtuple
 
-try:
-    import numpy as np
-except ImportError:
-    np = None
-
 import grass.script as gs
-
-try:
-    import grass.script.array as ga
-except ImportError:
-    # While np and ga are separate here, later, we will assume that if np is present,
-    # ga is present as well because that's the only import-time failure we expect.
-    ga = None
 
 from .importexport import ImporterExporter
 
@@ -70,6 +59,14 @@ class ParameterConverter:
         Simple type conversions from numbers and iterables to strings are expected to
         be done by lower level code.
         """
+        # Importing NumPy is slow. A NumPy object can be among the values only if
+        # NumPy is already imported.
+        np = None
+        if sys.modules.get("numpy"):
+            import numpy as np
+
+            import grass.script.array as ga
+
         for key, value in kwargs.items():
             if np and isinstance(value, np.ndarray):
                 name = gs.append_uuid("tmp_serialized_input_array")
@@ -104,6 +101,8 @@ class ParameterConverter:
 
     def translate_objects_to_data(self, kwargs, env):
         """Convert NumPy arrays to GRASS data"""
+        if self._numpy_inputs:
+            import grass.script.array as ga
         for name, value in self._numpy_inputs.values():
             map2d = ga.array(env=env)
             map2d[:] = value
@@ -118,6 +117,8 @@ class ParameterConverter:
         """
         output_arrays = []
         output_arrays_dict = {}
+        if self._numpy_outputs:
+            import grass.script.array as ga
         for name, key, unused in self._numpy_outputs:
             output_array = ga.array(name, env=env)
             output_arrays.append(output_array)
