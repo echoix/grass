@@ -380,14 +380,11 @@ class RLiSetupMapPanel(wx.Panel):
             "flags": "b",
         }
         RunCommand("r.circle", **circle_options)
-        grass.use_temp_region()
-        grass.run_command("g.region", zoom=rasterName)
-        # r.li reads a mask from its upper left corner, so the map must have
-        # the extent of the circle and not of the whole region.
-        RunCommand("r.circle", overwrite=True, **circle_options)
-        region = grass.region()
-        # The next circle is drawn in the region of the user again.
-        grass.del_temp_region()
+        with RegionManager(zoom=rasterName):
+            # r.li reads a mask from its upper left corner, so the map must have
+            # the extent of the circle and not of the whole region.
+            RunCommand("r.circle", overwrite=True, **circle_options)
+            region = grass.region()
         return MaskedArea(region, rasterName, circle.radius)
 
     def _rectangleDrawn(self):

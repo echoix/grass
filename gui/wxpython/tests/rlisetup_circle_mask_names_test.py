@@ -35,7 +35,7 @@ def test_each_circle_uses_its_own_mask(gui_session: SessionHandle) -> None:
         getSamplingType=lambda: SamplingType.MUNITSC,
         samplingareapage=SimpleNamespace(samplingtype=SamplingType.MUNITSC),
         startpage=SimpleNamespace(rast="data"),
-        rasterinfo={"rows": 10, "cols": 10},
+        rasterinfo={"rows": 10, "cols": 10, "nsres": 1, "ewres": 1},
         msAreaList=[
             SimpleNamespace(region=region, raster=name)
             for name in ("circle1", "circle2")
