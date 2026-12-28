@@ -503,7 +503,8 @@ class GridModule:
         self.start_col = start_col
         self.out_prefix = out_prefix
         self.log = log
-        self.move = move
+        # A trailing slash would give an empty project name.
+        self.move = os.path.abspath(move) if move else move
         # by default RasterRow is used as previously
         # if overlap > 0, r.patch won't work properly
         if not patch_backend:
@@ -526,6 +527,11 @@ class GridModule:
             vectors = list(select(self.module.inputs, "vector"))
             check_unique_names(rasters, get_mapset_raster)
             check_unique_names(vectors, get_mapset_vector)
+            # These directories are removed after the computation.
+            for name in ("PERMANENT", self.mset.name):
+                if os.path.exists(os.path.join(self.move, name)):
+                    msg = f"The directory <{self.move}> already contains a mapset"
+                    raise RuntimeError(msg)
             self.n_mset = copy_mapset(self.mset, self.move)
             self.gisrc_dst = write_gisrc(
                 self.n_mset.gisdbase, self.n_mset.location, self.n_mset.name

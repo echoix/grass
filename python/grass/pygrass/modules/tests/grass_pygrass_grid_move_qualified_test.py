@@ -86,3 +86,38 @@ def test_move_same_name_in_two_mapsets(
 
     assert "different mapsets" in error.value.stderr
     assert not move.exists()
+
+
+def test_move_to_existing_project(
+    tools: Tools, tools_env: dict[str, str], tmp_path: Path
+) -> None:
+    """The mapsets of an existing project are not removed"""
+    tools.g_mapset(flags="c", mapset="work")
+    other = tmp_path / "other"
+    gs.create_project(other)
+
+    with pytest.raises(subprocess.CalledProcessError) as error:
+        run_grid(
+            tools_env,
+            "'r.slope.aspect', elevation='elevation@PERMANENT', slope='slope', "
+            f"move={str(other)!r}",
+        )
+
+    assert "already contains a mapset" in error.value.stderr
+    assert (other / "PERMANENT" / "DEFAULT_WIND").exists()
+
+
+def test_move_with_trailing_slash(
+    tools: Tools, tools_env: dict[str, str], tmp_path: Path
+) -> None:
+    tools.g_mapset(flags="c", mapset="work")
+    tools.g_region(n=10, s=0, e=10, w=0, res=1)
+    move = str(tmp_path / "moved" / "project") + "/"
+
+    run_grid(
+        tools_env,
+        "'r.slope.aspect', elevation='elevation@PERMANENT', slope='slope', "
+        f"move={move!r}",
+    )
+
+    assert tools.r_univar(map="slope", format="json")["n"] > 0
