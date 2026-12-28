@@ -285,7 +285,7 @@ cd $CURR_DIR
 echo "Creating start script:"
 echo "$BINDIR/$GRASSPRG -> $BINDIR/grass-$NAME_VER"
 
-sed -e "s#@GISBASE@#$DESTDIR#g" \
+sed -e "s#@GRASS_PYDIR@#$DESTDIR/etc/python#g" \
     $DESTDIR/$GRASSPRG.tmp > $BINDIR/grass-$NAME_VER
 if [ $? -eq 1 ] ; then
   echo "An error occurred trying to create the grass start script! Exiting."
