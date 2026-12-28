@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import sys
 from io import StringIO
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
@@ -66,9 +67,11 @@ def test_drawn_areas_are_read_by_r_li(
         gs.del_temp_region()
 
     # r.li looks for the configuration in the GRASS configuration directory.
-    config_dir = tmp_path / ".grass8" / "r.li"
+    # The names which G_config_path() uses inside GRASS_CONFIG_DIR.
+    name = {"win32": "GRASS8", "darwin": "Library/GRASS8"}.get(sys.platform, ".grass8")
+    config_dir = tmp_path / name / "r.li"
     config_dir.mkdir(parents=True)
-    (config_dir / "areas").write_text(config.getvalue())
+    (config_dir / "areas").write_text(config.getvalue(), newline="\n")
     env = {**gui_session.env, "GRASS_CONFIG_DIR": str(tmp_path)}
     Tools(env=env).r_li_patchnum(input="data", config="areas", output="patches")
 
