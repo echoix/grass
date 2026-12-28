@@ -131,6 +131,9 @@ static int proj_inside(const struct pj_info *from_pj,
 
         return 0;
     }
+    /* A point outside the globe says nothing about the side, so keep it. */
+    if (!isfinite(hx) || !isfinite(hy))
+        return 1;
     return inside(ref_hd, hx, hy);
 }
 

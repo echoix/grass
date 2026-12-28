@@ -65,17 +65,18 @@ def test_print_json(session_3857):
     assert bounds["east"] == pytest.approx(-11020629.588534083)
 
 
-def test_global_input_not_trimmed_at_antimeridian(tmp_path):
-    """A global lat-lon map is not cut to one column when trimming the input."""
+@pytest.mark.parametrize("projection", ["+proj=moll", "+proj=laea +lat_0=40 +lon_0=0"])
+def test_global_input_not_trimmed_at_antimeridian(tmp_path, projection):
+    """Trimming does not lose data of a global map in a region beyond the globe"""
     gs.create_project(tmp_path / "src", epsg="4326")
     with gs.setup.init(tmp_path / "src", env=os.environ.copy()) as session:
         tools = Tools(session=session)
         tools.g_region(n=90, s=-90, w=-180, e=180, res=1)
         tools.r_mapcalc(expression="world = 1")
-    gs.create_project(tmp_path / "dst", proj4="+proj=moll +datum=WGS84")
+    gs.create_project(tmp_path / "dst", proj4=f"{projection} +datum=WGS84")
     with gs.setup.init(tmp_path / "dst", env=os.environ.copy()) as session:
         tools = Tools(session=session)
-        region = {"n": 9000000, "s": -9000000, "w": -18000000, "e": 18000000}
+        region = {"n": 13000000, "s": -13000000, "w": -18000000, "e": 18000000}
         counts = []
         for name, flags in (("trimmed", ""), ("full", "n")):
             tools.g_region(**region, res=100000)

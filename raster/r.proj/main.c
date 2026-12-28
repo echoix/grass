@@ -543,6 +543,9 @@ int main(int argc, char **argv)
         exit(EXIT_SUCCESS);
     }
 
+    /* The output region may extend beyond the globe. */
+    GPJ_allow_unknown_area();
+
     /* Cut non-overlapping parts of input map */
     if (!nocrop->answer) {
         /* reproject current region from output to input */

@@ -36,6 +36,21 @@
         }                         \
     } while (0)
 
+static int allow_unknown_area = 0;
+
+/*!
+ * \brief Let GPJ_init_transform() succeed without an area of interest
+ *
+ * The area of interest is the current region in latitude-longitude, which
+ * cannot be determined e.g. for a region extending beyond the globe. By
+ * default, GPJ_init_transform() fails then. A caller of this function has to
+ * handle coordinates which cannot be transformed and are not finite.
+ */
+void GPJ_allow_unknown_area(void)
+{
+    allow_unknown_area = 1;
+}
+
 int get_pj_area(const struct pj_info *iproj, double *xmin, double *xmax,
                 double *ymin, double *ymax)
 {
@@ -531,9 +546,7 @@ int GPJ_init_transform(const struct pj_info *info_in,
         /* get pj_area */
         /* do it here because get_pj_area() will use
          * the PROJ definition for simple transformation to the
-         * ll equivalent and we need to do unit conversion.
-         * It fails e.g. for a region extending beyond the globe. The area only
-         * helps to select the operation, so go on without it then. */
+         * ll equivalent and we need to do unit conversion */
         if (get_pj_area(info_in, &xmin, &xmax, &ymin, &ymax)) {
             pj_area = proj_area_create();
             proj_area_set_bbox(pj_area, xmin, ymin, xmax, ymax);
@@ -541,6 +554,10 @@ int GPJ_init_transform(const struct pj_info *info_in,
         else {
             G_warning(_("Unable to determine area of interest for '%s'"),
                       info_in->def);
+
+            /* The area only helps to select the operation. */
+            if (!allow_unknown_area)
+                return -1;
         }
 
         G_debug(1, "source proj string: %s", info_in->def);
