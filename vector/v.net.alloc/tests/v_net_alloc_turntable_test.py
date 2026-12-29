@@ -74,3 +74,38 @@ def test_turntable(xy_dataset_session, method):
         check=True,
     )
     assert tools.v_info(map="result", format="json")["lines"] == 2
+
+
+def test_turntable_to_two_centers(xy_dataset_session):
+    """With no one-way arc, costs to and from two centers give the same result"""
+    tools = Tools(session=xy_dataset_session)
+    tools.v_in_ascii(
+        input=StringIO(NETWORK), output="net", format="standard", flags="n"
+    )
+    tools.v_db_addtable(map="net", columns="a integer")
+    tools.v_net(
+        input="net",
+        output="turntable",
+        operation="turntable",
+        arc_layer=1,
+        node_layer=2,
+        turn_layer=3,
+        turn_cat_layer=4,
+    )
+    results = {}
+    for method in ("from", "to"):
+        tools.v_net_alloc(
+            input="turntable",
+            output=method,
+            center_cats="1,2",
+            arc_layer=1,
+            node_layer=2,
+            turn_layer=3,
+            turn_cat_layer=4,
+            method=method,
+            flags="t",
+        )
+        results[method] = tools.v_out_ascii(input=method, format="standard").text
+        results[method] = results[method].split("VERTI:")[1]
+
+    assert results["to"] == results["from"]
