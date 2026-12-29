@@ -245,7 +245,7 @@ int main(int argc, char **argv)
         /* if turntable is used we are looking for lines as destinations,
          * instead of the intersections (nodes) */
         Nodes = (NODE *)G_calloc((nlines * 2 + 2), sizeof(NODE));
-        for (i = 2; i <= (nlines * 2 + 2); i++) {
+        for (i = 2; i < nlines * 2 + 2; i++) {
             Nodes[i].center =
                 -1; /* NOTE: first two items of Nodes are not used */
         }
