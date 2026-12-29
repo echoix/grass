@@ -3,6 +3,7 @@
 
 """Tests for v.net.iso with a turntable"""
 
+import shutil
 import subprocess
 from io import StringIO
 
@@ -54,9 +55,11 @@ def test_turntable(xy_dataset_session, method):
     env = xy_dataset_session.env.copy()
     env["GLIBC_TUNABLES"] = "glibc.malloc.check=3"
     env["LD_PRELOAD"] = "libc_malloc_debug.so.0"
+    # With env=, Windows does not search the PATH of the session.
+    v_net_iso = shutil.which("v.net.iso", path=env["PATH"])
     subprocess.run(
         [
-            "v.net.iso",
+            v_net_iso,
             "input=turntable",
             "output=result",
             "center_cats=1",
