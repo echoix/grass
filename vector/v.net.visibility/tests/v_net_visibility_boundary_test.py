@@ -3,6 +3,7 @@
 
 """Tests for v.net.visibility with boundaries"""
 
+import shutil
 import subprocess
 from io import StringIO
 
@@ -53,9 +54,12 @@ def test_separate_boundaries(xy_dataset_session, boundaries, edges):
         input=StringIO(boundaries), output="areas", format="standard", flags="n"
     )
     # Run with a time limit because a wrong segment makes the tool loop forever.
+    env = xy_dataset_session.env
+    # On Windows, subprocess does not search the PATH given in env.
+    program = shutil.which("v.net.visibility", path=env["PATH"])
     subprocess.run(
-        ["v.net.visibility", "input=areas", "output=visibility"],
-        env=xy_dataset_session.env,
+        [program, "input=areas", "output=visibility"],
+        env=env,
         check=True,
         timeout=60,
     )
