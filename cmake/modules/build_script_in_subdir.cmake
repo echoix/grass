@@ -64,7 +64,7 @@ function(build_script_in_subdir dir_name)
         )
     endif()
 
-    set(OUT_HTML_FILE "")
+    set(OUT_MD_FILE "")
 
     if(WITH_DOCS AND NOT G_NO_DOCS)
         file(GLOB IMG_FILES ${G_SRC_DIR}/*.png ${G_SRC_DIR}/*.jpg)
@@ -79,18 +79,20 @@ function(build_script_in_subdir dir_name)
             install(FILES ${IMG_FILES} DESTINATION ${GRASS_INSTALL_DOCDIR})
         endif()
 
-        set(OUT_HTML_FILE ${OUTDIR}/${GRASS_INSTALL_DOCDIR}/${G_NAME}.html)
+        set(OUT_MD_FILE
+            ${OUTDIR}/${GRASS_INSTALL_MKDOCSDIR}/source/${G_NAME}.md
+        )
 
         generate_docs(
             ${G_NAME}
-            OUTPUT ${OUT_HTML_FILE}
+            OUTPUT ${OUT_MD_FILE}
             SOURCEDIR ${G_SRC_DIR}
             DEST_DIR ${G_DEST_DIR}
             DEPENDS LIB_PYTHON g.parser
         )
     endif() # WITH_DOCS
 
-    add_custom_target(${G_NAME} DEPENDS ${OUT_HTML_FILE})
+    add_custom_target(${G_NAME} DEPENDS ${OUT_MD_FILE})
     add_dependencies(${G_NAME} g.parser)
 
     set(modules_list
