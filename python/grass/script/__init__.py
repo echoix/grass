@@ -1,6 +1,7 @@
 """Python interface to launch GRASS modules in scripts"""
 
 import importlib
+from typing import TYPE_CHECKING
 
 from . import setup
 from .core import (
@@ -231,10 +232,13 @@ __all__ = [
     "write_command",
 ]
 
+if TYPE_CHECKING:
+    from . import array as array  # noqa: F401
+else:
 
-def __getattr__(name):
-    # The tool manuals document gs.array.array, but importing it needs NumPy.
-    if name == "array":
-        return importlib.import_module("grass.script.array")
-    msg = f"module {__name__!r} has no attribute {name!r}"
-    raise AttributeError(msg)
+    def __getattr__(name):
+        # The tool manuals document gs.array.array, but importing it needs NumPy.
+        if name == "array":
+            return importlib.import_module("grass.script.array")
+        msg = f"module {__name__!r} has no attribute {name!r}"
+        raise AttributeError(msg)
