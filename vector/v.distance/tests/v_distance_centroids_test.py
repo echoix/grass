@@ -16,7 +16,10 @@ def test_area_with_many_centroids(tmp_path):
     gs.create_project(project)
     with gs.setup.init(project, env=os.environ.copy()) as session:
         tools = Tools(session=session)
-        centroids = "".join(f"C 1 1\n{x}.5 50\n1 {x + 1}\n" for x in range(90))
+        # Enough centroids for the overrun to leave the heap and crash.
+        centroids = "".join(
+            f"C 1 1\n{(x + 0.5) / 40} 50\n1 {x + 1}\n" for x in range(4000)
+        )
         tools.v_in_ascii(
             input=io.StringIO("B 5\n0 0\n100 0\n100 100\n0 100\n0 0\n" + centroids),
             output="areas",
@@ -29,4 +32,7 @@ def test_area_with_many_centroids(tmp_path):
             flags="p", from_="areas", from_type="area", to="points", upload="dist"
         ).text
 
-    assert len(text.splitlines()) == 1 + 90
+    lines = text.splitlines()
+    assert len(lines) == 1 + 4000
+    # Only the first centroid is attached to the area.
+    assert lines[1:3] == ["1|100", "2|null"]
