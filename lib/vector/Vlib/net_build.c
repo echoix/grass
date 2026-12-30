@@ -623,7 +623,8 @@ int Vect_net_ttb_build_graph(struct Map_info *Map, int ltype, int afield,
             bdcost = dcost;
         }
 
-        cost = (dglInt32_t)Map->dgraph.cost_multip * dcost;
+        /* The graph takes exactly -1, not a scaled negative, as closed. */
+        cost = dcost < 0 ? -1 : (dglInt32_t)Map->dgraph.cost_multip * dcost;
         dgl_cost = cost;
 
         cat = cat * 2;
@@ -633,7 +634,7 @@ int Vect_net_ttb_build_graph(struct Map_info *Map, int ltype, int afield,
 
         Map->dgraph.edge_fcosts[i] = dcost;
 
-        cost = (dglInt32_t)Map->dgraph.cost_multip * bdcost;
+        cost = bdcost < 0 ? -1 : (dglInt32_t)Map->dgraph.cost_multip * bdcost;
         dgl_cost = cost;
 
         ++cat;
