@@ -6,9 +6,11 @@
 import numpy as np
 import pytest
 
+from grass.tools import Tools
+
 
 @pytest.mark.parametrize("method", ["kurtosis", "kurtosis2"])
-def test_kurtosis_per_zone(session_tools, method):
+def test_kurtosis_per_zone(session_tools: Tools, method: str) -> None:
     """Excess kurtosis of each zone, computed in one pass or in two"""
     session_tools.r_mapcalc(expression="base = if(col() <= 3, 1, 2)")
     session_tools.r_mapcalc(expression="cover = (6 * row() + col() - 17) ^ 2")
