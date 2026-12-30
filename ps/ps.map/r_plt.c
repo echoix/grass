@@ -194,7 +194,7 @@ int read_eps(double e, double n)
 
 int read_line(double e1, double n1, double e2, double n2)
 {
-    char buf[300];
+    char buf[1024];
     int r, g, b;
     int color_R, color_G, color_B;
     int ret;
@@ -258,7 +258,7 @@ int read_line(double e1, double n1, double e2, double n2)
 
 int read_rectangle(double e1, double n1, double e2, double n2)
 {
-    char buf[300];
+    char buf[1024];
     int r, g, b;
     int color_R, color_G, color_B;
     int fcolor_R, fcolor_G, fcolor_B;
