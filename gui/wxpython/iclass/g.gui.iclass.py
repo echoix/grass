@@ -57,7 +57,10 @@ def main():
 
     from core.settings import UserSettings
     from core import globalvar
-    from iclass.frame import IClassMapDisplay
+    from iclass.frame import IClassMapDisplay, errMsg, haveIClass
+
+    if not haveIClass:
+        gs.fatal(errMsg)
 
     group_name = subgroup_name = map_name = trainingmap_name = None
 
