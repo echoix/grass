@@ -263,7 +263,8 @@ int main(int argc, char *argv[])
             G_debug(1, _("Columns = %d"), ncols);
 
             raster_matrix = structMatrix(0, nrows, 0, ncols);
-            MaxPoints = nrows * ncols;
+            /* The matrix has an extra row and column for points on the edge. */
+            MaxPoints = (nrows + 1) * (ncols + 1);
 
             /* Initializing matrix */
             for (row = 0; row <= nrows; row++) {
