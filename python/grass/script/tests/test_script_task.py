@@ -59,3 +59,24 @@ def test_command_info_usage_shows_single_short_flag(xy_session_patched_env):
     usage = command_info("g.tempfile")["usage"]
 
     assert usage.startswith("g.tempfile [-d] pid=integer ")
+
+
+@pytest.mark.parametrize(
+    ("label", "description", "expected"),
+    [
+        ("Creates a copy", "Copies files.", "Creates a copy. Copies files."),
+        ("Creates a copy.", "Copies files.", "Creates a copy. Copies files."),
+        ("Creates a copy:", "Copies files.", "Creates a copy: Copies files."),
+        # Devanagari full stop as in a translated label
+        ("Creates a copy\u0964", "Copies files.", "Creates a copy\u0964 Copies files."),
+        ("", "Copies files.", "Copies files."),
+        ("Creates a copy", "", "Creates a copy"),
+    ],
+)
+def test_description_from_label_and_description(label, description, expected):
+    """Check that label and description are joined as two sentences"""
+    task = grassTask()
+    task.label = label
+    task.description = description
+    assert task.get_description() == expected
+    assert task.get_description(full=False) == (label or description)
