@@ -86,15 +86,15 @@ int graph_generalization(struct Map_info *In, struct Map_info *Out,
     gr = Vect_net_get_graph(In);
 
     /* build own graph by edge<->vertex */
-    /* each vertex represents undirected edge */
-    if (!graph_init(&g, dglGet_EdgeCount(gr) / 2 + 1)) {
+    /* each vertex represents undirected edge and is indexed by line id */
+    if (!graph_init(&g, Vect_get_num_lines(In) + 1)) {
         G_fatal_error(_("Out of memory"));
         return 0;
     }
 
-    nnodes = dglGet_NodeCount(gr);
+    nnodes = Vect_get_num_nodes(In);
 
-    for (i = 0; i < nnodes; i++) {
+    for (i = 1; i <= nnodes; i++) {
         dglInt32_t *node, *edgeset, *edge;
         dglEdgesetTraverser_s et;
 
@@ -158,6 +158,10 @@ int graph_generalization(struct Map_info *In, struct Map_info *Out,
         int front, back, j;
 
         G_percent(i, g.vertices - 1, 1);
+        /* Features which are not in the network have no neighbors, and a
+         * search from each of them would be slow. */
+        if (g.degree[i] == 0)
+            continue;
         front = 0;
         back = 1;
         queue[front] = i;
