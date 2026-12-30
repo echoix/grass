@@ -364,7 +364,11 @@ void G_init_logging(void)
     prefix_std[2] = _("ERROR: ");
 
     logfile = getenv("GIS_ERROR_LOG");
-    if (!logfile) {
+    if (logfile) {
+        /* Changing the environment may invalidate the pointer from getenv(). */
+        logfile = G_store(logfile);
+    }
+    else {
         char buf[GPATH_MAX];
 
         snprintf(buf, GPATH_MAX, "%s/GIS_ERROR_LOG", G__home());
