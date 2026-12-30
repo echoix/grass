@@ -1230,63 +1230,18 @@ int pj_do_proj(double *x, double *y, const struct pj_info *info_in,
                const struct pj_info *info_out)
 {
     int ok;
-
     struct pj_info info_trans;
-    PJ_COORD c;
-    double METERS_in = 1.0, METERS_out = 1.0;
+
+    /* No user-provided pipeline. */
+    info_trans.def = NULL;
 
     if (GPJ_init_transform(info_in, info_out, &info_trans) < 0) {
         return -1;
     }
 
-    METERS_in = info_in->meters;
-    METERS_out = info_out->meters;
-
-    if (strncmp(info_in->proj, "ll", 2) == 0) {
-        /* convert to radians */
-        c.lpzt.lam = (*x) / RAD_TO_DEG;
-        c.lpzt.phi = (*y) / RAD_TO_DEG;
-        c.lpzt.z = 0;
-        c.lpzt.t = 0;
-        c = proj_trans(info_trans.pj, PJ_FWD, c);
-        ok = proj_errno(info_trans.pj);
-
-        if (strncmp(info_out->proj, "ll", 2) == 0) {
-            /* convert to degrees */
-            *x = c.lp.lam * RAD_TO_DEG;
-            *y = c.lp.phi * RAD_TO_DEG;
-        }
-        else {
-            /* convert to map units */
-            *x = c.xy.x / METERS_out;
-            *y = c.xy.y / METERS_out;
-        }
-    }
-    else {
-        /* convert to meters */
-        c.xyzt.x = *x * METERS_in;
-        c.xyzt.y = *y * METERS_in;
-        c.xyzt.z = 0;
-        c.xyzt.t = 0;
-        c = proj_trans(info_trans.pj, PJ_FWD, c);
-        ok = proj_errno(info_trans.pj);
-
-        if (strncmp(info_out->proj, "ll", 2) == 0) {
-            /* convert to degrees */
-            *x = c.lp.lam * RAD_TO_DEG;
-            *y = c.lp.phi * RAD_TO_DEG;
-        }
-        else {
-            /* convert to map units */
-            *x = c.xy.x / METERS_out;
-            *y = c.xy.y / METERS_out;
-        }
-    }
+    ok = GPJ_transform(info_in, info_out, &info_trans, PJ_FWD, x, y, NULL);
     proj_destroy(info_trans.pj);
 
-    if (ok < 0) {
-        G_warning(_("proj_trans() failed: %d"), ok);
-    }
     return ok;
 }
 
@@ -1318,96 +1273,18 @@ int pj_do_transform(int count, double *x, double *y, double *h,
                     const struct pj_info *info_out)
 {
     int ok;
-    int i;
-    int has_h = 1;
-
     struct pj_info info_trans;
-    PJ_COORD c;
-    double METERS_in = 1.0, METERS_out = 1.0;
+
+    /* No user-provided pipeline. */
+    info_trans.def = NULL;
 
     if (GPJ_init_transform(info_in, info_out, &info_trans) < 0) {
         return -1;
     }
 
-    METERS_in = info_in->meters;
-    METERS_out = info_out->meters;
-
-    if (h == NULL) {
-        h = G_malloc(sizeof *h * count);
-        /* they say memset is only guaranteed for chars ;-( */
-        for (i = 0; i < count; ++i)
-            h[i] = 0.0;
-        has_h = 0;
-    }
-    ok = 0;
-    if (strncmp(info_in->proj, "ll", 2) == 0) {
-        c.lpzt.t = 0;
-        if (strncmp(info_out->proj, "ll", 2) == 0) {
-            for (i = 0; i < count; i++) {
-                /* convert to radians */
-                c.lpzt.lam = x[i] / RAD_TO_DEG;
-                c.lpzt.phi = y[i] / RAD_TO_DEG;
-                c.lpzt.z = h[i];
-                c = proj_trans(info_trans.pj, PJ_FWD, c);
-                if ((ok = proj_errno(info_trans.pj)) < 0)
-                    break;
-                /* convert to degrees */
-                x[i] = c.lp.lam * RAD_TO_DEG;
-                y[i] = c.lp.phi * RAD_TO_DEG;
-            }
-        }
-        else {
-            for (i = 0; i < count; i++) {
-                /* convert to radians */
-                c.lpzt.lam = x[i] / RAD_TO_DEG;
-                c.lpzt.phi = y[i] / RAD_TO_DEG;
-                c.lpzt.z = h[i];
-                c = proj_trans(info_trans.pj, PJ_FWD, c);
-                if ((ok = proj_errno(info_trans.pj)) < 0)
-                    break;
-                /* convert to map units */
-                x[i] = c.xy.x / METERS_out;
-                y[i] = c.xy.y / METERS_out;
-            }
-        }
-    }
-    else {
-        c.xyzt.t = 0;
-        if (strncmp(info_out->proj, "ll", 2) == 0) {
-            for (i = 0; i < count; i++) {
-                /* convert to meters */
-                c.xyzt.x = x[i] * METERS_in;
-                c.xyzt.y = y[i] * METERS_in;
-                c.xyzt.z = h[i];
-                c = proj_trans(info_trans.pj, PJ_FWD, c);
-                if ((ok = proj_errno(info_trans.pj)) < 0)
-                    break;
-                /* convert to degrees */
-                x[i] = c.lp.lam * RAD_TO_DEG;
-                y[i] = c.lp.phi * RAD_TO_DEG;
-            }
-        }
-        else {
-            for (i = 0; i < count; i++) {
-                /* convert to meters */
-                c.xyzt.x = x[i] * METERS_in;
-                c.xyzt.y = y[i] * METERS_in;
-                c.xyzt.z = h[i];
-                c = proj_trans(info_trans.pj, PJ_FWD, c);
-                if ((ok = proj_errno(info_trans.pj)) < 0)
-                    break;
-                /* convert to map units */
-                x[i] = c.xy.x / METERS_out;
-                y[i] = c.xy.y / METERS_out;
-            }
-        }
-    }
-    if (!has_h)
-        G_free(h);
+    ok = GPJ_transform_array(info_in, info_out, &info_trans, PJ_FWD, x, y, h,
+                             count);
     proj_destroy(info_trans.pj);
 
-    if (ok < 0) {
-        G_warning(_("proj_trans() failed: %d"), ok);
-    }
     return ok;
 }
