@@ -195,6 +195,11 @@ int main(int argc, char *argv[])
     if (nfiles2 < 2)
         G_fatal_error(_("The min specified input map is two"));
 
+    if (endperiod - etodoy >= nfiles2)
+        G_fatal_error(
+            _("The ETo maps end before end_period, only %d are given"),
+            nfiles2);
+
     /* Allocate output buffer, use input map data_type */
     nrows = Rast_window_rows();
     ncols = Rast_window_cols();
@@ -315,12 +320,8 @@ int main(int argc, char *argv[])
                         bfr = (int)DOYbeforeETa[i];
                         aft = (int)DOYafterETa[i];
                         sum[i] = 0.0;
-                        for (j = bfr; j <= aft; j++) {
-                            int k = (int)(j - etodoy);
-
-                            check_eto_index(k, nfiles2);
-                            sum[i] += d2[k];
-                        }
+                        for (j = bfr; j <= aft; j++)
+                            sum[i] += d2[(int)(j - etodoy)];
                     }
                 }
             }
