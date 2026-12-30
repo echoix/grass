@@ -5,10 +5,11 @@
 
 from io import StringIO
 
+from grass.script.setup import SessionHandle
 from grass.tools import Tools
 
 
-def test_line_with_one_vertex(xy_dataset_session):
+def test_line_with_one_vertex(xy_dataset_session: SessionHandle) -> None:
     """A line with a single vertex has no segment and must not crash"""
     tools = Tools(session=xy_dataset_session)
     tools.v_in_ascii(
@@ -21,7 +22,9 @@ def test_line_with_one_vertex(xy_dataset_session):
     assert tools.v_info(map="visibility", format="json")["lines"] == 0
 
 
-def test_line_with_one_vertex_before_other_lines(xy_dataset_session):
+def test_line_with_one_vertex_before_other_lines(
+    xy_dataset_session: SessionHandle,
+) -> None:
     """The single vertex must not be linked to the segment of the next line"""
     tools = Tools(session=xy_dataset_session)
     tools.v_in_ascii(
