@@ -143,3 +143,27 @@ def test_small_drawn_area_has_a_cell() -> None:
     rasterinfo = {"rows": 10, "cols": 20, "nsres": 1, "ewres": 1}
 
     assert relative_size(region, rasterinfo) == (0.1, 0.05)
+
+
+def test_small_area_at_the_edge_is_inside(gui_session: SessionHandle) -> None:
+    """A small area in the last half of a cell is not placed after the last row"""
+    from rlisetup.functions import SamplingType
+    from rlisetup.wizard import RLIWizard
+
+    tools = Tools(session=gui_session, overwrite=True)
+    tools.g_region(n=10, s=0, e=10, w=0, res=1)
+    tools.r_mapcalc(expression="data = 1")
+    wizard = SimpleNamespace(
+        getSamplingType=lambda: SamplingType.MUNITSR,
+        samplingareapage=SimpleNamespace(samplingtype=SamplingType.MUNITSR),
+        startpage=SimpleNamespace(rast="data"),
+        rasterinfo={"rows": 10, "cols": 10, "nsres": 1, "ewres": 1},
+        msAreaList=[{"n": 0.4, "s": 0, "e": 10, "w": 9.6}],
+    )
+    config = StringIO()
+    try:
+        RLIWizard._write_area(wizard, config)
+    finally:
+        gs.del_temp_region()
+
+    assert config.getvalue() == "SAMPLEAREA 0.9|0.9|0.1|0.1\n"

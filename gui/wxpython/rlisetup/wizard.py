@@ -420,9 +420,10 @@ class RLIWizard:
             for area in self.msAreaList:
                 is_circle = self.samplingareapage.samplingtype == SamplingType.MUNITSC
                 tregion = area.region if is_circle else area
-                x = abs(round((tregion["w"] - s_w) / ewres)) / cols
-                y = abs(round((s_n - tregion["n"]) / nsres)) / rows
                 rl, cl = relative_size(tregion, self.rasterinfo)
+                # A small area at the edge is moved to the last row or column.
+                x = min(abs(round((tregion["w"] - s_w) / ewres)) / cols, 1 - cl)
+                y = min(abs(round((s_n - tregion["n"]) / nsres)) / rows, 1 - rl)
                 sarea = f"{x}|{y}|{rl}|{cl}"
                 if is_circle:
                     fil.write(f"MASKEDSAMPLEAREA {sarea}|{area.raster}\n")
