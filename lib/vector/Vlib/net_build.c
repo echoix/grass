@@ -57,6 +57,7 @@ int Vect_net_ttb_build_graph(struct Map_info *Map, int ltype, int afield,
     dglGraph_s *gr;
     dglInt32_t opaqueset[16] = {360000, 0, 0, 0, 0, 0, 0, 0,
                                 0,      0, 0, 0, 0, 0, 0, 0};
+    dglInt32_t closed = -1;
     struct field_info *Fi = NULL;
     dbDriver *driver = NULL;
     dbDriver *ttbdriver = NULL;
@@ -239,6 +240,8 @@ int Vect_net_ttb_build_graph(struct Map_info *Map, int ltype, int afield,
         /* TODO: what happens if we set attributes of non existing node (skipped
          * lines, nodes without lines) */
 
+        if (!Vect_node_alive(Map, i))
+            continue;
         /* select points at node */
         Vect_get_node_coor(Map, i, &x, &y, &z);
         box.E = box.W = x;
@@ -467,6 +470,11 @@ int Vect_net_ttb_build_graph(struct Map_info *Map, int ltype, int afield,
                 if (ret < 0)
                     G_fatal_error(
                         _("Cannot add network arc representing turn."));
+
+                /* Stay closed unless the line gets its cost below: the table
+                 * can have turns of a line deleted without rebuild. */
+                dglNodeSet_Attr(gr, dglGetNode(gr, (dglInt32_t)f), &closed);
+                dglNodeSet_Attr(gr, dglGetNode(gr, (dglInt32_t)t), &closed);
             }
         }
     }
@@ -545,6 +553,8 @@ int Vect_net_ttb_build_graph(struct Map_info *Map, int ltype, int afield,
 
     for (i = 1; i <= nlines; i++) {
         G_percent(i, nlines, 1); /* must be before any continue */
+        if (!Vect_line_alive(Map, i))
+            continue;
 
         type = Vect_read_line(Map, Points, Cats, i);
         if (!(type & ltype & (GV_LINE | GV_BOUNDARY)))
@@ -842,6 +852,8 @@ int Vect_net_build_graph(struct Map_info *Map, int ltype, int afield,
 
     for (i = 1; i <= nlines; i++) {
         G_percent(i, nlines, 1); /* must be before any continue */
+        if (!Vect_line_alive(Map, i))
+            continue;
         dofw = dobw = 1;
         type = Vect_read_line(Map, Points, Cats, i);
         if (!(type & ltype & (GV_LINE | GV_BOUNDARY)))
@@ -996,6 +1008,8 @@ int Vect_net_build_graph(struct Map_info *Map, int ltype, int afield,
             /* TODO: what happens if we set attributes of not existing node
              * (skipped lines, nodes without lines) */
 
+            if (!Vect_node_alive(Map, i))
+                continue;
             /* select points at node */
             Vect_get_node_coor(Map, i, &x, &y, &z);
             box.E = box.W = x;

@@ -338,7 +338,7 @@ int main(int argc, char **argv)
         G_percent(line, nlines, 2);
 
         ltype = Vect_read_line(&Map, Points, ICats, line);
-        if (!(ltype & type)) {
+        if (ltype < 0 || !(ltype & type)) {
             continue;
         }
 

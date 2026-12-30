@@ -238,6 +238,8 @@ int main(int argc, char *argv[])
         G_percent(i, nlines, 1);
         int type = Vect_read_line(&In, Points, Cats, i);
 
+        if (type < 0)
+            continue; /* deleted line */
         Vect_write_line(&Out, type, Points, Cats);
         if (type == GV_LINE) {
             int cat;
