@@ -1067,6 +1067,7 @@ class SnappingNodes(wx.EvtHandler):
 
         elif self.snapPts.VectMapState() == 0:
             dlg = wx.MessageDialog(
+                parent=self.mapWin,
                 message=_(
                     "Temporary map '%s' was changed outside vector analysis tool.\n"
                     "Do you really want to activate snapping and overwrite it? "
@@ -1079,8 +1080,15 @@ class SnappingNodes(wx.EvtHandler):
             ret = dlg.ShowModal()
             dlg.Destroy()
 
+            # The nodes computed earlier are no longer in the map.
+            self.snapData.pop("inputMap", None)
+
             if ret == wx.ID_NO:
-                self.tmp_maps.DeleteTmpMap(self.snapPts)
+                # Keep the changes of the user, the map is not temporary anymore.
+                # Turn snapping off first: it removes the layer of the map only
+                # while the map is still in the list.
+                self.ComputeNodes(False)
+                self.tmp_maps.RemoveFromTmpMaps(self.snapPts)
                 return -1
 
         self.data.SetSnapping(True)
