@@ -44,6 +44,7 @@
 
 static void select_from_geometry(void);
 static void select_from_database(void);
+static int has_cat_in_array(const struct line_cats *, const int *, int);
 static void summary(void);
 
 enum OutputFormat { PLAIN, SHELL, JSON };
@@ -250,6 +251,19 @@ int main(int argc, char *argv[])
     exit(EXIT_SUCCESS);
 }
 
+static int has_cat_in_array(const struct line_cats *cats_of_line,
+                            const int *cats, int ncats)
+{
+    int i;
+
+    for (i = 0; i < cats_of_line->n_cats; i++) {
+        if (cats_of_line->field[i] == ofield &&
+            Vect_cat_in_array(cats_of_line->cat[i], cats, ncats))
+            return TRUE;
+    }
+    return FALSE;
+}
+
 void select_from_geometry(void)
 {
     int i, j, k, ncats, *cats;
@@ -301,18 +315,8 @@ void select_from_geometry(void)
         if (!(type & otype))
             continue;
 
-        if (where_opt->answer) {
-            int ok = FALSE;
-
-            for (j = 0; j < Cats->n_cats; j++) {
-                if (Vect_cat_in_array(Cats->cat[j], cats, ncats)) {
-                    ok = TRUE;
-                    break;
-                }
-            }
-            if (!ok)
-                continue;
-        }
+        if (where_opt->answer && !has_cat_in_array(Cats, cats, ncats))
+            continue;
         for (j = i + 1; j < nlines; j++) {
             /* get distance to this object */
             double val = 0.0;
@@ -320,6 +324,9 @@ void select_from_geometry(void)
             type = Vect_read_line(&Map, jPoints, Cats, j);
 
             if (!(type & otype))
+                continue;
+
+            if (where_opt->answer && !has_cat_in_array(Cats, cats, ncats))
                 continue;
 
             /* now calculate the min distance between each point in line i with
