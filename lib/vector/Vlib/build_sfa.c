@@ -427,6 +427,11 @@ int add_geometry_ogr(struct Plus_head *plus, struct Format_info_ogr *ogr_info,
     eType = wkbFlatten(OGR_G_GetGeometryType(hGeom));
     G_debug(4, "OGR type = %d", eType);
 
+    /* Empty geometries have no coordinates to register. Keep in sync with
+     * cache_feature() in read_ogr.c. */
+    if (OGR_G_IsEmpty(hGeom))
+        return 0;
+
     switch (eType) {
     case wkbPoint:
         G_debug(4, "Point");
@@ -484,6 +489,8 @@ int add_geometry_ogr(struct Plus_head *plus, struct Format_info_ogr *ogr_info,
             G_debug(4, "  ring %d : nPoints = %d", iPart, nPoints);
 
             Vect_reset_line(ogr_info->cache.lines[iPart]);
+            if (nPoints == 0)
+                continue;
             for (i = 0; i < nPoints; i++) {
                 Vect_append_point(ogr_info->cache.lines[iPart],
                                   OGR_G_GetX(hRing, i), OGR_G_GetY(hRing, i),

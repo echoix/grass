@@ -269,6 +269,11 @@ int cache_feature(struct Map_info *Map, OGRGeometryH hGeom, int ftype)
 
     type = wkbFlatten(OGR_G_GetGeometryType(hGeom));
 
+    /* Coordinates of an empty point are NaN, and empty lines and rings have
+     * none. */
+    if (OGR_G_IsEmpty(hGeom))
+        return 0;
+
     switch (type) {
     case wkbPoint:
         G_debug(4, "Point");
