@@ -45,8 +45,7 @@ def test_height_of_point_is_converted(tmp_path):
     """With -z, the converted height of a point was not written"""
     source = tmp_path / "source"
     target = tmp_path / "target"
-    # NAD83(CSRS) and WGS 84, whose ellipsoidal heights differ.
-    gs.create_project(source, epsg=4957)
+    gs.create_project(source, epsg=4979)
     gs.create_project(target, epsg=4979)
     with gs.setup.init(source, env=os.environ.copy()) as session:
         tools = Tools(session=session)
@@ -57,9 +56,15 @@ def test_height_of_point_is_converted(tmp_path):
         tools = Tools(session=session)
         tools.g_region(n=46, s=44, e=-74, w=-76, res=1)
         tools.v_proj(
-            dbase=tmp_path, project="source", input="point", output="point", flags="z"
+            dbase=tmp_path,
+            project="source",
+            input="point",
+            output="point",
+            # A fixed offset does not depend on the PROJ version and its grids.
+            pipeline="+proj=geogoffset +dh=-10",
+            flags="z",
         )
         text = tools.v_out_ascii(input="point", format="point", precision=2).text
 
     height = float(text.split("|")[2])
-    assert height == pytest.approx(98.6, abs=0.3)
+    assert height == pytest.approx(90)
