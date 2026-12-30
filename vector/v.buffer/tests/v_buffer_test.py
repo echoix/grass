@@ -7,11 +7,14 @@ from io import StringIO
 
 import pytest
 
+from grass.script.setup import SessionHandle
 from grass.tools import Tools
 
 
 @pytest.mark.parametrize("native", [False, True])
-def test_features_without_finite_coordinates_are_skipped(xy_dataset_session, native):
+def test_features_without_finite_coordinates_are_skipped(
+    xy_dataset_session: SessionHandle, native: bool
+) -> None:
     """Features with no finite vertex are skipped, other features are buffered"""
     env = xy_dataset_session.env.copy()
     if native:
