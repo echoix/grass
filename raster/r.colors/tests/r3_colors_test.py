@@ -3,8 +3,10 @@
 
 """Tests for r3.colors, which is built from the same code as r.colors"""
 
+from grass.tools import Tools
 
-def test_equalization_of_constant_3d_map(session_tools):
+
+def test_equalization_of_constant_3d_map(session_tools: Tools) -> None:
     """Histogram equalization does not change the colors of a constant 3D map"""
     session_tools.g_region(b=0, t=2, tbres=1)
     session_tools.r3_mapcalc(expression="constant = 1.5")
@@ -14,7 +16,9 @@ def test_equalization_of_constant_3d_map(session_tools):
     assert session_tools.r3_colors_out(map="constant", format="json").json == expected
 
 
-def test_equalization_of_3d_series_starting_with_all_null_map(session_tools):
+def test_equalization_of_3d_series_starting_with_all_null_map(
+    session_tools: Tools,
+) -> None:
     """An all-NULL first map does not affect the equalization of the others"""
     session_tools.g_region(b=0, t=2, tbres=1)
     session_tools.r3_mapcalc(expression="data = row() + col() + depth()")
