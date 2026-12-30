@@ -1125,6 +1125,7 @@ int GPJ_transform_array(const struct pj_info *info_in,
                 c = proj_trans(info_trans->pj, dir, c);
                 if ((ok = proj_errno(info_trans->pj)) < 0)
                     break;
+                z[i] = c.lpzt.z;
                 if (out_rad2deg) {
                     /* convert radians to degrees */
                     x[i] = c.lp.lam * RAD_TO_DEG;
@@ -1151,6 +1152,7 @@ int GPJ_transform_array(const struct pj_info *info_in,
                 c = proj_trans(info_trans->pj, dir, c);
                 if ((ok = proj_errno(info_trans->pj)) < 0)
                     break;
+                z[i] = c.lpzt.z;
 
                 /* convert to map units */
                 x[i] = c.xy.x / METERS_out;
@@ -1169,6 +1171,7 @@ int GPJ_transform_array(const struct pj_info *info_in,
                 c = proj_trans(info_trans->pj, dir, c);
                 if ((ok = proj_errno(info_trans->pj)) < 0)
                     break;
+                z[i] = c.xyzt.z;
                 if (out_rad2deg) {
                     /* convert radians to degrees */
                     x[i] = c.lp.lam * RAD_TO_DEG;
@@ -1189,6 +1192,7 @@ int GPJ_transform_array(const struct pj_info *info_in,
                 c = proj_trans(info_trans->pj, dir, c);
                 if ((ok = proj_errno(info_trans->pj)) < 0)
                     break;
+                z[i] = c.xyzt.z;
                 /* convert to map units */
                 x[i] = c.xy.x / METERS_out;
                 y[i] = c.xy.y / METERS_out;
