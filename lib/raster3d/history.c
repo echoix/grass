@@ -33,17 +33,6 @@
 #include "raster3d_intern.h"
 #include <grass/raster.h>
 
-/*simple error message */
-void SimpleErrorMessage(FILE *fd, const char *name, const char *mapset)
-{
-    if (fd != NULL)
-        fclose(fd);
-
-    G_warning(_("can't get history information for [%s] in mapset [%s]"), name,
-              mapset);
-    return;
-}
-
 /*!
  * \brief read raster3d History file
  *
@@ -74,7 +63,9 @@ int Rast3d_read_history(const char *name, const char *mapset,
     if (Rast__read_history(hist, fp) == 0)
         return 0;
 
-    SimpleErrorMessage(fp, name, mapset);
+    /* Rast__read_history() closed fp already. */
+    G_warning(_("can't get history information for [%s] in mapset [%s]"), name,
+              mapset);
     return -1;
 }
 
