@@ -14,6 +14,10 @@ minimum total capacitiy separating the two given sets and outputs map
 containing points on the positions of these nodes. Default capacity,
 which is used when no column is specified, is one.
 
+When a line connects a node of *set1* directly to a node of *set2*,
+removing nodes cannot separate the sets. The tool then gives a warning,
+and the output contains only the nodes which cut all other paths.
+
 ## EXAMPLE
 
 The following command finds the minimum number of intersections

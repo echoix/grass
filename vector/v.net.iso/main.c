@@ -314,6 +314,7 @@ int main(int argc, char **argv)
         Nodes = (NODE *)G_calloc((nnodes + 1), sizeof(NODE));
         for (i = 1; i <= nnodes; i++) {
             Nodes[i].center = -1;
+            Nodes[i].cost = -1;
         }
     }
 
