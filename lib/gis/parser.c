@@ -1173,23 +1173,29 @@ void set_option(const char *string)
     struct Option *opt = NULL;
     size_t key_len;
     char the_key[KEYLENGTH];
-    char *ptr, *err;
+    char *err;
     struct Option *matches[MAX_MATCHES];
     int found = 0;
 
     err = NULL;
 
-    for (ptr = the_key; *string != '='; ptr++, string++)
-        *ptr = *string;
-    *ptr = '\0';
-    string++;
+    key_len = strcspn(string, "=");
+    if (key_len >= KEYLENGTH) {
+        /* No option key can be this long, and the_key could not hold it */
+        G_asprintf(&err, _("%s: Sorry, <%.*s> is not a valid parameter"),
+                   G_program_name(), (int)key_len, string);
+        append_error(err);
+        return;
+    }
+    memcpy(the_key, string, key_len);
+    the_key[key_len] = '\0';
+    string += key_len + 1;
 
     /* an empty string is not a valid answer, skip */
     if (!*string)
         return;
 
     /* Find option with best keyword match */
-    key_len = strlen(the_key);
     for (at_opt = &st->first_option; at_opt; at_opt = at_opt->next_opt) {
         if (!at_opt->key)
             continue;
