@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-@pytest.mark.parametrize("expression", ["1", "float(1)", "double(1)"])
+@pytest.mark.parametrize("expression", ["col()", "float(col())", "double(col())"])
 def test_mask_of_one_area_does_not_change_the_next(
     tmp_path: Path, expression: str
 ) -> None:
@@ -47,4 +47,4 @@ def test_mask_of_one_area_does_not_change_the_next(
         tools.r_li_mpa(input="data", config="areas", output="mpa")
 
     lines = (config_dir / "output" / "mpa").read_text().splitlines()
-    assert [float(line.split("|")[-1]) for line in lines[1:]] == [1, 1]
+    assert [float(line.split("|")[-1]) for line in lines[1:]] == [3, 8]
