@@ -247,7 +247,7 @@ msgid "For SELECT statements use 'db.select'."
 msgstr ""
 
 msgid "SQL statement"
-msgstr ""
+msgstr "Declarație SQL"
 
 msgid "Example: update rybniky set kapri = 'hodne' where kapri = 'malo'"
 msgstr ""
@@ -8983,7 +8983,7 @@ msgid "Direction in degrees CCW from east"
 msgstr ""
 
 msgid "Cost surface"
-msgstr ""
+msgstr "Suprafață de cost"
 
 msgid "Name for output drain vector map"
 msgstr ""
