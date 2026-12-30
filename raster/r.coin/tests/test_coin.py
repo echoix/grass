@@ -82,3 +82,20 @@ def test_r_coin_errors_without_data(setup_maps):
         gs.run_command(
             "r.coin", first="empty1", second="empty2", units="c", env=session.env
         )
+
+
+def test_r_coin_area_units(setup_maps):
+    """Areas are printed in full when an area unit is used"""
+    session = setup_maps
+    # Cells of one hectare each.
+    gs.run_command("g.region", n=300, s=0, e=300, w=0, res=100, env=session.env)
+    gs.mapcalc("ones = 1", env=session.env)
+    gs.mapcalc("columns = col()", env=session.env)
+
+    output = gs.read_command(
+        "r.coin", first="ones", second="columns", units="h", env=session.env
+    )
+
+    for category in (1, 2, 3):
+        row = f"{category} |      3.00 |      3.00 |      3.00 |"
+        assert row in output
