@@ -16,6 +16,8 @@ gs.create_project(sys.argv[1])
 with gs.setup.init(sys.argv[1]) as session:
     Tools(session=session).g_region(rows=2, cols=3)
 assert "numpy" not in sys.modules
+# The tool manuals document this name for requesting an array.
+assert gs.array.array
 """
 
 
