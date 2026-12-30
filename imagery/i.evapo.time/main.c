@@ -303,8 +303,10 @@ int main(int argc, char *argv[])
                     /* do nothing        */
                 }
                 else {
-                    if (DOYbeforeETa[i] == 0 || DOYbeforeETa[i] == 0)
+                    if (DOYbeforeETa[i] == 0 || DOYbeforeETa[i] == 0) {
                         Rast_set_d_null_value(&outrast[col], 1);
+                        d1_null = 1;
+                    }
                     else {
                         bfr = (int)DOYbeforeETa[i];
                         aft = (int)DOYafterETa[i];
