@@ -84,11 +84,6 @@ void removeNode(struct list *l)
 int next(struct g_area *gen, msg *toReturn)
 {
 
-    if (gen->cl > gen->cols)
-        return 0;
-    if (gen->rl > gen->rows)
-        return 0;
-
     if (gen->maskname == NULL) {
         /* area */
         (*toReturn).type = AREA;
