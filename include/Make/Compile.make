@@ -22,6 +22,14 @@ linker = $(call linker_x,$(LINK))
 
 ALL_CFLAGS = $(LFS_CFLAGS) $(EXTRA_CFLAGS) $(NLS_CFLAGS) $(DEFS) $(EXTRA_INC) $(INC) -DRELDIR=\"$(RELDIR)\"
 
+# For Clang source-based coverage. Programs with a similar main() can get the same
+# %m signature and merge their profiles, so each one needs a file name of its own.
+ifdef LLVM_PROFILE_DIR
+ALL_CFLAGS += -fprofile-instr-generate=$(LLVM_PROFILE_DIR)/%c$(notdir $(CURDIR))_$*-%4m.profraw
+# The continuous mode of %c needs this, except on macOS.
+ALL_CFLAGS += $(if $(findstring darwin,$(ARCH)),,-mllvm -runtime-counter-relocation)
+endif
+
 compiler_x = $(1) $(2) $(ALL_CFLAGS) -o $@ -c $<
 compiler_c = $(call compiler_x,$(CC),$(COMPILE_FLAGS_C) $($*_c_FLAGS))
 compiler_cxx = $(call compiler_x,$(CXX),$(COMPILE_FLAGS_CXX) $($*_cxx_FLAGS))

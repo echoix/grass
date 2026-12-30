@@ -79,6 +79,20 @@ elseif(APPLE)
 endif()
 set(lfs_default_option_enabled ON)
 
+# For Clang source-based coverage, like LLVM_PROFILE_DIR in
+# include/Make/Compile.make.
+if(NOT "$ENV{LLVM_PROFILE_DIR}" STREQUAL "")
+    add_compile_options(
+        "$<$<COMPILE_LANGUAGE:C,CXX>:-fprofile-instr-generate=$ENV{LLVM_PROFILE_DIR}/%c$<TARGET_PROPERTY:NAME>-%4m.profraw>"
+    )
+    # The continuous mode of %c needs this, except on macOS.
+    if(NOT APPLE)
+        add_compile_options(
+            "$<$<COMPILE_LANGUAGE:C,CXX>:SHELL:-mllvm -runtime-counter-relocation>"
+        )
+    endif()
+endif()
+
 # Opt-in ccache, unless the user already chose a compiler launcher.
 if(NOT MSVC)
     option(USE_CCACHE "Use ccache to cache compiler output" OFF)
