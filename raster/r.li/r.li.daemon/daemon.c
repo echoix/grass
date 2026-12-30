@@ -131,6 +131,11 @@ int calculateIndex(char *file, rli_func *f, char **parameters, char *raster,
 
     /*body */
     while (next_Area(parsed, l, g, &m) != 0) {
+        if (m.type == MASKEDAREA) {
+            /* The mask of generated areas is a shape drawn at one place. */
+            m.f.f_ma.mask_x = g->maskname ? g->mask_x : m.f.f_ma.x;
+            m.f.f_ma.mask_y = g->maskname ? g->mask_y : m.f.f_ma.y;
+        }
         worker_process(&doneJob, &m);
 
         /*perc++; */
@@ -381,8 +386,18 @@ int parseSetup(char *path, struct list *l, struct g_area *g, char *raster)
                 /* current sample area (subset of total sample area) */
                 g->rl = sa_rl;
                 g->cl = sa_cl;
+                g->sf_x = sf_x;
+                g->sf_y = sf_y;
                 g->count = 1;
-                g->maskname = maskname;
+                g->maskname = G_store(maskname);
+
+                struct Cell_head mask_hd;
+
+                Rast_get_cellhd(maskname, "", &mask_hd);
+                g->mask_x =
+                    (int)rint((mask_hd.west - cellhd.west) / cellhd.ew_res);
+                g->mask_y =
+                    (int)rint((cellhd.north - mask_hd.north) / cellhd.ns_res);
 
                 int res = disposeAreas(l, g, strtok(NULL, "\n"));
                 close(setup);

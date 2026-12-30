@@ -127,7 +127,8 @@ void worker_process(msg *ret, msg *m)
         ad->raster = raster;
 
         /* mask preprocessing */
-        ad->mask_name = mask_preprocessing(m->f.f_ma.mask, raster, ad);
+        ad->mask_name = mask_preprocessing(m->f.f_ma.mask, raster, ad,
+                                           m->f.f_ma.mask_x, m->f.f_ma.mask_y);
 
         if (ad->mask_name == NULL) {
             G_message(_("unable to open <%s> mask ... continuing without!"),
@@ -211,7 +212,8 @@ void worker_end(void)
     Rast_close(fd);
 }
 
-char *mask_preprocessing(char *mask, char *raster, struct area_entry *ad)
+char *mask_preprocessing(char *mask, char *raster, struct area_entry *ad,
+                         int mask_x, int mask_y)
 {
     char *tmp_file;
     int mask_fd, old_fd, *buf, i, j;
@@ -221,7 +223,7 @@ char *mask_preprocessing(char *mask, char *raster, struct area_entry *ad)
             raster, mask, ad->rl, ad->cl);
 
     tmp_file = G_tempfile();
-    if ((mask_fd = open(tmp_file, O_RDWR | O_CREAT, 0755) < 0)) {
+    if ((mask_fd = open(tmp_file, O_RDWR | O_CREAT, 0755)) < 0) {
         G_free(tmp_file);
         return NULL;
     }
@@ -235,11 +237,17 @@ char *mask_preprocessing(char *mask, char *raster, struct area_entry *ad)
 
     for (i = 0; i < ad->rl; i++) {
 
-        Rast_get_c_row_nomask(old_fd, old, i + ad->y);
-        for (j = 0; j < ad->cl; j++) {
+        int row = i + mask_y;
+        int in_rows = row >= 0 && row < hd.rows;
 
-            /* NULL -> 0, else 1 */
-            buf[j] = !Rast_is_c_null_value(&old[j + ad->x]);
+        if (in_rows)
+            Rast_get_c_row_nomask(old_fd, old, row);
+        for (j = 0; j < ad->cl; j++) {
+            int col = j + mask_x;
+
+            /* NULL or outside of the region -> 0, else 1 */
+            buf[j] = in_rows && col >= 0 && col < hd.cols &&
+                     !Rast_is_c_null_value(&old[col]);
         }
         if (write(mask_fd, buf, ad->cl * sizeof(int)) < 0) {
             G_free(tmp_file);

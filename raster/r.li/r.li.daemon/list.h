@@ -72,6 +72,8 @@ void removeNode(struct list *l);
  * \param sf_x column offset of sample frame
  * \param sf_y row offset of sample frame
  * \param maskname name of mask for the area
+ * \param mask_x column of the upper left corner of the mask
+ * \param mask_y row of the upper left corner of the mask
  */
 struct g_area {
     int dist;
@@ -87,6 +89,8 @@ struct g_area {
     int sf_x;
     int sf_y;
     char *maskname;
+    int mask_x;
+    int mask_y;
 };
 
 /**
