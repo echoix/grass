@@ -133,3 +133,13 @@ def test_each_drawn_circle_has_its_own_mask(gui_session: SessionHandle) -> None:
         "MASKEDSAMPLEAREA 0.5|0.5|0.4|0.4|second\n"
     )
     assert tools.r_univar(map="second", format="json")["n"] > 0
+
+
+def test_small_drawn_area_has_a_cell() -> None:
+    """An area smaller than half a cell is not written without cells"""
+    from rlisetup.wizard import relative_size
+
+    region = {"n": 0.4, "s": 0, "e": 0.4, "w": 0}
+    rasterinfo = {"rows": 10, "cols": 20, "nsres": 1, "ewres": 1}
+
+    assert relative_size(region, rasterinfo) == (0.1, 0.05)

@@ -64,8 +64,9 @@ def relative_size(region, rasterinfo):
     They are counted in cells of the raster map, whose resolution can differ
     from the one the region was drawn in.
     """
-    rows = round((region["n"] - region["s"]) / float(rasterinfo["nsres"]))
-    cols = round((region["e"] - region["w"]) / float(rasterinfo["ewres"]))
+    # r.li computes nothing for an area without rows or columns.
+    rows = max(1, round((region["n"] - region["s"]) / float(rasterinfo["nsres"])))
+    cols = max(1, round((region["e"] - region["w"]) / float(rasterinfo["ewres"])))
     return rows / float(rasterinfo["rows"]), cols / float(rasterinfo["cols"])
 
 
