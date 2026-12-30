@@ -89,8 +89,13 @@ int V2_read_next_line_ogr(struct Map_info *Map, struct line_pnts *line_p,
 
         if (Map->constraint.type_flag) {
             /* skip feature by type */
-            if (!(Line->type & Map->constraint.type))
+            if (!(Line->type & Map->constraint.type)) {
+                /* Stay in step with the layer. Centroids are only in
+                   topology. */
+                if (Line->type != GV_CENTROID)
+                    read_next_line_ogr(Map, NULL, NULL, TRUE);
                 continue;
+            }
         }
 
         if (Line->type == GV_CENTROID) {
