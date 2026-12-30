@@ -96,6 +96,7 @@ jobs:
             libtiff
             m2-bison
             m2-flex
+            matplotlib-base
             ninja
             numpy
             openblas
