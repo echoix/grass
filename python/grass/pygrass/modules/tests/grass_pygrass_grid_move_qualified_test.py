@@ -121,3 +121,19 @@ def test_move_with_trailing_slash(
     )
 
     assert tools.r_univar(map="slope", format="json")["n"] > 0
+
+
+def test_move_can_be_retried(
+    tools: Tools, tools_env: dict[str, str], tmp_path: Path
+) -> None:
+    """A run which fails while copying does not block its path"""
+    tools.g_mapset(flags="c", mapset="work")
+    tools.g_region(n=10, s=0, e=10, w=0, res=1)
+    move = str(tmp_path / "moved" / "project")
+    arguments = "'r.slope.aspect', slope='slope', elevation={}, move=" + repr(move)
+
+    with pytest.raises(subprocess.CalledProcessError):
+        run_grid(tools_env, arguments.format("'missing'"))
+    run_grid(tools_env, arguments.format("'elevation@PERMANENT'"))
+
+    assert tools.r_univar(map="slope", format="json")["n"] > 0

@@ -532,29 +532,35 @@ class GridModule:
                 if Path(self.move, name).exists():
                     msg = f"The directory <{self.move}> already contains a mapset"
                     raise RuntimeError(msg)
-            self.n_mset = copy_mapset(self.mset, self.move)
-            self.gisrc_dst = write_gisrc(
-                self.n_mset.gisdbase, self.n_mset.location, self.n_mset.name
-            )
-            if rasters:
-                copy_rasters(
-                    rasters,
-                    self.gisrc_src,
-                    self.gisrc_dst,
-                    processes=self.processes,
-                    region=self.region,
+            try:
+                self.n_mset = copy_mapset(self.mset, self.move)
+                self.gisrc_dst = write_gisrc(
+                    self.n_mset.gisdbase, self.n_mset.location, self.n_mset.name
                 )
-            if vectors:
-                copy_vectors(vectors, self.gisrc_src, self.gisrc_dst)
-            groups = list(select(self.module.inputs, "group"))
-            if groups:
-                copy_groups(
-                    groups,
-                    self.gisrc_src,
-                    self.gisrc_dst,
-                    processes=self.processes,
-                    region=self.region,
-                )
+                if rasters:
+                    copy_rasters(
+                        rasters,
+                        self.gisrc_src,
+                        self.gisrc_dst,
+                        processes=self.processes,
+                        region=self.region,
+                    )
+                if vectors:
+                    copy_vectors(vectors, self.gisrc_src, self.gisrc_dst)
+                groups = list(select(self.module.inputs, "group"))
+                if groups:
+                    copy_groups(
+                        groups,
+                        self.gisrc_src,
+                        self.gisrc_dst,
+                        processes=self.processes,
+                        region=self.region,
+                    )
+            except BaseException:
+                # The leftovers would block another run with the same path.
+                for name in ("PERMANENT", self.mset.name):
+                    sht.rmtree(os.path.join(self.move, name), ignore_errors=True)
+                raise
         self.bboxes = split_region_in_overlapping_tiles(
             region=region, width=self.width, height=self.height, overlap=overlap
         )
