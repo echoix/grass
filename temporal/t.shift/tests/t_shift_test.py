@@ -4,6 +4,8 @@
 """Tests for t.shift"""
 
 import os
+from collections.abc import Generator
+from pathlib import Path
 
 import pytest
 
@@ -12,7 +14,7 @@ from grass.tools import ToolError, Tools
 
 
 @pytest.fixture
-def tools(tmp_path):
+def tools(tmp_path: Path) -> Generator[Tools]:
     """Tools in a new XY project"""
     project = tmp_path / "test"
     gs.create_project(project)
@@ -23,7 +25,9 @@ def tools(tmp_path):
 @pytest.mark.parametrize(
     ("granularity", "failing_map"), [("1 month", "b"), ("9000000 days", "a")]
 )
-def test_shift_to_nonexistent_date_is_an_error(tools, granularity, failing_map):
+def test_shift_to_nonexistent_date_is_an_error(
+    tools: Tools, granularity: str, failing_map: str
+) -> None:
     """A shift to a date which does not exist fails and changes nothing"""
     # With the shift by one month, only the second map can't be shifted
     tools.r_mapcalc(expression="a = 1")
