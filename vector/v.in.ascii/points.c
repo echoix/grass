@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -38,6 +39,18 @@ static int is_double(char *str)
     return 1;
 }
 
+/* NaN and infinite coordinates cannot be stored in the spatial index. */
+static int is_non_finite(char *str)
+{
+    char *tail;
+    double value;
+
+    G_chop(str);
+    value = strtod(str, &tail);
+
+    return tail != str && *tail == '\0' && !isfinite(value);
+}
+
 /* Analyse points ascii file. Determine number of columns and column types.
  * ascii_tmp: write copy of tempfile to ascii_tmp:
  * rowlength: maximum row length
@@ -74,6 +87,7 @@ int points_analyse(FILE *ascii_in, FILE *ascii, char *fs, char *td,
     double easting = .0;
     char xtoken[256] = {0}, ytoken[256] = {0}, *sav_buf;
     int skip = FALSE, skipped = 0;
+    int n_non_finite = 0;
 
     buflen = 4000;
     buf = (char *)G_malloc(buflen);
@@ -147,6 +161,15 @@ int points_analyse(FILE *ascii_in, FILE *ascii, char *fs, char *td,
                           ntokens, xcol, ycol, zcol);
                 G_fatal_error(_("Broken row %d: '%s'"), row, buf);
             }
+        }
+
+        /* Skip the row before it can decide a column type. */
+        if (is_non_finite(tokens[xcol]) || is_non_finite(tokens[ycol]) ||
+            (zcol >= 0 && is_non_finite(tokens[zcol]))) {
+            n_non_finite++;
+            G_free_tokens(tokens);
+            row++;
+            continue;
         }
 
         len = strlen(buf) + 1;
@@ -325,6 +348,12 @@ int points_analyse(FILE *ascii_in, FILE *ascii, char *fs, char *td,
     *nrows = row - 1; /* including skipped lines */
 
     G_free(buf);
+
+    if (n_non_finite > 0)
+        G_warning(n_("Skipped %d point with NaN or infinite coordinates",
+                     "Skipped %d points with NaN or infinite coordinates",
+                     n_non_finite),
+                  n_non_finite);
 
     if (region_flag)
         G_message(n_("Skipping %d of %d row falling outside of current region",
