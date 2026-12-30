@@ -116,7 +116,7 @@ int next(struct g_area *gen, msg *toReturn)
             gen->x = gen->sf_x + gen->dist;
             gen->y = gen->y + gen->add_row;
         }
-        if (gen->rows - gen->y + gen->sf_y > gen->add_row) {
+        if (gen->rows - gen->y + gen->sf_y >= gen->add_row) {
             (*toReturn).f.f_ma.aid = gen->count;
             (gen->count)++;
             (*toReturn).f.f_ma.x = gen->x;
