@@ -165,20 +165,11 @@ int alloc_to_centers_loop_tt(struct Map_info *Map, NODE *Nodes, CENTER *Centers,
 int alloc_from_centers(dglGraph_s *graph, NODE *Nodes, CENTER *Centers,
                        int ncenters)
 {
-    int i, nnodes;
+    int i;
     dglHeap_s heap;
     dglEdgesetTraverser_s et;
     int have_node_costs;
     dglInt32_t ncost;
-
-    nnodes = dglGet_NodeCount(graph);
-
-    /* initialize nodes */
-    for (i = 1; i <= nnodes; i++) {
-        Nodes[i].cost = -1;
-        Nodes[i].center = -1;
-        Nodes[i].edge = 0;
-    }
 
     ncost = 0;
     have_node_costs = dglGet_NodeAttrSize(graph);
@@ -250,7 +241,7 @@ int alloc_from_centers(dglGraph_s *graph, NODE *Nodes, CENTER *Centers,
 int alloc_to_centers(dglGraph_s *graph, NODE *Nodes, CENTER *Centers,
                      int ncenters)
 {
-    int i, nnodes;
+    int i;
     dglHeap_s heap;
     dglEdgesetTraverser_s et;
     int have_node_costs;
@@ -260,15 +251,6 @@ int alloc_to_centers(dglGraph_s *graph, NODE *Nodes, CENTER *Centers,
         G_warning(
             "Directed graph must be version 2 or 3 for distances to centers");
         return -1;
-    }
-
-    nnodes = dglGet_NodeCount(graph);
-
-    /* initialize nodes */
-    for (i = 1; i <= nnodes; i++) {
-        Nodes[i].cost = -1;
-        Nodes[i].center = -1;
-        Nodes[i].edge = 0;
     }
 
     ncost = 0;

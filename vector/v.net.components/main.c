@@ -256,7 +256,7 @@ int main(int argc, char *argv[])
     /*add points on nodes not covered by any point in the network */
     if (add_f->answer) {
         for (i = 1; i <= nnodes; i++)
-            if (!covered[i]) {
+            if (!covered[i] && Vect_node_alive(&In, i)) {
                 Vect_reset_cats(Cats);
                 Vect_cat_set(Cats, 1, max_cat);
                 NetA_add_point_on_node(&In, &Out, i, Cats);

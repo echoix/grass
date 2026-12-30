@@ -18,6 +18,7 @@
 #include <grass/vector.h>
 #include <grass/glocale.h>
 #include <grass/dgl/graph.h>
+#include <grass/neta.h>
 
 struct union_find {
     int *parent;
@@ -95,7 +96,7 @@ int NetA_spanning_tree(dglGraph_s *graph, struct ilist *tree_list)
 
     /* TODO: consider closed nodes / node costs */
 
-    nnodes = dglGet_NodeCount(graph);
+    nnodes = NetA_max_node_id(graph);
     nedges = dglGet_EdgeCount(graph);
     perm = (edge_cost_pair *)G_calloc(nedges, sizeof(edge_cost_pair));
     if (!perm || !uf_initialize(&uf, nnodes + 1)) {
