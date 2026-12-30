@@ -22,9 +22,12 @@ def test_long_rule_is_rejected(session_tools):
         )
 
 
-def test_long_value_is_not_split(session_tools):
-    """The end of a long value was read as the color"""
+def test_long_value_is_read_whole(session_tools):
+    """A valid value longer than the old 80 byte buffer is accepted"""
     session_tools.r_mapcalc(expression="raster = row()")
+    session_tools.r_colors(
+        map="raster", rules=io.StringIO("0.1" + "0" * 400 + " red\n")
+    )
+    rules = session_tools.r_colors_out(map="raster", rules="-").text
 
-    with pytest.raises(CalledModuleError):
-        session_tools.r_colors(map="raster", rules=io.StringIO("1" * 79 + "red\n"))
+    assert rules.splitlines()[0] == "0.1 255:0:0"
