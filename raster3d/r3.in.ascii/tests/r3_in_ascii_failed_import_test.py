@@ -62,8 +62,13 @@ def test_failed_import_leaves_no_temporary_files(
     session_tools: Tools, tmp_path: Path
 ) -> None:
     """Neither the data file nor the tile cache file is left behind"""
+    # Read from a file: the copy which r3.in.ascii makes of standard input
+    # is a temporary file which Windows does not delete.
+    ascii_file = tmp_path / "input.txt"
+    ascii_file.write_text(HEADER + "1 2\n3 x\n")
+
     with pytest.raises(ToolError, match="read failed"):
-        import_values(session_tools, "1 2\n3 x\n")
+        session_tools.r3_in_ascii(input=ascii_file, output="imported")
 
     temporary = tmp_path / "project" / "PERMANENT" / ".tmp"
     assert not [path for path in temporary.rglob("*") if path.is_file()]
