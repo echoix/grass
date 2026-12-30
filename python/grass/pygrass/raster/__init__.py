@@ -4,7 +4,6 @@ import numpy as np
 #
 # import GRASS modules
 #
-from grass.script import fatal
 from grass.exceptions import OpenError
 
 import grass.lib.gis as libgis
@@ -196,21 +195,17 @@ class RasterRow(RasterAbstractBase):
                 str_err = _("The map does not exist, I can't open in 'r' mode")
                 raise OpenError(str_err)
             self.info.read()
-            self.cats.mtype = self.mtype
+            self.cats.mtype = self.info.mtype
             self.cats.read()
             self.hist.read()
             self._fd = libraster.Rast_open_old(self.name, self.mapset)
             self._gtype = libraster.Rast_get_map_type(self._fd)
             self.mtype = RTYPE_STR[self._gtype]
         elif self.mode == "w":
-            if self.exist():
-                if not self.overwrite:
-                    str_err = _(
-                        "Raster map <{0}> already exists and will be not overwritten"
-                    )
-                    raise OpenError(str_err.format(self))
+            self._check_overwrite()
             if self._gtype is None:
                 raise OpenError(_("Raster type not defined"))
+            self.cats.mtype = self.mtype
             self._fd = libraster.Rast_open_new(self.name, self._gtype)
         else:
             msg = "Open mode: %r not supported, valid mode are: r, w"
@@ -513,14 +508,16 @@ class RasterSegment(RasterAbstractBase):
         self.mtype = mtype or self.mtype
         self.overwrite = overwrite if overwrite is not None else self.overwrite
 
+        # Check before reading the metadata, which is not needed on failure.
+        if self.mode in {"w", "rw"}:
+            self._check_overwrite()
+
         if self.exist():
             self.info.read()
-            self.cats.mtype = self.mtype
+            # In the "w" mode, the new map can have a different type.
+            self.cats.mtype = self.mtype if self.mode == "w" else self.info.mtype
             self.cats.read()
             self.hist.read()
-            if (self.mode in {"w", "rw"}) and self.overwrite is False:
-                str_err = _("Raster map <{0}> already exists. Use overwrite.")
-                fatal(str_err.format(self))
 
             # We copy the raster map content into the segments
             if self.mode in {"rw", "r"}:
@@ -552,6 +549,7 @@ class RasterSegment(RasterAbstractBase):
                 str_err = _("Raster map <{0}> does not exist")
                 raise OpenError(str_err.format(self.name))
 
+            self.cats.mtype = self.mtype
             self._gtype = RTYPE[self.mtype]["grass type"]
             self.segment.open(self)
             self._fd = libraster.Rast_open_new(self.name, self._gtype)

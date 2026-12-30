@@ -9,7 +9,7 @@ import ctypes
 #
 # import GRASS modules
 #
-from grass.exceptions import GrassError
+from grass.exceptions import GrassError, OpenError
 from grass.script import gisenv
 import grass.lib.gis as libgis
 import grass.lib.raster as libraster
@@ -436,6 +436,12 @@ class RasterAbstractBase:
             return bool(mapset)
         return bool(utils.get_mapset_raster(self.name, self.mapset))
 
+    def _check_overwrite(self):
+        """Raise OpenError if the map exists and overwrite is not set."""
+        if self.exist() and not self.overwrite:
+            str_err = _("Raster map <{0}> already exists and will be not overwritten")
+            raise OpenError(str_err.format(self))
+
     def is_open(self):
         """Return True if the map is open False otherwise.
 
@@ -579,12 +585,12 @@ class RasterAbstractBase:
     @must_be_open
     def read_cats(self):
         """Read category from the raster map file"""
-        self.cats.read(self)
+        self.cats.read()
 
     @must_be_open
     def write_cats(self):
         """Write category to the raster map file"""
-        self.cats.write(self)
+        self.cats.write()
 
     @must_be_open
     def read_cats_rules(self, filename, sep=":"):
@@ -599,7 +605,7 @@ class RasterAbstractBase:
     @must_be_open
     def get_cats(self):
         """Return a category object"""
-        cat = Category(name=self.name, mapset=self.mapset)
+        cat = Category(name=self.name, mapset=self.mapset, mtype=self.mtype)
         cat.read()
         return cat
 

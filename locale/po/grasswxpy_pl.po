@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the GRASS GIS package.
 # Copyright (C) 2008-2016 GRASS Development Team
 # Milena Nowotarska <do.milenki * gmail.com>, 2008-2016.
-# Robert Szczepanek <robert@szczepanek.pl>, 2009-2012.
-# Edouard Choiniere <echoix@users.noreply.weblate.osgeo.org>, 2025.
+# SPDX-FileCopyrightText: 2009-2012 Robert Szczepanek <robert@szczepanek.pl>
+# SPDX-FileCopyrightText: 2025, 2026 Edouard Choiniere <echoix@users.noreply.weblate.osgeo.org>
 msgid ""
 msgstr ""
 "Project-Id-Version: grasswxpy_pl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-17 18:18+0000\n"
-"PO-Revision-Date: 2025-08-26 14:19+0000\n"
+"POT-Creation-Date: 2026-12-26 19:37+0000\n"
+"PO-Revision-Date: 2026-10-31 18:55+0000\n"
 "Last-Translator: Edouard Choiniere <echoix@users.noreply.weblate.osgeo.org>\n"
 "Language-Team: Polish <https://weblate.osgeo.org/projects/grass-gis/grasswxpy/pl/>\n"
 "Language: pl\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 5.4.3\n"
+"X-Generator: Weblate 2026.10.1\n"
 "X-Poedit-Bookmarks: 977,-1,-1,-1,-1,-1,-1,-1,-1,-1\n"
 
 #, python-format
@@ -1184,6 +1184,10 @@ msgid "Failed to read temporal datasets from project <{l}>: {e}"
 msgstr "Nie można przeczytać Mapsetów z Lokacji <{l}>."
 
 #, python-brace-format
+msgid "The name <{name}> is already used by another map pasted to mapset <{mapset}>. Please choose another name."
+msgstr ""
+
+#, python-brace-format
 msgid "Space time dataset of type {elem} <{name}> already exists in mapset <{mapset}>."
 msgstr ""
 
@@ -1312,6 +1316,11 @@ msgstr "Przenoszenie map nie jest zaimplementowane"
 msgid "Reprojection is not implemented for 3D rasters"
 msgstr ""
 
+#, fuzzy
+#| msgid "Unable to create vector map <%s>."
+msgid "Unable to read vector map <{}>, so it was not removed."
+msgstr "Nie można utworzyć mapy wektorowej <%s>."
+
 msgid "g.remove completed"
 msgstr ""
 
@@ -1375,9 +1384,6 @@ msgstr "Usuwanie {name}..."
 #| msgid "Moving maps not implemented"
 msgid "t.remove completed"
 msgstr "Przenoszenie map nie jest zaimplementowane"
-
-msgid "To move or copy maps to other mapsets, unlock editing of other mapsets"
-msgstr ""
 
 msgid "To move or copy maps to other project, please drag them to a mapset in the destination project"
 msgstr ""
@@ -5302,7 +5308,10 @@ msgid ""
 "Mapset <PERMANENT> is required for valid GRASS location.\n"
 "\n"
 "This mapset cannot be renamed."
-msgstr "Mapset <PERMANENT> jest potrzebny do utworzenia prawidłowej lokacji GRASS.\\n \\n Nazwy tego mapsetu to nie można zmienić."
+msgstr ""
+"Mapset <PERMANENT> jest potrzebny do utworzenia prawidłowej lokacji GRASS.\n"
+"\n"
+"Nazwy tego mapsetu to nie można zmienić."
 
 #, python-format
 msgid ""
@@ -8023,7 +8032,7 @@ msgstr ""
 msgid "Manage maps"
 msgstr "Zarządzanie mapami"
 
-msgid "Creates copies of maps and other elements Copies available data files in the current mapset search path to the user's current mapset."
+msgid "Creates copies of maps and other elements. Copies available data files in the current mapset search path to the user's current mapset."
 msgstr ""
 
 msgid "List"
@@ -8049,7 +8058,7 @@ msgstr "Wyszukuje mapy w formatach wskazanych przez użytkownika oraz nazwach pr
 msgid "Download project from web"
 msgstr "Usuń wybrany obiekt"
 
-msgid "Download GRASS project from the web Get GRASS project from an URL or file path"
+msgid "Download GRASS project from the web. Get GRASS project from an URL or file path"
 msgstr ""
 
 #, fuzzy
@@ -8558,7 +8567,7 @@ msgstr "Tworzy MASKĘ do zawężenia operacji na rastrze."
 msgid "Query mask status"
 msgstr "Odpytaj mapy rastrowe"
 
-msgid "Reports presence or absence of a raster mask Provides information about the presence of a 2D raster mask as text output or return code"
+msgid "Reports presence or absence of a raster mask. Provides information about the presence of a 2D raster mask as text output or return code"
 msgstr ""
 
 msgid "Raster map calculator"
@@ -9094,7 +9103,7 @@ msgstr "Losowe komórki rastra i punkty wektorowe"
 
 #, fuzzy
 #| msgid "Creates a raster map layer and vector point map containing randomly located points."
-msgid "Creates randomly placed raster cells or vector points Creates a raster map and vector point map containing randomly located cells and points."
+msgid "Creates randomly placed raster cells or vector points. Creates a raster map and vector point map containing randomly located cells and points."
 msgstr "Tworzy mapę rastrową i wektorową zawierającą losowe punkty."
 
 msgid "Generate surfaces"
@@ -9417,7 +9426,7 @@ msgstr "Utwórz nowe reguły kolorów dla mapy wektorowej"
 msgid "Decimate points"
 msgstr "Utwórz punkty"
 
-msgid "Decimates a point cloud Copies points from one vector to another while applying different decimations"
+msgid "Decimates a point cloud. Copies points from one vector to another while applying different decimations"
 msgstr ""
 
 msgid "Topology maintenance"
@@ -10085,13 +10094,13 @@ msgstr "Przeprowadza klasyfikację kontekstową obrazu przy użyciu (SMAP) -sequ
 msgid "Input for supervised SVM"
 msgstr "Dane dla klasyfikacji nadzorowanej SMAP"
 
-msgid "Train a SVM Train a Support Vector Machine"
+msgid "Train a SVM. Train a Support Vector Machine"
 msgstr ""
 
 msgid "Support Vector Machines classification (SVM)"
 msgstr ""
 
-msgid "Predict with a SVM Predict with a Support Vector Machine"
+msgid "Predict with a SVM. Predict with a Support Vector Machine"
 msgstr ""
 
 #, fuzzy
