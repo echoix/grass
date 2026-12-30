@@ -25,8 +25,8 @@ static char *help[] = {"where      x y",
                        "fontsize   fontsize",
                        "color      color",
                        "nodata     Y|n",
-                       "tickbar    y|N"
-                       "discrete   y|n"
+                       "tickbar    y|N",
+                       "discrete   y|n",
                        ""};
 
 int read_colortable(void)
