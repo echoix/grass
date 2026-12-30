@@ -53,6 +53,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The hash of the last change in include/ is compiled in, so a
+          # shallow clone changes it, and the cache misses, with every commit.
+          fetch-depth: 0
+          filter: blob:none
       - name: Install CMake
         run: |
           cd "${GITHUB_WORKSPACE}" || exit
