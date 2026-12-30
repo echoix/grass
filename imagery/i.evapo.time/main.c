@@ -247,8 +247,11 @@ int main(int argc, char *argv[])
                 else {
                     doy[i] = d1[i] - etodoy + 1;
                     if (Rast_is_d_null_value(&d2[(int)doy[i]]) ||
-                        d2[(int)doy[i]] == 0)
+                        d2[(int)doy[i]] == 0) {
                         Rast_set_d_null_value(&outrast[col], 1);
+                        /* Keep the later loops from overwriting the NULL. */
+                        d1_null = 1;
+                    }
                     else
                         d_ETrF[i] = d[i] / d2[(int)doy[i]];
                 }
@@ -314,7 +317,7 @@ int main(int argc, char *argv[])
 
             d_out = 0.0;
             for (i = 0; i < nfiles1; i++) {
-                if (d_null == 1 || d_null == 1)
+                if (d_null == 1 || d1_null == 1)
                     Rast_set_d_null_value(&outrast[col], 1);
                 else {
                     d_out += d_ETrF[i] * sum[i];
