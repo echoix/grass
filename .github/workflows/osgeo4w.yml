@@ -44,7 +44,6 @@ jobs:
       - parallel:
           - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
             timeout-minutes: 30
-            id: msys2
             with:
               path-type: inherit
               location: D:\
@@ -109,12 +108,28 @@ jobs:
           echo "MAKEFLAGS=-j$(nproc)" >> "${GITHUB_ENV}"
         shell: msys2 {0}
 
-      - name: Compile GRASS
+      - name: Get the version used in the names of the installed files
+        # The package has the major and minor version, without a separator, in
+        # the names of its directory and launchers.
+        run: |
+          { read -r major; read -r minor; } < include/VERSION
+          echo "GRASS_POSTFIX=${major}${minor}" >> "${GITHUB_ENV}"
+        shell: msys2 {0}
+
+      - name: Build the OSGeo4W package
         shell: msys2 {0}
         run: |
           .github/workflows/build_osgeo4w.sh
+
+      - name: Run the postinstall script of the package
+        # The OSGeo4W installer runs this script after unpacking the package.
+        # The variables turn off creating the shortcuts.
+        run: call %OSGEO4W_ROOT%\etc\postinstall\grass.bat
         env:
-          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+          OSGEO4W_MENU_LINKS: "0"
+          OSGEO4W_DESKTOP_LINKS: "0"
+        # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
+        shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
 
       - name: Print installed versions
         if: always()
@@ -122,7 +137,7 @@ jobs:
         run: .github/workflows/print_versions.sh
 
       - name: Test executing of the grass command
-        run: .github/workflows/test_simple.bat '%O4WROOT%\opt\grass\grass87.bat'
+        run: .github/workflows/test_simple.bat '%O4WROOT%\bin\grass%GRASS_POSTFIX%.bat'
         env:
           O4WROOT: ${{ steps.osgeo4w.outputs.root }}
 
@@ -146,21 +161,25 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
-          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
-          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
-          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          call %OSGEO4W_ROOT%\apps\grass\grass%GRASS_POSTFIX%\etc\env.bat
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%
           python .github\workflows\gunittest_session_diagnostics.py ^
             %USERPROFILE%\nc_spm_full_v2beta1
         # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
         shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
       - name: Run pytest with multiple workers in parallel
+        # The deselected test needs the installation directory recorded by
+        # the build to exist. The package records it as an MSYS2 path, which
+        # Python on Windows does not understand, and users install the package
+        # to another directory than it was built for, so GRASS finds its
+        # installation from the location of its Python package instead.
         run: |
-          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
-          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          call %OSGEO4W_ROOT%\apps\grass\grass%GRASS_POSTFIX%\etc\env.bat
           path %GISBASE%\lib;%GISBASE%\bin;%PATH%
           pytest ^
             @.github/workflows/pytest_args_ci.txt ^
             @.github/workflows/pytest_args_parallel.txt ^
+            --deselect=python/grass/app/tests/grass_app_resource_paths_test.py::test_value_is_directory ^
             --junitxml=pytest.xdist.junit.xml ^
             --deselect=scripts/g.extension/tests/g_extension_test.py::test_install ^
             -k "not testsuite"
@@ -176,8 +195,7 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
-          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
-          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          call %OSGEO4W_ROOT%\apps\grass\grass%GRASS_POSTFIX%\etc\env.bat
           path %GISBASE%\lib;%GISBASE%\bin;%PATH%
           python -c "import os, psutil; print('logical', os.cpu_count(), 'physical', psutil.cpu_count(logical=False))"
           pytest ^
@@ -194,8 +212,7 @@ jobs:
       - name: Run pytest with a single worker (for tests marked with needs_solo_run)
         if: ${{ !cancelled() }}
         run: |
-          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
-          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          call %OSGEO4W_ROOT%\apps\grass\grass%GRASS_POSTFIX%\etc\env.bat
           path %GISBASE%\lib;%GISBASE%\bin;%PATH%
           pytest ^
             @.github/workflows/pytest_args_ci.txt ^
@@ -206,8 +223,7 @@ jobs:
         shell: cmd /D /E:ON /V:OFF /S /C "CALL C:/OSGeo4W/OSGeo4W.bat "{0}"" # zizmor: ignore[misfeature]
       - name: Run pytest for the tests which need the wx.App
         run: |
-          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
-          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          call %OSGEO4W_ROOT%\apps\grass\grass%GRASS_POSTFIX%\etc\env.bat
           path %GISBASE%\lib;%GISBASE%\bin;%PATH%
           pytest ^
             @.github/workflows/pytest_args_ci.txt ^
@@ -219,9 +235,8 @@ jobs:
       - name: Run pytest with a single worker (for gunittest-based tests)
         if: ${{ !cancelled() }}
         run: |
-          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
-          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
-          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          call %OSGEO4W_ROOT%\apps\grass\grass%GRASS_POSTFIX%\etc\env.bat
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%
           pytest ^
             @.github/workflows/pytest_args_ci.txt ^
             @.github/workflows/pytest_args_deselect.txt ^
@@ -232,8 +247,7 @@ jobs:
       - name: Run pytest for the grass.lib loading tests standalone
         if: ${{ !cancelled() }}
         run: |
-          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
-          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
+          call %OSGEO4W_ROOT%\apps\grass\grass%GRASS_POSTFIX%\etc\env.bat
           REM The library directory is deliberately not added to PATH here:
           REM the tests provide their own environment, so this pins what
           REM works without the setup done by the other steps.
@@ -255,7 +269,7 @@ jobs:
 
       - name: Download GRASS Sample Dataset
         if: ${{ !cancelled() }}
-        run: .github/workflows/download_sample_project.bat '%O4WROOT%\opt\grass\grass87.bat'
+        run: .github/workflows/download_sample_project.bat '%O4WROOT%\bin\grass%GRASS_POSTFIX%.bat'
         env:
           O4WROOT: ${{ steps.osgeo4w.outputs.root }}
 
@@ -264,9 +278,8 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
-          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
-          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
-          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          call %OSGEO4W_ROOT%\apps\grass\grass%GRASS_POSTFIX%\etc\env.bat
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%
           python .github\workflows\gunittest_session_diagnostics.py ^
             %USERPROFILE%\nc_spm_full_v2beta1
         # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
@@ -279,9 +292,8 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
-          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
-          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
-          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          call %OSGEO4W_ROOT%\apps\grass\grass%GRASS_POSTFIX%\etc\env.bat
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%
           set GRASS_TEST_PROJECT=%USERPROFILE%\nc_spm_full_v2beta1
           for /f "tokens=2 delims==" %%f in (.github\workflows\pytest_args_deselect.txt) do (
             echo ===== %%f
@@ -297,9 +309,8 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
-          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
-          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
-          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          call %OSGEO4W_ROOT%\apps\grass\grass%GRASS_POSTFIX%\etc\env.bat
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%
           set GRASS_TEST_PROJECT=%USERPROFILE%\nc_spm_full_v2beta1
           python .github\workflows\gunittest_cfg_to_pytest_args.py ^
             .github\workflows\osgeo4w_gunittest.cfg > pytest_args_ignore.txt
@@ -315,7 +326,11 @@ jobs:
       - name: Run tests
         id: gunittest
         if: ${{ !cancelled() }}
-        run: .github/workflows/test_thorough.bat '%O4WROOT%\opt\grass\grass87.bat' '%O4WROOT%\bin\python3'
+        # The timeout of the test runner does not end a test which leaves
+        # a process behind, so the step is limited to about twice its usual
+        # duration.
+        timeout-minutes: 120
+        run: .github/workflows/test_thorough.bat '%O4WROOT%\bin\grass%GRASS_POSTFIX%.bat' '%O4WROOT%\bin\python3'
         env:
           O4WROOT: ${{ steps.osgeo4w.outputs.root }}
 
@@ -323,9 +338,8 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
-          call %OSGEO4W_ROOT%\opt\grass\etc\env.bat
-          set PYTHONPATH=%GISBASE%\etc\python;%PYTHONPATH%
-          path %GISBASE%\lib;%GISBASE%\bin;%PATH%;%OSGEO4W_ROOT%\opt\grass
+          call %OSGEO4W_ROOT%\apps\grass\grass%GRASS_POSTFIX%\etc\env.bat
+          path %GISBASE%\lib;%GISBASE%\bin;%PATH%
           python .github\workflows\gunittest_session_diagnostics.py ^
             %USERPROFILE%\nc_spm_full_v2beta1
         # Obfuscated usage of GitHub Actions features, Windows CMD shell limits analysis
