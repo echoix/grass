@@ -52,7 +52,7 @@ int lookup_and_function_ptrs(int, int);
 int interpolate(MELEMENT[], int, int, int, int, int, int);
 int make_neighbors_list(EW *, EW *, EW *, int, int, NEIGHBOR *, int);
 int search(EW **, NEIGHBOR *, int, int, int, int *, EW *, int);
-int exhaust(EW **, NEIGHBOR *, int, int);
+int exhaust(EW **, NEIGHBOR *, int, int, int, int *);
 EW *next_row(EW *, EW *, int *, int);
 double triangulate(MELEMENT *, int, int);
 int add_neighbor(MELEMENT **, NEIGHBOR *, double, int);

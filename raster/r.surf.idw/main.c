@@ -60,12 +60,6 @@ int find_neighbors_LL(EW *, NEIGHBOR *, int, int, int, int *);
 /* function pointer */
 int (*locate_neighbors)(EW *, NEIGHBOR *, int, int, int, int *);
 
-int exhaust_search(EW *, NEIGHBOR *, int, int);
-int exhaust_search_LL(EW *, NEIGHBOR *, int, int);
-
-/* function pointer */
-int (*exhaust_row)(EW *, NEIGHBOR *, int, int);
-
 double offset_distance(int);
 double offset_distance_LL(int);
 double (*check_offset)(int); /* function pointer */
@@ -210,7 +204,6 @@ int lookup_and_function_ptrs(int nrows, int ncols)
         comp_row_search = completed_row_LL;
         locate_neighbors = find_neighbors_LL;
         check_offset = offset_distance_LL;
-        exhaust_row = exhaust_search_LL;
     }
     else {
         lookup_tables(nrows, ncols);
@@ -218,7 +211,6 @@ int lookup_and_function_ptrs(int nrows, int ncols)
         comp_row_search = completed_row;
         locate_neighbors = find_neighbors;
         check_offset = offset_distance;
-        exhaust_row = exhaust_search;
     }
 
     return 0;
@@ -373,14 +365,14 @@ int make_neighbors_list(
                 nsearch = search(&north, head, row, col, npoints, &neighbors,
                                  firstrow, -1);
             else
-                exhaust(&north, head, row, col);
+                exhaust(&north, head, row, col, npoints, &neighbors);
         }
         if (south) {
             if (ssearch)
                 ssearch = search(&south, head, row, col, npoints, &neighbors,
                                  lastrow, 1);
             else
-                exhaust(&south, head, row, col);
+                exhaust(&south, head, row, col, npoints, &neighbors);
         }
     } while (north || south);
 
@@ -421,8 +413,9 @@ int search(EW **ewptr, /* double-indirection !! */
     }
 
     /* check if new row could contain a nearest neighbor */
-    if ((*check_offset)(abs((int)(row - current->start->y))) >=
-        head->next->distance) {
+    if (*neighbors >= npoints &&
+        (*check_offset)(abs((int)(row - current->start->y))) >=
+            head->next->distance) {
         if (prior && current != *ewptr)
             /* latter condition to assure prior set in this call to search */
             prior->next = prior;
@@ -439,19 +432,28 @@ int search(EW **ewptr, /* double-indirection !! */
 }
 
 int exhaust(EW **ewptr, /* double-indirection !! */
-            NEIGHBOR *head, int row, int col)
+            NEIGHBOR *head, int row, int col, int npoints, int *neighbors)
 {
     EW *current;
 
     /* check if further searching in this direction is necessary */
-    if ((*check_offset)(abs((int)(row - (*ewptr)->start->y))) >=
-        head->next->distance) {
-        *ewptr = NULL;
+    if (*neighbors >= npoints &&
+        (*check_offset)(abs((int)(row - (*ewptr)->start->y))) >=
+            head->next->distance) {
+        EW *next = (*ewptr)->next;
+
+        /* The north search starts at or south of the cell, so the row after
+         * the first one can be nearer. */
+        if (next && next->start->y < row && (*ewptr)->start->y > row)
+            *ewptr = next;
+        else
+            *ewptr = NULL;
         return 0;
     }
 
     /* process row where search has already been initiated */
-    (*exhaust_row)(*ewptr, head, row, col);
+    while (!(*comp_row_search)(*ewptr))
+        (*locate_neighbors)(*ewptr, head, row, col, npoints, neighbors);
 
     /* reset ewptr to point to a row that has not been thoroughly searched */
     do {
@@ -549,34 +551,6 @@ int find_neighbors(EW *ewptr, NEIGHBOR *nbr_head, int row, int col, int npoints,
 
         Mptr = &ewptr->east;
     } while (westward--); /* repeat loop for east and quit */
-    return 0;
-}
-
-/************************************************************************/
-/*      This function exhausts all possible nearest neighhbors          */
-/*      within the row indexed by the ew search pointer                 */
-
-int exhaust_search(EW *ewptr, NEIGHBOR *nbr_head, int row, int col)
-{
-    double distance;
-
-    while (ewptr->west) { /* not NULL */
-        distance = triangulate(ewptr->west, row, col);
-
-        if (!replace_neighbor(&ewptr->west, nbr_head, distance))
-            break; /* curtail search in this direction */
-        else
-            ewptr->west = ewptr->west->prior;
-    }
-
-    while (ewptr->east) { /* not NULL */
-        distance = triangulate(ewptr->east, row, col);
-
-        if (!replace_neighbor(&ewptr->east, nbr_head, distance))
-            break; /* curtail search in this direction */
-        else
-            ewptr->east = ewptr->east->next;
-    }
     return 0;
 }
 
