@@ -12,6 +12,7 @@ import grass.script as gs
 
 MODULE = "# %module\n# % description: T\n# %end\n"
 OPTION_A = "# %option\n# % key: a\n# % type: string\n# % description: A\n# %end\n"
+FLAG_F = "# %flag\n# % key: f\n# % description: F\n# %end\n"
 
 
 @pytest.fixture(scope="module")
@@ -56,3 +57,22 @@ def test_long_rule_token(run_parser):
     result = run_parser(MODULE + OPTION_A + option + rules, "a=1")
     assert result.returncode == 1
     assert f"<{long_key}>" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("rule", "args", "message"),
+    [
+        ("requires: a,nosuch", [], 'flag "nosuch" in rule at line 14'),
+        ("requires: a,nosuch", ["a=1"], 'flag "nosuch" in rule at line 14'),
+        ("exclusive:", ["a=1"], 'flag "" in rule at line 14'),
+        ("requires: -f", ["-f"], 'Too few options in "requires" rule at line 14'),
+        ("requires_all: a", [], 'Too few options in "requires_all" rule at line 14'),
+        ("excludes: a", [], 'Too few options in "excludes" rule at line 14'),
+    ],
+)
+def test_bad_rule_is_rejected_whatever_the_arguments(run_parser, rule, args, message):
+    """Unknown names and too few tokens fail when the script is read."""
+    script = MODULE + OPTION_A + FLAG_F + f"# %rules\n# % {rule}\n# %end\n"
+    result = run_parser(script, *args)
+    assert result.returncode == 1
+    assert message in result.stderr

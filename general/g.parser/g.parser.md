@@ -221,6 +221,10 @@ available rule types are:
 - `collective`: all or nothing; if any option is given, all must be
   given
 
+The rules section must come after the definitions of the options and flags
+it uses. A rule with an unknown name is an error, and so is a `requires`,
+`requires_all` or `excludes` rule with fewer than two names.
+
 ## AUTOMATED SCRIPT CREATION
 
 The flag **--script** added to a GRASS command, generates shell output.

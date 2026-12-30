@@ -231,6 +231,11 @@ The available rule types are:
       must be given</li>
 </ul>
 
+The rules section must come after the definitions of the options and flags
+it uses. A rule with an unknown name is an error, and so is a
+<code>requires</code>, <code>requires_all</code> or <code>excludes</code>
+rule with fewer than two names.
+
 <h2>AUTOMATED SCRIPT CREATION</h2>
 
 The flag <b>--script</b> added to a GRASS command, generates shell
