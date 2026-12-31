@@ -54,7 +54,7 @@ int db__driver_open_select_cursor(dbString *sel, dbCursor *dbc, int mode)
         db_d_append_error("%s\n%s\n%s", _("Unable to select:"),
                           db_get_string(sel), PQerrorMessage(pg_conn));
         db_d_report_error();
-        PQclear(c->res);
+        free_cursor(c);
         if (str)
             G_free(str);
         return DB_FAILED;
@@ -66,7 +66,7 @@ int db__driver_open_select_cursor(dbString *sel, dbCursor *dbc, int mode)
     if (describe_table(c->res, &table, c) == DB_FAILED) {
         db_d_append_error(_("Unable to describe table"));
         db_d_report_error();
-        PQclear(res);
+        free_cursor(c);
         return DB_FAILED;
     }
 
