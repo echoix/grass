@@ -297,10 +297,7 @@ class GCPPanel(MapPanel, ColumnSorterMixin):
         self.grwiz = grwiz  # GR Wizard
         self._giface = giface
 
-        if tgt_map == "":
-            self.show_target = False
-        else:
-            self.show_target = True
+        self.show_target = tgt_map != ""
 
         self.camera = camera
 
@@ -1039,9 +1036,9 @@ class GCPPanel(MapPanel, ColumnSorterMixin):
         are active for the selected transformation order
         """
         if (
-            (self.GCPcount < 3 and self.gr_order == 1)
-            or (self.GCPcount < 6 and self.gr_order == 2)
-            or (self.GCPcount < 10 and self.gr_order == 3)
+            (self.GCPcount >= 3 or self.gr_order != 1)
+            and (self.GCPcount >= 6 or self.gr_order != 2)
+            and (self.GCPcount >= 10 or self.gr_order != 3)
         ):
             if msg:
                 GWarning(
@@ -1628,40 +1625,39 @@ class GCPList(ListCtrl, CheckListCtrlMixin, ListCtrlAutoWidthMixin):
         self.selectedkey = -1
 
     def _Create(self):
-        if 0:
-            # normal, simple columns
-            idx_col = 0
-            for col in (
-                _("use"),
-                _("source X"),
-                _("source Y"),
-                _("target X"),
-                _("target Y"),
-                _("Forward error"),
-                _("Backward error"),
-            ):
-                self.InsertColumn(idx_col, col)
-                idx_col += 1
-        else:
-            # the hard way: we want images on the column header
-            info = wx.ListItem()
-            info.SetMask(wx.LIST_MASK_TEXT | wx.LIST_MASK_IMAGE | wx.LIST_MASK_FORMAT)
-            info.SetImage(-1)
-            info.m_format = wx.LIST_FORMAT_LEFT
+        # # normal, simple columns
+        # idx_col = 0
+        # for col in (
+        #     _("use"),
+        #     _("source X"),
+        #     _("source Y"),
+        #     _("target X"),
+        #     _("target Y"),
+        #     _("Forward error"),
+        #     _("Backward error"),
+        # ):
+        #     self.InsertColumn(idx_col, col)
+        #     idx_col += 1
 
-            idx_col = 0
-            for lbl in (
-                _("use"),
-                _("source X"),
-                _("source Y"),
-                _("target X"),
-                _("target Y"),
-                _("Forward error"),
-                _("Backward error"),
-            ):
-                info.SetText(lbl)
-                self.InsertColumn(idx_col, info)
-                idx_col += 1
+        # the hard way: we want images on the column header
+        info = wx.ListItem()
+        info.SetMask(wx.LIST_MASK_TEXT | wx.LIST_MASK_IMAGE | wx.LIST_MASK_FORMAT)
+        info.SetImage(-1)
+        info.m_format = wx.LIST_FORMAT_LEFT
+
+        idx_col = 0
+        for lbl in (
+            _("use"),
+            _("source X"),
+            _("source Y"),
+            _("target X"),
+            _("target Y"),
+            _("Forward error"),
+            _("Backward error"),
+        ):
+            info.SetText(lbl)
+            self.InsertColumn(idx_col, info)
+            idx_col += 1
 
     def LoadData(self):
         """Load data into list"""

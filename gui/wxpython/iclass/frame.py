@@ -753,9 +753,8 @@ class IClassMapPanel(DoubleMapPanel):
 
         # we use first layer with table, TODO: user should choose
         layer = None
-        for key in dbInfo.layers.keys():
-            if dbInfo.GetTable(key):
-                layer = key
+        for key in filter(dbInfo.GetTable, dbInfo.layers.keys()):
+            layer = key
 
         # get columns to check if we can use them
         # TODO: let user choose which columns mean what
@@ -1481,9 +1480,9 @@ class MapManager:
         :param str resultsLayer: True if layer is temp. raster showing the results of
                                  computation
         """
-        if resultsLayer and name in [
+        if resultsLayer and name in (
             layer.GetName() for layer in self.map.GetListOfLayers(name=name)
-        ]:
+        ):
             self.frame.Render(self.mapWindow)
             return
 
