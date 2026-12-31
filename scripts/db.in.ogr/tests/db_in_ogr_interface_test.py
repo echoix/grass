@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 import os
+import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 
@@ -17,7 +18,7 @@ def test_encoding_option_has_description(tmp_path, tool):
     gs.create_project(project)
     with gs.setup.init(project, env=os.environ.copy()) as session:
         xml = subprocess.run(
-            [tool, "--interface-description"],
+            [shutil.which(tool, path=session.env["PATH"]), "--interface-description"],
             env=session.env,
             capture_output=True,
             text=True,
