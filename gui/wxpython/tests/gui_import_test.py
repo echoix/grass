@@ -4,7 +4,6 @@
 """Test that all wxPython GUI modules can be imported"""
 
 import importlib
-from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
@@ -62,10 +61,4 @@ def test_module_imports(gui_session, wx_app, module_name):
     except ModuleNotFoundError as error:
         if error.name and error.name.split(".")[0] == "matplotlib":
             pytest.skip("Optional dependency matplotlib is not installed")
-        raise
-    except ImportError as error:
-        # Without OpenGL, the wxNviz library is not built and the GUI disables
-        # the 3D view.
-        if error.name == "nviz.wxnviz" and not find_spec("grass.lib.nviz"):
-            pytest.skip("GRASS is built without OpenGL")
         raise
