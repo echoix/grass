@@ -245,7 +245,7 @@ int main(int argc, char *argv[])
                 if (d_null == 1 || d1_null == 1)
                     Rast_set_d_null_value(&outrast[col], 1);
                 else {
-                    doy[i] = d1[i] - etodoy + 1;
+                    doy[i] = d1[i] - etodoy;
                     if (Rast_is_d_null_value(&d2[(int)doy[i]]) ||
                         d2[(int)doy[i]] == 0)
                         Rast_set_d_null_value(&outrast[col], 1);
@@ -306,8 +306,8 @@ int main(int argc, char *argv[])
                         bfr = (int)DOYbeforeETa[i];
                         aft = (int)DOYafterETa[i];
                         sum[i] = 0.0;
-                        for (j = bfr; j < aft; j++)
-                            sum[i] += d2[(int)(j - etodoy + 1)];
+                        for (j = bfr; j <= aft; j++)
+                            sum[i] += d2[(int)(j - etodoy)];
                     }
                 }
             }
