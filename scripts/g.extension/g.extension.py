@@ -143,7 +143,6 @@
 
 import fileinput
 import os
-import codecs
 import sys
 import re
 import atexit
@@ -467,8 +466,8 @@ def replace_shebang_win(python_file):
     tmp_name = os.path.join(cur_dir, gs.tempname(12))
 
     with (
-        codecs.open(python_file, "r", encoding="utf8") as in_file,
-        codecs.open(tmp_name, "w", encoding="utf8") as out_file,
+        open(python_file, encoding="utf8", newline="") as in_file,
+        open(tmp_name, "w", encoding="utf8", newline="") as out_file,
     ):
         for line in in_file:
             new_line = line.replace(

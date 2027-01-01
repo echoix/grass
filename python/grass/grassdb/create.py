@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import json
 import tarfile
-import codecs
 import os
 import shutil
 import getpass
@@ -44,10 +43,11 @@ def _create_project_dir(path: Path | str) -> Path:
 
 def _set_project_description(path: Path | str, text: str):
     """Set description (aka title aka MYNAME) for a project"""
-    with codecs.open(
+    with open(
         os.path.join(path, "PERMANENT", "MYNAME"),
         encoding="utf-8",
         mode="w",
+        newline="",
     ) as fd:
         if text:
             fd.write(text + os.linesep)

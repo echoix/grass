@@ -53,7 +53,6 @@ import copy
 import locale
 import queue as Queue
 
-import codecs
 
 from threading import Thread
 from pathlib import Path
@@ -2437,11 +2436,9 @@ class CmdPanel(wx.Panel):
                         if p.get("value", "") and Path(p["value"]).is_file():
                             ifbb.Clear()
                             enc = locale.getencoding()
-                            with codecs.open(
-                                p["value"], encoding=enc, errors="ignore"
-                            ) as f:
+                            with open(p["value"], encoding=enc, errors="ignore") as f:
                                 nonascii = bytearray(range(0x80, 0x100))
-                                for line in f.readlines():
+                                for line in f:
                                     try:
                                         ifbb.AppendText(line)
                                     except UnicodeDecodeError:
@@ -2995,7 +2992,7 @@ class CmdPanel(wx.Panel):
             path = dlg.GetPath()
             enc = locale.getencoding()
 
-            with codecs.open(path, encoding=enc, mode="w", errors="replace") as f:
+            with open(path, encoding=enc, mode="w", errors="replace", newline="") as f:
                 f.write(text + os.linesep)
 
             win["file"].SetValue(path)
@@ -3017,7 +3014,9 @@ class CmdPanel(wx.Panel):
 
             enc = locale.getencoding()
 
-            with codecs.open(filename, encoding=enc, mode="w", errors="replace") as f:
+            with open(
+                filename, encoding=enc, mode="w", errors="replace", newline=""
+            ) as f:
                 f.write(text)
                 if text[-1] != os.linesep:
                     f.write(os.linesep)
