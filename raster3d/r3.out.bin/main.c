@@ -12,6 +12,7 @@
  *
  *****************************************************************************/
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -274,6 +275,11 @@ int main(int argc, char *argv[])
         bytes = 4;
     else
         bytes = 8;
+
+    /* Converting NaN or infinity to an integer is undefined behavior */
+    if (as_integer && !isfinite(null_val))
+        G_fatal_error(_("%s=%s requires floating point output"), parm.null->key,
+                      parm.null->answer);
 
     if (!as_integer && bytes < 4)
         G_fatal_error(_("Floating-point output requires bytes=4 or bytes=8"));
