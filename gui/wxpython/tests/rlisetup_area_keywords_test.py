@@ -167,3 +167,17 @@ def test_small_area_at_the_edge_is_inside(gui_session: SessionHandle) -> None:
         gs.del_temp_region()
 
     assert config.getvalue() == "SAMPLEAREA 0.9|0.9|0.1|0.1\n"
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "res", "expected"),
+    [(6, 24, 3, (2, 6)), (7, 26, 3, (2, 7)), (10.4, 20.6, 1, (10, 11))],
+    ids=["aligned", "coarser_map", "between_cells"],
+)
+def test_cell_span(
+    start: float, end: float, res: float, expected: tuple[int, int]
+) -> None:
+    """Cells are those with their center inside, also with a coarser map"""
+    from rlisetup.wizard import cell_span
+
+    assert cell_span(start, end, res) == expected

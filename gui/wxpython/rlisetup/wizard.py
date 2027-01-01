@@ -20,6 +20,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 from __future__ import annotations
 
+import math
 import os
 from typing import TYPE_CHECKING
 
@@ -68,6 +69,17 @@ def relative_size(region, rasterinfo):
     rows = max(1, round((region["n"] - region["s"]) / float(rasterinfo["nsres"])))
     cols = max(1, round((region["e"] - region["w"]) / float(rasterinfo["ewres"])))
     return rows / float(rasterinfo["rows"]), cols / float(rasterinfo["cols"])
+
+
+def cell_span(start, end, res):
+    """First cell and number of cells with their center between two distances
+
+    The distances are from the north or west edge of the raster map. Rounding
+    the edges, not the size, keeps all cells of a circle mask.
+    """
+    first = math.ceil(start / res - 0.5)
+    # r.li computes nothing for an area without rows or columns.
+    return first, max(1, math.ceil(end / res - 0.5) - first)
 
 
 class RLIWizard:
@@ -420,10 +432,12 @@ class RLIWizard:
             for area in self.msAreaList:
                 is_circle = self.samplingareapage.samplingtype == SamplingType.MUNITSC
                 tregion = area.region if is_circle else area
-                rl, cl = relative_size(tregion, self.rasterinfo)
+                left, width = cell_span(tregion["w"] - s_w, tregion["e"] - s_w, ewres)
+                top, height = cell_span(s_n - tregion["n"], s_n - tregion["s"], nsres)
+                rl, cl = height / rows, width / cols
                 # A small area at the edge is moved to the last row or column.
-                x = min(abs(round((tregion["w"] - s_w) / ewres)) / cols, 1 - cl)
-                y = min(abs(round((s_n - tregion["n"]) / nsres)) / rows, 1 - rl)
+                x = min(abs(left) / cols, 1 - cl)
+                y = min(abs(top) / rows, 1 - rl)
                 sarea = f"{x}|{y}|{rl}|{cl}"
                 if is_circle:
                     fil.write(f"MASKEDSAMPLEAREA {sarea}|{area.raster}\n")
