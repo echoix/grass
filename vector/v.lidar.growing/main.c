@@ -39,8 +39,7 @@ int main(int argc, char *argv[])
     double Thres_j, Thres_d, ew_resol, ns_resol;
     double minNS, minEW, maxNS, maxEW;
     const char *mapset;
-    char buf[1024], table_name[GNAME_MAX + 64];
-    char xname[GNAME_MAX], xmapset[GMAPSET_MAX];
+    char buf[1024];
 
     int colorBordo, ripieno, conta, lungPunti, lungHull, xi, c1, c2;
     double altPiano;
@@ -117,15 +116,6 @@ int main(int argc, char *argv[])
         G_fatal_error(_("Vector map <%s> not found"), in_opt->answer);
     }
 
-    /* Setting auxiliary table's name */
-    if (G_name_is_fully_qualified(in_opt->answer, xname, xmapset)) {
-        snprintf(table_name, sizeof(table_name), "%s_edge_Interpolation",
-                 xname);
-    }
-    else
-        snprintf(table_name, sizeof(table_name), "%s_edge_Interpolation",
-                 in_opt->answer);
-
     Vect_set_open_level(1); /* WITHOUT TOPOLOGY */
     if (Vect_open_old(&In, in_opt->answer, mapset) < 1)
         G_fatal_error(_("Unable to open vector map <%s>"), in_opt->answer);
@@ -162,12 +152,12 @@ int main(int argc, char *argv[])
     db_init_string(&sql);
     db_zero_string(&sql);
 
-    snprintf(buf, sizeof(buf), "SELECT Interp,ID FROM %s", table_name);
+    snprintf(buf, sizeof(buf), "SELECT Interp,ID FROM %s", field->table);
     G_debug(1, "buf: %s", buf);
     db_append_string(&sql, buf);
 
     if (db_open_select_cursor(driver, &sql, &cursor, DB_SEQUENTIAL) != DB_OK)
-        G_fatal_error(_("Unable to open table <%s>"), table_name);
+        G_fatal_error(_("Unable to open table <%s>"), field->table);
 
     count_obj = 1;
 
