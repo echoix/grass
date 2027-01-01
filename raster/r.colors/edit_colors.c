@@ -376,7 +376,8 @@ int edit_colors(int argc, char **argv, int type, const char *maptype,
 
     has_fcell_type = 0;
     has_cell_type = 0;
-    min = max = 0;
+    Rast_set_d_null_value(&min, 1);
+    Rast_set_d_null_value(&max, 1);
     for (i = 0; i < input_maps.num; i++) {
         name = input_maps.names[i];
         mapset = input_maps.mapsets[i];
@@ -408,17 +409,13 @@ int edit_colors(int argc, char **argv, int type, const char *maptype,
         Rast_get_fp_range_min_max(&range, &input_maps.min[i],
                                   &input_maps.max[i]);
 
-        /* Compute min, max of all maps */
-        if (i == 0) {
+        /* Compute min, max of all maps, ignoring maps with only NULL cells */
+        if (!Rast_is_d_null_value(&input_maps.min[i]) &&
+            (Rast_is_d_null_value(&min) || input_maps.min[i] < min))
             min = input_maps.min[i];
+        if (!Rast_is_d_null_value(&input_maps.max[i]) &&
+            (Rast_is_d_null_value(&max) || input_maps.max[i] > max))
             max = input_maps.max[i];
-        }
-        else {
-            if (input_maps.min[i] < min)
-                min = input_maps.min[i];
-            if (input_maps.max[i] > max)
-                max = input_maps.max[i];
-        }
     }
 
     rule_is_percent = 0;
@@ -529,7 +526,8 @@ int edit_colors(int argc, char **argv, int type, const char *maptype,
     if (flag.n->answer)
         Rast_invert_colors(&colors);
 
-    if (flag.e->answer) {
+    /* There is nothing to equalize if all cells have the same value */
+    if (flag.e->answer && min < max) {
         if (has_fcell_type && !has_cell_type) {
             struct FP_stats fpstats;
 
