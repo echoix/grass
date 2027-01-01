@@ -675,7 +675,10 @@ int main(int argc, char *argv[])
      * without cats) ) */
     /* Be careful with do_all, it can easily run out of memory */
     anear = nfrom;
-    Near = (NEAR *)G_calloc(nfrom, sizeof(NEAR));
+    /* An area can have more than one centroid, each with its categories. */
+    if (!do_all && (from_type & GV_AREA))
+        anear += Vect_get_num_primitives(&From, GV_CENTROID);
+    Near = (NEAR *)G_calloc(anear, sizeof(NEAR));
 
     /* Read all cats from 'from' */
     nfcats = 0;
