@@ -446,8 +446,10 @@ class VisibleMapset:
         :param mapsets: a list of mapset's names
         :type mapsets: list
         """
+        # The search path is for reading, so keep mapsets of other users. List
+        # them before opening the file, which empties it.
+        ms = self.location.mapsets(permissions=False)
         with open(self.spath, "w") as f:
-            ms = self.location.mapsets()
             for m in mapsets:
                 if m in ms:
                     f.write(m)
@@ -459,11 +461,13 @@ class VisibleMapset:
         :param mapset: a mapset's name
         :type mapset: str
         """
-        if mapset in self.read() or mapset not in self.location:
+        mapsets = self.read()
+        if mapset in mapsets or mapset not in self.location:
             msg = "Mapset not found"
             raise TypeError(msg)
-        with open(self.spath, "a+") as f:
-            f.write("%s\n" % mapset)
+        # Without a SEARCH_PATH file, appending only the new mapset would drop
+        # the default ones, so write the whole search path.
+        self._write([*mapsets, mapset])
 
     def remove(self, mapset):
         """Remove mapset to the search path
@@ -482,9 +486,8 @@ class VisibleMapset:
         :type mapsets: list
         """
         final = self.read()
-        final.extend(
-            [m for m in mapsets if m in self.location.mapsets() and m not in final]
-        )
+        existing = self.location.mapsets(permissions=False)
+        final.extend([m for m in mapsets if m in existing and m not in final])
         self._write(final)
 
     def reset(self):
