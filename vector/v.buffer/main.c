@@ -618,7 +618,7 @@ int main(int argc, char *argv[])
 
         nlines = Vect_get_num_lines(&In);
         for (line = 1; line <= nlines; line++) {
-            int cat;
+            int cat, n_finite;
 
             G_debug(2, "line = %d", line);
             G_percent(line, nlines, 2);
@@ -632,6 +632,24 @@ int main(int argc, char *argv[])
 
             if (field > 0 && !Vect_cats_in_constraint(Cats, field, cat_list))
                 continue;
+
+            /* Drop NaN and infinite vertices, as GEOS does when it reads the
+             * line itself, because the native algorithm can't handle them */
+            n_finite = 0;
+            for (i = 0; i < Points->n_points; i++) {
+                if (isfinite(Points->x[i]) && isfinite(Points->y[i])) {
+                    Points->x[n_finite] = Points->x[i];
+                    Points->y[n_finite] = Points->y[i];
+                    Points->z[n_finite] = Points->z[i];
+                    n_finite++;
+                }
+            }
+            Points->n_points = n_finite;
+            if (n_finite == 0) {
+                G_warning(_("Feature %d has no finite coordinates, skipping"),
+                          line);
+                continue;
+            }
 
             Vect_reset_cats(CCats);
             for (i = 0; i < Cats->n_cats; i++) {
