@@ -106,10 +106,11 @@ jobs:
         uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
         with:
           create-symlink: true
-          evict-old-files: job
+          evict-old-files: 1d
           key: ${{ github.workflow }}-${{ matrix.config }}
           # Pull requests only restore it, so they do not use up the cache space.
-          save: ${{ github.event_name != 'pull_request' }}
+          # The Python versions compile the same C code, so one of them saves it.
+          save: ${{ github.event_name != 'pull_request' && matrix.python-version == '3.11' }}
 
       - name: Create installation directory
         run: |
