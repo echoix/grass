@@ -296,6 +296,9 @@ void select_from_geometry(void)
     for (i = 1; i <= nlines; i++) {
 
         G_percent(i, nlines, 2);
+        if (!Vect_line_alive(&Map, i))
+            continue;
+
         type = Vect_read_line(&Map, iPoints, Cats, i);
 
         if (!(type & otype))
@@ -316,6 +319,9 @@ void select_from_geometry(void)
         for (j = i + 1; j < nlines; j++) {
             /* get distance to this object */
             double val = 0.0;
+
+            if (!Vect_line_alive(&Map, j))
+                continue;
 
             type = Vect_read_line(&Map, jPoints, Cats, j);
 
@@ -429,6 +435,9 @@ void select_from_database(void)
         G_debug(3, "line = %d", line);
 
         G_percent(line, nlines, 2);
+        if (!Vect_line_alive(&Map, line))
+            continue;
+
         type = Vect_read_line(&Map, Points, Cats, line);
         if (!(type & otype))
             continue;
