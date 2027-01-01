@@ -436,39 +436,30 @@ def __ll_parts(value, reverse=False, precision=3):
         if value == 0.0:
             return "%s%.*f" % ("00:00:0", precision, 0.0)
 
-        d = int(value)
-        m = int((value - d) * 60)
-        s = ((value - d) * 60 - m) * 60
-        if m < 0:
-            m = "00"
-        elif m < 10:
-            m = "0" + str(m)
-        else:
-            m = str(m)
-        if s < 0:
-            s = "00.0000"
-        elif s < 10.0:
-            s = "0%.*f" % (precision, s)
-        else:
-            s = "%.*f" % (precision, s)
+        # Round all seconds first so that 60 seconds or minutes are carried over.
+        total = round(value * 3600, precision)
+        d, rest = divmod(total, 3600)
+        m, s = divmod(rest, 60)
+        width = precision + 3 if precision else 2
 
-        return str(d) + ":" + m + ":" + s
+        return "%d:%02d:%0*.*f" % (d, m, width, precision, s)
     # -> reverse
     try:
         d, m, s = value.split(":")
-        hs = s[-1]
+        # Slicing keeps an empty part for the ValueError below.
+        hs = s[-1:]
         s = s[:-1]
     except ValueError:
         try:
             d, m = value.split(":")
-            hs = m[-1]
+            hs = m[-1:]
             m = m[:-1]
             s = "0.0"
         except ValueError:
             # Value without minutes and seconds. Errors are passed to the caller
             # as they are.
             d = value
-            hs = d[-1]
+            hs = d[-1:]
             d = d[:-1]
             m = "0"
             s = "0.0"
