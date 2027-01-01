@@ -149,6 +149,9 @@ int main(int argc, char **argv)
 
         G_debug(3, "line = %d", line);
 
+        if (!Vect_line_alive(&Map, line))
+            continue;
+
         type = Vect_read_line(&Map, Points, Cats, line);
         if (!(type & GV_POINT))
             continue;

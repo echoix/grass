@@ -350,6 +350,9 @@ int main(int argc, char **argv)
         for (line = 1; line <= nlines; line++) {
             int ltype;
 
+            if (!Vect_line_alive(&In, line))
+                continue;
+
             ltype = Vect_read_line(&In, Points, NULL, line);
             if (!(ltype & GV_POINTS))
                 continue;
@@ -650,6 +653,9 @@ int read_points(struct Map_info *In, double ***coordinate,
     nlines = Vect_get_num_lines(In);
 
     for (line = 1; line <= nlines; line++) {
+        if (!Vect_line_alive(In, line))
+            continue;
+
         ltype = Vect_read_line(In, Points, NULL, line);
         if (!(ltype & GV_POINT))
             continue;
@@ -663,7 +669,7 @@ int read_points(struct Map_info *In, double ***coordinate,
 
     *coordinate = xySites;
 
-    return (npoints);
+    return (i);
 }
 
 /* Calculate distances < dmax between all sites in coordinate
@@ -720,6 +726,9 @@ double compute_all_net_distances(struct Map_info *In, struct Map_info *Net,
         int i, altype;
 
         G_debug(3, "  aline = %d", aline);
+
+        if (!Vect_line_alive(In, aline))
+            continue;
 
         altype = Vect_read_line(In, APoints, NULL, aline);
         if (!(altype & GV_POINTS))

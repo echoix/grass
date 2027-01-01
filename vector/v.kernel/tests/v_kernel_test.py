@@ -2,6 +2,9 @@
 """Tests of v.kernel"""
 
 import io
+import shutil
+import subprocess
+import sys
 
 import pytest
 
@@ -60,3 +63,35 @@ def test_output_required_without_q_flag(tools):
     """Without the -q flag, an output map name is still required"""
     with pytest.raises(ToolError):
         tools.v_kernel(input="points", radius=100)
+
+
+@pytest.mark.parametrize("net", [None, "network"])
+def test_deleted_point_is_not_read(tools, xy_dataset_session, net) -> None:
+    """A point deleted without rebuilding topology is skipped"""
+    # No tool deletes without rebuilding, but the library does.
+    script = """
+import grass.lib.vector as libvect
+from grass.pygrass.vector import VectorTopo
+
+points = VectorTopo("points")
+points.open("rw")
+libvect.Vect_set_category_index_update(points.c_mapinfo)
+libvect.Vect_delete_line(points.c_mapinfo, 1)
+points.close(build=False)
+"""
+    env = xy_dataset_session.env
+    subprocess.run([sys.executable, "-c", script], env=env, check=True)
+    # With env=, Windows does not search the PATH of the session.
+    v_kernel = shutil.which("v.kernel", path=env["PATH"])
+    result = subprocess.run(
+        [v_kernel, "-q", "input=points", "radius=100", "--verbose"]
+        + ([f"net={net}"] if net else []),
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    # The network mode takes the number from topology, which the library
+    # does not update in memory on deletion.
+    if not net:
+        assert "Number of input points: 3." in result.stderr
