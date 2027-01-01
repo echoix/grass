@@ -14,6 +14,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 @author Anna Petrasova <kratochanna gmail.com>
 """
 
+import math
 import os
 
 import wx
@@ -24,6 +25,7 @@ import wx.aui
 import tempfile
 from core.gcmd import RunCommand
 import grass.script.core as grass
+from grass.script.raster import RegionManager
 from core import gcmd
 
 from core.giface import StandaloneGrassInterface
@@ -283,9 +285,8 @@ class RLiSetupMapPanel(wx.Panel):
             "v.to.rast", input=tmpvector, output=rasterName, value=1, use="value"
         )
         wx.EndBusyCursor()
-        grass.use_temp_region()
-        grass.run_command("g.region", vector=tmpvector)
-        region = grass.region()
+        with RegionManager(vector=tmpvector):
+            region = grass.region()
 
         marea = MaskedArea(region, rasterName)
 
@@ -311,17 +312,23 @@ class RLiSetupMapPanel(wx.Panel):
         mouse = self.mapWindow.mouse
         p1 = mouse["begin"]
         p2 = mouse["end"]
-        dist, (north, east) = self.mapWindow.Distance(p1, p2, False)
-        circle = Circle(p1, dist)
+        radius = math.dist(p1, p2)  # in pixels
+        if not radius:
+            # A click without dragging would give an empty circle.
+            self.nextCircle(next=False)
+            return
         self.mapWindow.ClearLines()
         self.mapWindow.pdcTmp.SetBrush(wx.Brush(wx.CYAN, wx.TRANSPARENT))
         pen = wx.Pen(colour=wx.RED, width=2)
         self.mapWindow.pdcTmp.SetPen(pen)
-        self.mapWindow.pdcTmp.DrawCircle(
-            circle.point[0], circle.point[1], circle.radius
-        )
+        self.mapWindow.pdcTmp.DrawCircle(p1[0], p1[1], radius)
         self._registeredGraphics.Draw()
-        self.createCircle(circle)
+        # r.circle needs the radius in meters.
+        coordinates = [*self.mapWindow.Pixel2Cell(p1), *self.mapWindow.Pixel2Cell(p2)]
+        measured = grass.parse_command(
+            "m.measure", coordinates=coordinates, units="meters", format="json"
+        )
+        self.createCircle(Circle(p1, measured["length"]))
 
     def createCircle(self, c):
         dlg = wx.TextEntryDialog(
@@ -366,16 +373,18 @@ class RLiSetupMapPanel(wx.Panel):
 
     def writeCircle(self, circle, rasterName):
         coords = self.mapWindow.Pixel2Cell(circle.point)
-        RunCommand(
-            "r.circle",
-            output=rasterName,
-            max=circle.radius,
-            coordinate=coords,
-            flags="b",
-        )
-        grass.use_temp_region()
-        grass.run_command("g.region", zoom=rasterName)
-        region = grass.region()
+        circle_options = {
+            "output": rasterName,
+            "max": circle.radius,
+            "coordinate": coords,
+            "flags": "b",
+        }
+        RunCommand("r.circle", **circle_options)
+        with RegionManager(zoom=rasterName):
+            # r.li reads a mask from its upper left corner, so the map must have
+            # the extent of the circle and not of the whole region.
+            RunCommand("r.circle", overwrite=True, **circle_options)
+            region = grass.region()
         return MaskedArea(region, rasterName, circle.radius)
 
     def _rectangleDrawn(self):
@@ -403,15 +412,8 @@ class RLiSetupMapPanel(wx.Panel):
             )
             ret = dlg.ShowModal()
             if ret == wx.ID_YES:
-                grass.use_temp_region()
-                grass.run_command(
-                    "g.region",
-                    n=region["n"],
-                    s=region["s"],
-                    e=region["e"],
-                    w=region["w"],
-                )
-                tregion = grass.region()
+                with RegionManager(**region):
+                    tregion = grass.region()
                 self.sampleFrameChanged.emit(region=tregion)
                 self.mapWindow.ClearLines()
                 item = self._registeredGraphics.GetItem(0)

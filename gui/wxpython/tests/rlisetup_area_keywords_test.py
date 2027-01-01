@@ -9,6 +9,7 @@ import sys
 from io import StringIO
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 
 import pytest
 
@@ -48,7 +49,7 @@ def test_drawn_areas_are_read_by_r_li(
         getSamplingType=lambda: kind,
         samplingareapage=SimpleNamespace(samplingtype=kind),
         startpage=SimpleNamespace(rast="data"),
-        rasterinfo={"rows": 10, "cols": 10},
+        rasterinfo={"rows": 10, "cols": 10, "nsres": 1, "ewres": 1},
         msAreaList=[area],
         SF_X=0,
         SF_Y=0,
@@ -83,11 +84,10 @@ def test_moving_circle_is_written_with_its_mask(gui_session: SessionHandle) -> N
 
     wizard = SimpleNamespace(
         getSamplingType=lambda: SamplingType.MMVWINC,
-        rasterinfo={"rows": 10, "cols": 10},
-        msAreaList=[SimpleNamespace(radius=3, raster="circle")],
-        CIR_RL=7,
-        CIR_CL=7,
-        _value_for_circle=lambda radius: None,
+        rasterinfo={"rows": 10, "cols": 10, "nsres": 1, "ewres": 1},
+        msAreaList=[
+            SimpleNamespace(region={"n": 8, "s": 1, "e": 8, "w": 1}, raster="circle")
+        ],
     )
     config = StringIO()
 
@@ -96,3 +96,88 @@ def test_moving_circle_is_written_with_its_mask(gui_session: SessionHandle) -> N
     assert config.getvalue() == (
         "MASKEDSAMPLEAREA -1|-1|0.7|0.7|circle\nMOVINGWINDOW\n"
     )
+
+
+def test_each_drawn_circle_has_its_own_mask(gui_session: SessionHandle) -> None:
+    """Circles are in cells of the raster map and do not change the region"""
+    from rlisetup.functions import SamplingType
+    from rlisetup.sampling_frame import Circle, RLiSetupMapPanel
+    from rlisetup.wizard import RLIWizard
+
+    tools = Tools(session=gui_session, overwrite=True)
+    tools.g_region(n=60, s=0, e=60, w=0, res=3)
+    tools.r_mapcalc(expression="coarse = 1")
+    tools.g_region(res=1)
+    panel = Mock()
+    panel.mapWindow.Pixel2Cell = lambda point: point
+    circles = {"first": Circle((15, 45), 9), "second": Circle((42, 18), 12)}
+    areas = [
+        RLiSetupMapPanel.writeCircle(panel, circle, name)
+        for name, circle in circles.items()
+    ]
+    wizard = SimpleNamespace(
+        getSamplingType=lambda: SamplingType.MUNITSC,
+        samplingareapage=SimpleNamespace(samplingtype=SamplingType.MUNITSC),
+        startpage=SimpleNamespace(rast="coarse"),
+        rasterinfo={"rows": 20, "cols": 20, "nsres": 3, "ewres": 3},
+        msAreaList=areas,
+    )
+    config = StringIO()
+    try:
+        RLIWizard._write_area(wizard, config)
+    finally:
+        gs.del_temp_region()
+
+    assert config.getvalue() == (
+        "MASKEDSAMPLEAREA 0.1|0.1|0.3|0.3|first\n"
+        "MASKEDSAMPLEAREA 0.5|0.5|0.4|0.4|second\n"
+    )
+    assert tools.r_univar(map="second", format="json")["n"] > 0
+
+
+def test_small_drawn_area_has_a_cell() -> None:
+    """An area smaller than half a cell is not written without cells"""
+    from rlisetup.wizard import relative_size
+
+    region = {"n": 0.4, "s": 0, "e": 0.4, "w": 0}
+    rasterinfo = {"rows": 10, "cols": 20, "nsres": 1, "ewres": 1}
+
+    assert relative_size(region, rasterinfo) == (0.1, 0.05)
+
+
+def test_small_area_at_the_edge_is_inside(gui_session: SessionHandle) -> None:
+    """A small area in the last half of a cell is not placed after the last row"""
+    from rlisetup.functions import SamplingType
+    from rlisetup.wizard import RLIWizard
+
+    tools = Tools(session=gui_session, overwrite=True)
+    tools.g_region(n=10, s=0, e=10, w=0, res=1)
+    tools.r_mapcalc(expression="data = 1")
+    wizard = SimpleNamespace(
+        getSamplingType=lambda: SamplingType.MUNITSR,
+        samplingareapage=SimpleNamespace(samplingtype=SamplingType.MUNITSR),
+        startpage=SimpleNamespace(rast="data"),
+        rasterinfo={"rows": 10, "cols": 10, "nsres": 1, "ewres": 1},
+        msAreaList=[{"n": 0.4, "s": 0, "e": 10, "w": 9.6}],
+    )
+    config = StringIO()
+    try:
+        RLIWizard._write_area(wizard, config)
+    finally:
+        gs.del_temp_region()
+
+    assert config.getvalue() == "SAMPLEAREA 0.9|0.9|0.1|0.1\n"
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "res", "expected"),
+    [(6, 24, 3, (2, 6)), (7, 26, 3, (2, 7)), (10.4, 20.6, 1, (10, 11))],
+    ids=["aligned", "coarser_map", "between_cells"],
+)
+def test_cell_span(
+    start: float, end: float, res: float, expected: tuple[int, int]
+) -> None:
+    """Cells are those with their center inside, also with a coarser map"""
+    from rlisetup.wizard import cell_span
+
+    assert cell_span(start, end, res) == expected
