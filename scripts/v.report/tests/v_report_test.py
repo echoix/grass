@@ -71,6 +71,22 @@ def test_line_length_without_table(session):
     assert float(fields[1]) == pytest.approx(math.sqrt(2.0) * 100.0, rel=1e-6)
 
 
+def test_category_without_record_is_in_key_column(session, tmp_path):
+    """With -d, the category is in the key column also when it is not the first one."""
+    tools = Tools(session=session)
+    coordinates = tmp_path / "points.txt"
+    coordinates.write_text("0|0\n1|1\n")
+    tools.v_in_ascii(input=coordinates, output="keyed")
+    tools.db_execute(sql="CREATE TABLE keyed (name text, cat integer)")
+    tools.db_execute(sql="INSERT INTO keyed VALUES ('known', 1)")
+    tools.v_db_connect(map="keyed", table="keyed", key="cat")
+
+    lines = tools.v_report(map="keyed", option="coor", flags="d").text.splitlines()
+
+    assert lines[0].split("|")[:2] == ["name", "cat"]
+    assert lines[2].split("|")[:2] == ["", "2"]
+
+
 def test_missing_vector_map_fails(session):
     """Reporting on a nonexistent vector map raises ToolError."""
     tools = Tools(session=session)
