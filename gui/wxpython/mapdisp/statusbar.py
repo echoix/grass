@@ -547,7 +547,7 @@ class SbGoTo(SbItem):
             projOut = RunCommand("g.proj", flags="fp", format="proj4", read=True)
             proj = projIn.split(" ")[0].split("=")[1]
             if proj in {"ll", "latlong", "longlat"}:
-                e, n = utils.DMS2Deg(e, n)
+                e, n = self._parseLatLong(e, n)
                 proj, coord1 = utils.ReprojectCoordinates(
                     coord=(e, n), projIn=projIn, projOut=projOut, flags="d"
                 )
@@ -559,10 +559,17 @@ class SbGoTo(SbItem):
                 )
                 e, n = coord1
         elif self.mapFrame.GetMap().projinfo["proj"] == "ll":
-            e, n = utils.DMS2Deg(e, n)
+            e, n = self._parseLatLong(e, n)
         else:
             e, n = float(e), float(n)
         return e, n
+
+    def _parseLatLong(self, e, n):
+        """Parse geographic coordinates in decimal degrees or DMS"""
+        try:
+            return float(e), float(n)
+        except ValueError:
+            return utils.DMS2Deg(e, n)
 
     def OnGoTo(self, event):
         """Go to position"""
