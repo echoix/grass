@@ -440,8 +440,6 @@ class Tools:
         command: list[str],
         *,
         input: str | bytes | None = None,
-        parameter_converter: ParameterConverter | None = None,
-        tool_kwargs: dict | None = None,
         **popen_options,
     ):
         r"""Run a tool by passing its name and parameters a list of strings.
