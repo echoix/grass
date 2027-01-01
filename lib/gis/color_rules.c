@@ -295,7 +295,7 @@ struct colorinfo *get_colorinfo(int *nrules)
         rmin = rmax = 0;
         cisperc = 0;
         while (G_getl2(buf, sizeof(buf), fp)) {
-            char value[80], color[80];
+            char value[1024], color[1024];
             double x;
             char c;
 
@@ -306,7 +306,7 @@ struct colorinfo *get_colorinfo(int *nrules)
             if (*buf == '#')
                 continue;
 
-            if (sscanf(buf, "%s %[^\n]", value, color) != 2)
+            if (sscanf(buf, "%1023s %1023[^\n]", value, color) != 2)
                 continue;
 
             if (G_strcasecmp(value, "default") == 0) {

@@ -79,7 +79,7 @@ int check_percent_rule(const char *path)
 
     rule_is_percent = 0;
     while (G_getl2(buf, sizeof(buf), fp)) {
-        char value[80], color[80];
+        char value[1024], color[1024];
         double x;
         char c;
 
@@ -90,7 +90,7 @@ int check_percent_rule(const char *path)
         if (*buf == '#')
             continue;
 
-        if (sscanf(buf, "%s %[^\n]", value, color) != 2)
+        if (sscanf(buf, "%1023s %1023[^\n]", value, color) != 2)
             continue;
 
         if (sscanf(value, "%lf%c", &x, &c) == 2 && c == '%') {
@@ -145,7 +145,7 @@ static int read_rule(void *closure, DCELL min, DCELL max, DCELL *val, int *r,
     for (;;) {
         char buf[1024];
         int ret, i;
-        char value[80], color[80];
+        char value[1024], color[1024];
         double x;
         char c;
 
@@ -182,7 +182,7 @@ static int read_rule(void *closure, DCELL min, DCELL max, DCELL *val, int *r,
             continue;
         }
 
-        if (sscanf(buf, "%s %[^\n]", value, color) == 2) {
+        if (sscanf(buf, "%1023s %1023[^\n]", value, color) == 2) {
             if (sscanf(value, "%lf%c", &x, &c) == 2 && c == '%') {
                 rule_is_percent = 1;
             }
