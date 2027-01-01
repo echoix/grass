@@ -20,8 +20,12 @@ def session(tmp_path):
 
 @pytest.mark.parametrize(
     ("last_eta_doy", "end_period", "message"),
-    [(5000, 125, "ETo map number"), (122, 126, "end before end_period")],
-    ids=["eta_doy", "end_period"],
+    [
+        (119, 125, "No ETo map for day 119"),
+        (126, 125, "No ETo map for day 126"),
+        (122, 126, "end before end_period"),
+    ],
+    ids=["eta_doy_before", "eta_doy_after", "end_period"],
 )
 def test_day_without_eto_map(session, last_eta_doy, end_period, message):
     """Days not covered by the ETo maps give an error, not an invalid read."""

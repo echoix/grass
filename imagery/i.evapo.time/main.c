@@ -21,11 +21,11 @@
 #define MAXFILES 400
 
 /* The ETo maps are indexed with a day of year taken from the input data. */
-static void check_eto_index(int index, int count)
+static void check_eto_day(double day, double first, int count)
 {
-    if (index < 0 || index >= count)
-        G_fatal_error(_("ETo map number %d is needed, but only %d are given"),
-                      index + 1, count);
+    if (day < first || day - first >= count)
+        G_fatal_error(_("No ETo map for day %g, the %d maps start at day %g"),
+                      day, count, first);
 }
 
 int main(int argc, char *argv[])
@@ -259,7 +259,7 @@ int main(int argc, char *argv[])
                     Rast_set_d_null_value(&outrast[col], 1);
                 else {
                     doy[i] = d1[i] - etodoy;
-                    check_eto_index((int)doy[i], nfiles2);
+                    check_eto_day(d1[i], etodoy, nfiles2);
                     if (Rast_is_d_null_value(&d2[(int)doy[i]]) ||
                         d2[(int)doy[i]] == 0)
                         Rast_set_d_null_value(&outrast[col], 1);

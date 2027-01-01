@@ -27,6 +27,9 @@ DOYafterETa[i] = ( DOYofETa[i+1] - DOYofETa[i] ) / 2
 
 ## NOTES
 
+ETo maps are needed for each day from **eto_doy_min** to **end_period**
+and for each ETa day.
+
 ETo images preparation: If you only have one meteorological station data
 set, the easiest way is:
 
