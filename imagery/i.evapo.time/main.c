@@ -20,6 +20,14 @@
 
 #define MAXFILES 400
 
+/* The ETo maps are indexed with a day of year taken from the input data. */
+static void check_eto_day(double day, double first, int count)
+{
+    if (day < first || day - first >= count)
+        G_fatal_error(_("No ETo map for day %g, the %d maps start at day %g"),
+                      day, count, first);
+}
+
 int main(int argc, char *argv[])
 {
     struct Cell_head cellhd; /*region+header info */
@@ -187,6 +195,11 @@ int main(int argc, char *argv[])
     if (nfiles2 < 2)
         G_fatal_error(_("The min specified input map is two"));
 
+    if (endperiod - etodoy >= nfiles2)
+        G_fatal_error(
+            _("The ETo maps end before end_period, only %d are given"),
+            nfiles2);
+
     /* Allocate output buffer, use input map data_type */
     nrows = Rast_window_rows();
     ncols = Rast_window_cols();
@@ -246,6 +259,7 @@ int main(int argc, char *argv[])
                     Rast_set_d_null_value(&outrast[col], 1);
                 else {
                     doy[i] = d1[i] - etodoy;
+                    check_eto_day(d1[i], etodoy, nfiles2);
                     if (Rast_is_d_null_value(&d2[(int)doy[i]]) ||
                         d2[(int)doy[i]] == 0)
                         Rast_set_d_null_value(&outrast[col], 1);
