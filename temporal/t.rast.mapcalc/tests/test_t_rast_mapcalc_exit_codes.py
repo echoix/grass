@@ -10,6 +10,7 @@ import pytest
 
 import grass.script as gs
 import grass.temporal as tgis
+from grass.exceptions import FatalError
 
 
 class FakeProcess:
@@ -33,21 +34,22 @@ class FakeProcess:
     ],
 )
 @pytest.mark.parametrize("nprocs", [2, 3])
-def test_failed_tool_is_reported(
-    mapcalc_session, monkeypatch, capfd, exitcodes, nprocs
-):
+def test_failed_tool_is_reported(mapcalc_session, monkeypatch, exitcodes, nprocs):
     """A nonzero exit code is a failure in a full and in the last, partial batch."""
     # tgis reads the session from os.environ.
     for key, value in mapcalc_session.env.items():
         if os.environ.get(key) != value:
             monkeypatch.setenv(key, value)
-    tgis.init()
+    # Raise instead of exiting, so that the message can be checked. With the
+    # forkserver start method, the messenger process does not write to the
+    # standard error captured for this test.
+    tgis.init(raise_fatal_error=True)
     codes = iter(exitcodes)
     monkeypatch.setattr(
         gs, "start_command", lambda *args, **kwargs: FakeProcess(next(codes))
     )
-    # The temporal message interface exits on a fatal error.
-    with pytest.raises(SystemExit):
+    # Later steps fail too, because the fake tools create no maps.
+    with pytest.raises(FatalError, match="Error while mapcalc computation"):
         tgis.dataset_mapcalculator(
             inputs="precip_abs1,precip_abs2",
             output="precip_exit_codes",
@@ -57,5 +59,3 @@ def test_failed_tool_is_reported(
             method=["equal"],
             nprocs=nprocs,
         )
-    # Later steps fail too, because the fake tools create no maps.
-    assert "Error while mapcalc computation" in capfd.readouterr().err
