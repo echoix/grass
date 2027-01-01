@@ -406,9 +406,10 @@ class RLIWizard:
             s_w = rastregion["w"]
             rows = float(self.rasterinfo["rows"])
             cols = float(self.rasterinfo["cols"])
-            for tregion in self.msAreaList:
+            for area in self.msAreaList:
+                tregion = area
                 if self.samplingareapage.samplingtype == SamplingType.MUNITSC:
-                    tregion = tregion.region
+                    tregion = area.region
                 abs_y = abs(round((float(s_n) - tregion["n"]) / tregion["nsres"]))
                 abs_x = abs(round((float(s_w) - tregion["w"]) / tregion["ewres"]))
                 abs_rl = abs(round((tregion["n"] - tregion["s"]) / tregion["nsres"]))
@@ -423,7 +424,7 @@ class RLIWizard:
                     fil.write("SQUAREAREA %s\n" % sarea)
                 elif self.samplingareapage.samplingtype == SamplingType.MUNITSC:
                     fil.write("MASKEDSAMPLEAREA %s" % sarea)
-                    fil.write("|%s\n" % self.msAreaList[0].raster)
+                    fil.write("|%s\n" % area.raster)
 
         elif self.samplingareapage.samplingtype == SamplingType.REGIONS:
             rows = float(self.rasterinfo["rows"])
