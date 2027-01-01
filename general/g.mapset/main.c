@@ -39,6 +39,22 @@ static void serialize_and_print_json_object(G_JSON_Value *root_value)
     G_json_value_free(root_value);
 }
 
+/* Check whether the lock file holds the ID of a process other than ours.
+   The lock program writes the process ID as a C int. */
+static int locked_by_other_process(const char *path, const char *gis_lock)
+{
+    FILE *fp = fopen(path, "rb");
+    int pid;
+    int other;
+
+    if (!fp)
+        return 0;
+    other = fread(&pid, sizeof(pid), 1, fp) == 1 && pid != atoi(gis_lock);
+    fclose(fp);
+
+    return other;
+}
+
 int main(int argc, char *argv[])
 {
     int ret;
@@ -274,9 +290,9 @@ int main(int argc, char *argv[])
     G_setenv("LOCATION_NAME", location_new);
     G_setenv("MAPSET", mapset_new);
 
-    /* Remove old lock */
+    /* Remove old lock, unless another session took the mapset over */
     snprintf(path, sizeof(path), "%s/.gislock", mapset_old_path);
-    if (remove(path) != 0) {
+    if (!locked_by_other_process(path, gis_lock) && remove(path) != 0) {
         G_warning(_("Failed to remove old lock file <%s>: %s"), path,
                   strerror(errno));
     }
