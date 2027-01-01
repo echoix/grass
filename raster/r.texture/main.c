@@ -161,6 +161,8 @@ int main(int argc, char *argv[])
     flag.null->description =
         _("This will also avoid cropping along edges of the current region");
 
+    G_option_required(parm.measure, flag.all, NULL);
+
     if (G_parser(argc, argv))
         exit(EXIT_FAILURE);
 
@@ -197,6 +199,7 @@ int main(int argc, char *argv[])
             }
         }
     }
+    /* The parser accepts method=, which holds no measure */
     if (!dim.n_measures)
         G_fatal_error(
             _("Nothing to compute. Use at least one textural measure."));
