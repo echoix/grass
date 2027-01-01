@@ -21,7 +21,9 @@ void regGrow8(struct Cell_head Elaboration, struct element_grow **mat,
     punti[*lung][1] = r;
     punti[*lung][2] = mat[r][c].interp;
 
-    assert((*lung)++ < maxP - 1); /* Condition to finish regGrow8 */
+    (*lung)++;
+    /* Each cell is added at most once, so the points always fit. */
+    assert(*lung <= maxP);
 
     if (r - 1 >= 0) {
         if ((mat[r - 1][c].clas > Th_j) && (mat[r - 1][c].clas < v) &&
