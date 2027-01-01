@@ -167,6 +167,9 @@ EOF
 The maximum number of raster map layers that can be queried at one time
 is 400.
 
+A line of standard input can have at most 1023 characters. A longer line
+is an error.
+
 ## TODO
 
 - Fix **400 maps** limit
