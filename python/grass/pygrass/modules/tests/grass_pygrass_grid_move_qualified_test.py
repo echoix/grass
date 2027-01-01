@@ -86,3 +86,56 @@ def test_move_same_name_in_two_mapsets(
 
     assert "different mapsets" in error.value.stderr
     assert not move.exists()
+
+
+@pytest.mark.parametrize("mapset", ["PERMANENT", "work"])
+def test_move_to_existing_mapset(
+    tools: Tools, tools_env: dict[str, str], tmp_path: Path, mapset: str
+) -> None:
+    """A mapset which exists under the move= path is not removed"""
+    tools.g_mapset(flags="c", mapset="work")
+    keep = tmp_path / "other" / mapset / "keep"
+    keep.parent.mkdir(parents=True)
+    keep.touch()
+
+    with pytest.raises(subprocess.CalledProcessError) as error:
+        run_grid(
+            tools_env,
+            "'r.slope.aspect', elevation='elevation@PERMANENT', slope='slope', "
+            f"move={str(tmp_path / 'other')!r}",
+        )
+
+    assert f"Mapset <{mapset}> already exists" in error.value.stderr
+    assert keep.exists()
+
+
+def test_move_with_trailing_slash(
+    tools: Tools, tools_env: dict[str, str], tmp_path: Path
+) -> None:
+    tools.g_mapset(flags="c", mapset="work")
+    tools.g_region(n=10, s=0, e=10, w=0, res=1)
+    move = str(tmp_path / "moved" / "project") + "/"
+
+    run_grid(
+        tools_env,
+        "'r.slope.aspect', elevation='elevation@PERMANENT', slope='slope', "
+        f"move={move!r}",
+    )
+
+    assert tools.r_univar(map="slope", format="json")["n"] > 0
+
+
+def test_move_can_be_retried(
+    tools: Tools, tools_env: dict[str, str], tmp_path: Path
+) -> None:
+    """A run which fails while copying does not block its path"""
+    tools.g_mapset(flags="c", mapset="work")
+    tools.g_region(n=10, s=0, e=10, w=0, res=1)
+    move = str(tmp_path / "moved" / "project")
+    arguments = "'r.slope.aspect', slope='slope', elevation={}, move=" + repr(move)
+
+    with pytest.raises(subprocess.CalledProcessError):
+        run_grid(tools_env, arguments.format("'missing'"))
+    run_grid(tools_env, arguments.format("'elevation@PERMANENT'"))
+
+    assert tools.r_univar(map="slope", format="json")["n"] > 0

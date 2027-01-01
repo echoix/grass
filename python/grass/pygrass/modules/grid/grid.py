@@ -438,6 +438,13 @@ class GridModule:
                       the module.
     :param split: if True use r.tile to split all the inputs.
     :type split: bool
+    :param move: if given, copy the inputs into a temporary project at this
+                 path and compute the tiles there. The PERMANENT mapset and the
+                 one named like the current mapset must not exist there yet,
+                 as both are removed after the computation. With
+                 run(clean=False) they stay and must be removed before the
+                 path is used again.
+    :type move: str
     :param mapset_prefix: if specified created mapsets start with this prefix
     :type mapset_prefix: str
     :param patch_backend: "r.patch", "RasterRow", or None for for default
@@ -503,7 +510,8 @@ class GridModule:
         self.start_col = start_col
         self.out_prefix = out_prefix
         self.log = log
-        self.move = move
+        # A trailing slash would give an empty project name.
+        self.move = os.path.abspath(move) if move else move
         # by default RasterRow is used as previously
         # if overlap > 0, r.patch won't work properly
         if not patch_backend:
@@ -526,29 +534,43 @@ class GridModule:
             vectors = list(select(self.module.inputs, "vector"))
             check_unique_names(rasters, get_mapset_raster)
             check_unique_names(vectors, get_mapset_vector)
-            self.n_mset = copy_mapset(self.mset, self.move)
-            self.gisrc_dst = write_gisrc(
-                self.n_mset.gisdbase, self.n_mset.location, self.n_mset.name
-            )
-            if rasters:
-                copy_rasters(
-                    rasters,
-                    self.gisrc_src,
-                    self.gisrc_dst,
-                    processes=self.processes,
-                    region=self.region,
+            # These directories are removed after the computation.
+            for name in ("PERMANENT", self.mset.name):
+                if Path(self.move, name).exists():
+                    msg = (
+                        f"Mapset <{name}> already exists in <{self.move}>. Use a new "
+                        "path for move, or remove what an earlier run left there."
+                    )
+                    raise RuntimeError(msg)
+            try:
+                self.n_mset = copy_mapset(self.mset, self.move)
+                self.gisrc_dst = write_gisrc(
+                    self.n_mset.gisdbase, self.n_mset.location, self.n_mset.name
                 )
-            if vectors:
-                copy_vectors(vectors, self.gisrc_src, self.gisrc_dst)
-            groups = list(select(self.module.inputs, "group"))
-            if groups:
-                copy_groups(
-                    groups,
-                    self.gisrc_src,
-                    self.gisrc_dst,
-                    processes=self.processes,
-                    region=self.region,
-                )
+                if rasters:
+                    copy_rasters(
+                        rasters,
+                        self.gisrc_src,
+                        self.gisrc_dst,
+                        processes=self.processes,
+                        region=self.region,
+                    )
+                if vectors:
+                    copy_vectors(vectors, self.gisrc_src, self.gisrc_dst)
+                groups = list(select(self.module.inputs, "group"))
+                if groups:
+                    copy_groups(
+                        groups,
+                        self.gisrc_src,
+                        self.gisrc_dst,
+                        processes=self.processes,
+                        region=self.region,
+                    )
+            except BaseException:
+                # The leftovers would block another run with the same path.
+                for name in ("PERMANENT", self.mset.name):
+                    sht.rmtree(os.path.join(self.move, name), ignore_errors=True)
+                raise
         self.bboxes = split_region_in_overlapping_tiles(
             region=region, width=self.width, height=self.height, overlap=overlap
         )
