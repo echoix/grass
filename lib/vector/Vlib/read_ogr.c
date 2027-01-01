@@ -89,8 +89,13 @@ int V2_read_next_line_ogr(struct Map_info *Map, struct line_pnts *line_p,
 
         if (Map->constraint.type_flag) {
             /* skip feature by type */
-            if (!(Line->type & Map->constraint.type))
+            if (!(Line->type & Map->constraint.type)) {
+                /* Stay in step with the layer. Centroids are only in
+                   topology. */
+                if (Line->type != GV_CENTROID)
+                    read_next_line_ogr(Map, NULL, NULL, TRUE);
                 continue;
+            }
         }
 
         if (Line->type == GV_CENTROID) {
@@ -189,7 +194,10 @@ int V1_read_line_ogr(struct Map_info *Map, struct line_pnts *line_p,
     /* coordinates */
     if (line_p != NULL) {
         /* read feature to cache if necessary */
-        if (ogr_info->cache.fid != fid) {
+        /* cache.fid belongs to sequential reading, which does not fill
+           feature_cache */
+        if (ogr_info->feature_cache == NULL ||
+            OGR_F_GetFID(ogr_info->feature_cache) != fid) {
             G_debug(4, "Read feature (fid = %ld) to cache", fid);
             if (ogr_info->feature_cache) {
                 OGR_F_Destroy(ogr_info->feature_cache);
@@ -199,7 +207,6 @@ int V1_read_line_ogr(struct Map_info *Map, struct line_pnts *line_p,
                 G_warning(_("Unable to get feature geometry, fid %ld"), fid);
                 return -1;
             }
-            ogr_info->cache.fid = fid;
         }
 
         hGeom = OGR_F_GetGeometryRef(ogr_info->feature_cache);
