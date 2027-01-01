@@ -233,7 +233,8 @@ def test_failed_tool_is_reported(session, monkeypatch, exitcodes):
     # Raise instead of exiting, so that the message can be checked. With the
     # forkserver start method, the messenger process does not write to the
     # standard error captured for this test.
-    tgis.init(raise_fatal_error=True)
+    tgis.init()
+    monkeypatch.setattr(tgis.get_tgis_message_interface(), "raise_on_error", True)
     codes = iter(exitcodes)
     monkeypatch.setattr(
         gs, "start_command", lambda *args, **kwargs: FakeProcess(next(codes))
