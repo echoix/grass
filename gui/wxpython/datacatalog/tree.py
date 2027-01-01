@@ -1414,6 +1414,7 @@ class DataCatalogTree(TreeView):
         )
         if new_name:
             self.Rename(old_name, new_name)
+        gs.try_remove(gisrc)
 
     def CreateMapset(self, grassdb_node, location_node):
         """Creates new mapset interactively and adds it to the tree."""
