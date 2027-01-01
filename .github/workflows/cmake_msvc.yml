@@ -11,6 +11,8 @@ name: CMake MSVC
 # pytest_args_msvc_deselect.txt, one line each, in this order:
 # - test_install of g.extension downloads precompiled addons, which the
 #   server has only for the OSGeo4W (MinGW) build.
+# - test_module_imports[nviz.tools] of the GUI needs wxNviz, which is not
+#   built without OpenGL.
 
 # The path filters are the same as in the CMake workflow. The documentation
 # content under doc/ is not built here, only the CMakeLists.txt files there
@@ -73,7 +75,7 @@ jobs:
           init-shell: powershell
           # Same packages as the conda-forge recipe, plus libintl-devel for
           # the gettext import library, ninja, pytest, and what the tests
-          # use: the GDAL Python bindings and netCDF driver.
+          # use: the GDAL Python bindings and netCDF driver, and matplotlib.
           create-args: >-
             -c conda-forge
             bzip2
