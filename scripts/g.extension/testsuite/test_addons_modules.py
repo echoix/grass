@@ -46,7 +46,10 @@ wx.metadata
 
 
 class TestModulesMetadata(TestCase):
-    url = "file://" + os.path.abspath("data")
+    @classmethod
+    def setUpClass(cls):
+        # Not a class attribute, because the working directory at import may differ.
+        cls.url = "file://" + os.path.abspath("data")
 
     @xfail_windows
     def test_listing(self):
@@ -58,7 +61,6 @@ class TestModulesMetadata(TestCase):
 
 
 class TestModulesFromDifferentSources(TestCase):
-    url = "file://" + os.path.abspath("data/sample_modules")
     path = os.path.join("data", "sample_modules")
     install_prefix = "gextension_test_install_path"
     # TODO: this is wrong for MS Win
@@ -72,6 +74,10 @@ class TestModulesFromDifferentSources(TestCase):
     # tar czvf r.plus.example.tar.gz r.plus.example
     # cd r.plus.example/
     # tar czvf ../r.plus.example_sep.tar.gz *
+
+    @classmethod
+    def setUpClass(cls):
+        cls.url = "file://" + os.path.abspath("data/sample_modules")
 
     def setUp(self):
         """Make sure we are not dealing with some old files"""
