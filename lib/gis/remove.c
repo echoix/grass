@@ -124,9 +124,9 @@ int G_recursive_remove(const char *path)
     while ((dp = readdir(dirp)) != NULL) {
         if (dp->d_name[0] == '.')
             continue;
-        if (strlen(path) + strlen(dp->d_name) + 2 > sizeof(path2))
+        if (snprintf(path2, sizeof(path2), "%s/%s", path, dp->d_name) >=
+            (int)sizeof(path2))
             continue;
-        snprintf(path2, sizeof(path2), "%s/%s", path, dp->d_name);
         G_recursive_remove(path2);
     }
     closedir(dirp);

@@ -155,9 +155,9 @@ jobs:
       - name: Build
         env:
           # TODO: -pedantic-errors here won't go through ./configure (with GNU C)
-          CFLAGS: -fPIC -Wvla -ffp-contract=off
+          CFLAGS: -O2 -fPIC -Wvla -ffp-contract=off
           # TODO: -pedantic-errors here won't compile
-          CXXFLAGS: -fPIC -ffp-contract=off
+          CXXFLAGS: -O2 -fPIC -ffp-contract=off
           MATRIX_CONFIG: ${{ matrix.config }}
         run: |
           ".github/workflows/build_${MATRIX_CONFIG}.sh" "${HOME}/install" -Werror
