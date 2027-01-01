@@ -361,7 +361,7 @@ class RLIWizard:
             self._value_for_circle(self.msAreaList[0].radius)
             cl = float(self.CIR_CL) / float(self.rasterinfo["cols"])
             rl = float(self.CIR_RL) / float(self.rasterinfo["rows"])
-            fil.write("SAMPLEAREA -1|-1|%r|%r" % (rl, cl))
+            fil.write("MASKEDSAMPLEAREA -1|-1|%r|%r" % (rl, cl))
             fil.write("|%s" % self.msAreaList[0].raster)
             fil.write("\nMOVINGWINDOW\n")
         # KUNITSC = samplingtype=units, regionbox=keyboard, shape=circle
@@ -420,7 +420,7 @@ class RLIWizard:
                 cl = float(abs_cl) / float(cols)
                 sarea = str(x) + "|" + str(y) + "|" + str(rl) + "|" + str(cl)
                 if self.samplingareapage.samplingtype == SamplingType.MUNITSR:
-                    fil.write("SQUAREAREA %s\n" % sarea)
+                    fil.write("SAMPLEAREA %s\n" % sarea)
                 elif self.samplingareapage.samplingtype == SamplingType.MUNITSC:
                     fil.write("MASKEDSAMPLEAREA %s" % sarea)
                     fil.write("|%s\n" % self.msAreaList[0].raster)
@@ -455,7 +455,7 @@ class RLIWizard:
                     + "|"
                     + marea.raster
                 )
-                fil.write("SQUAREAREA %s\n" % maskArea)
+                fil.write("MASKEDSAMPLEAREA %s\n" % maskArea)
         elif self.samplingareapage.samplingtype == SamplingType.VECT:
             for marea in self.msAreaList:
                 fil.write(marea)
