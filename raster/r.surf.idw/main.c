@@ -273,6 +273,13 @@ int interpolate(MELEMENT rowlist[], int nrows, int ncols, int datarows,
 
             /* if (row != 279 && col != 209) continue; */
 
+            /* with -e, mask is the input, which has no error where it is null
+             */
+            if (error_flag && Rast_is_c_null_value(&mask[col])) {
+                Rast_set_c_null_value(&cell[col], 1);
+                continue;
+            }
+
             /* don't interpolate outside of the mask */
             if (mask && mask[col] == 0) {
                 cell[col] = 0;
