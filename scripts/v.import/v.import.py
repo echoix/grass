@@ -53,7 +53,7 @@
 # % key: encoding
 # % type: string
 # % label: Encoding value for attribute data
-# % descriptions: Overrides encoding interpretation, useful when importing ESRI Shapefile
+# % description: Overrides encoding interpretation, useful when importing ESRI Shapefile
 # % guisection: Output
 # %end
 # %option
