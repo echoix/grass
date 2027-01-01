@@ -12,6 +12,7 @@
 
 """Interactive visualizations map with folium or ipyleaflet"""
 
+import asyncio
 import os
 import base64
 import functools
@@ -68,6 +69,20 @@ def get_backend(interactive_map):
     if isfolium:
         return "folium"
     return "ipyleaflet"
+
+
+def _fit_ipyleaflet_bounds(map_widget, bounds):
+    """Fit an ipyleaflet map to bounds if there is a running event loop
+
+    ipyleaflet fits the bounds in an asyncio task using the map size reported
+    by the browser. Without a running loop, that is, outside of a notebook, the
+    task never runs, and Python 3.14 and later raise an error.
+    """
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return
+    map_widget.fit_bounds(bounds)
 
 
 class Layer:  # pylint: disable=too-few-public-methods
@@ -685,7 +700,11 @@ class InteractiveMap:
                 self._ipyleaflet.WidgetControl(widget=button_box, position="topright")
             )
 
-        self.map.fit_bounds(self._renderer.get_bbox())
+        bounds = self._renderer.get_bbox()
+        if self._ipyleaflet:
+            _fit_ipyleaflet_bounds(self.map, bounds)
+        else:
+            self.map.fit_bounds(bounds)
 
         if not self.layer_control_object:
             self.add_layer_control()
@@ -798,7 +817,7 @@ class InteractiveRegionController:
             name="Computational region",
         )
         self.region_rectangle.observe(self._on_rectangle_change, names="locations")
-        self.map.fit_bounds(region_bounds)
+        _fit_ipyleaflet_bounds(self.map, region_bounds)
         self.map.add(self.region_rectangle)
 
         self.save_button_control = self._ipyleaflet.WidgetControl(
