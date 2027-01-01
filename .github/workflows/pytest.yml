@@ -225,7 +225,9 @@ jobs:
           export LD_LIBRARY_PATH
           export INITIAL_GISBASE
           export INITIAL_PWD
-          python utils/coverage_mapper.py
+          # Running with source adds the files never executed to the results.
+          coverage run --source="${INITIAL_PWD},${INITIAL_GISBASE}" \
+            utils/coverage_mapper.py
           coverage combine
           coverage html
 
