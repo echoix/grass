@@ -94,6 +94,20 @@ def xfail_cmake(test_item):
     return expectedFailure(test_item)
 
 
+def xfail_msvc(test_item):
+    """Marks a test as an expected failure or error only on the MSVC build
+    Equivalent to applying @unittest.expectedFailure only when running
+    on a CMake built GRASS on Windows, which is the MSVC build.
+    """
+    if not (sys.platform.startswith("win") and RuntimePaths().is_cmake_build):
+        return test_item
+    warnings.warn(
+        "Once the test is fixed and passing, remove the @xfail_msvc decorator",
+        stacklevel=2,
+    )
+    return expectedFailure(test_item)
+
+
 def xfail_windows(test_item):
     """Marks a test as an expected failure or error only on Windows
     Equivalent to applying @unittest.expectedFailure only when running

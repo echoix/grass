@@ -199,11 +199,52 @@ jobs:
           path: sample-data/nc_spm_full_v2beta1.tar.gz
           key: nc_spm_full_v2beta1.tar.gz
 
+      - name: Extract GRASS Sample Dataset
+        run: .github/workflows/download_sample_project.sh
+        env:
+          SAMPLE_DATA_URL: "file://${{ github.workspace }}/sample-data/\
+            nc_spm_full_v2beta1.tar.gz"
+
+      # Experiment: run the gunittest tests of some categories with pytest too.
+      # The sample project is extracted by the step above, and the job for
+      # the temporal tests has no tests of these categories.
+      - name: Install pytest
+        if: ${{ !cancelled() && matrix.extra-include != 'temporal' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python3 -m pip install --break-system-packages pytest pytest-timeout
+      - name: Run gunittest tests of some categories with pytest
+        if: ${{ !cancelled() && matrix.extra-include != 'temporal' }}
+        continue-on-error: true
+        run: |
+          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          export PYTHONPATH
+          export LD_LIBRARY_PATH
+          GRASS_TEST_PROJECT="${HOME}/nc_spm_full_v2beta1"
+          export GRASS_TEST_PROJECT
+          python3 .github/workflows/gunittest_cfg_to_pytest_args.py .gunittest.cfg > pytest_args_ignore.txt
+          pytest \
+            @.github/workflows/pytest_args_ci.txt \
+            @.github/workflows/pytest_args_gunittest_sample_data.txt \
+            @pytest_args_ignore.txt \
+            --junitxml=pytest.gunittest_sample_data.junit.xml
       - name: Run tests
+        id: gunittest
         run: .github/workflows/test_thorough.sh --config .gunittest.extra.cfg
         env:
           SAMPLE_DATA_URL: "file://${{ github.workspace }}/sample-data/\
             nc_spm_full_v2beta1.tar.gz"
+
+      - name: Compare the time of pytest and of the gunittest runner on the same tests
+        if: ${{ !cancelled() && steps.gunittest.outcome != 'skipped' && matrix.extra-include != 'temporal' }}
+        continue-on-error: true
+        run: |
+          PYTHONPATH="$(grass --config python_path):${PYTHONPATH}"
+          LD_LIBRARY_PATH="$(grass --config path)/lib:${LD_LIBRARY_PATH}"
+          export PYTHONPATH
+          export LD_LIBRARY_PATH
+          .github/workflows/compare_pytest_gunittest_time.sh .gunittest.cfg
 
       - name: Make HTML test report available
         if: ${{ always() }}

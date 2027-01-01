@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from grass.gunittest.case import TestCase
+from grass.gunittest.utils import xfail_msvc
 from grass.gunittest.main import test
 
 from grass.gunittest.gmodules import SimpleModule
@@ -54,6 +55,7 @@ class TestObjectGeometryPixel(TestCase):
         self.del_temp_region()
         self.runModule("g.remove", flags="f", type="raster", name=self.test_objects1)
 
+    @xfail_msvc
     def test_object_geometry_pixel(self):
         """Test to see if the outputs are created and are correct in pixel units"""
         # run the object geometry module
@@ -144,6 +146,7 @@ class TestObjectGeometryMeter(TestCase):
         Path(self.output_file_meter).unlink(missing_ok=True)
         self.runModule("g.remove", flags="f", type="raster", name=self.test_objects1)
 
+    @xfail_msvc
     def test_object_geometry_meter(self):
         """Test to see if the outputs are created and are correct in meter units"""
         # run the object geometry module

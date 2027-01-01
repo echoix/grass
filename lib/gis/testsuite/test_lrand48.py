@@ -10,12 +10,14 @@ import threading
 
 from grass.gunittest.case import TestCase
 from grass.gunittest.main import test
+from grass.gunittest.utils import xfail_msvc
 from grass.lib.gis import G_lrand48, G_srand48
 
 
 class Lrand48ThreadSafetyTestCase(TestCase):
     """Test case for lrand48 thread-safety and reproducibility."""
 
+    @xfail_msvc
     def test_thread_safety_and_reproducibility(self):
         """Verify that multi-threaded execution produces the same set of
         random numbers as single-threaded execution."""

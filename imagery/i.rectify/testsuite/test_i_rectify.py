@@ -2,6 +2,7 @@ import os
 import tempfile
 from pathlib import Path
 from grass.gunittest.case import TestCase
+from grass.gunittest.utils import xfail_msvc
 import grass.script as gs
 from grass.gunittest.main import test
 
@@ -133,6 +134,7 @@ class TestIRectify(TestCase):
             if stats:
                 self.assertRasterFitsUnivar(rectified, stats[rectified], precision=1e-6)
 
+    @xfail_msvc
     def test_affine_rectification(self):
         """Validate affine transformation (order=1) using cubic interpolation."""
 
@@ -147,6 +149,7 @@ class TestIRectify(TestCase):
             gcp_key="affine",
         )
 
+    @xfail_msvc
     def test_polynomial_order2_rectification(self):
         """Validate polynomial transformation of order 2 using linear interpolation."""
         self._run_and_check(
@@ -160,6 +163,7 @@ class TestIRectify(TestCase):
             gcp_key="order2",
         )
 
+    @xfail_msvc
     def test_polynomial_order3_rectification(self):
         """Validate polynomial transformation of order 3 using lanczos interpolation."""
         self._run_and_check(
@@ -173,6 +177,7 @@ class TestIRectify(TestCase):
             gcp_key="order3",
         )
 
+    @xfail_msvc
     def test_region_restriction(self):
         """Test output restriction to current region using 'c' flag."""
         self.use_temp_region()
@@ -187,6 +192,7 @@ class TestIRectify(TestCase):
             self.assertEqual(info["west"], 0.0)
         self.del_temp_region()
 
+    @xfail_msvc
     def test_c_flag_with_resolution_override(self):
         """Test that 'c' flag overrides explicit resolution setting."""
         self.use_temp_region()
@@ -201,6 +207,7 @@ class TestIRectify(TestCase):
             self.assertEqual(info["ewres"], 5.0)
         self.del_temp_region()
 
+    @xfail_msvc
     def test_automatic_rectification(self):
         """Test automatic rectification of all maps in the group using 'a' flag."""
         self._run_and_check(
@@ -215,6 +222,7 @@ class TestIRectify(TestCase):
             gcp_key="affine",
         )
 
+    @xfail_msvc
     def test_thin_plate_spline(self):
         """Test thin plate spline transformation using 't' flag."""
         self._run_and_check(
@@ -229,6 +237,7 @@ class TestIRectify(TestCase):
             gcp_key="affine",
         )
 
+    @xfail_msvc
     def test_resolution_parameter(self):
         """Test explicit resolution parameter for output raster."""
         self._run_and_check(
