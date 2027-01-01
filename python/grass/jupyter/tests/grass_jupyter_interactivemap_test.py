@@ -3,9 +3,12 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Test the basemap of InteractiveMap"""
 
+import asyncio
+
 import pytest
 
 import grass.jupyter as gj
+from grass.jupyter import interactivemap
 
 xyzservices = pytest.importorskip(
     "xyzservices", reason="xyzservices package not available"
@@ -118,3 +121,28 @@ def test_zoom_beyond_provider(backend):
     else:
         zooms = (layer.options["max_native_zoom"], layer.options["max_zoom"])
     assert zooms == (xyzservices.providers.Esri.WorldGrayCanvas.max_zoom, 20)
+
+
+class FakeMap:
+    """Map widget which records the bounds it was fitted to"""
+
+    def __init__(self):
+        self.fitted = []
+
+    def fit_bounds(self, bounds):
+        self.fitted.append(bounds)
+
+
+def test_ipyleaflet_bounds_are_fitted_only_in_running_loop():
+    """Bounds are fitted in a notebook, which has a running event loop"""
+    widget = FakeMap()
+    bounds = [[0, 0], [1, 1]]
+
+    interactivemap._fit_ipyleaflet_bounds(widget, bounds)
+    assert widget.fitted == []
+
+    async def fit():
+        interactivemap._fit_ipyleaflet_bounds(widget, bounds)
+
+    asyncio.run(fit())
+    assert widget.fitted == [bounds]
