@@ -8,6 +8,7 @@
  *
  */
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -406,6 +407,11 @@ int main(int argc, char *argv[])
         is_fp = 1;
     else
         is_fp = Rast_get_map_type(fd) != CELL_TYPE;
+
+    /* Converting NaN or infinity to an integer is undefined behavior */
+    if (!is_fp && !isfinite(null_val))
+        G_fatal_error(_("%s=%s requires floating point output"), parm.null->key,
+                      parm.null->answer);
 
     if (parm.bytes->answer)
         bytes = atoi(parm.bytes->answer);
