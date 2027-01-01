@@ -46,7 +46,7 @@ class Circle:
 
 
 class MaskedArea:
-    def __init__(self, region, raster, radius):
+    def __init__(self, region, raster, radius=None):
         self.region = region
         self.raster = raster
         self.radius = radius
@@ -251,7 +251,7 @@ class RLiSetupMapPanel(wx.Panel):
             )
 
     def writeArea(self, coords, rasterName):
-        with tempfile.NamedTemporaryFile(delete=False) as polyfile:
+        with tempfile.NamedTemporaryFile(mode="w", delete=False) as polyfile:
             polyfile.write("AREA\n")
             for coor in coords:
                 east, north = coor
@@ -262,7 +262,7 @@ class RLiSetupMapPanel(wx.Panel):
             self.catId += 1
 
         region_settings = grass.parse_command("g.region", flags="p", delimiter=":")
-        pname = polyfile.name.split("/")[-1]
+        pname = os.path.basename(polyfile.name)
         tmpraster = "rast_" + pname
         tmpvector = "vect_" + pname
         wx.BeginBusyCursor()
