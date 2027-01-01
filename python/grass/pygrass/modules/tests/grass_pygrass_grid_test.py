@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import multiprocessing
 import os
+import sqlite3
 from typing import TYPE_CHECKING
 
 import pytest
@@ -294,3 +296,65 @@ def test_patching_error(tmp_path, processes, backend):
 
         info = gs.parse_command("r.univar", flags="g", map=surface)
         assert int(info["null_cells"]) == 0
+
+
+def test_move_with_vector_input(tmp_path):
+    """Check that a vector input is available in the moved location"""
+    project = tmp_path / "test"
+    gs.create_project(project)
+    with gs.setup.init(project):
+        # The cleanup of move= needs a mapset other than PERMANENT.
+        gs.run_command("g.mapset", flags="c", mapset="work")
+        gs.run_command("g.region", s=0, n=4, w=0, e=4, res=1)
+        gs.write_command(
+            "v.in.ascii", input="-", output="points", stdin="0.5|0.5\n3.5|3.5\n"
+        )
+
+        run_in_subprocess(
+            "v.to.rast",
+            input="points",
+            output="rasterized",
+            use="cat",
+            width=2,
+            height=2,
+            processes=1,
+            move=str(tmp_path / "moved" / "location"),
+        )
+
+        info = gs.parse_command("r.univar", flags="g", map="rasterized")
+        assert int(info["n"]) == 2
+
+
+def test_move_keeps_table_in_shared_database(tmp_path):
+    """Check that copying a vector input does not replace its attribute table"""
+    project = tmp_path / "test"
+    database = tmp_path / "shared.db"
+    gs.create_project(project)
+    with gs.setup.init(project):
+        gs.run_command("g.mapset", flags="c", mapset="work")
+        gs.run_command("g.region", s=0, n=4, w=0, e=4, res=1)
+        gs.run_command("db.connect", driver="sqlite", database=str(database))
+        gs.write_command(
+            "v.in.ascii", input="-", output="points", stdin="0.5|0.5\n3.5|3.5\n"
+        )
+        gs.run_command("v.db.addtable", map="points", columns="name text")
+        # An index is lost when the table is dropped and created again.
+        with contextlib.closing(sqlite3.connect(database)) as connection:
+            connection.execute("CREATE INDEX points_name ON points (name)")
+
+        run_in_subprocess(
+            "v.to.rast",
+            input="points",
+            output="rasterized",
+            use="cat",
+            width=2,
+            height=2,
+            processes=1,
+            move=str(tmp_path / "moved" / "location"),
+        )
+
+        with contextlib.closing(sqlite3.connect(database)) as connection:
+            indexes = connection.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'index'"
+            ).fetchall()
+        assert ("points_name",) in indexes
