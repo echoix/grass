@@ -6,7 +6,7 @@
 #include <grass/glocale.h>
 #include "local_proto.h"
 
-#define DOT        "." /* for determining data type -tw */
+#define DOT        '.' /* for determining data type -tw */
 #define INT        "int"
 #define FLOAT      "float"
 #define DOUBLE     "double"
@@ -270,20 +270,19 @@ int file_scan(FILE *fd)
 {
     long curpos;
     char tmpbuf[TMPBUFSIZE];
-    size_t size = TMPBUFSIZE;
+    size_t size;
 
     if ((curpos = G_ftell(fd)) == -1)
         return -1;
-    while (!feof(fd)) {
-        if (size != fread(tmpbuf, sizeof(char), size, fd)) {
-            if (!feof(fd))
-                return -1;
-        }
-        if (strstr(tmpbuf, DOT) != NULL) {
+    /* The chunk is not null-terminated, so search only the bytes read */
+    while ((size = fread(tmpbuf, sizeof(char), TMPBUFSIZE, fd)) > 0) {
+        if (memchr(tmpbuf, DOT, size) != NULL) {
             G_fseek(fd, curpos - 1L, SEEK_SET);
             return 0;
         }
     }
+    if (ferror(fd))
+        return -1;
     G_fseek(fd, curpos - 1L, SEEK_SET);
     return 1;
 }
