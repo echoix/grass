@@ -49,7 +49,7 @@
 # %end
 # %flag
 # % key: g
-# % label: Print stats in shell script style [deprecated]
+# % label: Print in shell script style [deprecated]
 # % description: This flag is deprecated and will be removed in a future release. Use format=shell instead.
 # %end
 
@@ -89,9 +89,10 @@ def main():
         # In version 9, -g may be removed.
         gs.verbose(
             _(
-                "Flag 'g' is deprecated and will be removed in a future "
-                "release. Please use format=shell instead."
+                "Flag '%s' is deprecated and will be removed in a "
+                "future release. Please use format=%s instead."
             )
+            % ("g", "shell")
         )
 
     passflags = None

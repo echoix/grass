@@ -251,7 +251,7 @@ static void parse_command_line(int argc, char **argv)
             break;
         case JSON:
         case PLAIN:
-            G_fatal_error(_("Separator is part of the format."));
+            G_fatal_error(_("Separator is part of the format"));
             break;
         }
     }

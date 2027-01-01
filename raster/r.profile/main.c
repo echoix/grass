@@ -239,7 +239,7 @@ int main(int argc, char *argv[])
         out.fp = stdout;
     }
     else if (NULL == (out.fp = fopen(outfile, "w")))
-        G_fatal_error(_("Unable to open file <%s>"), outfile);
+        G_fatal_error(_("Unable to open file '%s'."), outfile);
 
     /* Get Raster Type */
     out.data_type = Rast_get_map_type(out.fd);
@@ -391,7 +391,7 @@ static void profile_vector_lines(const char *name, const char *layer_name,
 
     Vect_set_open_level(1); /* topology not required */
     if (Vect_open_old2(&Map, name, "", layer_name) < 0)
-        G_fatal_error(_("Unable to open vector map <%s>"), name);
+        G_fatal_error(_("Unable to open vector map <%s>."), name);
     Vect_set_constraint_type(&Map, GV_LINE);
 
     layer = Vect_get_field_number(&Map, layer_name);
