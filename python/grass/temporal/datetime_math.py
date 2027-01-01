@@ -284,48 +284,11 @@ def modify_datetime(
     tdelta_months = timedelta(0)
     tdelta_years = timedelta(0)
 
-    if months > 0:
+    if months != 0:
+        # Count months from year 0, so that any shift rolls the year over
+        month_index = mydate.year * 12 + mydate.month - 1 + int(months)
+        dt1 = mydate.replace(year=month_index // 12, month=month_index % 12 + 1)
         # Compute the actual number of days in the month to add as timedelta
-        year = mydate.year
-        month = mydate.month
-
-        all_months = int(months) + int(month)
-        years_to_add = int(all_months / 12.001)
-        residual_months = all_months - (years_to_add * 12)
-
-        # Make a deep copy of the datetime object
-        dt1 = copy.copy(mydate)
-
-        # Make sure the month starts with a 1
-        if residual_months == 0:
-            residual_months = 1
-
-        dt1 = dt1.replace(year=year + years_to_add, month=residual_months)
-
-        tdelta_months = dt1 - mydate
-    elif months < 0:
-        # Compute the actual number of days in the month to add as timedelta
-        year = mydate.year
-        month = mydate.month
-        years_to_remove = 0
-
-        all_months = int(months) + int(month)
-        if all_months <= 0:
-            years_to_remove = abs(int(all_months / 12.001))
-            residual_months = all_months + (years_to_remove * 12)
-            years_to_remove += 1
-        else:
-            residual_months = all_months
-
-        # Make a deep copy of the datetime object
-        dt1 = copy.copy(mydate)
-
-        # Correct the months
-        if residual_months <= 0:
-            residual_months += 12
-
-        dt1 = dt1.replace(year=year - years_to_remove, month=residual_months)
-
         tdelta_months = dt1 - mydate
 
     if years != 0:

@@ -30,6 +30,9 @@ from grass.temporal.datetime_math import (
         # More than twelve months has to roll the year over.
         (datetime(2001, 11, 1), "13 months", datetime(2002, 12, 1)),
         (datetime(2001, 1, 1), "72 months", datetime(2007, 1, 1)),
+        # Going back to a December before the one of the previous year.
+        (datetime(2024, 1, 1), "-13 months", datetime(2022, 12, 1)),
+        (datetime(2024, 3, 1), "-27 months", datetime(2021, 12, 1)),
     ],
 )
 def test_increment_datetime_by_string(start, increment, expected) -> None:
