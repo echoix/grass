@@ -291,47 +291,6 @@ int main(int argc, char *argv[])
         if (!Ogr_projection)
             Ogr_projection = GPJ_grass_to_osr2(projinfo, projunits, projepsg);
 
-        if (Ogr_projection) {
-            /* convert bound CRS */
-            PJ *obj = NULL;
-            char *papszOptions[2];
-
-            inwkt = NULL;
-
-            papszOptions[0] = G_store("FORMAT=WKT2");
-            papszOptions[1] = NULL;
-            OSRExportToWktEx(Ogr_projection, &inwkt,
-                             (const char **)papszOptions);
-            G_free(papszOptions[0]);
-
-            if ((obj = proj_create(NULL, inwkt))) {
-                if (proj_get_type(obj) == PJ_TYPE_BOUND_CRS) {
-                    PJ *source_crs;
-
-                    G_debug(1, "found bound crs");
-                    source_crs = proj_get_source_crs(NULL, obj);
-                    if (source_crs) {
-                        inwkt = G_store(proj_as_wkt(NULL, source_crs,
-                                                    PJ_WKT2_LATEST, NULL));
-                        if (inwkt && !*inwkt) {
-                            G_free(inwkt);
-                            inwkt = NULL;
-                        }
-                        proj_destroy(source_crs);
-                        Ogr_projection = NULL;
-                        if (inwkt) {
-                            char *inwkttmp = inwkt;
-
-                            OSRImportFromWkt(Ogr_projection, &inwkttmp);
-                        }
-                    }
-                }
-                proj_destroy(obj);
-            }
-            if (inwkt)
-                CPLFree(inwkt);
-        }
-
         if (Ogr_projection == NULL)
             G_fatal_error(_("Unable to create OGR spatial reference"));
 
