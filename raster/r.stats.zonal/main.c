@@ -237,12 +237,11 @@ int main(int argc, char **argv)
         break;
     }
 
+    /* min and max of a zone stay null when it has no cover values */
     if (min)
-        for (i = 0; i < ncats; i++)
-            min[i] = 1e300;
+        Rast_set_d_null_value(min, ncats);
     if (max)
-        for (i = 0; i < ncats; i++)
-            max[i] = -1e300;
+        Rast_set_d_null_value(max, ncats);
 
     base_buf = Rast_allocate_c_buf();
     cover_buf = Rast_allocate_d_buf();
@@ -281,9 +280,9 @@ int main(int argc, char **argv)
                 sum3[n] += v * v * v;
             if (sum4)
                 sum4[n] += v * v * v * v;
-            if (min && min[n] > v)
+            if (min && (Rast_is_d_null_value(&min[n]) || min[n] > v))
                 min[n] = v;
-            if (max && max[n] < v)
+            if (max && (Rast_is_d_null_value(&max[n]) || max[n] < v))
                 max[n] = v;
         }
 
