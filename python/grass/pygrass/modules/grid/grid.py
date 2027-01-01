@@ -12,7 +12,7 @@ from grass.script import Popen, append_node_pid, legalize_vector_name, resolve_n
 from grass.pygrass.gis import Mapset, Location
 from grass.pygrass.gis.region import Region
 from grass.pygrass.modules import Module
-from grass.pygrass.utils import get_mapset_raster, findmaps
+from grass.pygrass.utils import get_mapset_raster, get_mapset_vector, findmaps
 
 from grass.pygrass.modules.grid.split import (
     split_region_tiles,
@@ -228,6 +228,25 @@ def set_region(region, gisrc_src, gisrc_dst, env):
     Popen(reg_cmd, env=env)
     env["GISRC"] = gisrc_dst
     Popen(reg_cmd, env=env)
+
+
+def check_unique_names(maps, get_mapset):
+    """Check that maps from different mapsets do not have the same name.
+
+    All maps are copied to one mapset, where the last one would replace the others.
+
+    :param maps: a list of map names with or without a mapset
+    :type maps: list
+    :param get_mapset: a function which finds the mapset of a map
+    :type get_mapset: callable
+    """
+    mapsets = {}
+    for map_name in maps:
+        name, _sep, mapset = map_name.partition("@")
+        mapset = mapset or get_mapset(name)
+        if mapsets.setdefault(name, mapset) != mapset:
+            msg = f"Maps named <{name}> from different mapsets can't be used with move="
+            raise ValueError(msg)
 
 
 def copy_rasters(rasters, gisrc_src, gisrc_dst, processes, region=None):
@@ -503,11 +522,14 @@ class GridModule:
         self.n_mset, self.gisrc_dst = None, None
         self.estimate_tile_size()
         if self.move:
+            rasters = list(select(self.module.inputs, "raster"))
+            vectors = list(select(self.module.inputs, "vector"))
+            check_unique_names(rasters, get_mapset_raster)
+            check_unique_names(vectors, get_mapset_vector)
             self.n_mset = copy_mapset(self.mset, self.move)
             self.gisrc_dst = write_gisrc(
                 self.n_mset.gisdbase, self.n_mset.location, self.n_mset.name
             )
-            rasters = list(select(self.module.inputs, "raster"))
             if rasters:
                 copy_rasters(
                     rasters,
@@ -516,7 +538,6 @@ class GridModule:
                     processes=self.processes,
                     region=self.region,
                 )
-            vectors = list(select(self.module.inputs, "vector"))
             if vectors:
                 copy_vectors(vectors, self.gisrc_src, self.gisrc_dst)
             groups = list(select(self.module.inputs, "group"))
@@ -650,7 +671,13 @@ class GridModule:
         """Add the mapset information to the input maps"""
         for inmap in self.module.inputs:
             inm = self.module.inputs[inmap]
-            if inm.type in {"raster", "vector"} and inm.value:
+            if self.move and inm.typedesc in {"raster", "vector"} and inm.value:
+                # The copies are in the current mapset of the other project.
+                if inm.multiple:
+                    inm.value = [value.split("@")[0] for value in inm.value]
+                else:
+                    inm.value = inm.value.split("@")[0]
+            elif inm.type in {"raster", "vector"} and inm.value:
                 if "@" not in inm.value:
                     mset = get_mapset_raster(inm.value)
                     inm.value += "@%s" % mset
