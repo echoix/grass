@@ -438,6 +438,13 @@ class GridModule:
                       the module.
     :param split: if True use r.tile to split all the inputs.
     :type split: bool
+    :param move: if given, copy the inputs into a temporary project at this
+                 path and compute the tiles there. The PERMANENT mapset and the
+                 one named like the current mapset must not exist there yet,
+                 as both are removed after the computation. With
+                 run(clean=False) they stay and must be removed before the
+                 path is used again.
+    :type move: str
     :param mapset_prefix: if specified created mapsets start with this prefix
     :type mapset_prefix: str
     :param patch_backend: "r.patch", "RasterRow", or None for for default
@@ -530,7 +537,10 @@ class GridModule:
             # These directories are removed after the computation.
             for name in ("PERMANENT", self.mset.name):
                 if Path(self.move, name).exists():
-                    msg = f"The directory <{self.move}> already contains a mapset"
+                    msg = (
+                        f"Mapset <{name}> already exists in <{self.move}>. Use a new "
+                        "path for move, or remove what an earlier run left there."
+                    )
                     raise RuntimeError(msg)
             try:
                 self.n_mset = copy_mapset(self.mset, self.move)

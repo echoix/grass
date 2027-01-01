@@ -88,23 +88,25 @@ def test_move_same_name_in_two_mapsets(
     assert not move.exists()
 
 
-def test_move_to_existing_project(
-    tools: Tools, tools_env: dict[str, str], tmp_path: Path
+@pytest.mark.parametrize("mapset", ["PERMANENT", "work"])
+def test_move_to_existing_mapset(
+    tools: Tools, tools_env: dict[str, str], tmp_path: Path, mapset: str
 ) -> None:
-    """The mapsets of an existing project are not removed"""
+    """A mapset which exists under the move= path is not removed"""
     tools.g_mapset(flags="c", mapset="work")
-    other = tmp_path / "other"
-    gs.create_project(other)
+    keep = tmp_path / "other" / mapset / "keep"
+    keep.parent.mkdir(parents=True)
+    keep.touch()
 
     with pytest.raises(subprocess.CalledProcessError) as error:
         run_grid(
             tools_env,
             "'r.slope.aspect', elevation='elevation@PERMANENT', slope='slope', "
-            f"move={str(other)!r}",
+            f"move={str(tmp_path / 'other')!r}",
         )
 
-    assert "already contains a mapset" in error.value.stderr
-    assert (other / "PERMANENT" / "DEFAULT_WIND").exists()
+    assert f"Mapset <{mapset}> already exists" in error.value.stderr
+    assert keep.exists()
 
 
 def test_move_with_trailing_slash(
