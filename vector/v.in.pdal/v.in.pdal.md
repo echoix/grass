@@ -16,6 +16,21 @@ called location). When the two differ, the points are reprojected to the
 project's CRS during the import. The **-w** flag, which used to be
 required to allow the reprojection, is deprecated and has no effect.
 
+The import fails if any point cannot be reprojected, for example when a
+transformation grid cannot be downloaded or a point is outside the area
+where the CRS is defined. This requires PDAL 2.3 or later; with older
+versions such points are left out.
+
+Invalid points, such as noise with coordinates far outside of the data,
+can be removed beforehand with the PDAL command line tool. For example,
+for data in geographic coordinates:
+
+```sh
+pdal translate noisy.las clean.las expression \
+    --filters.expression.expression="Y >= -90 && Y <= 90" \
+    --writers.las.forward=all
+```
+
 The **-o** flag skips the CRS check and assumes that the input is
 already in the project's CRS. Use it when the file has no CRS metadata
 or when the metadata is known to be wrong; without it, the import of a

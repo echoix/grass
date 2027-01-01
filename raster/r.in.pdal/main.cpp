@@ -824,6 +824,12 @@ int main(int argc, char *argv[])
         if (input_srs_opt->answer)
             o4.add<std::string>("in_srs", input_srs_opt->answer);
         o4.add<std::string>("out_srs", proj_wkt);
+#if PDAL_VERSION_MAJOR > 2 || \
+    (PDAL_VERSION_MAJOR == 2 && PDAL_VERSION_MINOR >= 3)
+        // By default PDAL leaves out, without an error, points which cannot be
+        // transformed, for example when a PROJ grid fails to download.
+        o4.add("error_on_failure", true);
+#endif
         reprojection_filter.setOptions(o4);
         reprojection_filter.setInput(*last_stage);
         last_stage = &reprojection_filter;
@@ -924,7 +930,12 @@ int main(int argc, char *argv[])
     grass_filter.dim_to_import(dim_to_import);
 
     // run the actual processing
-    binning_writer.execute(point_table);
+    try {
+        binning_writer.execute(point_table);
+    }
+    catch (const std::exception &err) {
+        G_fatal_error(_("PDAL error: %s"), err.what());
+    }
 
     /* calc stats and output */
     G_message(_("Writing output raster map..."));
