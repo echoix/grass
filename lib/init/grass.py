@@ -1240,11 +1240,12 @@ def set_language(grass_config_dir: StrPath) -> None:
 def unlock_gisrc_mapset(gisrc: StrPath, gisrcrc: StrPath) -> None:
     """Unlock mapset from the gisrc file"""
     settings: MapsetSettings = load_gisrc(gisrc, gisrcrc)
-    lockfile = os.path.join(settings.full_mapset, ".gislock")
+    from grass.app.data import unlock_mapset
+
     # this fails silently, perhaps a warning would be helpful to
     # catch cases when removal was not possible due to e.g. another
     # session force-removing the file (unlocking the mapset)
-    try_remove(lockfile)
+    unlock_mapset(settings.full_mapset, process_id=os.getpid())
 
 
 def make_fontcap() -> None:
