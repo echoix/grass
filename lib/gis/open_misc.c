@@ -75,7 +75,10 @@ static int G__open_misc(const char *dir, const char *element, const char *name,
         G_file_name_misc(path, dir, element, name, mapset);
         if (mode == 1 || access(path, 0) != 0) {
             G__make_mapset_element_misc(dir, name);
-            close(open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666));
+            fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+            /* MSVC ends the process on close(-1). */
+            if (fd >= 0)
+                close(fd);
         }
 
         if ((fd = open(path, mode)) < 0)

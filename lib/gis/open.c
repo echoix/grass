@@ -113,7 +113,10 @@ static int G__open(const char *element, const char *name, const char *mapset,
                 G_make_mapset_object_group_tmp(element);
             else
                 G_make_mapset_object_group(element);
-            close(open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666));
+            fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+            /* MSVC ends the process on close(-1). */
+            if (fd >= 0)
+                close(fd);
         }
 
         if ((fd = open(path, mode)) < 0)
