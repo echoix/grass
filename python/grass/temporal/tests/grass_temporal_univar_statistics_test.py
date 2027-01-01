@@ -1,8 +1,7 @@
-"""Test parallel univariate statistics of space time raster datasets.
+# SPDX-FileCopyrightText: 2027 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
 
-SPDX-FileCopyrightText: 2027 GRASS Development Team
-SPDX-License-Identifier: GPL-2.0-or-later
-"""
+"""Test parallel univariate statistics of space time raster datasets."""
 
 import json
 import multiprocessing
