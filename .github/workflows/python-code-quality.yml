@@ -210,3 +210,54 @@ jobs:
         run: |
           ( cd doc/examples/raster/r.example/ && make )
           ( cd doc/examples/vector/v.example/ && make )
+
+  ty-wxgui:
+    name: Type check wxPython GUI with ty
+
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.job }}-${{
+        github.event_name == 'pull_request' &&
+        github.head_ref || github.sha }}
+      cancel-in-progress: true
+
+    env:
+      # renovate: datasource=python-version depName=python
+      PYTHON_VERSION: "3.14"
+      # renovate: datasource=pypi depName=wxPython
+      WXPYTHON_VERSION: "4.4.0"
+      # renovate: datasource=pypi depName=ty
+      TY_VERSION: "1.5.0"
+
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+
+    steps:
+      - name: Versions
+        run: |
+          echo "Python: ${PYTHON_VERSION}"
+          echo "wxPython: ${WXPYTHON_VERSION}"
+          echo "ty: ${TY_VERSION}"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # Only the type stubs of wxPython are needed. Never build it from source,
+      # which takes very long.
+      - name: Install wxPython and ty
+        timeout-minutes: 5
+        run: |
+          pip install --only-binary=wxPython \
+              "wxPython==${WXPYTHON_VERSION}" "ty==${TY_VERSION}"
+
+      - name: Run ty on the wxPython GUI
+        # Configured in gui/wxpython/ty.toml
+        run: >-
+          ty check --project gui/wxpython --output-format github
+          --python "$(python -c 'import sys; print(sys.prefix)')"
