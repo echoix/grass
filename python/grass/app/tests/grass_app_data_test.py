@@ -2,6 +2,7 @@ import os
 import sys
 from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -104,20 +105,25 @@ def test_skip_unreadable_child(home, monkeypatch):
     database = home / "grassdata"
     database.mkdir()
     original_scandir = os.scandir
-    original_is_dir = os.DirEntry.is_dir
+
+    # os.DirEntry cannot be patched (an immutable type since Python 3.15).
+    def deny_is_dir(entry):
+        def is_dir():
+            raise PermissionError(entry.path)
+
+        if entry.path != str(blocked):
+            return entry
+        return SimpleNamespace(name=entry.name, path=entry.path, is_dir=is_dir)
 
     @contextmanager
     def scandir(path):
         with original_scandir(path) as entries:
-            yield sorted(entries, key=lambda entry: entry.name, reverse=True)
-
-    def is_dir(entry, *, follow_symlinks=True):
-        if entry.path == str(blocked):
-            raise PermissionError(entry.path)
-        return original_is_dir(entry, follow_symlinks=follow_symlinks)
+            yield [
+                deny_is_dir(entry)
+                for entry in sorted(entries, key=lambda e: e.name, reverse=True)
+            ]
 
     monkeypatch.setattr(os, "scandir", scandir)
-    monkeypatch.setattr(os.DirEntry, "is_dir", is_dir)
 
     assert data.get_possible_database_path() == str(database)
 
