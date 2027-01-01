@@ -233,6 +233,7 @@ int main(int argc, char **argv)
         count = G_calloc(ncats, sizeof(DCELL));
         sum = G_calloc(ncats, sizeof(DCELL));
         sum2 = G_calloc(ncats, sizeof(DCELL));
+        sum3 = G_calloc(ncats, sizeof(DCELL));
         sum4 = G_calloc(ncats, sizeof(DCELL));
         break;
     }
