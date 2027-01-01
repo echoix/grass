@@ -61,8 +61,19 @@ int depthOrder;
 void fatalError(char *errorMsg)
 {
     if (map != NULL) {
-        /* should unopen map here! */
-        Rast3d_close(map);
+        /* Closing would write the map, replacing an existing one, so discard it
+         * instead. rmdir() removes the directory only of a new, empty map. */
+        RASTER3D_Map *new_map = map;
+        char path[GPATH_MAX];
+
+        /* Also removes the tile cache file, which can be large. */
+        if (new_map->useCache)
+            Rast3d_dispose_cache(new_map);
+        /* Windows cannot delete an open file. */
+        close(new_map->data_fd);
+        unlink(new_map->tempName);
+        G_file_name(path, RASTER3D_DIRECTORY, new_map->fileName, G_mapset());
+        rmdir(path);
     }
 
     Rast3d_fatal_error("%s", errorMsg);
@@ -389,8 +400,9 @@ int main(int argc, char *argv[])
     /*Create the new RASTER3D Map */
     asciiToG3d(fp, &region, convertNull, nullValue);
 
+    /* A failed close leaves the map partly freed, so do not discard it. */
     if (!Rast3d_close(map))
-        fatalError(_("Unable to close 3D raster map"));
+        Rast3d_fatal_error("%s", _("Unable to close 3D raster map"));
 
     /* write input name to map history */
     Rast3d_read_history(output, G_mapset(), &history);
