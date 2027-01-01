@@ -57,9 +57,10 @@ jobs:
       - name: Create installation directory
         run: |
           mkdir "${HOME}/install"
-      - name: Ensure one core for compilation
+      - name: Set number of cores for compilation
         run: |
-          echo "MAKEFLAGS=-j1" >> "${GITHUB_ENV}"
+          # Keep the compiler messages of each target together.
+          echo "MAKEFLAGS=-j$(nproc) --output-sync=target" >> "${GITHUB_ENV}"
       - name: Set LD_LIBRARY_PATH for compilation
         run: |
           echo "LD_LIBRARY_PATH=${HOME}/install/lib" >> "${GITHUB_ENV}"
