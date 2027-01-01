@@ -73,6 +73,7 @@ struct menu menu[] = {
 int main(int argc, char **argv)
 {
     static DCELL *count, *sum, *mean, *sumu, *sum2, *sum3, *sum4, *min, *max;
+    static DCELL *offset;
     DCELL *result;
     struct GModule *module;
     struct {
@@ -219,17 +220,20 @@ int main(int argc, char **argv)
         break;
     case FUNC_VARIANCE1:
     case FUNC_STDDEV1:
+        offset = G_calloc(ncats, sizeof(DCELL));
         count = G_calloc(ncats, sizeof(DCELL));
         sum = G_calloc(ncats, sizeof(DCELL));
         sum2 = G_calloc(ncats, sizeof(DCELL));
         break;
     case FUNC_SKEWNESS1:
+        offset = G_calloc(ncats, sizeof(DCELL));
         count = G_calloc(ncats, sizeof(DCELL));
         sum = G_calloc(ncats, sizeof(DCELL));
         sum2 = G_calloc(ncats, sizeof(DCELL));
         sum3 = G_calloc(ncats, sizeof(DCELL));
         break;
     case FUNC_KURTOSIS1:
+        offset = G_calloc(ncats, sizeof(DCELL));
         count = G_calloc(ncats, sizeof(DCELL));
         sum = G_calloc(ncats, sizeof(DCELL));
         sum2 = G_calloc(ncats, sizeof(DCELL));
@@ -270,6 +274,15 @@ int main(int argc, char **argv)
             v = cover_buf[col];
             if (usecats)
                 sscanf(Rast_get_c_cat((CELL *)&v, &cats), "%lf", &v);
+
+            /* Power sums of large values cancel out and lose precision, so the
+             * one-pass moments are computed relative to the first value of a
+             * zone. */
+            if (offset) {
+                if (!count[n])
+                    offset[n] = v;
+                v -= offset[n];
+            }
 
             if (count)
                 count[n]++;
