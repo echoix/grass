@@ -137,6 +137,9 @@ int main(int argc, char *argv[])
         G_fatal_error(_("Either <%s> or <%s> option must be specified"),
                       levels->key, step->key);
     }
+    /* step is not used with levels */
+    if (!levels->answers && !(atof(step->answer) > 0))
+        G_fatal_error(_("This step value is not allowed"));
 
     name = map->answer;
 
@@ -301,13 +304,8 @@ double *getlevels(struct Option *levels, struct Option *max, struct Option *min,
         dstep = atof(step->answer);
         /* fix if step < 1, Roger Bivand 1/2001: */
 
-        dmax = (max->answer) ? atof(max->answer)
-               : dstep == 0
-                   ? (G_fatal_error(_("This step value is not allowed")), 0)
-                   : zmax - fmod(zmax, dstep);
-        dmin = (min->answer) ? atof(min->answer)
-               : dstep == 0
-                   ? (G_fatal_error(_("This step value is not allowed")), 0)
+        dmax = (max->answer) ? atof(max->answer) : zmax - fmod(zmax, dstep);
+        dmin = (min->answer)       ? atof(min->answer)
                : fmod(zmin, dstep) ? zmin - fmod(zmin, dstep) + dstep
                                    : zmin;
 
