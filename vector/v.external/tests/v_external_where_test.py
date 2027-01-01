@@ -55,3 +55,5 @@ def test_rejected_where_is_an_error(tmp_path):
             tools.v_external(
                 input=source, layer="points", output="linked", where="no_column > 1"
             )
+
+        assert not gs.list_strings("vector", env=session.env)

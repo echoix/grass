@@ -155,6 +155,14 @@ int main(int argc, char *argv[])
     /* check projection match */
     check_projection(&cellhd, Ogr_ds, ilayer, NULL, NULL, 0,
                      flags.override->answer, flags.proj->answer);
+
+    /* Opening the link fails on a rejected filter, so do not create it. */
+    if (use_ogr && options.where->answer &&
+        OGR_L_SetAttributeFilter(OGR_DS_GetLayer(Ogr_ds, ilayer),
+                                 options.where->answer) != OGRERR_NONE)
+        G_fatal_error(_("Unable to set attribute filter '%s' for OGR layer "
+                        "<%s>"),
+                      options.where->answer, layer);
     GDALClose(Ogr_ds);
 
     /* create new vector map */
