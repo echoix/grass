@@ -80,6 +80,13 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 from __future__ import annotations
 
+# Python 3.15 and later import these modules when they are first used.
+__lazy_modules__ = [
+    "datetime",
+    "shutil",
+    "tempfile",
+]
+
 from pathlib import Path
 import datetime
 import os

@@ -18,6 +18,17 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 from __future__ import annotations
 
+# Python 3.15 and later import these modules when they are first used.
+__lazy_modules__ = [
+    "csv",
+    "grass.grassdb.manage",
+    "json",
+    "random",
+    "shlex",
+    "shutil",
+    "tempfile",
+]
+
 import os
 import sys
 import atexit

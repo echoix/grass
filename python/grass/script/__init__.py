@@ -1,5 +1,14 @@
 """Python interface to launch GRASS modules in scripts"""
 
+# Python 3.15 and later import these modules when they are first used.
+__lazy_modules__ = [
+    "grass.script.db",
+    "grass.script.imagery",
+    "grass.script.raster",
+    "grass.script.raster3d",
+    "grass.script.vector",
+]
+
 from . import setup
 from .core import (
     PIPE,
