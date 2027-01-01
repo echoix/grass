@@ -20,10 +20,12 @@ SPDX-License-Identifier: GPL-2.0-or-later
 """
 
 from multiprocessing import Pool
+import os
 from subprocess import PIPE
 import json
 
 import grass.script as gs
+from grass.script.utils import _set_environ
 from grass.pygrass.modules import Module
 
 from .core import SQLDatabaseInterfaceConnection, get_current_mapset
@@ -277,7 +279,13 @@ def print_gridded_dataset_univar_statistics(
             for row in rows
         ]
     else:
-        with Pool(min(nprocs, len(rows))) as pool:
+        # With the forkserver start method, workers would get the environment
+        # from the time the fork server was started, including an old session.
+        with Pool(
+            min(nprocs, len(rows)),
+            initializer=_set_environ,
+            initargs=(os.environ.copy(),),
+        ) as pool:
             strings = pool.starmap(
                 compute_univar_stats,
                 [(dict(row), univar_module, fs, rast_region, format) for row in rows],

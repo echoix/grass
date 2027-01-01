@@ -171,9 +171,14 @@ def _run_with_environ(
     environ: Mapping[str, str], target: Callable[..., object], args: Iterable[object]
 ) -> None:
     """Run target in a worker process after setting its environment"""
+    _set_environ(environ)
+    target(*args)
+
+
+def _set_environ(environ: Mapping[str, str]) -> None:
+    """Replace the environment, e.g., in a worker process of a pool"""
     os.environ.clear()
     os.environ.update(environ)
-    target(*args)
 
 
 def _get_multiprocessing_context() -> BaseContext:
