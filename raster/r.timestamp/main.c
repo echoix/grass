@@ -66,9 +66,13 @@ int main(int argc, char *argv[])
                       modify ? "in current mapset" : "");
         exit(EXIT_FAILURE);
     }
+    /* A qualified name is found even in another mapset. */
+    if (modify && strcmp(mapset, G_mapset()) != 0)
+        G_fatal_error(_("Raster map <%s@%s> is not in the current mapset"),
+                      name, mapset);
 
     if (!modify) {
-        if (G_read_raster_timestamp(name, "", &ts) == 1) {
+        if (G_read_raster_timestamp(name, mapset, &ts) == 1) {
             G_write_timestamp(stdout, &ts);
             exit(EXIT_SUCCESS);
         }
@@ -76,14 +80,17 @@ int main(int argc, char *argv[])
             exit(EXIT_FAILURE);
     }
     if (strcmp(date->answer, "none") == 0) {
-        G_remove_raster_timestamp(name);
+        if (G_remove_raster_timestamp(name) < 0)
+            G_fatal_error(_("Unable to remove timestamp of raster map <%s>"),
+                          name);
         exit(EXIT_SUCCESS);
     }
 
     if (G_scan_timestamp(&ts, date->answer) != 1)
         G_fatal_error("Timestamp format is invalid");
 
-    G_write_raster_timestamp(name, &ts);
+    if (G_write_raster_timestamp(name, &ts) != 1)
+        G_fatal_error(_("Unable to write timestamp of raster map <%s>"), name);
 
     exit(EXIT_SUCCESS);
 }
