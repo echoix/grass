@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test of r.univar
 In multithreading computings, summation between threads may cause floating point errors.
 Besides, the summation over the whole map may cause floating point errors.

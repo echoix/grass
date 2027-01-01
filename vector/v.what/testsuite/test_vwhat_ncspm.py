@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2014-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Author: Anna Petrasova
 
 from grass.gunittest.case import TestCase

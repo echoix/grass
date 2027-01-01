@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2016 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """
 Name:      r_grow_distance_test
 Purpose:   This script is to demonstrate a unit test for r.grow.distance

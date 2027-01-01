@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2022-2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test functions in grass.script.utils"""
 
 from __future__ import annotations

@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# SPDX-FileCopyrightText: 2008-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Markus Neteler
 # Test cases for 2D raster data
 

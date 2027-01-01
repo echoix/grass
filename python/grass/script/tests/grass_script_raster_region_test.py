@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2025-2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 import grass.script as gs
 from grass.tools import Tools
 

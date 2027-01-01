@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """This is a pytest for r.geomorphon using a deterministic DEM. It covers reference tests, landform tests and a profile check."""
 
 import json

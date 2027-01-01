@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2024-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Fixtures for Jupyter tests
 
 Fixture for grass.jupyter.TimeSeries test

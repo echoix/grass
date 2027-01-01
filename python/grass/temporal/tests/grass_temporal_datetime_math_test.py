@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests for datetime arithmetic and granularity adjustment
 
 Both functions are pure datetime arithmetic, so no GRASS session and no

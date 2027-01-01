@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests for the full clustering workflow ctypes binding
 
 I_cluster_exec() drives the whole algorithm end to end: initial means,

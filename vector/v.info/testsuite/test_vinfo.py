@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2016-2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 import json
 
 from grass.gunittest.case import TestCase

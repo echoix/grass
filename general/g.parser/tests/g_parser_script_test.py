@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests of the header emitted by g.parser --script
 
 The header is produced by G__script() in lib/gis/parser_script.c.

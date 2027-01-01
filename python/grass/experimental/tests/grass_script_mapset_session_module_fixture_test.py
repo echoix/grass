@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2024 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test MapsetSession with location fixture with module scope
 
 Location fixture with module scope needs to be the only session in

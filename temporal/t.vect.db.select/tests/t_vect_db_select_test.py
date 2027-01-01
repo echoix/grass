@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test t.vect.db.select functionality against expected outputs."""
 
 from grass.tools import Tools

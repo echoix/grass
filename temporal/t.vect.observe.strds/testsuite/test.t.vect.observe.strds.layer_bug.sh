@@ -1,4 +1,8 @@
 #!/bin/sh
+
+# SPDX-FileCopyrightText: 2013-2014 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Here we test the limit of the number of layers
 # @preprocess
 # The region setting should work for UTM and LL test locations

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2012 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # This script tests r.colors and r.colors.out
 # Color rules are set with r.colors and exported using r.colors.out
 

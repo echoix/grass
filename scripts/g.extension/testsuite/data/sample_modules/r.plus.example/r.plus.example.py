@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# SPDX-FileCopyrightText: 2015-2020 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # %module
 # % description: Adds the values of two rasters (A + B)
 # % keyword: raster

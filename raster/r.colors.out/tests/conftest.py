@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2024 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Fixture for r.colors.out and r3.colors.out test"""
 
 import os

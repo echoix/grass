@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests for the 2D and 3D spatial extent relations
 
 Extents are plain value objects, so no GRASS session and no temporal database

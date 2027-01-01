@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests of r.mapcalc rand() with a given or automatic seed
 
 A given seed must reproduce the reference rasters regardless of nprocs.

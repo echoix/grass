@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2014-2021 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # comment to get rid of the wrong import
 # (if it is imported before all tests start and everything would fail)
 # import this_module_or_package_does_not_exists__testing_import_error

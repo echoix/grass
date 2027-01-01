@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2014-2021 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 import grass.lib.gis as libgis
 from grass.gunittest.case import TestCase
 from grass.gunittest.main import test

@@ -1,4 +1,8 @@
 #!/bin/sh
+
+# SPDX-FileCopyrightText: 2012-2025 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Test the extraction of a subset of a space time raster3d input
 
 # We need to set a specific region in the

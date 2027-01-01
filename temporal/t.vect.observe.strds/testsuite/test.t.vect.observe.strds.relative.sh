@@ -1,4 +1,8 @@
 #!/bin/sh
+
+# SPDX-FileCopyrightText: 2012-2014 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Test the temporal and spatial sampling/observation of raster maps by vector point maps
 # using relative time
 # We need to set a specific region in the

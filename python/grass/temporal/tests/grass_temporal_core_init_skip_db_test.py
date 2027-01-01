@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Regression test for tgis.init() with and without TGIS DB initialization.
 
 tgis.init() creates a TGIS database in the current mapset by default.

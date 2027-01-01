@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# SPDX-FileCopyrightText: 2020-2021 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Test usage of temporary region in Python in parallel and when nested.
 # Even with the nesting the parallelization happens only on the first
 # level the nested processes don't create only one child.

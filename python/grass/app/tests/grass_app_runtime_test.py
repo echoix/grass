@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2025-2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests of runtime setup, mostly focused on paths
 
 The install path (aka GISBASE) tests are assuming, or focusing on a non-FHS

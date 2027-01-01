@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests for the box list (struct boxlist) ctypes bindings
 
 The Vect_*boxlist*() functions in lib/vector/Vlib/list.c only allocate and

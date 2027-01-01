@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# SPDX-FileCopyrightText: 2022 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # This script requires the GRASS 7 North Carolina location
 
 export GRASS_OVERWRITE=1

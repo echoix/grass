@@ -1,4 +1,8 @@
 #!/bin/sh
+
+# SPDX-FileCopyrightText: 2011-2015 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # This is a test to list vecter maps of a space time vecter dataset
 
 # We need to set a specific region in the

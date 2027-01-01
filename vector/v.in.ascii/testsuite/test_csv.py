@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2015-2023 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Test v.in.ascii CSV capabilities
 
 :author: Vaclav Petras

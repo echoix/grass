@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Semantic-label band references in STDS names.
 
 Regression tests for https://github.com/OSGeo/grass/issues/7670: a dataset

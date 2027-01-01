@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# SPDX-FileCopyrightText: 2015 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # this is test for #2618
 # v.category option=transfer does not copy multiple cat values
 # https://trac.osgeo.org/grass/ticket/2618

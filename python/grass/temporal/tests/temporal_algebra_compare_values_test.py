@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Tests of TemporalAlgebraParser.compare_values.
 
 These make the comparison behavior of the temporal algebra observable, in

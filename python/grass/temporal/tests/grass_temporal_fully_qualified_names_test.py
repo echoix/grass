@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 GRASS Development Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Access space time datasets by fully qualified name (name@mapset).
 
 Regression tests for https://github.com/OSGeo/grass/issues/7641: temporal
