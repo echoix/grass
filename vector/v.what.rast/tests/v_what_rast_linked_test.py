@@ -11,10 +11,22 @@ from grass.tools import Tools
 
 
 def test_point_after_line(tmp_path):
-    """A skipped line was read in place of the following point"""
+    """A skipped feature was read in place of the following point"""
     source = tmp_path / "mixed.geojson"
     geometries = [
         {"type": "LineString", "coordinates": [[0.5, 0.5], [1.5, 0.5]]},
+        # Boundaries with a centroid, and a feature with two parts.
+        {
+            "type": "Polygon",
+            "coordinates": [
+                [[0, 0], [2, 0], [2, 1], [0, 1], [0, 0]],
+                [[0.5, 0.2], [0.5, 0.8], [1.5, 0.8], [1.5, 0.2], [0.5, 0.2]],
+            ],
+        },
+        {
+            "type": "MultiLineString",
+            "coordinates": [[[0, 0], [1, 1]], [[1, 0], [2, 1]]],
+        },
         {"type": "Point", "coordinates": [3.5, 0.5]},
     ]
     features = [
@@ -35,4 +47,4 @@ def test_point_after_line(tmp_path):
         ).text
 
     # The point is in the fourth column.
-    assert text.splitlines() == ["1|4"]
+    assert text.splitlines() == ["3|4"]
