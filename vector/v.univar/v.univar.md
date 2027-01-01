@@ -102,21 +102,21 @@ median (even number of cells): 108.88
 v.univar -d samples type=point
 
 number of primitives: 100
-number of non zero distances: 4851
+number of non zero distances: 4950
 number of zero distances: 0
-minimum: 69.9038
-maximum: 18727.7
-range: 18657.8
-sum: 3.51907e+07
-mean: 7254.33
-mean of absolute values: 7254.33
-population standard deviation: 3468.53
-population variance: 1.20307e+07
-population coefficient of variation: 0.478132
-sample standard deviation: 3468.89
-sample variance: 1.20332e+07
-kurtosis: -0.605406
-skewness: 0.238688
+minimum: 150.036
+maximum: 16582.2
+range: 16432.2
+sum: 3.26233e+07
+mean: 6590.56
+mean of absolute values: 6590.56
+population standard deviation: 3090.27
+population variance: 9.54979e+06
+population coefficient of variation: 0.468894
+sample standard deviation: 3090.59
+sample variance: 9.55172e+06
+kurtosis: -0.631972
+skewness: 0.218052
 ```
 
 ### Output in JSON format
