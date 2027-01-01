@@ -38,7 +38,9 @@ shifted so that the minimum becomes 1. The color rules keep the
 original values of the raster; only the spacing of the steps is
 affected by the shift.
 
-<p>The <b>-e</b> and <b>-g</b> flags are not mutually exclusive.
+<p>The <b>-e</b> and <b>-g</b> flags are not mutually exclusive. For floating
+point maps, however, using both requires a value range which does not
+include zero.
 
 <p><b>offset</b> and <b>scale</b> modify color rules to match the
 values of a raster map using the formula <em>new_value = (old_value +
