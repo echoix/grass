@@ -12,7 +12,7 @@ insert_final_newline = true
 charset = utf-8
 trim_trailing_whitespace = true
 
-[*.{cmake,cmake.in,CMakeLists.txt,CMakeLists.txt.in}]
+[{*.cmake,*.cmake.in,CMakeLists.txt,CMakeLists.txt.in}]
 indent_size = 4
 
 [*.{htm,html,js,css,svg}]
