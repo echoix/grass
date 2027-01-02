@@ -303,6 +303,9 @@ def run_grid_module_with_old_fork_server(
     from multiprocessing import forkserver
 
     multiprocessing.set_start_method("forkserver", force=True)
+    # pytest itself may run in a GRASS session, which the fork server must lack.
+    for variable in ("GISRC", "GISBASE"):
+        os.environ.pop(variable, None)
     forkserver.ensure_running()
     run_grid_module(environ, name, run_kwargs={}, **kwargs)
 
