@@ -10,9 +10,11 @@ SPDX-FileCopyrightText: GRASS Development Team
 SPDX-License-Identifier: GPL-2.0-or-later
 """
 
+import os
+
 from grass.gunittest.case import TestCase
 from grass.gunittest.main import test
-from grass.gunittest.gmodules import call_module
+from grass.gunittest.gmodules import SimpleModule, call_module
 
 areas = """\
 VERTI:
@@ -187,6 +189,30 @@ class TestPointsAndAreas(TestCase):
             "v.db.select", map=self.points_3d, separator="pipe", flags="c"
         )
         self.assertMultiLineEqual(table, table_ref)
+
+    def test_all_distances_write_all_lines(self):
+        """Check that -a writes a line for every pair of distinct points"""
+        output = "test_vdistance_all"
+        self.to_remove.append(output)
+        module = SimpleModule(
+            "v.distance",
+            flags="a",
+            from_=self.points,
+            to=self.points,
+            upload="dist",
+            table="test_vdistance_all_table",
+            output=output,
+            # Newly allocated memory is not zero, so uninitialized values show up.
+            env_={**os.environ, "MALLOC_PERTURB_": "90"},
+        )
+        self.assertModule(module)
+        self.addCleanup(
+            self.runModule,
+            "db.execute",
+            sql="DROP TABLE test_vdistance_all_table",
+        )
+        # 8 x 8 pairs without the 8 zero-length lines from a point to itself.
+        self.assertVectorFitsTopoInfo(output, {"lines": 56})
 
 
 if __name__ == "__main__":

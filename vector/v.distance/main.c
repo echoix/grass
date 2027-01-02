@@ -865,7 +865,7 @@ int main(int argc, char *argv[])
                         near->to_z = tmp_tz;
                         near->to_along = tmp_talong; /* 0 for points */
                         near->to_angle = tmp_tangle;
-                        near->count++;
+                        near->count = 1;
                         count++;
                     }
                     else {
@@ -944,7 +944,7 @@ int main(int argc, char *argv[])
                         near->to_z = tmp_tz;
                         near->to_along = tmp_talong; /* 0 for points */
                         near->to_angle = tmp_tangle;
-                        near->count++;
+                        near->count = 1;
                         count++;
                     }
                     else {
@@ -1157,7 +1157,7 @@ int main(int argc, char *argv[])
                         near->to_z = tmp_tz;
                         near->to_along = tmp_talong; /* 0 for points */
                         near->to_angle = tmp_tangle;
-                        near->count++;
+                        near->count = 1;
                         count++;
                     }
                     else {
@@ -1309,7 +1309,7 @@ int main(int argc, char *argv[])
                         near->to_z = tmp_tz;
                         near->to_along = tmp_talong; /* 0 for points */
                         near->to_angle = tmp_tangle;
-                        near->count++;
+                        near->count = 1;
                         count++;
                     }
                     else {
