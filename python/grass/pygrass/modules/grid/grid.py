@@ -7,6 +7,7 @@ from math import ceil
 from pathlib import Path
 
 from grass.script.setup import write_gisrc
+from grass.script.utils import _set_environ
 from grass.script import Popen, append_node_pid, legalize_vector_name, resolve_nprocs
 
 from grass.pygrass.gis import Mapset, Location
@@ -681,7 +682,13 @@ class GridModule:
             for wrk in self.get_works():
                 cmd_exe(wrk)
         else:
-            pool = mltp.Pool(processes=self.processes)
+            # With the forkserver start method, workers would get the environment
+            # from the time the fork server was started.
+            pool = mltp.Pool(
+                processes=self.processes,
+                initializer=_set_environ,
+                initargs=(os.environ.copy(),),
+            )
             result = pool.map_async(cmd_exe, self.get_works())
             result.wait()
             pool.close()

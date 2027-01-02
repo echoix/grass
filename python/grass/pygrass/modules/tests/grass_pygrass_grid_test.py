@@ -294,3 +294,42 @@ def test_patching_error(tmp_path, processes, backend):
 
         info = gs.parse_command("r.univar", flags="g", map=surface)
         assert int(info["null_cells"]) == 0
+
+
+def run_grid_module_with_old_fork_server(
+    environ: Mapping[str, str], name: str, **kwargs: object
+) -> None:
+    """Run a GridModule with a fork server started before the session"""
+    from multiprocessing import forkserver
+
+    multiprocessing.set_start_method("forkserver", force=True)
+    # pytest itself may run in a GRASS session, which the fork server must lack.
+    for variable in ("GISRC", "GISBASE"):
+        os.environ.pop(variable, None)
+    forkserver.ensure_running()
+    run_grid_module(environ, name, run_kwargs={}, **kwargs)
+
+
+@pytest.mark.skipif(
+    "forkserver" not in multiprocessing.get_all_start_methods(),
+    reason="requires the forkserver start method",
+)
+def test_fork_server_older_than_session(tmp_path):
+    """Workers get the session even if the fork server was started without it"""
+    project = tmp_path / "test"
+    gs.create_project(project)
+    with gs.setup.init(project, env=os.environ.copy()) as session:
+        gs.run_command("g.region", rows=10, cols=10, env=session.env)
+        process = multiprocessing.get_context("spawn").Process(
+            target=run_grid_module_with_old_fork_server,
+            args=(session.env, "r.surf.fractal"),
+            kwargs={"output": "surface", "width": 5, "height": 5, "processes": 2},
+        )
+        process.start()
+        process.join(timeout=60)
+        exitcode = process.exitcode
+        if exitcode is None:
+            process.kill()
+        assert exitcode == 0
+        info = gs.raster_info("surface", env=session.env)
+        assert int(info["cells"]) == 100
