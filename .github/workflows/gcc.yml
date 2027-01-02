@@ -45,6 +45,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The hash of the last change in include/ is compiled in, so a
+          # shallow clone changes it, and the cache misses, with every commit.
+          fetch-depth: 0
+          filter: blob:none
       - name: Get dependencies
         timeout-minutes: 15
         run: |
@@ -54,6 +58,14 @@ jobs:
           sudo apt-get update -y
           xargs -a <(awk '! /^ *(#|$)/' ".github/workflows/apt.txt") -r -- \
               sudo apt-get install -y --no-install-recommends --no-install-suggests
+      - name: Set up the compiler cache
+        uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
+        with:
+          create-symlink: true
+          evict-old-files: 1d
+          key: ${{ github.workflow }}
+          # Pull requests only restore it, so they do not use up the cache space.
+          save: ${{ github.event_name != 'pull_request' }}
       - name: Create installation directory
         run: |
           mkdir "${HOME}/install"
