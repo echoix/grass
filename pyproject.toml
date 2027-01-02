@@ -711,7 +711,6 @@ disable = [
     "W1114",  # arguments-out-of-order
     "W1308",  # duplicate-string-formatting-argument
     "W1503",  # redundant-unittest-assert
-    "W1508",  # invalid-envvar-default
     "W1510",  # subprocess-run-check
     "W1514",  # unspecified-encoding
     "W4701",  # modified-iterating-list
