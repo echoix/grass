@@ -50,7 +50,6 @@ def compute_univar_stats(
     :param fs: Field separator
     :param rast_region: If set True ignore the current region settings
            and use the raster map regions for univar statistical calculation.
-           Only available for strds.
     :param output_format: Output format specification
     """
     id = registered_map_info["id"]
