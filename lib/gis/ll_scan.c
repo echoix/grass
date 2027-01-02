@@ -65,7 +65,7 @@ static int scan_ll(const char *buf, const char *dir, double *result, int max)
 {
     char h[100];
     int d, m, s;
-    char ps[20], *pps;
+    char ps[100], *pps;
     double p, f;
     double pm = 0.0;
     char tbuf[100];
