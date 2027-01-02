@@ -12,10 +12,12 @@
 
 """Interactive visualizations map with folium or ipyleaflet"""
 
+import asyncio
 import os
 import base64
 import functools
 import json
+import math
 from pathlib import Path
 
 import grass.script as gs
@@ -68,6 +70,43 @@ def get_backend(interactive_map):
     if isfolium:
         return "folium"
     return "ipyleaflet"
+
+
+def _fit_ipyleaflet_bounds(map_widget, bounds):
+    """Fit an ipyleaflet map to [[south, west], [north, east]] bounds
+
+    ipyleaflet fits the bounds in an asyncio task which waits for the browser
+    to report the visible bounds. Without a running event loop, that is,
+    outside of a notebook, the task cannot run (Python 3.14 and later raise an
+    error), so compute the center and zoom from the size of the map instead.
+    """
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        pass
+    else:
+        map_widget.fit_bounds(bounds)
+        return
+
+    (south, west), (north, east) = bounds
+    if south >= north or west >= east:
+        return
+
+    def mercator_y(latitude):
+        # Fraction of the world height, limited to the Web Mercator latitudes.
+        latitude = math.radians(max(-85.0511, min(85.0511, latitude)))
+        return math.asinh(math.tan(latitude)) / (2 * math.pi)
+
+    width = int(map_widget.layout.width.removesuffix("px"))
+    height = int(map_widget.layout.height.removesuffix("px"))
+    # The world is 256 pixels wide and high at zoom 0 and doubles with each level.
+    y_south, y_north = mercator_y(south), mercator_y(north)
+    fraction = max((east - west) / 360 / width, (y_north - y_south) / height)
+    # The middle of the map is halfway in the projection, not in degrees.
+    latitude = math.degrees(math.atan(math.sinh(math.pi * (y_south + y_north))))
+    map_widget.center = (latitude, (west + east) / 2)
+    # 18 is the default maximum zoom of Leaflet.
+    map_widget.zoom = max(0, min(18, math.floor(-math.log2(256 * fraction))))
 
 
 class Layer:  # pylint: disable=too-few-public-methods
@@ -685,7 +724,11 @@ class InteractiveMap:
                 self._ipyleaflet.WidgetControl(widget=button_box, position="topright")
             )
 
-        self.map.fit_bounds(self._renderer.get_bbox())
+        bounds = self._renderer.get_bbox()
+        if self._ipyleaflet:
+            _fit_ipyleaflet_bounds(self.map, bounds)
+        else:
+            self.map.fit_bounds(bounds)
 
         if not self.layer_control_object:
             self.add_layer_control()
@@ -798,7 +841,7 @@ class InteractiveRegionController:
             name="Computational region",
         )
         self.region_rectangle.observe(self._on_rectangle_change, names="locations")
-        self.map.fit_bounds(region_bounds)
+        _fit_ipyleaflet_bounds(self.map, region_bounds)
         self.map.add(self.region_rectangle)
 
         self.save_button_control = self._ipyleaflet.WidgetControl(

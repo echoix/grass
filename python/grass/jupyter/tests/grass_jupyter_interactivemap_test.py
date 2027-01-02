@@ -3,9 +3,12 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Test the basemap of InteractiveMap"""
 
+import asyncio
+
 import pytest
 
 import grass.jupyter as gj
+from grass.jupyter import interactivemap
 
 xyzservices = pytest.importorskip(
     "xyzservices", reason="xyzservices package not available"
@@ -118,3 +121,65 @@ def test_zoom_beyond_provider(backend):
     else:
         zooms = (layer.options["max_native_zoom"], layer.options["max_zoom"])
     assert zooms == (xyzservices.providers.Esri.WorldGrayCanvas.max_zoom, 20)
+
+
+class FakeMap:
+    """Map widget which records the bounds it was fitted to"""
+
+    def __init__(self):
+        self.fitted = []
+
+    def fit_bounds(self, bounds):
+        self.fitted.append(bounds)
+
+
+def test_ipyleaflet_fits_bounds_itself_in_running_loop():
+    """In a notebook, which has a running event loop, ipyleaflet does the fitting"""
+    widget = FakeMap()
+    bounds = [[0, 0], [1, 1]]
+
+    async def fit():
+        interactivemap._fit_ipyleaflet_bounds(widget, bounds)
+
+    asyncio.run(fit())
+    assert widget.fitted == [bounds]
+
+
+@pytest.mark.parametrize(
+    ("bounds", "center", "zoom"),
+    [
+        # Wide: 90 degrees are 256 pixels at zoom 2, 512 pixels at zoom 3.
+        ([[-10, 0], [10, 90]], (0, 45), 2),
+        # Tall and far north: the middle of the map is north of 62.5 degrees.
+        ([[41, -141], [84, -52]], (72.43, -96.5), 2),
+        # The whole world, with latitudes beyond the limits of Web Mercator.
+        ([[-90, -180], [90, 180]], (0, 0), 0),
+    ],
+)
+def test_ipyleaflet_bounds_without_event_loop(bounds, center, zoom):
+    """The center and zoom show the whole bounds"""
+    ipyleaflet = pytest.importorskip(
+        "ipyleaflet", reason="ipyleaflet package not available"
+    )
+    widget = ipyleaflet.Map(layout={"width": "400px", "height": "400px"})
+    interactivemap._fit_ipyleaflet_bounds(widget, bounds)
+    assert widget.center == pytest.approx(center, abs=0.01)
+    assert widget.zoom == zoom
+
+
+def test_ipyleaflet_center_and_zoom_without_event_loop(simple_dataset):
+    """Outside of a notebook, show() and the region button still move the map"""
+    pytest.importorskip("ipyleaflet", reason="ipyleaflet package not available")
+    interactive_map = gj.InteractiveMap(map_backend="ipyleaflet")
+    interactive_map.add_raster(simple_dataset.raster_name)
+    interactive_map.show()
+    widget = interactive_map.map
+    # The region is at the equator, west of the central meridian of UTM zone 17.
+    assert widget.center == pytest.approx([0, -85.5], abs=0.5)
+    # The region is about 100 m wide, so this is the maximum zoom.
+    assert widget.zoom == 18
+
+    widget.center = (10, 10)
+    button = interactive_map.setup_computational_region_interface()
+    interactive_map._controllers[button].activate()
+    assert widget.center == pytest.approx([0, -85.5], abs=0.5)
