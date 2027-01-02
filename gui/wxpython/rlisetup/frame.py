@@ -13,7 +13,6 @@ from grass.script.utils import try_remove
 from rlisetup.functions import retRLiPath
 from rlisetup.wizard import RLIWizard
 import locale
-import codecs
 from gui_core.wrap import Button, StaticBox, TextCtrl
 
 
@@ -103,8 +102,12 @@ class ViewFrame(wx.Frame):
         )
 
         if dlg.ShowModal() == wx.ID_YES:
-            with codecs.open(
-                self.pathfile, encoding=self.enc, mode="w", errors="replace"
+            with open(
+                self.pathfile,
+                encoding=self.enc,
+                mode="w",
+                errors="replace",
+                newline="",
             ) as f:
                 f.write(self.text + os.linesep)
         dlg.Destroy()

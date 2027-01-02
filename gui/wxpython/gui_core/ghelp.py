@@ -16,7 +16,6 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 from __future__ import annotations
 import os
-import codecs
 import platform
 import textwrap
 import sys
@@ -353,7 +352,7 @@ class AboutWindow(wx.Frame):
         # credits
         authfile = os.path.join(os.getenv("GRASS_MISCDIR"), "AUTHORS")
         if Path(authfile).exists():
-            with codecs.open(authfile, encoding="utf-8", mode="r") as authorsFile:
+            with open(authfile, encoding="utf-8") as authorsFile:
                 authors = "".join(authorsFile.readlines())
         else:
             authors = _("%s file missing") % "AUTHORS"
@@ -384,7 +383,7 @@ class AboutWindow(wx.Frame):
         if Path(contribfile).exists():
             contribs = []
             errLines = []
-            with codecs.open(contribfile, encoding="utf-8", mode="r") as contribFile:
+            with open(contribfile, encoding="utf-8") as contribFile:
                 for line in contribFile.readlines()[1:]:
                     line = line.rstrip("\n")
                     try:
@@ -467,7 +466,7 @@ class AboutWindow(wx.Frame):
         if Path(translatorsfile).exists():
             translators = {}
             errLines = []
-            with codecs.open(translatorsfile, encoding="utf-8", mode="r") as fd:
+            with open(translatorsfile, encoding="utf-8") as fd:
                 for line in fd.readlines()[1:]:
                     line = line.rstrip("\n")
                     try:

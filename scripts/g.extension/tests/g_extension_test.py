@@ -1,6 +1,8 @@
 """Test g.extension"""
 
+import importlib.util
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -76,3 +78,17 @@ def test_install_markdown_only(tools, tmp_path):
     assert (prefix / "docs" / "mkdocs" / "source" / f"{name}.md").exists()
     assert (prefix / "docs" / "man" / "man1" / f"{name}.1").exists()
     assert not (prefix / "docs" / "html" / f"{name}.html").exists()
+
+
+def test_replace_shebang_keeps_line_endings(tmp_path):
+    """Only the shebang changes, other lines keep their line endings"""
+    script = Path(__file__).parents[1] / "g.extension.py"
+    spec = importlib.util.spec_from_file_location("g_extension", script)
+    g_extension = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g_extension)
+    python_file = tmp_path / "tool.py"
+    python_file.write_bytes(b"#!/usr/bin/env python\nfirst\r\nsecond\n")
+
+    g_extension.replace_shebang_win(str(python_file))
+
+    assert python_file.read_bytes() == b"#!/usr/bin/env python3\nfirst\r\nsecond\n"
