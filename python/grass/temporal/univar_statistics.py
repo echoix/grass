@@ -20,6 +20,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 """
 
 from multiprocessing import Pool
+import os
 from subprocess import PIPE
 import json
 
@@ -66,7 +67,11 @@ def compute_univar_stats(
 
     stats_module.inputs.map = id
     if rast_region and (stats_module.inputs.zones or stats_module.name == "r3.univar"):
-        stats_module.env = gs.region_env(raster=id)
+        is_3d = stats_module.name == "r3.univar"
+        region = gs.region_env(
+            region3d=is_3d, **{"raster_3d" if is_3d else "raster": id}
+        )
+        stats_module.env_ = {**os.environ, "GRASS_REGION": region}
     stats_module.run()
 
     univar_stats = stats_module.outputs.stdout
