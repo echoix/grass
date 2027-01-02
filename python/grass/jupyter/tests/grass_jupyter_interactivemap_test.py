@@ -133,16 +133,31 @@ class FakeMap:
         self.fitted.append(bounds)
 
 
-def test_ipyleaflet_bounds_are_fitted_only_in_running_loop():
-    """Bounds are fitted in a notebook, which has a running event loop"""
+def test_ipyleaflet_fits_bounds_itself_in_running_loop():
+    """In a notebook, which has a running event loop, ipyleaflet does the fitting"""
     widget = FakeMap()
     bounds = [[0, 0], [1, 1]]
-
-    interactivemap._fit_ipyleaflet_bounds(widget, bounds)
-    assert widget.fitted == []
 
     async def fit():
         interactivemap._fit_ipyleaflet_bounds(widget, bounds)
 
     asyncio.run(fit())
     assert widget.fitted == [bounds]
+
+
+def test_ipyleaflet_center_and_zoom_without_event_loop(simple_dataset):
+    """Outside of a notebook, show() and the region button still move the map"""
+    pytest.importorskip("ipyleaflet", reason="ipyleaflet package not available")
+    interactive_map = gj.InteractiveMap(map_backend="ipyleaflet")
+    interactive_map.add_raster(simple_dataset.raster_name)
+    interactive_map.show()
+    widget = interactive_map.map
+    # The region is at the equator, west of the central meridian of UTM zone 17.
+    assert widget.center == pytest.approx([0, -85.5], abs=0.5)
+    # The region is about 100 m wide, so this is the maximum zoom.
+    assert widget.zoom == 18
+
+    widget.center = (10, 10)
+    button = interactive_map.setup_computational_region_interface()
+    interactive_map._controllers[button].activate()
+    assert widget.center == pytest.approx([0, -85.5], abs=0.5)

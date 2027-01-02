@@ -17,6 +17,7 @@ import os
 import base64
 import functools
 import json
+import math
 from pathlib import Path
 
 import grass.script as gs
@@ -72,17 +73,39 @@ def get_backend(interactive_map):
 
 
 def _fit_ipyleaflet_bounds(map_widget, bounds):
-    """Fit an ipyleaflet map to bounds if there is a running event loop
+    """Fit an ipyleaflet map to [[south, west], [north, east]] bounds
 
-    ipyleaflet fits the bounds in an asyncio task using the map size reported
-    by the browser. Without a running loop, that is, outside of a notebook, the
-    task never runs, and Python 3.14 and later raise an error.
+    ipyleaflet fits the bounds in an asyncio task which waits for the browser
+    to report the visible bounds. Without a running event loop, that is,
+    outside of a notebook, the task cannot run (Python 3.14 and later raise an
+    error), so compute the center and zoom from the size of the map instead.
     """
     try:
         asyncio.get_running_loop()
     except RuntimeError:
+        pass
+    else:
+        map_widget.fit_bounds(bounds)
         return
-    map_widget.fit_bounds(bounds)
+
+    (south, west), (north, east) = bounds
+    if south >= north or west >= east:
+        return
+
+    def mercator_y(latitude):
+        # Fraction of the world height, limited to the Web Mercator latitudes.
+        latitude = math.radians(max(-85.0511, min(85.0511, latitude)))
+        return math.asinh(math.tan(latitude)) / (2 * math.pi)
+
+    width = int(map_widget.layout.width.removesuffix("px"))
+    height = int(map_widget.layout.height.removesuffix("px"))
+    # The world is 256 pixels wide and high at zoom 0 and doubles with each level.
+    fraction = max(
+        (east - west) / 360 / width, (mercator_y(north) - mercator_y(south)) / height
+    )
+    map_widget.center = ((south + north) / 2, (west + east) / 2)
+    # 18 is the default maximum zoom of Leaflet.
+    map_widget.zoom = max(0, min(18, math.floor(-math.log2(256 * fraction))))
 
 
 class Layer:  # pylint: disable=too-few-public-methods
