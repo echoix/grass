@@ -19,6 +19,15 @@ from textwrap import dedent
 import pytest
 
 
+def pytest_collect_directory(path: Path, parent: pytest.Collector) -> pytest.Dir:
+    """Collect the Python packages as plain directories
+
+    For a package, pytest imports its __init__.py from the source tree under the
+    name used by the tests, which would then not use the installed package.
+    """
+    return pytest.Dir.from_parent(parent, path=path)
+
+
 def _contains_grass_core_library(directory):
     try:
         return any(

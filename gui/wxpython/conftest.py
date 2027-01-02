@@ -12,11 +12,21 @@ import sys
 import threading
 import traceback
 from collections.abc import Iterator
+from pathlib import Path
 from types import TracebackType
 
 import pytest
 
 import grass.script as gs
+
+
+def pytest_collect_directory(path: Path, parent: pytest.Collector) -> pytest.Dir:
+    """Collect the GUI packages as plain directories
+
+    For a package, pytest imports its __init__.py from the source tree under the
+    name used by the tests, which would then not use the installed GUI.
+    """
+    return pytest.Dir.from_parent(parent, path=path)
 
 
 def pytest_collection_modifyitems(items):
