@@ -623,8 +623,9 @@ disable = [
     "R0917",  # too-many-positional-arguments
     "R1702",  # too-many-nested-blocks
 
-    # Not wanted: with a threshold of 50 lines, duplicate-code finds only copied
-    # GUI and test modules, and it adds a few percent to the run time.
+    # Not wanted: even when limited to blocks of 50 lines or more, duplicate-code
+    # finds only copied GUI and test modules, and it adds a few percent to the
+    # run time.
     "similarities",
 
     # Ruff enforces the same rule, Pylint would report it a second time. Pylint
