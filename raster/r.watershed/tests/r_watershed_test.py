@@ -53,3 +53,9 @@ def test_segmented_depression_next_to_null(cone_tools):
     assert_segmented_matches_ram(
         cone_tools, elevation="cone_with_null", depression="lowest_cell"
     )
+
+
+def test_segmented_flow_type_differs_from_elevation(cone_tools):
+    """Segmented mode matches RAM mode for fractional flow on integer elevation"""
+    cone_tools.r_mapcalc(expression="half = 0.5")
+    assert_segmented_matches_ram(cone_tools, elevation="cone", flow="half")
