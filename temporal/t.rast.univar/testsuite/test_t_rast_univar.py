@@ -367,7 +367,7 @@ a_4@PERMANENT||2001-10-01 00:00:00|2002-01-01 00:00:00|3||7320|0|400|400|0|400|4
                 self.assertLooksLike(ref_line, res_line)
 
     def test_with_zones_and_r(self):
-        """Test use of zones and r-flag"""
+        """Test that the r-flag ignores the current region when zones are used"""
 
         t_rast_univar = SimpleModule(
             "t.rast.univar",
@@ -378,7 +378,8 @@ a_4@PERMANENT||2001-10-01 00:00:00|2002-01-01 00:00:00|3||7320|0|400|400|0|400|4
             overwrite=True,
             verbose=True,
         )
-        self.runModule("g.region", **self.default_region, res=1)
+        # A region smaller than the maps, which must not affect the result.
+        self.runModule("g.region", n=10, s=0, w=0, e=10, res=1)
         self.assertModule(t_rast_univar)
 
         univar_text = """id|semantic_label|start|end|zone|label|non_null_cells|null_cells|min|max|range|mean|mean_of_abs|stddev|variance|coeff_var|sum|sum_abs
