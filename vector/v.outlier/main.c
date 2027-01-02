@@ -182,7 +182,7 @@ int main(int argc, char *argv[])
     }
 
     /* Something went wrong in a previous v.outlier execution */
-    if (db_table_exists(dvr, db, table_name)) {
+    if (out_opt->answer && db_table_exists(dvr, db, table_name)) {
         /* Start driver and open db */
         driver = db_start_driver_open_database(dvr, db);
         if (driver == NULL)
