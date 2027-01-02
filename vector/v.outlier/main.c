@@ -181,21 +181,6 @@ int main(int argc, char *argv[])
             snprintf(table_name, sizeof(table_name), "%s_aux", out_opt->answer);
     }
 
-    /* Something went wrong in a previous v.outlier execution */
-    if (db_table_exists(dvr, db, table_name)) {
-        /* Start driver and open db */
-        driver = db_start_driver_open_database(dvr, db);
-        if (driver == NULL)
-            G_fatal_error(_("No database connection for driver <%s> is "
-                            "defined. Run db.connect."),
-                          dvr);
-        db_set_error_handler_driver(driver);
-
-        if (P_Drop_Aux_Table(driver, table_name) != DB_OK)
-            G_fatal_error(_("Old auxiliary table could not be dropped"));
-        db_close_database_shutdown_driver(driver);
-    }
-
     /* Open input vector */
     Vect_set_open_level(1); /* WITHOUT TOPOLOGY */
     if (1 > Vect_open_old(&In, in_opt->answer, mapset))
@@ -220,6 +205,21 @@ int main(int argc, char *argv[])
 
         Vect_close(&In);
         exit(EXIT_SUCCESS);
+    }
+
+    /* Something went wrong in a previous v.outlier execution */
+    if (db_table_exists(dvr, db, table_name)) {
+        /* Start driver and open db */
+        driver = db_start_driver_open_database(dvr, db);
+        if (driver == NULL)
+            G_fatal_error(_("No database connection for driver <%s> is "
+                            "defined. Run db.connect."),
+                          dvr);
+        db_set_error_handler_driver(driver);
+
+        if (P_Drop_Aux_Table(driver, table_name) != DB_OK)
+            G_fatal_error(_("Old auxiliary table could not be dropped"));
+        db_close_database_shutdown_driver(driver);
     }
 
     /* Open output vector */
