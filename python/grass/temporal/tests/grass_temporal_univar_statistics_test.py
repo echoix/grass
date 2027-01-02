@@ -15,26 +15,21 @@ from grass.temporal import univar_statistics
 from grass.tools import Tools
 
 
-@pytest.mark.skipif(
-    "forkserver" not in multiprocessing.get_all_start_methods(),
-    reason="requires the forkserver start method",
-)
-def test_workers_use_current_session(tmp_path, monkeypatch):
-    """Workers of a running fork server use the session of the parent process."""
-    monkeypatch.setattr(
-        univar_statistics, "Pool", multiprocessing.get_context("forkserver").Pool
-    )
+def compute_in_two_sessions(tmp_path):
+    """Compute the statistics in two sessions sharing one fork server
+
+    This runs in its own process, because the fork server keeps the
+    environment of the first session.
+    """
+    univar_statistics.Pool = multiprocessing.get_context("forkserver").Pool
     # The first session starts the fork server, the second one reuses it.
     for value in (1, 2):
         project = tmp_path / f"project_{value}"
         gs.create_project(project)
-        with (
-            gs.setup.init(project, env=os.environ.copy()) as session,
-            monkeypatch.context() as context,
-        ):
-            # tgis reads the session from os.environ.
-            for key, item in session.env.items():
-                context.setenv(key, item)
+        with gs.setup.init(project, env=os.environ.copy()) as session:
+            # tgis reads the session from os.environ. This process ends after
+            # the test, so there is nothing to restore.
+            os.environ.update(session.env)
             tools = Tools(session=session)
             tools.g_region(rows=2, cols=2)
             for name in ("first", "second"):
@@ -62,3 +57,20 @@ def test_workers_use_current_session(tmp_path, monkeypatch):
             )
             statistics = json.loads(output.read_text())
             assert [item["mean"] for item in statistics] == [value, value]
+
+
+@pytest.mark.skipif(
+    "forkserver" not in multiprocessing.get_all_start_methods(),
+    reason="requires the forkserver start method",
+)
+def test_workers_use_current_session(tmp_path, monkeypatch, pytestconfig):
+    """Workers of a running fork server use the session of the parent process."""
+    # With --import-mode=importlib, the child process could not import this
+    # module otherwise.
+    monkeypatch.syspath_prepend(str(pytestconfig.rootpath))
+    process = multiprocessing.get_context("spawn").Process(
+        target=compute_in_two_sessions, args=(tmp_path,)
+    )
+    process.start()
+    process.join()
+    assert process.exitcode == 0
