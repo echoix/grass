@@ -231,15 +231,17 @@ def test_failed_tool_is_reported(session, monkeypatch, exitcodes):
         if os.environ.get(key) != value:
             monkeypatch.setenv(key, value)
     # Raise instead of exiting, so that the message can be checked. With the
-    # forkserver start method, the messenger process does not write to the
-    # standard error captured for this test.
+    # forkserver start method, the messenger process may not write to the
+    # standard error captured for this test. init() keeps an existing message
+    # interface, so passing raise_fatal_error to it would not be enough.
     tgis.init()
     monkeypatch.setattr(tgis.get_tgis_message_interface(), "raise_on_error", True)
     codes = iter(exitcodes)
     monkeypatch.setattr(
         gs, "start_command", lambda *args, **kwargs: FakeProcess(next(codes))
     )
-    # Later steps fail too, because the fake tools create no maps.
+    # Check the message because other problems, such as an existing output
+    # dataset, raise FatalError too.
     with pytest.raises(FatalError, match="Error in computation process"):
         tgis.extract_dataset(
             input="perc",
