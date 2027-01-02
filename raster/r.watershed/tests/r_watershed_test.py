@@ -53,3 +53,18 @@ def test_segmented_depression_next_to_null(cone_tools):
     assert_segmented_matches_ram(
         cone_tools, elevation="cone_with_null", depression="lowest_cell"
     )
+
+
+def test_mfd_streams_with_accumulation_above_int_max(session_tools):
+    """A stream starts where the accumulation does not fit in a 32-bit integer"""
+    session_tools.g_region(s=0, n=20, w=0, e=20, res=1)
+    session_tools.r_mapcalc(expression="slope = abs(col() - 10) - 10 * row()")
+    session_tools.r_mapcalc(
+        expression="rain = if(row() == 10 && col() == 5, 3000000000.0, 1)"
+    )
+
+    streams = session_tools.r_watershed(
+        elevation="slope", flow="rain", threshold=1000, stream=np.array
+    )
+
+    assert np.count_nonzero(streams > 0) > 0
