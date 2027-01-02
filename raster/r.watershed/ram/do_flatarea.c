@@ -68,9 +68,9 @@ int pq_add(size_t idx, struct pq *q)
     return 0;
 }
 
-int pq_drop(struct pq *q)
+size_t pq_drop(struct pq *q)
 {
-    int idx = q->first->idx;
+    size_t idx = q->first->idx;
     struct pq_node *n = q->first;
 
     q->size--;
