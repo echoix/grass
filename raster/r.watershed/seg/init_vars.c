@@ -294,9 +294,9 @@ int init_vars(int argc, char *argv[])
     if (run_flag) {
         wat_fd = Rast_open_old(run_name, "");
 
-        wat_map_type = Rast_get_map_type(ele_fd);
-        wat_size = Rast_cell_size(ele_map_type);
-        watbuf = Rast_allocate_buf(ele_map_type);
+        wat_map_type = Rast_get_map_type(wat_fd);
+        wat_size = Rast_cell_size(wat_map_type);
+        watbuf = Rast_allocate_buf(wat_map_type);
     }
     else {
         watbuf = watptr = NULL;
