@@ -145,6 +145,28 @@ def test_ipyleaflet_fits_bounds_itself_in_running_loop():
     assert widget.fitted == [bounds]
 
 
+@pytest.mark.parametrize(
+    ("bounds", "center", "zoom"),
+    [
+        # Wide: 90 degrees are 256 pixels at zoom 2, 512 pixels at zoom 3.
+        ([[-10, 0], [10, 90]], (0, 45), 2),
+        # Tall and far north: the middle of the map is north of 62.5 degrees.
+        ([[41, -141], [84, -52]], (72.43, -96.5), 2),
+        # The whole world, with latitudes beyond the limits of Web Mercator.
+        ([[-90, -180], [90, 180]], (0, 0), 0),
+    ],
+)
+def test_ipyleaflet_bounds_without_event_loop(bounds, center, zoom):
+    """The center and zoom show the whole bounds"""
+    ipyleaflet = pytest.importorskip(
+        "ipyleaflet", reason="ipyleaflet package not available"
+    )
+    widget = ipyleaflet.Map(layout={"width": "400px", "height": "400px"})
+    interactivemap._fit_ipyleaflet_bounds(widget, bounds)
+    assert widget.center == pytest.approx(center, abs=0.01)
+    assert widget.zoom == zoom
+
+
 def test_ipyleaflet_center_and_zoom_without_event_loop(simple_dataset):
     """Outside of a notebook, show() and the region button still move the map"""
     pytest.importorskip("ipyleaflet", reason="ipyleaflet package not available")

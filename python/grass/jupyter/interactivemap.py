@@ -100,10 +100,11 @@ def _fit_ipyleaflet_bounds(map_widget, bounds):
     width = int(map_widget.layout.width.removesuffix("px"))
     height = int(map_widget.layout.height.removesuffix("px"))
     # The world is 256 pixels wide and high at zoom 0 and doubles with each level.
-    fraction = max(
-        (east - west) / 360 / width, (mercator_y(north) - mercator_y(south)) / height
-    )
-    map_widget.center = ((south + north) / 2, (west + east) / 2)
+    y_south, y_north = mercator_y(south), mercator_y(north)
+    fraction = max((east - west) / 360 / width, (y_north - y_south) / height)
+    # The middle of the map is halfway in the projection, not in degrees.
+    latitude = math.degrees(math.atan(math.sinh(math.pi * (y_south + y_north))))
+    map_widget.center = (latitude, (west + east) / 2)
     # 18 is the default maximum zoom of Leaflet.
     map_widget.zoom = max(0, min(18, math.floor(-math.log2(256 * fraction))))
 
