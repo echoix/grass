@@ -95,7 +95,7 @@ class TestRasterTile(TestCase):
         )
         # check if random raster ( with NULL values )  was created
         self.assertRasterExists(
-            self.raster, msg="landcover_1m_raster_random_null was not created"
+            self.raster + "_null", msg="landcover_1m_raster_random_null was not created"
         )
 
     def test_vector_random_flag_n(self):
@@ -127,7 +127,7 @@ class TestRasterTile(TestCase):
         )
         # check if random raster ( without topology )  was created
         self.assertRasterExists(
-            self.raster,
+            self.raster + "_without_topology",
             msg="landcover_1m_raster_random_without_topologywas not created",
         )
 
@@ -163,7 +163,7 @@ class TestRasterTile(TestCase):
         )
         # check if random raster ( 3D points )  was created
         self.assertRasterExists(
-            self.raster, msg="landcover_1m_raster_random_3D not created"
+            self.raster + "_3D", msg="landcover_1m_raster_random_3D not created"
         )
 
     def test_vector_random_flag_z(self):

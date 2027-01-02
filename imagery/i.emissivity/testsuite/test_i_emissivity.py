@@ -47,14 +47,15 @@ class TestIEmissivity(TestCase):
 
     def test_emissivity_ndvi_range(self):
         """Test with NDVI values in the valid range using reference statistics."""
+        self.temp_rasters.append("ndvi_valid_range")
         self.runModule(
             "r.mapcalc",
-            expression=f"{self.input_raster} = {self.ndvi_cases['valid_range']}",
+            expression=f"ndvi_valid_range = {self.ndvi_cases['valid_range']}",
             overwrite=True,
         )
         self.assertModule(
             "i.emissivity",
-            input=self.input_raster,
+            input="ndvi_valid_range",
             output=self.output_raster,
             overwrite=True,
         )
@@ -106,14 +107,15 @@ class TestIEmissivity(TestCase):
 
     def test_partial_null_values(self):
         """Test the module behavior when NDVI has null values."""
+        self.temp_rasters.append("ndvi_partial_null")
         self.runModule(
             "r.mapcalc",
-            expression=f"{self.input_raster} = if(col() % 2 == 0, null(), 0.5)",
+            expression="ndvi_partial_null = if(col() % 2 == 0, null(), 0.5)",
             overwrite=True,
         )
         self.assertModule(
             "i.emissivity",
-            input=self.input_raster,
+            input="ndvi_partial_null",
             output=self.output_raster,
             overwrite=True,
         )
@@ -125,14 +127,15 @@ class TestIEmissivity(TestCase):
 
     def test_extreme_ndvi_values(self):
         """Test with extreme NDVI values beyond the valid range."""
+        self.temp_rasters.append("ndvi_extreme")
         self.runModule(
             "r.mapcalc",
-            expression=f"{self.input_raster} = {self.ndvi_cases['extreme_values']}",
+            expression=f"ndvi_extreme = {self.ndvi_cases['extreme_values']}",
             overwrite=True,
         )
         self.assertModule(
             "i.emissivity",
-            input=self.input_raster,
+            input="ndvi_extreme",
             output=self.output_raster,
             overwrite=True,
         )

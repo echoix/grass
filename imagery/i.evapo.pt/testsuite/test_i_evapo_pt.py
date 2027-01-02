@@ -103,6 +103,7 @@ class TestEvapotranspirationPT(TestCase):
         scale = 2.0
         scaled_netrad = "scaled_netrad"
         scaled_soilheat = "scaled_soilheat"
+        base_output = "base_et"
         scaled_output = "scaled_et"
 
         self.runModule(
@@ -115,13 +116,16 @@ class TestEvapotranspirationPT(TestCase):
             expression=f"{scaled_soilheat} = {self.soil_heatflux} * {scale}",
             overwrite=True,
         )
-        self.tmp_rasters.extend([scaled_netrad, scaled_soilheat, scaled_output])
+        self.tmp_rasters.extend(
+            [scaled_netrad, scaled_soilheat, base_output, scaled_output]
+        )
 
+        self.run_evapo_pt(output=base_output)
         self.run_evapo_pt(
             output=scaled_output, netrad=scaled_netrad, soilheat=scaled_soilheat
         )
 
-        et_base = array.array(self.output_map)
+        et_base = array.array(base_output)
         et_scaled = array.array(scaled_output)
 
         with np.errstate(divide="ignore", invalid="ignore"):
