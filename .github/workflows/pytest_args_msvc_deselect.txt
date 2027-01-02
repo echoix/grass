@@ -1,1 +1,2 @@
 --deselect=scripts/g.extension/tests/g_extension_test.py::test_install
+--deselect=gui/wxpython/tests/gui_import_test.py::test_module_imports[nviz.tools]

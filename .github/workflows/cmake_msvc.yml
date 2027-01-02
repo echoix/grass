@@ -11,6 +11,8 @@ name: CMake MSVC
 # pytest_args_msvc_deselect.txt, one line each, in this order:
 # - test_install of g.extension downloads precompiled addons, which the
 #   server has only for the OSGeo4W (MinGW) build.
+# - test_module_imports[nviz.tools] of the GUI needs wxNviz, which is not
+#   built without OpenGL.
 
 # The path filters are the same as in the CMake workflow. The documentation
 # content under doc/ is not built here, only the CMakeLists.txt files there
@@ -73,7 +75,7 @@ jobs:
           init-shell: powershell
           # Same packages as the conda-forge recipe, plus libintl-devel for
           # the gettext import library, ninja, pytest, and what the tests
-          # use: the GDAL Python bindings and netCDF driver.
+          # use: the GDAL Python bindings and netCDF driver, and matplotlib.
           create-args: >-
             -c conda-forge
             bzip2
@@ -96,6 +98,7 @@ jobs:
             libtiff
             m2-bison
             m2-flex
+            matplotlib-base
             ninja
             numpy
             openblas
@@ -190,6 +193,17 @@ jobs:
             '@.github/workflows/pytest_args_msvc_deselect.txt' `
             --junitxml=pytest.needs_solo_run.junit.xml `
             -k "not testsuite"
+      - name: Run pytest for the tests which need the wx.App
+        if: ${{ !cancelled() }}
+        run: |
+          $gisbase = grass --config path
+          $env:PATH = "$gisbase\lib;$gisbase\bin;$env:PATH"
+          python -m pytest `
+            '@.github/workflows/pytest_args_ci.txt' `
+            '@.github/workflows/pytest_args_msvc_deselect.txt' `
+            -m needs_wx_app `
+            --junitxml=pytest.needs_wx_app.junit.xml `
+            gui/wxpython
       - name: Run pytest with a single worker (for gunittest-based tests)
         if: ${{ !cancelled() }}
         run: |
