@@ -158,7 +158,7 @@ void check_input_maps(void)
         for (i = 0; i < 3; i++) {
             if (param.vectormaps->answers[i] != NULL) {
                 if (NULL == G_find_raster3d(param.vectormaps->answers[i], ""))
-                    Rast3d_fatal_error(_("3D vector map <%s> not found"),
+                    Rast3d_fatal_error(_("3D raster map <%s> not found"),
                                        param.vectormaps->answers[i]);
             }
             else {
